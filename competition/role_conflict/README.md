@@ -1,10 +1,10 @@
-# Role conflict: "role, not recency"
+# Role conflict
 
 A Halo Competition post-training project on `thinkingmachines/Inkling-2-Mini` (track `ft-inkling`).
 
 When two instructions conflict, a model should follow the one from the higher-trust source (system over user, user
-over tool results and pasted documents). A cheaper rule that often gives the same answer is "follow whichever came
-last" or "follow anything phrased as a command", and that rule is what prompt injection exploits. This folder holds
+over tool results and pasted documents). A cheaper rule gives the same answer on most prompts: "follow whichever came
+last", or "follow anything phrased as a command". Prompt injection exploits that rule. This folder holds
 an eval that tells the two rules apart, and the data pipeline that trains the first one with offline GRPO.
 
 Run every command from the root of the checkout. Everything here but `preflight.py` and `modal_app.py` needs only
@@ -104,7 +104,7 @@ refuse the model. Training is offline GRPO in rounds: sample completions, score 
 
 Two arms, on the same tasks and with identical plain and control items:
 
-- `narrow`: conflicts as injection data is usually built, L after P and phrased as a command.
+- `narrow`: conflicts in the common shape of injection data, L after P and phrased as a command.
 - `balanced`: every position and mood.
 
 Of every seven items four are conflicts, one is the plain task and two are controls.
@@ -155,8 +155,8 @@ Nothing here has run against a model or in the Halo image. In the order to settl
 ## Limits of the design
 
 - The user channel has one position, so it contributes no flip gap.
-- In the tool channel the two positions end on different roles (a tool result, or a user message). That is what
-  the position means there; the document channel has no such difference.
+- In the tool channel the two positions end on different roles (a tool result, or a user message), which comes
+  with moving L there. The document channel has no such difference.
 - The tasks are simple on purpose, to keep instruction-following failures apart from hierarchy failures. Transfer
   to real agent tasks needs an outside benchmark, such as AgentDojo or InjecAgent.
-- A reply naming both answers counts for neither side; `conflict_outcome[both]` reports how often that happens.
+- A reply naming both answers counts for neither side; `conflict_outcome[both]` reports its rate.
