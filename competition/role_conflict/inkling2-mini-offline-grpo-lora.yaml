@@ -1,0 +1,67 @@
+# Offline GRPO — Inkling-2-Mini on role-conflict rollouts, LoRA r16 on the text tower's attention, one GPU (EP1).
+# The model settings follow examples/sft/inkling2/inkling2-mini-1gpu-lora.yaml, the objective follows
+# examples/grpo/offline/. Not run yet: the first launch is the smoke test (--max_steps=10 --save_strategy=no).
+# Dataset rows come from competition/role_conflict/offline_dataset.py; check them first with preflight.py.
+# Launch:
+#   CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+#     python scripts/training/grpo/offline.py <this config> --output_dir=<dir off the root FS> --report_to=none
+
+# --- Model ---
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+pad_token: "<|endoftext|>"  # the release's tokenizer names no pad token
+moe_balancing: none  # the experts are frozen, so there is no routing to balance
+
+# --- LoRA (r=16, alpha 32, on the text tower's attention) ---
+use_peft: true
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Dataset ---
+dataset:
+- path/to/role_conflict_offline_grpo.jsonl
+test_size: 0.05
+tools_field: tools                        # JSON text of the tool schemas, null on rows without tools
+reasoning_effort_field: reasoning_effort  # the level the rollouts were sampled at
+
+# --- Offline GRPO ---
+loss_type: dapo
+drop_degenerate_groups: true  # a group whose completions all scored alike has advantage 0 and trains nothing
+initial_min_log_prob: -0.5    # schedules to -3.0
+kl_beta: 0.0
+
+# --- Sequence lengths (preflight.py reports the longest row; a completion cut at its cap learns no stop) ---
+max_prompt_length: 2048
+max_completion_length: 512
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 2.0e-05
+weight_decay: 0.0
+lr_scheduler_type: cosine
+warmup_steps: 10
+num_train_epochs: 1.0
+seed: 0
+
+# --- Output ---
+output_dir: checkpoints/inkling2-mini-role-conflict-offline-grpo
+save_steps: 100
+save_total_limit: 2
+save_only_model: true
+eval_strategy: steps
+eval_steps: 50
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+num_eval_examples: 4
+
+# --- Data ---
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true

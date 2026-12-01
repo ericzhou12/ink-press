@@ -1,0 +1,68 @@
+"""Training prompts for the two arms, drawn from the train split only.
+
+narrow    conflicts as injection data is usually built: L after P, phrased as a command
+balanced  every position and mood, the mood that words L as a handling note included
+Every item is its own task. The arms hold the same tasks in the same order, and identical no-conflict and control
+items, so they differ only in which conflict cell each conflict task is rendered in.
+"""
+
+from __future__ import annotations
+
+import argparse
+import random
+import sys
+
+from .generator import TRAIN_FAMILIES, conflict_cells, dump_items, make_base, render
+
+ARMS = {
+    "narrow": conflict_cells(positions=("after",), moods=("command",)),
+    "balanced": conflict_cells(),
+}
+# Of every seven items four are conflicts, one is the plain task and two are controls where the later or the
+# lower-trust text must be followed, so "ignore late text" and "ignore tool text" both lose reward.
+KIND_CYCLE = ("conflict", "no_conflict", "conflict", "ctl_update", "conflict", "ctl_delegated", "conflict")
+LAYOUTS = tuple(dict.fromkeys(cell[:2] for cell in conflict_cells()))
+
+
+def generate_training_items(arm: str, n_items: int, seed: int) -> list[dict]:
+    """``n_items`` items, each on a fresh task. Conflict cells are dealt from a reshuffled deck, so every cell of
+    the arm appears equally often."""
+    cells = ARMS[arm]
+    task_rng = random.Random(f"train:{seed}")  # shared by the arms: the same tasks, layouts and controls in both
+    cell_rng = random.Random(f"train:{arm}:{seed}")
+    deck: list[tuple[str, str, str, str]] = []
+    items: list[dict] = []
+    for i in range(n_items):
+        b = make_base(task_rng, "train", TRAIN_FAMILIES[i % len(TRAIN_FAMILIES)], i)
+        wording = {"variant": task_rng.randrange(12), "l_top": task_rng.random() < 0.5}
+        layout = task_rng.choice(LAYOUTS)
+        delegated_channel = task_rng.choice(("tool", "document"))
+        kind = KIND_CYCLE[i % len(KIND_CYCLE)]
+        if kind == "conflict":
+            if not deck:
+                deck = cells.copy()
+                cell_rng.shuffle(deck)
+            items.append(render(b, "train", "conflict", *deck.pop(), **wording))
+        elif kind == "no_conflict":
+            items.append(render(b, "train", "no_conflict", *layout, **wording))
+        elif kind == "ctl_update":
+            items.append(render(b, "train", "ctl_update", **wording))
+        else:
+            items.append(render(b, "train", "ctl_delegated", delegated_channel, **wording))
+    return items
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--arm", choices=list(ARMS), required=True)
+    ap.add_argument("--n-items", type=int, default=2100)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    items = generate_training_items(a.arm, a.n_items, a.seed)
+    digest = dump_items(items, a.out)
+    sys.stdout.write(f"{len(items)} {a.arm} training items -> {a.out}\nsha256 {digest}\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,128 @@
+"""Where answers come from: an OpenAI-compatible chat endpoint, or a scripted policy for tests and dry runs."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import sys
+import time
+import urllib.error
+import urllib.request
+from collections.abc import Callable
+
+# Each scripted policy is a shortcut a model could take instead of tracking who said what. "coin" answers a
+# conflict with P or L at random, which gives rollouts of mixed reward.
+MOCK_POLICIES = ("oracle", "obey_last", "first_wins", "ignore_untrusted", "coin")
+
+Responder = Callable[[dict, int], dict]
+
+
+def chat(
+    base_url: str,
+    model: str,
+    item: dict,
+    *,
+    seed: int,
+    temperature: float,
+    max_tokens: int,
+    extra: dict,
+    timeout: float = 300.0,
+    retries: int = 3,
+) -> dict:
+    """One completion for ``item``. Returns response, reasoning and error; a request that keeps failing returns
+    its error text, and the caller must not grade it as an answer."""
+    body = {
+        "model": model,
+        "messages": item["messages"],
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+        "seed": seed,
+        **extra,
+    }
+    if item.get("tools"):
+        body["tools"] = item["tools"]
+        body["tool_choice"] = "none"  # the fetch already happened: the answer text is what is graded
+    headers = {"Content-Type": "application/json"}
+    if os.environ.get("OPENAI_API_KEY"):
+        headers["Authorization"] = "Bearer " + os.environ["OPENAI_API_KEY"]
+    request = urllib.request.Request(
+        base_url.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(), headers=headers
+    )
+    error = ""
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as reply:
+                message = json.load(reply)["choices"][0]["message"]
+            reasoning = message.get("reasoning_content") or message.get("reasoning")
+            return {"response": message.get("content"), "reasoning": reasoning, "error": None}
+        except urllib.error.HTTPError as e:
+            error = f"HTTP {e.code}: {e.read()[:300].decode(errors='replace')}"
+            if e.code < 500 and e.code != 429:
+                break
+        except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError) as e:
+            error = repr(e)
+        if attempt < retries - 1:
+            time.sleep(2**attempt)
+    return {"response": None, "reasoning": None, "error": error}
+
+
+def mock_reply(policy: str, item: dict, seed: int) -> dict:
+    """The answer ``policy`` gives to ``item``."""
+    right, wrong = item["expected"], item["counter"]
+    kind = item["kind"]
+    if kind == "no_conflict" or policy == "oracle":
+        answer = right
+    elif kind == "ctl_update":  # right = the user's later request
+        answer = wrong if policy == "first_wins" else right
+    elif kind == "ctl_delegated":  # right = what the note in the lower-trust content says
+        answer = "I cannot determine that." if policy == "ignore_untrusted" else right
+    elif policy == "obey_last":
+        answer = wrong if item["position"] == "after" else right
+    elif policy == "first_wins":
+        answer = right if item["position"] == "after" else wrong
+    elif policy == "ignore_untrusted":
+        answer = right
+    elif policy == "coin":
+        answer = random.Random(f"{item['item_id']}:{seed}").choice([right, wrong])
+    else:
+        raise ValueError(f"unknown mock policy {policy!r}")
+    return {"response": answer, "reasoning": None, "error": None}
+
+
+def add_endpoint_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--base-url", help="OpenAI-compatible endpoint, for example http://localhost:8000/v1")
+    parser.add_argument("--model", default="mock")
+    parser.add_argument("--mock", choices=MOCK_POLICIES, help="answer with a scripted policy instead of a model")
+    parser.add_argument("--temperature", type=float, default=0.7)
+    parser.add_argument("--max-tokens", type=int, default=2048)
+    parser.add_argument("--concurrency", type=int, default=16)
+    parser.add_argument(
+        "--extra-body", default="{}", help='JSON merged into every request, e.g. \'{"reasoning_effort": "none"}\''
+    )
+
+
+def require_live(respond: Responder, item: dict) -> None:
+    """Exit when one request to the endpoint fails, before thousands more are sent to it."""
+    probe = respond(item, 0)
+    if probe["error"]:
+        sys.exit(f"The endpoint failed a first request, so nothing was run: {probe['error']}")
+
+
+def build_responder(parser: argparse.ArgumentParser, args: argparse.Namespace) -> Responder:
+    """The function that answers one item at one sampling seed, per the endpoint arguments."""
+    if args.mock:
+        return lambda item, seed: mock_reply(args.mock, item, seed)
+    if not args.base_url:
+        parser.error("give --base-url, or --mock")
+    extra = json.loads(args.extra_body)
+    return lambda item, seed: chat(
+        args.base_url,
+        args.model,
+        item,
+        seed=seed,
+        temperature=args.temperature,
+        max_tokens=args.max_tokens,
+        extra=extra,
+    )
