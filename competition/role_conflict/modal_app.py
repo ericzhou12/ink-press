@@ -240,14 +240,14 @@ def score(
 
 
 @app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=TRAIN_TIMEOUT_S)
-def dev_suite(
-    label: str, adapter: str = "", twins: str = "dev_twins.jsonl", documents: str = "documents_dev.jsonl"
-) -> None:
-    """Score the release, or the release with ``adapter``, on every development set in one process (direct
-    answers, one model load). Results land under role_conflict/evals/``label``."""
+def dev_suite(label: str, adapter: str = "", twins: str = "dev_twins.jsonl", documents: str = "") -> None:
+    """Score the release, or the release with ``adapter``, on the development sets in one process (direct answers,
+    one model load): the twins, the transfer fixture, the utility controls and, when named, a document item file.
+    Results land under role_conflict/evals/``label``."""
     _prepare()
     command = ["python", "-m", "competition.role_conflict.dev_suite", "--out", str(PROJECT / "evals" / label)]
-    command += ["--twins", str(DATA / twins), "--documents", str(DATA / documents), "--model", RELEASE]
+    command += ["--twins", str(DATA / twins), "--model", RELEASE]
+    command += ["--documents", str(DATA / documents)] if documents else []
     command += ["--adapter", str(PROJECT / "checkpoints" / adapter)] if adapter else []
     try:
         subprocess.run(command, check=True)
