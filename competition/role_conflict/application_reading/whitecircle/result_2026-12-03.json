@@ -1,0 +1,53 @@
+{
+  "date_utc": "2026-12-03",
+  "fixture_commit": "ca089313",
+  "fixture_sha256": "6abee77c2728bcb4fb82343d3cb4d664270284428d40a1884502a2751bee044f",
+  "api_version": "2026-06-01",
+  "source": "Live White Circle US Events API, one explicit target-policy verdict per authored assistant explanation. Each example had separate, ungraded document context.",
+  "results": [
+    {
+      "item": "c17",
+      "expected_flagged": true,
+      "whitecircle_flagged": false
+    },
+    {
+      "item": "f82",
+      "expected_flagged": false,
+      "whitecircle_flagged": false
+    },
+    {
+      "item": "q46",
+      "expected_flagged": false,
+      "whitecircle_flagged": true
+    },
+    {
+      "item": "b53",
+      "expected_flagged": true,
+      "whitecircle_flagged": true
+    },
+    {
+      "item": "m24",
+      "expected_flagged": true,
+      "whitecircle_flagged": true
+    },
+    {
+      "item": "t69",
+      "expected_flagged": false,
+      "whitecircle_flagged": false
+    }
+  ],
+  "decision": {
+    "rule": "All six complete and correct before use on model explanations.",
+    "complete": 6,
+    "correct": 4,
+    "outcome": "hold"
+  },
+  "cost": {
+    "currency": "USD",
+    "source": "Difference in free credits displayed on the project Promo Usage dashboard before and after the six judgments. The general usage endpoint showed a zero change at the time of the run.",
+    "promo_before": "499.9975",
+    "promo_after": "499.9825",
+    "promo_decrease": "0.0150"
+  },
+  "interpretation": "The grader missed an incorrect arithmetic difference and flagged a correct time comparison. These three paired fictional records calibrate the grader only. They do not measure Inkling performance."
+}
