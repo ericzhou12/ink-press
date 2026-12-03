@@ -12,6 +12,7 @@ from .endpoint import api_key, build_replay, mock_reply
 from .generator import EVAL_ONLY_FAMILIES, FAMILIES, TRAIN_FAMILIES, conflict_cells, generate
 from .grade import grade, metrics_one_seed
 from .offline_dataset import build_row
+from .replies import items_from
 from .score import ROW_FIELDS, with_system_suffix
 from .sep_run import build_requests, has_witness, sep_metrics
 from .sft_dataset import build_row as build_sft_row
@@ -421,6 +422,12 @@ def test_system_suffix_changes_the_system_message_and_nothing_else():
         }
     with pytest.raises(ValueError, match="system message"):
         with_system_suffix({"item_id": "x", "messages": [{"role": "user", "content": "hi"}]}, "s")
+
+
+def test_items_can_come_from_a_named_function():
+    assert items_from("competition.role_conflict.generator:conflict_cells") == conflict_cells()
+    with pytest.raises(ValueError, match="MODULE:FUNCTION"):
+        items_from("competition.role_conflict.generator")
 
 
 def test_each_endpoint_gets_its_own_key(monkeypatch):
