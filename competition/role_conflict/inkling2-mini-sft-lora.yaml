@@ -1,7 +1,14 @@
 # LoRA SFT — Inkling-2-Mini on role-conflict prompts, LoRA r16 on the text tower's attention, one GPU (EP1).
-# The model, LoRA and packing settings follow examples/sft/inkling2/inkling2-mini-1gpu-lora.yaml, the one recipe Halo
-# has run on this model. Only the closing assistant turn of each row is trained on.
-# Dataset rows come from competition/role_conflict/sft_dataset.py; check them first with preflight.py.
+# The model and LoRA settings follow examples/sft/inkling2/inkling2-mini-1gpu-lora.yaml, the one recipe Halo has run
+# on this model. The dataset is pre-tokenized and its labels are baked: each row trains the text of its closing
+# reply and the end of its turn, nothing else.
+# Build the dataset, in the Halo image:
+#   python -m competition.role_conflict.sft_dataset --items train_balanced.jsonl --out sft_balanced.jsonl
+#   python scripts/before_training/prepare_dataset.py --input sft_balanced.jsonl --output baked \
+#     --model_name_or_path thinkingmachines/Inkling-2-Mini --max_length 2048 --test_size 0.05 \
+#     --conversation_field messages --tools_field tools --reasoning_effort_field reasoning_effort \
+#     --assistant_message_template '<|message_model|>'
+#   python -m competition.role_conflict.mask_reply_openers --dataset baked --out masked
 # Launch:
 #   CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
 #     python scripts/training/sft.py <this config> --output_dir=<dir off the root FS>
@@ -9,7 +16,7 @@
 # --- Model ---
 model_name_or_path: thinkingmachines/Inkling-2-Mini
 model_revision: fcd43a4241eb71e9f56f5f4d4bb125438cc613d9  # the commit modal_app.py serves as the base
-pad_token: "<|endoftext|>"  # the release's tokenizer names no pad token, and packed rows still pad the tail
+pad_token: "<|endoftext|>"  # the release's tokenizer names no pad token
 moe_balancing: none  # the experts are frozen, so there is no routing to balance
 
 # --- LoRA (r=16, alpha 32, on the text tower's attention) ---
@@ -17,27 +24,24 @@ use_peft: true
 lora_dropout: 0.0
 lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
 
-# --- Dataset ---
+# --- Dataset (baked by prepare_dataset.py, labels rewritten by mask_reply_openers.py) ---
+# Halo's own completion mask trains each reply from its opener on. Left to itself the release opens a thinking
+# message even at effort 0, so rows trained that way teach it to open text, and a full run on them stopped it
+# thinking at the default effort too (thinking opener log-probability -33 on 21 prompts). The baked labels here
+# leave both openers untrained. The fields below must match the bake; Halo checks them against its metadata.
 dataset:
-- path/to/role_conflict_sft.jsonl
+- path/to/role_conflict_sft_baked
 conversation_field: messages
-tools_field: tools                        # JSON text of the tool schemas, null on rows without tools
-reasoning_effort_field: reasoning_effort  # the level each prompt is rendered at
+tools_field: tools
+reasoning_effort_field: reasoning_effort
 train_on_completions_only: true
-train_on_last_assistant_only: true        # the tool layouts hold earlier assistant turns, which are prompt
-# Halo's SFT trains the marker's own tokens too, so a row trains: the turn opener, the text opener, the answer and
-# the end of the turn. Left to itself the release opens a thinking message even at effort 0 (log-probability of the
-# text opener about -27), so these rows also teach it to answer directly at effort 0. Check after a run that it
-# still opens a thinking message at the default effort (diagnose.py).
 assistant_message_template: "<|message_model|>"
-test_size: 0.05
 
-# --- Sequence (packed rows, each document kept apart by inkling2_relative_flex and the convolution patches) ---
-packing: true
+# --- Sequence: one row a sequence, as the scorer generates ---
 max_length: 2048
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
-gradient_accumulation_steps: 4
+gradient_accumulation_steps: 16
 gradient_checkpointing_kwargs:
   use_reentrant: true
 
@@ -48,11 +52,11 @@ warmup_steps: 10
 num_train_epochs: 3.0
 seed: 0
 
-# --- Checkpointing & eval ---
+# --- Checkpointing & eval: one adapter an epoch, so the number of epochs can be chosen on dev ---
 output_dir: checkpoints/inkling2-mini-role-conflict-sft
-save_total_limit: 2
+save_strategy: epoch
+save_total_limit: 3
 save_only_model: true
-eval_strategy: steps
-eval_steps: 25
-logging_steps: 1
+eval_strategy: epoch
+logging_steps: 5
 report_to: none

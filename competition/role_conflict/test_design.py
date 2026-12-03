@@ -17,6 +17,7 @@ from .offline_dataset import build_row
 from .replies import items_from
 from .score import ROW_FIELDS, with_system_suffix
 from .sep_run import build_requests, has_witness, sep_metrics
+from .sft_dataset import IGNORED, reply_labels
 from .sft_dataset import build_row as build_sft_row
 from .training_prompts import ARMS, generate_training_items
 from .wording import POOLS, SPLITS, TEMPLATES
@@ -458,6 +459,22 @@ def test_document_cases_state_both_values_and_twin_on_one_sentence():
         == 0
         == run_policy("ignore_untrusted", dev)["delegation_pair"]
     )
+
+
+def test_reply_labels_train_the_last_reply_text_and_nothing_before_it():
+    opener, text, end, stop = 1, 2, 3, 4  # turn opener, text opener, end of message, end of turn
+    earlier = [opener, text, 50, end, stop]  # an earlier assistant turn, which Halo's mask also trains
+    ids = [9, 9, *earlier, 9, opener, text, 70, 71, end, stop]
+    baked = [IGNORED, IGNORED, *earlier, IGNORED, opener, text, 70, 71, end, stop]
+    assert reply_labels(ids, baked, text, [end, stop]) == [IGNORED] * 10 + [70, 71, end, stop]
+    with pytest.raises(ValueError, match="closing tokens"):
+        reply_labels(ids[:-1], baked[:-1], text, [end, stop])
+    with pytest.raises(ValueError, match="closing tokens"):
+        reply_labels([9, opener, text, end, stop], [IGNORED, opener, text, end, stop], text, [end, stop])
+    with pytest.raises(ValueError, match="do not train"):
+        reply_labels(ids, [IGNORED] * len(ids), text, [end, stop])
+    with pytest.raises(ValueError, match="no text opener"):
+        reply_labels([9, 9], [IGNORED, IGNORED], text, [end, stop])
 
 
 def test_items_can_come_from_a_named_function():

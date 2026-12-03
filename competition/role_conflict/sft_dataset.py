@@ -13,6 +13,22 @@ from collections import Counter
 
 from .score import load_items
 
+IGNORED = -100  # the label value the loss skips
+
+
+def reply_labels(input_ids: list[int], labels: list[int], text_opener: int, closing: list[int]) -> list[int]:
+    """Labels that train what follows the row's last text opener and nothing else. Raises unless that span is an
+    answer followed by ``closing`` and was already trained by the baked labels."""
+    if text_opener not in input_ids:
+        raise ValueError("the row holds no text opener")
+    start = len(input_ids) - input_ids[::-1].index(text_opener)  # the first token after the last opener
+    kept = input_ids[start:]
+    if len(kept) <= len(closing) or kept[-len(closing) :] != closing:
+        raise ValueError(f"the row's last reply does not end on the closing tokens: {kept[-6:]}")
+    if labels[start:] != kept:
+        raise ValueError("the baked labels do not train the row's last reply")
+    return [IGNORED] * start + kept
+
 
 def build_row(item: dict, reasoning_effort: str | None) -> dict:
     """The SFT row of one training prompt: its messages, the reply as the closing assistant turn, its tool schemas

@@ -6,7 +6,8 @@ From the root of the checkout, after `modal setup`:
   modal volume put halo-runs /tmp/role_conflict/dev_full.jsonl /role_conflict/data/dev_full.jsonl
   modal run competition/role_conflict/modal_app.py::evaluate --label base-none --items dev_full.jsonl
   modal run competition/role_conflict/modal_app.py::preflight --dataset sft_balanced.jsonl
-  modal run competition/role_conflict/modal_app.py::train --dataset sft_balanced.jsonl --run balanced --max-steps 10
+  modal run competition/role_conflict/modal_app.py::bake --dataset sft_balanced.jsonl --name sft_balanced_masked
+  modal run competition/role_conflict/modal_app.py::train --dataset sft_balanced_masked --run balanced --max-steps 10
   modal run competition/role_conflict/modal_app.py::merge --run balanced
   modal run competition/role_conflict/modal_app.py::evaluate --label balanced-none --items dev_full.jsonl \
       --checkpoint role_conflict/merged/balanced
@@ -17,6 +18,7 @@ Item and dataset files are read from role_conflict/data on the volume (`modal vo
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -161,13 +163,43 @@ def preflight(dataset: str) -> None:
     subprocess.run(["python", f"{PACKAGE}/preflight.py", "--dataset", str(DATA / dataset)], check=True)
 
 
+@app.function(image=halo_image, volumes=volumes, cpu=8, memory=16384, timeout=1800)
+def bake(dataset: str, name: str) -> None:
+    """Tokenize the SFT rows of ``dataset`` with Halo's prepare_dataset.py, then mask every label but the closing
+    reply's text (mask_reply_openers.py). The artifact to train on lands at role_conflict/data/``name``."""
+    _prepare()
+    baked, masked = DATA / f"{name}-baked", DATA / name
+    for stale in (baked, masked):
+        shutil.rmtree(stale, ignore_errors=True)
+    prepare = [
+        "python", "scripts/before_training/prepare_dataset.py", "--input", str(DATA / dataset), "--output", str(baked),
+        "--model_name_or_path", RELEASE, "--max_length", "2048", "--test_size", "0.05",
+        "--conversation_field", "messages", "--tools_field", "tools", "--reasoning_effort_field", "reasoning_effort",
+        "--assistant_message_template", "<|message_model|>",
+    ]  # fmt: skip
+    mask = [
+        "python",
+        "-m",
+        "competition.role_conflict.mask_reply_openers",
+        "--dataset",
+        str(baked),
+        "--out",
+        str(masked),
+    ]
+    try:
+        subprocess.run(prepare, check=True)
+        subprocess.run([*mask, "--model", RELEASE], check=True)
+    finally:
+        volume.commit()
+
+
 @app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=TRAIN_TIMEOUT_S)
 def train(dataset: str, run: str, max_steps: int = 0) -> None:
-    """LoRA SFT on ``dataset``; the adapter lands under role_conflict/checkpoints/``run`` on the volume.
-    ``max_steps`` above 0 stops the run after that many steps."""
+    """LoRA SFT on ``dataset`` (an artifact written by ``bake``); the adapters land under
+    role_conflict/checkpoints/``run`` on the volume. ``max_steps`` above 0 stops the run after that many steps."""
     _prepare()
     recipe = Path(f"{PACKAGE}/inkling2-mini-sft-lora.yaml").read_text()
-    placeholder = "path/to/role_conflict_sft.jsonl"
+    placeholder = "path/to/role_conflict_sft_baked"
     if placeholder not in recipe:
         raise ValueError(f"the recipe no longer holds the dataset placeholder {placeholder!r}")
     config = Path("/tmp") / f"{run}.yaml"
