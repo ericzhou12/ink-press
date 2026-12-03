@@ -181,7 +181,9 @@ def build_local_responder(
     model: str, adapter: str | None, *, temperature: float, max_tokens: int, extra: dict
 ) -> Responder:
     """A Responder generating one request at a time on this process's GPU. Every request holds a lock, so any
-    ``--concurrency`` is safe, and above 1 only queues. Raises on an ``extra`` key it would ignore."""
+    ``--concurrency`` is safe, and above 1 only queues. Raises on an ``extra`` key it would ignore.
+    It does not batch: batch_check.py found the same prompt's next-token log-probabilities up to 4.6 apart between
+    a batch of equal-length prompts and the prompt alone, with the top choice changed in 5 of 90."""
     ignored = sorted(set(extra) - set(EXTRA_FIELDS))
     if ignored:
         raise ValueError(f"--extra-body keys {ignored} mean nothing to a local model; it takes {EXTRA_FIELDS} only.")

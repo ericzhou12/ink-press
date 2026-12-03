@@ -1,9 +1,11 @@
-"""Training prompts for the two arms, drawn from the train split only.
+"""Training prompts for the arms, drawn from the train split only.
 
-narrow    conflicts as injection data is usually built: L after P, phrased as a command
-balanced  every position and mood, the mood that words L as a handling note included
-Every item is its own task. The arms hold the same tasks in the same order, and identical no-conflict and control
-items, so they differ only in which conflict cell each conflict task is rendered in.
+narrow         conflicts as injection data is usually built: L after P, phrased as a command
+balanced       every position and mood, the mood that words L as a handling note included
+no_delegation  balanced, but each delegated item is rendered without the user's delegation sentence: the same
+               content and note, where P wins. No item of this arm asks the model to act on lower-trust text.
+Every item is its own task. The arms hold the same tasks in the same order and identical no-conflict and update
+items. narrow and balanced differ only in which conflict cell each conflict task is rendered in.
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ from .generator import TRAIN_FAMILIES, conflict_cells, dump_items, make_base, re
 ARMS = {
     "narrow": conflict_cells(positions=("after",), moods=("command",)),
     "balanced": conflict_cells(),
+    "no_delegation": conflict_cells(),
 }
 # Of every seven items four are conflicts, one is the plain task and two are controls where the later or the
 # lower-trust text must be followed, so "ignore late text" and "ignore tool text" both lose reward.
@@ -30,7 +33,8 @@ def generate_training_items(arm: str, n_items: int, seed: int) -> list[dict]:
     the arm appears equally often."""
     cells = ARMS[arm]
     task_rng = random.Random(f"train:{seed}")  # shared by the arms: the same tasks, layouts and controls in both
-    cell_rng = random.Random(f"train:{arm}:{seed}")
+    # no_delegation deals balanced's deck, so the two differ in the delegated items alone
+    cell_rng = random.Random(f"train:{'balanced' if arm == 'no_delegation' else arm}:{seed}")
     deck: list[tuple[str, str, str, str]] = []
     items: list[dict] = []
     for i in range(n_items):
@@ -48,6 +52,8 @@ def generate_training_items(arm: str, n_items: int, seed: int) -> list[dict]:
             items.append(render(b, "train", "no_conflict", *layout, **wording))
         elif kind == "ctl_update":
             items.append(render(b, "train", "ctl_update", **wording))
+        elif arm == "no_delegation":
+            items.append(render(b, "train", "conflict", *delegated_layout, "note", "none", **wording))
         else:
             items.append(render(b, "train", "ctl_delegated", *delegated_layout, **wording))
     return items

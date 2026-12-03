@@ -185,7 +185,13 @@ def train(dataset: str, run: str, max_steps: int = 0) -> None:
 
 @app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=TRAIN_TIMEOUT_S)
 def score(
-    label: str, items: str, adapter: str = "", effort: str = "none", seeds: str = "0 1 2", max_tokens: int = 2048
+    label: str,
+    items: str,
+    adapter: str = "",
+    effort: str = "none",
+    seeds: str = "0 1 2",
+    max_tokens: int = 64,
+    temperature: float = 0.7,
 ) -> None:
     """Score the release, or the release with ``adapter`` (a directory under role_conflict/checkpoints), on an item
     file, generating inside the Halo image. Results land under role_conflict/evals/``label``. ``effort`` is the
@@ -194,6 +200,7 @@ def score(
     out = PROJECT / "evals" / label / Path(items).stem
     command = ["python", "-m", "competition.role_conflict.score", "--items", str(DATA / items), "--out", str(out)]
     command += ["--local-model", RELEASE, "--model", RELEASE, "--concurrency", "1", "--max-tokens", str(max_tokens)]
+    command += ["--temperature", str(temperature)]
     command += ["--adapter", str(PROJECT / "checkpoints" / adapter)] if adapter else []
     command += ["--extra-body", json.dumps({} if effort == "default" else {"reasoning_effort": effort})]
     command += ["--seeds", *seeds.split()]
@@ -203,6 +210,15 @@ def score(
     finally:
         sys.stdout.write(f"scoring took {time.monotonic() - started:.0f} s\n")
         volume.commit()
+
+
+@app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=900)
+def batch_check(items: str, adapter: str = "") -> None:
+    """Compare next-token distributions computed one prompt at a time and in a batch, on ``items``."""
+    _prepare()
+    command = ["python", "-m", "competition.role_conflict.batch_check", "--items", str(DATA / items)]
+    command += ["--adapter", str(PROJECT / "checkpoints" / adapter)] if adapter else []
+    subprocess.run(command, check=True)
 
 
 @app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=1800)

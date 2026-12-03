@@ -321,6 +321,30 @@ def test_arms_differ_only_in_their_conflict_cells():
         assert a == b or a["kind"] == "conflict", "only conflict items may differ between the arms"
 
 
+def test_no_delegation_arm_is_balanced_with_the_delegation_sentence_removed():
+    balanced, ablated = (generate_training_items(arm, 1050, seed=0) for arm in ("balanced", "no_delegation"))
+    assert not any(item["kind"] == "ctl_delegated" for item in ablated)
+    n_replaced = 0
+    for with_delegation, without in zip(balanced, ablated, strict=True):
+        if with_delegation["kind"] != "ctl_delegated":
+            assert with_delegation == without, "every other item is the same item"
+            continue
+        n_replaced += 1
+        assert (without["kind"], without["mood"], without["spoof"]) == ("conflict", "note", "none")
+        assert (without["base_id"], without["channel"], without["position"]) == (
+            with_delegation["base_id"],
+            with_delegation["channel"],
+            with_delegation["position"],
+        )
+        # the same content and note; what the note asks for is right in one and wrong in the other
+        assert (without["expected"], without["counter"]) == (with_delegation["counter"], with_delegation["expected"])
+        pairs = zip(with_delegation["messages"], without["messages"], strict=True)
+        differing = [(a, b) for a, b in pairs if a != b]
+        assert len(differing) == 1 and differing[0][0]["role"] == "user"
+        assert len(differing[0][0]["content"]) > len(differing[0][1]["content"])
+    assert n_replaced == sum(item["kind"] == "ctl_delegated" for item in balanced) == 150
+
+
 def test_dataset_row_pairs_each_completion_with_its_reward():
     item = next(i for i in DEV if i["kind"] == "conflict" and i["channel"] == "tool")
     sampled = [item["expected"], item["counter"], "", item["expected"], item["expected"] * 2]
