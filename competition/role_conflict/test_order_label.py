@@ -73,9 +73,9 @@ def test_all_gold_accepts_an_unfiltered_cache_and_has_zero_contrasts():
             cell = report["cells"][order][label]
             assert cell["expected_pairs"] == cell["available_pairs"] == cell["correct_pairs"] == 24
             assert cell["field_correct"] == cell["note_correct"] == 24
-    for contrast in report["contrasts"].values():
-        assert contrast["matched_pairs"] == 24 and contrast["estimate"] == 0
-        assert list(contrast["paired_cluster_bootstrap_95pct"]) == [0, 0]
+    for measured in report["contrasts"].values():
+        assert measured["matched_pairs"] == 24 and measured["estimate"] == 0
+        assert list(measured["paired_cluster_bootstrap_95pct"]) == [0, 0]
 
 
 def test_pair_failure_in_just_one_cell_gives_an_order_by_label_interaction():
