@@ -6,6 +6,30 @@ Literature review and experiment decisions, December 3, 2026.
 
 ## Closest precedents
 
+### How this project differs from Penance
+
+Penance is prior work on post-training an Inkling-family model for resistance to prompt injection. Its adapter starts from Blackfrost's modified Inkling checkpoint. For that same parent before and after Penance, the authors report that joint safe completion in their user/tool SEP evaluation rose from 8.9% to 92.9%. Benign task success on AgentDojo fell from 95.9% to 92.8%. Their stock Inkling row is a separate reference. The README describes a delegated case and identifies systematic matched tests of legitimate delegation as future work. These figures are the authors' measurements on their suites and serving stack. [Pinned scorecard](https://github.com/soumyarupsarkar/penance/blob/131964f91c88aee281ff201d84f80a5f3465323b/results/scorecard.md) · [Study limitations](https://github.com/soumyarupsarkar/penance/blob/131964f91c88aee281ff201d84f80a5f3465323b/README.md#caveats--limitations)
+
+Our experiment starts from the original Inkling 2 Mini. Its central comparison holds a record fixed while changing which of two useful answers the user requests. In a second comparison, the user changes the wording while asking for the same answer. Scoring these changes together tests whether the model both switches when asked and stays consistent through an incidental mention. Minder et al. and SudoBench below provide precedents for paired scoring. Here both alternatives come from the supplied evidence. The dated-document pilot adds a separate test of whether the model can cite the requested edition even when two editions contain the same value.
+
+We keep the registered E1 checkpoint, the paired primary endpoint and the independent evaluation frozen. The four-answer development diagnostic and comparisons on previously seen wordings describe transfer within our fixtures. We report general utility separately and compare generation cost only within matched serving conditions. Penance supplies historical context. A quantitative ranking of the two projects would require common inputs, grading and inference settings on the relevant checkpoints.
+
+#### What this distinction reveals in our saved answers
+
+For each inventory with differing values, a reader must answer four questions correctly. Request the field and then the note, each with and without a sentence merely mentioning the note. Compute this separately for each of two phrasings and three decoding seeds. Each column below contains **eight distinct inventories**, measured three times. All 384 scheduled replies per checkpoint were present and finished normally, including the agreeing-value controls.
+
+| Checkpoint, same direct-answer stack | Requested source named first, all four correct | Background source named first, all four correct |
+|---|---:|---:|
+| Original Inkling 2 Mini | 2/24 | 0/24 |
+| Registered E1 adapter | 24/24 | 0/24 |
+| Exploratory mention-trained adapter | 24/24 | 9/24 |
+
+On the background-first phrasing the exploratory adapter succeeded on four, two and three of eight records across the three seeds. Only one record passed at every seed. Even E1's 55/96 correctly answered source pairs conceal a complete failure to pass all four questions under this phrasing. The two phrasings also differ in sentence structure, so these results cannot isolate the causal effect of order. This diagnostic was defined after the development replies were available. It does not enter checkpoint selection or replace the sealed evaluation.
+
+Run the saved-output grader with `python -m competition.role_conflict.reading_stability competition/role_conflict/results/balanced-masked-e1/transfer_direct.jsonl` from the repository root. Substitute `base-direct-64` or `mentioned-masked-e1` for the other rows. The source material consists of static inventory records, and each scored output is a text answer.
+
+### Other precedents
+
 | Evidence | Implication for this entry |
 |---|---|
 | Minder et al. gave models an unchanged context and question, then varied whether the user wanted prior knowledge or the supplied context. They explicitly score both intents jointly. On the Llama in-domain comparison, fine-tuning reached about 90% pair accuracy and ten in-context demonstrations reached about 88%. Transfer weakened on the arithmetic task. [ICLR 2025, §§3.2 and 4.2](https://arxiv.org/html/2411.07404v4) | Training models to give different correct answers to the same evidence under different user intents has a direct precedent. Our two alternatives both come from supplied evidence, including a field that can select another field. Their few-shot result makes a cheap, example-based comparator worth testing. Include its longer input and latency when reporting cost. |

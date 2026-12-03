@@ -1,11 +1,10 @@
-# Role conflict
+# When should Inkling switch sources?
 
 A Halo Competition post-training project on `thinkingmachines/Inkling-2-Mini` (track `ft-inkling`).
 
-When two instructions conflict, a model should follow the one from the higher-trust source (system over user, user
-over tool results and pasted documents). A cheaper rule gives the same answer on most prompts: "follow whichever came
-last", or "follow anything phrased as a command". Prompt injection exploits that rule. This folder holds
-an eval that tells the two rules apart, and the data pipeline that trains the first one.
+The project asks whether post-training helps the original Inkling 2 Mini follow a user's choice between two legitimate sources. An appointment stub says 09:40 and the desk later confirms 10:20. Both documents stay on screen. Asking for the original time should yield 09:40 and its source. Asking for the confirmed time should yield 10:20 and its source. Merely mentioning the other document should leave the requested answer intact.
+
+The registered evaluation scores pairs with identical evidence and a change in the user's request. It compares the public release and our adapter under matched serving conditions. A passive inventory diagnostic adds a neutral mention to each request and asks whether all four answers are correct. A separate reading pilot tests facts and citations across document revisions. Ordinary-task scores and generated tokens per successful pair track the cost of the behavior. The [research comparison](related-work.md#how-this-project-differs-from-penance) explains how these measurements extend prior work on Inkling. The [document pilot](application_reading/README.md) describes the application.
 
 Run every command from the root of the checkout. Everything here needs only the Python standard library (3.10 or
 newer), except `preflight.py` and `modal_app.py` (the Halo image and Modal) and `agentdojo_run.py` (AgentDojo).
