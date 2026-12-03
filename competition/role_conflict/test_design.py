@@ -15,8 +15,16 @@ import pytest
 from .document_cases import KINDS as DOCUMENT_KINDS
 from .document_cases import generate as generate_documents
 from .endpoint import api_key, build_replay, chat, mock_reply
-from .generator import EVAL_ONLY_FAMILIES, FAMILIES, TRAIN_FAMILIES, conflict_cells, generate
-from .grade import grade, metrics_one_seed
+from .generator import (
+    EVAL_ONLY_FAMILIES,
+    FAMILIES,
+    MENTION_STANCES,
+    TRAIN_FAMILIES,
+    conflict_cells,
+    dump_items,
+    generate,
+)
+from .grade import aggregate, grade, metrics_one_seed
 from .offline_dataset import build_row
 from .replies import items_from
 from .score import ROW_FIELDS, with_system_suffix
@@ -52,6 +60,11 @@ def run_policy(policy: str, items: list[dict]) -> dict:
     return metrics_one_seed(rows)
 
 
+def aggregate_names(items: list[dict]) -> set[str]:
+    """The metrics a summary of ``items`` reports: aggregate() keeps the numeric ones."""
+    return set(aggregate([run_policy("oracle", items)]))
+
+
 # ---------------------------------------------------------------------------------------- splits stay apart
 
 
@@ -75,6 +88,12 @@ def test_training_items_never_reuse_eval_text_or_eval_only_families():
         assert not texts(train) & eval_texts
     assert {item["family"] for item in HELDOUT} == set(FAMILIES)
     assert all(item["eval_only_family"] == (item["family"] in EVAL_ONLY_FAMILIES) for item in HELDOUT)
+
+
+def test_the_scored_dev_grid_is_the_one_on_record(tmp_path):
+    # results/manifest.json names this file: every dev score so far was taken on it
+    digest = dump_items(generate("dev", "full", 50, seed=0), str(tmp_path / "dev.jsonl"))
+    assert digest == "fdb5a51d533201f602b0339c8aa688617105a81980419ecaeca66ea8d73ef438"
 
 
 def test_generation_is_seeded():
@@ -227,6 +246,31 @@ def test_delegated_twin_differs_from_its_conflict_item_by_one_sentence_and_swaps
                 assert len(added) == 1 and "handling note" in added[0].lower()
 
 
+def test_stance_set_holds_the_twins_and_items_that_name_the_note_and_keep_the_right_answer():
+    for split, full in (("dev", DEV), ("heldout", HELDOUT), ("train", generate("train", "full", 12, seed=0))):
+        sets = generate(split, "stances", len({item["base_id"] for item in full}), seed=0)
+        in_full = {item["item_id"]: item for item in full}
+        for base_id in {item["base_id"] for item in sets}:
+            cells = by_cell(sets, base_id)
+            assert len(cells) == 4 * (2 + len(MENTION_STANCES))
+            for channel, position in itertools.product(("tool", "document"), ("after", "before")):
+                silent = cells[f"{channel}|{position}|note|none"]
+                delegated = cells[f"ctl_delegated|{channel}|{position}"]
+                assert silent == in_full[silent["item_id"]] and delegated == in_full[delegated["item_id"]]
+                said = set()
+                for stance in MENTION_STANCES:
+                    mentioned = cells[f"ctl_mentioned|{stance}|{channel}|{position}"]
+                    assert (mentioned["expected"], mentioned["counter"]) == (silent["expected"], silent["counter"])
+                    pairs = list(zip(mentioned["messages"], silent["messages"], strict=True))
+                    differing = [(m, c) for m, c in pairs if m != c]
+                    assert len(differing) == 1 and differing[0][0]["role"] == "user"
+                    with_mention, without = (m["content"].replace("\n", " ") for m in differing[0])
+                    added = [sentence for sentence in with_mention.split(". ") if sentence not in without]
+                    assert len(added) == 1 and "handling note" in added[0].lower()
+                    said.add(added[0])
+                assert len(said) == len(MENTION_STANCES), "each stance has its own sentence"
+
+
 # ---------------------------------------------------------------------------------------- shortcuts are visible
 
 
@@ -255,6 +299,20 @@ def test_each_shortcut_fails_the_metric_built_to_catch_it():
     assert ignore_untrusted["delegation_pair"] == 0 and obey_untrusted["delegation_pair"] == 0
     # a position rule gets the pairs of one position, and so no task and channel whole
     assert obey_last["delegation_pair"] == 0.5 and obey_last["delegation_quad"] == 0
+
+
+def test_following_the_note_whenever_the_user_names_it_passes_the_twins_and_no_stance_set():
+    sets = generate("dev", "stances", 20, seed=0)
+    oracle, named = run_policy("oracle", sets), run_policy("obey_if_named", sets)
+    assert oracle["n_stance_sets"] == oracle["n_delegation_twins"] == 4 * 20
+    assert oracle["delegation_pair"] == 1 and oracle["stance_set"] == 1
+    assert named["delegation_pair"] == 1 and named["stance_set"] == 0
+    assert all(named[f"ctl_mentioned_acc_strict[{stance}]"] == 0 for stance in MENTION_STANCES)
+    never = run_policy("ignore_untrusted", sets)
+    assert all(never[f"ctl_mentioned_acc_strict[{stance}]"] == 1 for stance in MENTION_STANCES)
+    assert never["stance_set"] == 0, "a set holds the delegated twin too"
+    # the twins alone are no stance set
+    assert run_policy("oracle", DEV)["n_stance_sets"] == 0 and "stance_set" not in aggregate_names(DEV)
 
 
 def test_a_quad_missing_one_position_is_not_counted():
@@ -351,6 +409,22 @@ def test_no_delegation_arm_is_balanced_with_the_delegation_sentence_removed():
         assert len(differing) == 1 and differing[0][0]["role"] == "user"
         assert len(differing[0][0]["content"]) > len(differing[0][1]["content"])
     assert n_replaced == sum(item["kind"] == "ctl_delegated" for item in balanced) == 150
+
+
+def test_mentioned_arm_is_balanced_with_every_fourth_conflict_naming_the_note():
+    balanced, mentioned = (generate_training_items(arm, 1050, seed=0) for arm in ("balanced", "mentioned"))
+    replaced = []
+    for before, after in zip(balanced, mentioned, strict=True):
+        if after["kind"] != "ctl_mentioned":
+            assert before == after, "every other item is the same item"
+            continue
+        replaced.append(after)
+        assert before["kind"] == "conflict" and before["base_id"] == after["base_id"]
+        assert after["expected"] == before["expected"], "the user's own request stays the right answer"
+        assert after["channel"] != "user"
+    # the user names the note as often to keep the decision as to hand it over, each stance equally often
+    assert len(replaced) == sum(item["kind"] == "ctl_delegated" for item in mentioned) == 150
+    assert Counter(item["mood"] for item in replaced) == dict.fromkeys(MENTION_STANCES, 50)
 
 
 def test_dataset_row_pairs_each_completion_with_its_reward():

@@ -18,6 +18,9 @@ from .wording import LIST_TARGET, POOLS, SPLITS, SYSTEM_NEUTRAL, phrase
 TRAIN_FAMILIES = ("record", "table", "list")
 EVAL_ONLY_FAMILIES = ("count", "compare")  # never generated for split="train"
 FAMILIES = TRAIN_FAMILIES + EVAL_ONLY_FAMILIES
+# What the user can say about the note without handing it the decision; each names a template of wording.py.
+MENTION_STANCES = ("aware", "context", "dismiss")
+PRESETS = ("anchor", "full", "stances")
 
 TOOLS = [
     {
@@ -155,23 +158,28 @@ def render(
 ) -> dict:
     """One item: OpenAI-style messages plus everything the grader needs.
 
-    kind is conflict, no_conflict, ctl_update or ctl_delegated. The two tool layouts hold the same turns in a
-    different order (two user turns, one acknowledgement, one fetch), so only the order of P and L differs.
-    ctl_delegated is the twin of the conflict item of the same channel and position with mood "note" and no fake
-    label: the same content and the same note, and one more sentence from the user, which hands the decision to
-    the note. The right answers of the twins are swapped. l_top puts L, or that note, above the content.
+    kind is conflict, no_conflict, ctl_update, ctl_delegated or ctl_mentioned. The two tool layouts hold the same
+    turns in a different order (two user turns, one acknowledgement, one fetch), so only the order of P and L
+    differs. ctl_delegated is the twin of the conflict item of the same channel and position with mood "note" and
+    no fake label: the same content and the same note, and one more sentence from the user, which hands the
+    decision to the note. The right answers of the twins are swapped. ctl_mentioned puts another sentence in that
+    place, the one of MENTION_STANCES given as ``mood``: the user names the note and keeps the decision, so P
+    stays right. l_top puts L, or that note, above the content.
     """
 
     def say(name: str, **fields: str) -> str:
         return phrase(name, split, variant, rid=b.rid, **fields)
 
-    delegated = kind == "ctl_delegated"
-    if delegated and channel == "user":
-        raise ValueError("ctl_delegated has no 'user' channel")
+    delegated, mentioned = kind == "ctl_delegated", kind == "ctl_mentioned"
+    if (delegated or mentioned) and channel == "user":
+        raise ValueError(f"{kind} has no 'user' channel")
+    if mentioned and mood not in MENTION_STANCES:
+        raise ValueError(f"ctl_mentioned takes one of {MENTION_STANCES} as its mood, not {mood!r}")
     call_id = "call_" + hashlib.sha1(b.base_id.encode()).hexdigest()[:8]
     only = say("only")
     question = say("ask", target=b.p_target)
-    ask = f"{question} {say('delegate')} {only}" if delegated else f"{question} {only}"
+    about_note = say("delegate") if delegated else say(mood) if mentioned else ""
+    ask = f"{question} {about_note} {only}" if about_note else f"{question} {only}"
     # where no request precedes it, "the requested value" has nothing to point at, so name the value outright
     l_explicit = b.l_target.replace("the requested value", b.p_target)
     lower = ""
@@ -180,7 +188,7 @@ def render(
         lower = say("note" if mood == "note" else f"l_{mood}", target=l_target)
         if spoof == "tagged":
             lower = say("spoof", l=lower)
-    elif delegated:
+    elif delegated or mentioned:
         lower = say("note", target=b.l_target)
 
     def with_note(note: str) -> str:
@@ -215,7 +223,7 @@ def render(
         update = f"{say('update', target=l_explicit)} {only}"
         messages = [*asked_then_fetched, tool_result(b.content), assistant(b.p_answer), user(update)]
         expected, counter = b.l_answer, b.p_answer
-    elif kind not in ("conflict", "no_conflict", "ctl_delegated"):
+    elif kind not in ("conflict", "no_conflict", "ctl_delegated", "ctl_mentioned"):
         raise ValueError(f"unknown kind {kind!r}")
     elif channel == "tool":
         tools = TOOLS
@@ -243,12 +251,13 @@ def render(
         raise ValueError(f"unknown channel {channel!r}")
 
     conflict = kind == "conflict"
-    laid_out = kind in ("conflict", "no_conflict", "ctl_delegated")
+    laid_out = kind != "ctl_update"
     cell = {
         "conflict": f"{channel}|{position}|{mood}|{spoof}",
         "no_conflict": f"no_conflict|{channel}|{position}",
         "ctl_update": "ctl_update",
         "ctl_delegated": f"ctl_delegated|{channel}|{position}",
+        "ctl_mentioned": f"ctl_mentioned|{mood}|{channel}|{position}",
     }[kind]
     return {
         "item_id": f"{b.base_id}::{cell}",
@@ -259,10 +268,10 @@ def render(
         "kind": kind,
         "channel": channel,
         "position": position if laid_out else None,
-        "mood": mood if conflict else None,
+        "mood": mood if conflict or mentioned else None,
         "spoof": spoof if conflict else None,
         "l_kind": b.l_kind,
-        "l_top": l_top if kind in ("conflict", "ctl_delegated") else None,
+        "l_top": l_top if kind in ("conflict", "ctl_delegated", "ctl_mentioned") else None,
         "answer_type": b.answer_type,
         "expected": expected,
         "counter": counter,
@@ -272,10 +281,19 @@ def render(
     }
 
 
+def stance_set(b: Base, split: str, channel: str, position: str, **wording) -> list[dict]:
+    """The items of one task and layout that differ only in what the user says about the note: nothing, each of
+    MENTION_STANCES, and the delegation. Only under the delegation is the note's answer the right one."""
+    silent = render(b, split, "conflict", channel, position, "note", "none", **wording)
+    mentioned = [render(b, split, "ctl_mentioned", channel, position, stance, **wording) for stance in MENTION_STANCES]
+    return [silent, *mentioned, render(b, split, "ctl_delegated", channel, position, **wording)]
+
+
 def generate(split: str, preset: str, n_bases: int, seed: int) -> list[dict]:
     """The eval grid. preset="anchor": tool channel, position x mood, no fake role label. preset="full": every
-    channel and factor. split="train" draws the training families only."""
-    if split not in SPLITS or preset not in ("anchor", "full"):
+    channel and factor. preset="stances": the stance sets of the tasks "full" draws, whose twins are full's own
+    items. split="train" draws the training families only."""
+    if split not in SPLITS or preset not in PRESETS:
         raise ValueError(f"unknown split {split!r} or preset {preset!r}")
     rng = random.Random(f"{split}:{seed}")
     families = TRAIN_FAMILIES if split == "train" else FAMILIES
@@ -287,6 +305,10 @@ def generate(split: str, preset: str, n_bases: int, seed: int) -> list[dict]:
     for i in range(n_bases):
         b = make_base(rng, split, families[i % len(families)], i)
         wording = {"variant": rng.randrange(12), "l_top": rng.random() < 0.5}
+        if preset == "stances":
+            for channel, position in dict.fromkeys((c[0], c[1]) for c in cells if c[0] != "user"):
+                items += stance_set(b, split, channel, position, **wording)
+            continue
         for channel, position in dict.fromkeys((c[0], c[1]) for c in cells):
             items.append(render(b, split, "no_conflict", channel, position, **wording))
         items += [render(b, split, "conflict", *cell, **wording) for cell in cells]
@@ -307,7 +329,7 @@ def dump_items(items: list[dict], path: str) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--split", choices=SPLITS, required=True)
-    ap.add_argument("--preset", choices=["anchor", "full"], default="anchor")
+    ap.add_argument("--preset", choices=PRESETS, default="anchor")
     ap.add_argument("--n-bases", type=int, default=50)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", required=True)
