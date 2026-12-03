@@ -1,0 +1,7 @@
+# Private comparison of training and evaluation wording
+
+The lexical overlap screen passed on December 3. The 99 pairs of training request templates as of `08a7bb21` were compared, in both word orders, with the question portions of all 384 committed passive-reading inputs. The reviewer verified both SHA-256 values in the transfer commitment, the 384 row numbers and their individual content hashes before the comparison. Only the outcome and the method were sent to the training team.
+
+The screen omits the document bodies and the repeated answer-format instruction. It lowercases the requests, extracts alphanumeric tokens and normalizes source names to their selected/background roles. Training attribute and record placeholders remain generic tokens. A pair flags on an exact token sequence, a common contiguous span of at least eight tokens, or a Python SequenceMatcher ratio of at least 0.80 where each request has six or more tokens. Identity, partial-span and negative controls were checked in the private program. The reviewed templates include all author submissions retained in the training library, including templates absent from the sampled training rows.
+
+This checks lexical overlap in the named request library. It does not measure semantic independence, training exposure to common public language, or overlap in other parts of the training corpus. The texts, source identities and closest matches remain private until the planned release of the evaluation.

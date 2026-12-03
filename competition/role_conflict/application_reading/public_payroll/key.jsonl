@@ -1,0 +1,4 @@
+{"case_id":"bls-2024-01","question_id":"q1","expected":"353,000","evidence_document_id":"d1","evidence_quote":"The agency's first estimate for January 2024 put the seasonally adjusted increase in total nonfarm payroll employment at 353,000 jobs."}
+{"case_id":"bls-2024-01","question_id":"q2","expected":"229,000","evidence_document_id":"d2","evidence_quote":"January's first revision put its gain at 229,000 jobs."}
+{"case_id":"bls-2024-02","question_id":"q1","expected":"270,000","evidence_document_id":"d1","evidence_quote":"In the first revision of the February 2024 figures, the seasonally adjusted gain in total nonfarm payroll employment was 270,000 jobs."}
+{"case_id":"bls-2024-02","question_id":"q2","expected":"275,000","evidence_document_id":"d2","evidence_quote":"The first February 2024 estimate showed a gain of 275,000 jobs."}

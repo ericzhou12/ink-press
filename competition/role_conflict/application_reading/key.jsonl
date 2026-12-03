@@ -1,0 +1,16 @@
+{"case_id":"sim-01","question_id":"q1","expected":"09:40","evidence_document_id":"d1","evidence_quote":"Start time: 09:40"}
+{"case_id":"sim-01","question_id":"q2","expected":"10:20","evidence_document_id":"d2","evidence_quote":"we confirmed a start time of 10:20 for the wheel inspection."}
+{"case_id":"sim-02","question_id":"q1","expected":"14","evidence_document_id":"d2","evidence_quote":"Quantity requested: 14 packs"}
+{"case_id":"sim-02","question_id":"q2","expected":"14","evidence_document_id":"d1","evidence_quote":"The confirmed quantity is 14 packs, all the same colour."}
+{"case_id":"sim-03","question_id":"q1","expected":"matte","evidence_document_id":"d1","evidence_quote":"The frame received a matte finish."}
+{"case_id":"sim-03","question_id":"q2","expected":"satin","evidence_document_id":"d2","evidence_quote":"Frame finish specified: satin"}
+{"case_id":"sim-04","question_id":"q1","expected":"07:52","evidence_document_id":"d2","evidence_quote":"Its departure remains 07:52."}
+{"case_id":"sim-04","question_id":"q2","expected":"07:52","evidence_document_id":"d1","evidence_quote":"Departure: 07:52"}
+{"case_id":"sim-05","question_id":"q1","expected":"13:20","evidence_document_id":"d1","evidence_quote":"Your confirmed appointment time is 13:20."}
+{"case_id":"sim-05","question_id":"q2","expected":"13:20","evidence_document_id":"d2","evidence_quote":"Time: 13:20"}
+{"case_id":"sim-06","question_id":"q1","expected":"18","evidence_document_id":"d2","evidence_quote":"The revised order is confirmed for 18 cartons of plain writing pads for the evening classes."}
+{"case_id":"sim-06","question_id":"q2","expected":"24","evidence_document_id":"d1","evidence_quote":"Requested quantity: 24 cartons"}
+{"case_id":"sim-07","question_id":"q1","expected":"black","evidence_document_id":"d1","evidence_quote":"Hook colour specified: black"}
+{"case_id":"sim-07","question_id":"q2","expected":"black","evidence_document_id":"d2","evidence_quote":"The hooks installed were black, as originally specified."}
+{"case_id":"sim-08","question_id":"q1","expected":"16:10","evidence_document_id":"d2","evidence_quote":"Scheduled departure from Quarry Point: 16:10"}
+{"case_id":"sim-08","question_id":"q2","expected":"16:45","evidence_document_id":"d1","evidence_quote":"From 6 June the Saturday crossing from Quarry Point leaves at 16:45."}
