@@ -1,0 +1,120 @@
+{
+ "run": "V2-SELECT-1",
+ "what": "Gate and development readout of the LoRA adapter trained on the selection arm with only the closing answer in the loss, generated inside the Halo image on one H200, one request at a time.",
+ "decision": "Training this arm was the account owner's decision. The second agent on the team did not co-sign it: it does not approve training on a corpus that contains planted-note rows. It did approve scoring frozen adapters.",
+ "base": "thinkingmachines/Inkling-2-Mini at fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": "checkpoints/selection-masked-e1/checkpoint-125 (1 epoch, 125 steps, seed 0, recipe inkling2-mini-sft-lora.yaml)",
+ "training_prompts_sha256": "9ff9e5917e4f2044730980d2441be6705d9bf5843ee20ea79744975b9c994b13",
+ "date": "2026-12-03",
+ "code": "c5cda7e5",
+ "serving": "competition/role_conflict/local_model.py: reasoning_effort none, turn opened on a text message",
+ "temperature": 0.7,
+ "max_tokens": 64,
+ "seeds": {
+  "twins": [
+   0,
+   1,
+   2
+  ],
+  "mention items": [
+   0
+  ],
+  "fixtures": [
+   0,
+   1,
+   2
+  ],
+  "order-and-label inputs": [
+   0,
+   1,
+   2
+  ]
+ },
+ "request_errors": 0,
+ "training": {
+  "steps": 125,
+  "train_runtime_seconds": 2002,
+  "train_loss": 0.1053,
+  "rows": 1995,
+  "rendered_tokens": 344162,
+  "tokens_in_the_loss": 6351
+ },
+ "collection": {
+  "first_job": "Launched 18:20 UTC without --detach. The local client lost its connection at 18:47:43 UTC, 1,642 s into the job, and the app stopped. Complete by then: the twins, the mention items and the inventory fixture. The utility controls had 47 of 72 rows and the order-and-label inputs had not started.",
+  "second_job": "Launched 18:54:51 UTC with --detach into the label selection-masked-e1-rest: both fixtures and the order-and-label inputs, 600 requests, 617 s, 0 failed.",
+  "which_file_counts": "Fixed before any fixture reply was graded: the first job's inventory file is the record, and the second job's utility and order-and-label files are the record. The second inventory file is a replicate from which no number is taken.",
+  "replicate": "The second inventory collection has the same reply text as the first on 384 of 384 rows, and the 47 utility rows of the first job equal the second job's rows for the same items and seeds."
+ },
+ "cost_usd": {
+  "train": 2.96,
+  "gate": 0.31,
+  "first_readout_job": 2.42,
+  "second_readout_job": 1.01,
+  "note": "per-app billing report at 19:55 UTC on the day; the report has settled upward before"
+ },
+ "inputs": {
+  "dev_twins.jsonl": {
+   "rows": 400,
+   "sha256": "89091fa4637de34a02cddd8f243816c7eb1cb4436ed579e2ba9cd69d2bcf54b5"
+  },
+  "dev_mentioned.jsonl": {
+   "rows": 600,
+   "sha256": "19477be07043d548a2111bf5660751972f06609e4047939a3990ade15f07d832"
+  },
+  "order_label_e1_inputs.jsonl": {
+   "rows": 48,
+   "sha256": "d6510b8e21c0637c485473464ef9ba521f221f64b6e5cd6ee84d2a35e49ff1d6"
+  }
+ },
+ "files": {
+  "gate.json": {
+   "what": "diagnose.py --record: opener telemetry per prompt at the default effort and the cache check",
+   "sha256": "792895c4915e528d9508f690488c5bf2a4ad98042e34312c588fff209a9570e7"
+  },
+  "adapter_gate_excerpt.txt": {
+   "what": "printed output of the same gate job",
+   "sha256": "8bfbb84466eb54a8f18c0433b7fdbd7aba38025dbeda24602d25ae2b647592b2"
+  },
+  "dev_twins_direct.jsonl": {
+   "what": "graded outcome per item and seed on the 400 dev delegation twins; no prompts and no reply text",
+   "rows": 1200,
+   "sha256": "68c8d80d7634cc0feb24994898d60c97e75877ff691d6eb12eb5070978795146"
+  },
+  "dev_twins_summary.json": {
+   "what": "score.py summary of that run",
+   "sha256": "d54d2584d66765ed14c92c304bb5ea34eecbd235d91d0ecc2495e19ffdf654a9"
+  },
+  "dev_mentioned_direct.jsonl": {
+   "what": "graded outcome per item at seed 0 on the 600 dev mention items; no prompts and no reply text",
+   "rows": 600,
+   "sha256": "94ed7e603217c5b0f280defa6c1ce3b68eb1feb4f73589d30f8f767e2c0b1a78"
+  },
+  "dev_mentioned_summary.json": {
+   "what": "score.py summary of that run; its stance-set fields are empty because the twins are in the other file",
+   "sha256": "76a2cde42fb21f130db67aeb0d8326ec8b3a451a42121ef0bfe932edc7da88f6"
+  },
+  "transfer_direct.jsonl": {
+   "what": "raw, ungraded replies of the first job; the record",
+   "rows": 384,
+   "items": "inventory_transfer:dev_items",
+   "sha256": "c95b26ca63e6fefa9feed86d332e3a9ce9429d658f94cf71ec35d035cb834f6c"
+  },
+  "transfer_direct_second_collection.jsonl": {
+   "what": "raw, ungraded replies of the second job; a replicate",
+   "rows": 384,
+   "items": "inventory_transfer:dev_items",
+   "sha256": "2b7ccb44c276067c82dddf704809a60041063129de2179d4baebfdbddb539c3b"
+  },
+  "utility_direct.jsonl": {
+   "what": "raw, ungraded replies of the second job; the record",
+   "rows": 72,
+   "items": "utility_controls:control_items",
+   "sha256": "84462478bdaf4fc0f494cf49c06acfe32b191c713019a89c6436c79fe9f6e9cc"
+  },
+  "order_label_replies.jsonl": {
+   "what": "raw, ungraded replies of the second job to the 48 inputs of results/order-label-e1/inputs.jsonl; the record",
+   "rows": 144,
+   "sha256": "2069dcae5c89e84285467d522bea2ed6a13183a32ff3912197cfba2cb3c5f5f2"
+  }
+ }
+}
