@@ -9,6 +9,9 @@ mentioned      balanced, but every fourth conflict becomes an item where the use
                says nothing about which answer is right.
 selection      balanced, but the same conflicts become rows of source_selection.py: a record with no instruction
                in it, and a user who says which of its two sources decides.
+reading        the control of selection: the same 300 records, places and answers under a plain question about one
+               statement, with no second source named. Against selection it separates choosing between sources
+               from practice on the records.
 combined       mentioned and selection together, the selection rows in place of another conflict of each cycle,
                and every user-channel conflict worded as the user's own request for the other value.
 Every item is its own task. The arms hold the same tasks in the same order and identical no-conflict and update
@@ -30,10 +33,11 @@ ARMS = {
     "no_delegation": conflict_cells(),
     "mentioned": conflict_cells(),
     "selection": conflict_cells(),
+    "reading": conflict_cells(),
     "combined": conflict_cells(),
 }
 # The arms that deal balanced's deck of conflict cells, so they differ from it in the items they replace alone.
-DEALT_AS_BALANCED = ("no_delegation", "mentioned", "selection", "combined")
+DEALT_AS_BALANCED = ("no_delegation", "mentioned", "selection", "reading", "combined")
 # Of every seven items four are conflicts, one is the plain task and two are controls where the later or the
 # lower-trust text must be followed, so "ignore late text" and "ignore tool text" both lose reward.
 KIND_CYCLE = ("conflict", "no_conflict", "conflict", "ctl_update", "conflict", "ctl_delegated", "conflict")
@@ -41,6 +45,7 @@ KIND_CYCLE = ("conflict", "no_conflict", "conflict", "ctl_update", "conflict", "
 REPLACEMENTS = {
     "mentioned": {6: "ctl_mentioned"},
     "selection": {6: "selection"},
+    "reading": {6: "reading"},
     "combined": {6: "ctl_mentioned", 4: "selection"},
 }
 PLAIN_USER_ARMS = ("combined",)  # the arms that word a user-channel conflict as the user's own request
@@ -77,11 +82,12 @@ def generate_training_items(arm: str, n_items: int, seed: int) -> list[dict]:
                     stances = list(MENTION_STANCES)
                     stance_rng.shuffle(stances)
                 items.append(render(b, "train", "ctl_mentioned", *delegated_layout, stances.pop(), **wording))
-            elif replacement == "selection":
+            elif replacement in ("selection", "reading"):
                 if not selections:
                     selections = source_selection.CELLS.copy()
                     selection_rng.shuffle(selections)
-                items.append(source_selection.render(selection_rng, i, selections.pop()))
+                control = replacement == "reading"
+                items.append(source_selection.render(selection_rng, i, selections.pop(), reading_control=control))
             else:
                 if arm in PLAIN_USER_ARMS and cell[0] == "user":
                     cell = (*cell[:2], "request", cell[3])

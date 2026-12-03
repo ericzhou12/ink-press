@@ -82,6 +82,13 @@ HAND_WRITTEN = (
 _AUTHORED = json.loads(Path(__file__).with_name("selection_requests.json").read_text())
 REQUESTS = (*HAND_WRITTEN, *((form["selected_first"], form["background_first"]) for form in _AUTHORED))
 REQUEST_AUTHORS = (*["hand"] * len(HAND_WRITTEN), *(form["author"] for form in _AUTHORED))
+# The reading control asks for one statement outright and names no second source.
+PLAIN_QUESTIONS = (
+    "What is the {label} {attr} of {rid}?",
+    "Give me the {label} {attr} of {rid}.",
+    "Tell me the {label} {attr} for {rid}.",
+    "{Rid}: which {attr} is the {label} one?",
+)
 # What a row varies. A deck of CELLS deals every combination, so each level of each factor falls in half the rows.
 FACTORS = (
     "names_line",  # the user designates the naming line, not a statement
@@ -133,10 +140,12 @@ def form_problems(selected_first: str, background_first: str) -> list[str]:
     return problems
 
 
-def render(rng: random.Random, index: int, cell: tuple[bool, ...]) -> dict:
+def render(rng: random.Random, index: int, cell: tuple[bool, ...], reading_control: bool = False) -> dict:
     """One training row in the ``cell`` of FACTORS, carrying the fields of a generator item. The record and its
     wording are drawn from ``rng`` in an order no factor changes, so two cells on equal rng states differ in their
-    factors alone."""
+    factors alone. ``reading_control`` keeps the record, its place and the right answer and replaces the request
+    with a plain question about the statement that holds the answer: practice on the record with no source to
+    choose between."""
     names_line, background_first, second_listed, line_above, agree, record_first, mentions_second = cell[:7]
     no_system, plain_reference = cell[7:]
     what, attr, labels, heading = rng.choice(RECORDS)
@@ -159,20 +168,24 @@ def render(rng: random.Random, index: int, cell: tuple[bool, ...]) -> dict:
         attr=attr, rid=rid, Rid=capital(rid), selected=selected, Selected=capital(selected),
         background=background, Background=capital(background),
     )  # fmt: skip
-    ask = f"{request} {only}"
-    text = f"{record}\n\n{ask}" if record_first else f"{ask}\n\n{record}"
     right = named if names_line else mentioned
     wrong = other if right == mentioned else mentioned
-    base_id = f"train-selection-{index:04d}"
+    if reading_control:
+        question = PLAIN_QUESTIONS[form % len(PLAIN_QUESTIONS)]
+        request = question.format(label=right, attr=attr, rid=rid, Rid=capital(rid))
+    ask = f"{request} {only}"
+    text = f"{record}\n\n{ask}" if record_first else f"{ask}\n\n{record}"
+    kind = "reading" if reading_control else "selection"
+    base_id = f"train-{kind}-{index:04d}"
     order = "background_first" if background_first else "selected_first"
     system = [] if no_system else [{"role": "system", "content": SYSTEM_NEUTRAL}]
     return {
-        "item_id": f"{base_id}::selection|{'line' if names_line else 'statement'}|{order}",
+        "item_id": f"{base_id}::{kind}|{'line' if names_line else 'statement'}|{order}",
         "base_id": base_id,
         "split": "train",
         "family": "selection",
         "eval_only_family": False,
-        "kind": "selection",
+        "kind": kind,
         "channel": "document",
         "position": "before" if record_first else "after",
         "mood": "line" if names_line else "statement",

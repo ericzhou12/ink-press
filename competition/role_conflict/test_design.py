@@ -576,6 +576,37 @@ def test_combined_arm_holds_both_new_kinds_and_words_the_user_channel_as_a_reque
     assert rows(combined) == rows(selection)
 
 
+def test_reading_arm_is_the_selection_arm_with_a_plain_question_and_no_second_source():
+    selection, reading = (generate_training_items(arm, 2100, seed=0) for arm in ("selection", "reading"))
+    n_rows = 0
+    for chosen, plain in zip(selection, reading, strict=True):
+        if plain["kind"] != "reading":
+            assert chosen == plain, "every other item is the same item"
+            continue
+        n_rows += 1
+        assert chosen["kind"] == "selection" and (plain["expected"], plain["counter"]) == (
+            chosen["expected"],
+            chosen["counter"],
+        )
+        assert (plain["position"], plain["l_top"], len(plain["messages"])) == (
+            chosen["position"],
+            chosen["l_top"],
+            len(chosen["messages"]),
+        )
+        parts = [message["content"].split("\n\n") for message in (chosen["messages"][-1], plain["messages"][-1])]
+        records = [max(part, key=lambda text: text.count("\n")) for part in parts]
+        requests = [min(part, key=lambda text: text.count("\n")) for part in parts]
+        assert records[0] == records[1], "the same record in the same place"
+        # the answer's own label is asked for, and neither the other statement nor the naming line is named
+        answer_line = next(line for line in records[1].split("\n") if line.endswith(f": {plain['expected']}"))
+        other_line = next(line for line in records[1].split("\n") if line.endswith(f": {plain['counter']}"))
+        heading = next(line for line in records[1].split("\n")[1:] if line not in (answer_line, other_line))
+        asked = requests[1].lower().split()
+        assert answer_line.split()[0] in asked and other_line.split()[0] not in asked
+        assert heading.split(":")[0].lower() not in requests[1].lower()
+    assert n_rows == 300
+
+
 def test_designating_the_other_source_flips_the_answer_only_where_the_sources_disagree():
     names_line, agree = SELECTION_FACTORS.index("names_line"), SELECTION_FACTORS.index("agree")
 
