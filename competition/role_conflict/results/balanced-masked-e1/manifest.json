@@ -18,11 +18,11 @@
    "what": "diagnose.py --record: opener telemetry per prompt at the default effort and the cache check",
    "sha256": "829c374a1a87b550f78f4f322f30d1a53730914e8d99f94f8165a30e180a5a6e"
   },
-  "adapter_gate_excerpt.log": {
+  "adapter_gate_excerpt.txt": {
    "what": "printed output of the same gate job",
    "sha256": "0c953e17c2a030e2d2b42971152e0833a47698b1a0e66f0a24cfdd2ba54df682"
   },
-  "release_gate_excerpt.log": {
+  "release_gate_excerpt.txt": {
    "what": "printed output of the same diagnostic on the untrained release, run before the per-prompt record existed",
    "sha256": "a05f0a7f3f697fed12dd6e2e07c6af218dc606fa603e20ba4b72e6116f94abf9"
   },
