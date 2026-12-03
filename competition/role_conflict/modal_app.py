@@ -219,13 +219,16 @@ def score(
     seeds: str = "0 1 2",
     max_tokens: int = 64,
     temperature: float = 0.7,
+    ungraded: bool = False,
 ) -> None:
     """Score the release, or the release with ``adapter`` (a directory under role_conflict/checkpoints), on an item
     file, generating inside the Halo image. Results land under role_conflict/evals/``label``. ``effort`` is the
-    reasoning effort of every request, or "default" to send none."""
+    reasoning effort of every request, or "default" to send none. ``ungraded`` saves the raw replies instead
+    (replies.py), for items a grader of their own reads."""
     _prepare()
     out = PROJECT / "evals" / label / Path(items).stem
-    command = ["python", "-m", "competition.role_conflict.score", "--items", str(DATA / items), "--out", str(out)]
+    module, target = ("replies", f"{out}_replies.jsonl") if ungraded else ("score", str(out))
+    command = ["python", "-m", f"competition.role_conflict.{module}", "--items", str(DATA / items), "--out", target]
     command += ["--local-model", str(RELEASE_SNAPSHOT), "--model", RELEASE, "--concurrency", "1"]
     command += ["--max-tokens", str(max_tokens)]
     command += ["--temperature", str(temperature)]

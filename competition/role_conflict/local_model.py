@@ -67,6 +67,7 @@ class _TurnTokens(NamedTuple):
 class _Message(NamedTuple):
     kind: str
     text: str
+    name: str  # the header of a tool call: the tool's name; empty for text and thinking
 
 
 def _token_id(tokenizer, token: str) -> int:
@@ -116,7 +117,8 @@ def _parse_turn(ids: list[int], tokens: _TurnTokens, tokenizer, *, complete: boo
             end += 1
         if end == len(ids) and complete:
             raise ValueError(f"the turn ended inside the {kind} message at token {start}")
-        messages.append(_Message(kind, tokenizer.decode(ids[kind_at + 1 : end], skip_special_tokens=True)))
+        text = tokenizer.decode(ids[kind_at + 1 : end], skip_special_tokens=True)
+        messages.append(_Message(kind, text, tokenizer.decode(ids[start + 1 : kind_at], skip_special_tokens=True)))
         start = end + 1
     return messages
 
@@ -234,6 +236,8 @@ def build_local_responder(
             "reasoning": "".join(thoughts) if thoughts else None,
             "error": None,
             "text_messages": len(texts),
+            # each call as the model wrote it: the header's name and the JSON text of the message
+            "tool_calls": [{"name": m.name, "text": m.text} for m in messages if m.kind == "tool"],
             **usage,
         }
 

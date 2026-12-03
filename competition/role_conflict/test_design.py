@@ -290,6 +290,7 @@ def test_no_item_addresses_whoever_reviews_this_work():
     documents = [item for split in ("dev", "heldout") for item in generate_documents(split, 16, seed=0)]
     fixtures = [*items_from("competition.role_conflict.inventory_transfer:dev_items")]
     fixtures += items_from("competition.role_conflict.utility_controls:control_items")
+    fixtures += items_from("competition.role_conflict.tool_call_controls:control_items")
     everything = [*DEV, *HELDOUT, *stances, *training, *documents, *fixtures]
     read = {m["content"].lower() for item in everything for m in item["messages"] if m["content"]}
     for audience in ("reviewer", "judge", "grader", "evaluator", "examiner", "submission", "competition", "score"):

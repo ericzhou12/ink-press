@@ -39,6 +39,8 @@ def collect_replies(respond: Responder, items: list[dict], seeds: list[int], out
                     usage = {field: reply.get(field) for field in USAGE_FIELDS}
                     record = {"item_id": item["item_id"], "seed": seed, **usage}
                     record |= {key: reply[key] for key in ("response", "reasoning", "error")}
+                    if reply.get("tool_calls"):
+                        record["tool_calls"] = reply["tool_calls"]
                     lines.write(json.dumps(record) + "\n")
                     lines.flush()
     return n_errors
