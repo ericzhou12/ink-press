@@ -17,6 +17,7 @@ cd "$run"
 mkdir gpu.work
 mkdir -p output gpu.work/{cache,host-home,tmp}
 cache=$run/gpu.work/cache
+apptainer=/orcd/software/core/001/pkg/apptainer/1.4.2/bin/apptainer
 chmod 700 "$run" output gpu.work
 echo "One H200 allocation, Slurm job $SLURM_JOB_ID on $(hostname -s)"
 
@@ -33,7 +34,7 @@ env -i HOME="$run/gpu.work/host-home" PATH=/usr/bin:/bin LANG=C \
     APPTAINERENV_TRITON_CACHE_DIR=/research/cache/triton \
     APPTAINERENV_TORCHINDUCTOR_CACHE_DIR=/research/cache/inductor \
     APPTAINERENV_OMP_NUM_THREADS=4 \
-    apptainer exec --nv --containall --cleanenv --no-mount home,cwd,hostfs,bind-paths \
+    "$apptainer" exec --nv --containall --cleanenv --no-mount home,cwd,hostfs,bind-paths \
     --bind "$run/code:/research/code:ro,$run/inputs:/research/inputs:ro,$run/assets/model:/research/model:ro" \
     --bind "$run/output:/research/output:rw,$cache:/research/cache:rw" --pwd /research/code \
     "$run/assets/halo.sif" /bin/bash -ec '

@@ -23,10 +23,33 @@ public=(env -i PATH=/usr/bin:/bin HOME="$work/home" TMPDIR="$TMPDIR"
 
 expected=aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5
 image="docker://public.ecr.aws/whitecircle/halo@sha256:$expected"
-"${public[@]}" skopeo inspect --authfile "$work/auth.json" --raw "$image" > "$work/assets/oci-manifest.json"
+apptainer=/orcd/software/core/001/pkg/apptainer/1.4.2/bin/apptainer
+"${public[@]}" "$apptainer" version
+"${public[@]}" python3 - "$expected" "$work/assets/oci-manifest.json" <<'PY'
+import hashlib
+import json
+import pathlib
+import sys
+import urllib.request
+
+digest, output = sys.argv[1:]
+registry = "https://public.ecr.aws"
+with urllib.request.urlopen(registry + "/token/?service=public.ecr.aws&scope=repository:whitecircle/halo:pull",
+                            timeout=30) as response:
+    token = json.load(response)["token"]
+request = urllib.request.Request(
+    registry + "/v2/whitecircle/halo/manifests/sha256:" + digest,
+    headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.docker.distribution.manifest.v2+json"},
+)
+with urllib.request.urlopen(request, timeout=30) as response:
+    manifest = response.read(1_000_001)
+if hashlib.sha256(manifest).hexdigest() != digest:
+    raise ValueError("Public image manifest digest mismatch")
+pathlib.Path(output).write_bytes(manifest)
+PY
 printf '%s  %s\n' "$expected" "$work/assets/oci-manifest.json" | sha256sum -c -
 echo "Building the pinned public Halo SIF on CPU"
-"${public[@]}" apptainer build --authfile "$work/auth.json" --disable-cache \
+"${public[@]}" "$apptainer" build --authfile "$work/auth.json" --disable-cache \
     --mksquashfs-args "-processors 4 -mem 4G" "$work/assets/halo.sif" "$image"
 (cd "$work/assets" && sha256sum halo.sif > halo.sif.sha256)
 
