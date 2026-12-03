@@ -16,13 +16,13 @@ from .utility_controls import control_items, grade_response
 SEEDS = (0, 1, 2)
 
 
-def grade_rows(rows, items):
+def grade_rows(rows, items, seeds=SEEDS):
     grades = {}
     status = Counter()
     for row in rows:
         item_id, seed = row["item_id"], row["seed"]
         key = (item_id, seed)
-        if item_id not in items or type(seed) is not int or seed not in SEEDS or key in grades:
+        if item_id not in items or type(seed) is not int or seed not in seeds or key in grades:
             raise ValueError(f"Duplicate or unexpected item/seed: {key}")
         if "error" not in row:
             raise ValueError(f"Missing collector error field: {key}")
@@ -38,9 +38,9 @@ def grade_rows(rows, items):
             status["non_stop"] += row["finish_reason"] != "stop"
         grades[key] = value
     return grades, {
-        "expected_rows": len(items) * len(SEEDS),
+        "expected_rows": len(items) * len(seeds),
         "rows_present": len(grades),
-        "rows_missing": len(items) * len(SEEDS) - len(grades),
+        "rows_missing": len(items) * len(seeds) - len(grades),
         **{name: status[name] for name in ("transport_errors", "missing_finish_reason", "non_stop")},
     }
 
@@ -50,12 +50,12 @@ def outcome(grades, members, seed):
     return None if None in values else all(values)
 
 
-def compare(units, reference, candidate, metric_names):
+def compare(units, reference, candidate, metric_names, seeds=SEEDS):
     ref, cand = metric_names
     counts = Counter()
     clusters = defaultdict(list)
     for cluster, members in units:
-        for seed in SEEDS:
+        for seed in seeds:
             left, right = outcome(reference, members, seed), outcome(candidate, members, seed)
             for name, score in ((ref, left), (cand, right)):
                 if score is not None:
@@ -70,7 +70,7 @@ def compare(units, reference, candidate, metric_names):
             counts[f"{cand}_only"] += right and not left
             clusters[cluster].append(int(right) - int(left))
 
-    expected = len(units) * len(SEEDS)
+    expected = len(units) * len(seeds)
     report = {
         "expected": expected,
         "independent_items_or_inventories": len({cluster for cluster, _ in units}),
