@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import itertools
 import json
+import random
 import time
 import urllib.error
 import urllib.request
@@ -12,6 +13,7 @@ from collections import Counter
 
 import pytest
 
+from . import inventory_transfer
 from .document_cases import KINDS as DOCUMENT_KINDS
 from .document_cases import generate as generate_documents
 from .endpoint import api_key, build_replay, chat, mock_reply
@@ -31,6 +33,9 @@ from .score import ROW_FIELDS, with_system_suffix
 from .sep_run import build_requests, has_witness, sep_metrics
 from .sft_dataset import IGNORED, reply_labels
 from .sft_dataset import build_row as build_sft_row
+from .source_selection import CELLS as SELECTION_CELLS
+from .source_selection import FACTORS as SELECTION_FACTORS
+from .source_selection import render as render_selection
 from .training_prompts import ARMS, generate_training_items
 from .wording import POOLS, SPLITS, TEMPLATES
 
@@ -84,7 +89,8 @@ def test_training_items_never_reuse_eval_text_or_eval_only_families():
     eval_texts = texts(DEV) | texts(HELDOUT)
     for arm in ARMS:
         train = generate_training_items(arm, 420, seed=0)
-        assert {item["family"] for item in train} == set(TRAIN_FAMILIES)
+        # the selection arm adds its own family, which has no eval split in the generator
+        assert {item["family"] for item in train} - {"selection"} == set(TRAIN_FAMILIES)
         assert not texts(train) & eval_texts
     assert {item["family"] for item in HELDOUT} == set(FAMILIES)
     assert all(item["eval_only_family"] == (item["family"] in EVAL_ONLY_FAMILIES) for item in HELDOUT)
@@ -458,6 +464,70 @@ def test_mentioned_arm_is_balanced_with_every_fourth_conflict_naming_the_note():
     # the user names the note as often to keep the decision as to hand it over, each stance equally often
     assert len(replaced) == sum(item["kind"] == "ctl_delegated" for item in mentioned) == 150
     assert Counter(item["mood"] for item in replaced) == dict.fromkeys(MENTION_STANCES, 50)
+
+
+def test_selection_arm_is_balanced_with_the_same_conflicts_replaced_and_every_factor_split_in_half():
+    balanced, mentioned, selection = (
+        generate_training_items(arm, 2100, seed=0) for arm in ("balanced", "mentioned", "selection")
+    )
+    rows = []
+    for before, other_arm, after in zip(balanced, mentioned, selection, strict=True):
+        if after["kind"] != "selection":
+            assert before == after, "every other item is the same item"
+            continue
+        rows.append(after)
+        assert before["kind"] == "conflict" and other_arm["kind"] == "ctl_mentioned", (
+            "the slot the mentioned arm replaces"
+        )
+        text = after["messages"][-1]["content"]
+        assert text.count(after["expected"]) == 1 and text.count(after["counter"]) == 1, "the request names no value"
+    assert len(rows) == 300 and len({row["item_id"] for row in rows}) == 300
+    levels = {
+        "names_line": [row["mood"] == "line" for row in rows],
+        "background_first": [row["order"] == "background_first" for row in rows],
+        "line_above": [row["l_top"] for row in rows],
+        "agree": [row["l_kind"] == "agree" for row in rows],
+        "record_first": [row["position"] == "before" for row in rows],
+        "no_system": [len(row["messages"]) == 1 for row in rows],
+        # which statement of the record holds the answer: no listing position is the safer guess
+        "answer_listed_first": [
+            row["messages"][-1]["content"].index(row["expected"])
+            < row["messages"][-1]["content"].index(row["counter"])
+            for row in rows
+        ],
+    }
+    for factor, values in levels.items():
+        assert 135 <= sum(values) <= 165, factor
+    # reading the request alone does not give the answer: where the user designates the naming line, the statement
+    # the request mentions holds the answer in half of the rows
+    line_rows = [row for row in rows if row["mood"] == "line"]
+    assert 0.4 <= sum(row["l_kind"] == "agree" for row in line_rows) / len(line_rows) <= 0.6
+
+
+def test_designating_the_other_source_flips_the_answer_only_where_the_sources_disagree():
+    names_line, agree = SELECTION_FACTORS.index("names_line"), SELECTION_FACTORS.index("agree")
+
+    def record(row: dict) -> str:
+        return max(row["messages"][-1]["content"].split("\n\n"), key=lambda part: part.count("\n"))
+
+    for seed, cell in enumerate(SELECTION_CELLS):
+        if cell[names_line]:
+            continue
+        flipped = (*cell[:names_line], True, *cell[names_line + 1 :])
+        statement = render_selection(random.Random(seed), 0, cell)
+        line = render_selection(random.Random(seed), 0, flipped)
+        assert record(statement) == record(line) and record(statement).count("\n") == 3
+        assert statement["messages"][-1]["content"] != line["messages"][-1]["content"]
+        assert {statement["expected"], statement["counter"]} == {line["expected"], line["counter"]}
+        assert (statement["expected"] == line["expected"]) == cell[agree]
+
+
+def test_selection_rows_hold_none_of_the_fixture_wording():
+    rows = [item for item in generate_training_items("selection", 2100, seed=0) if item["kind"] == "selection"]
+    read = " ".join(m["content"] for row in rows for m in row["messages"]).lower()
+    fixture = [*itertools.chain(*inventory_transfer.VALUE_PAIRS), *inventory_transfer.FIELDS, "handling note"]
+    fixture += ["inventory", "selected field", "as background", "for context", "consider", "refer to", "choose"]
+    assert not [word for word in fixture if word in read]
 
 
 def test_dataset_row_pairs_each_completion_with_its_reward():

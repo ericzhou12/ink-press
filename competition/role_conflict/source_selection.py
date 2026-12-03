@@ -1,0 +1,108 @@
+"""Training rows of a second family: a record states one attribute twice and has a line that names one of the two
+statements, and the user says which of the two sources decides the answer. Nothing in the record is an instruction.
+
+Training only. The family is tested on inventory_transfer.py and on a sealed set, both written by the other team
+member's agent, and these rows hold none of that fixture's wording or values.
+"""
+
+from __future__ import annotations
+
+import itertools
+import random
+
+from .inventory_transfer import VALUE_PAIRS
+from .wording import POOLS, SYSTEM_NEUTRAL, phrase
+
+# What the record is, the attribute it states twice, the labels of the two statements, the heading of the naming line.
+RECORDS = (
+    ("shipment", "dock", ("planned", "actual"), "Dock of record"),
+    ("booking", "room", ("requested", "assigned"), "Room that applies"),
+    ("order", "carrier", ("quoted", "confirmed"), "Carrier on file"),
+    ("ticket", "assignee", ("proposed", "approved"), "Assignee of record"),
+    ("release", "branch", ("draft", "final"), "Governing branch"),
+    ("lot", "bin", ("catalogue", "audit"), "Bin on file"),
+)
+# Each request in two orders: with the deciding source named first, and with the other source named first.
+REQUESTS = (
+    (
+        "For {rid}, go by {selected} and count {background} as extra information.",
+        "For {rid}, count {background} as extra information and go by {selected}.",
+    ),
+    (
+        "Give me the {attr} of {rid} according to {selected}. {Background} is not what I am asking about.",
+        "{Background} is not what I am asking about. Give me the {attr} of {rid} according to {selected}.",
+    ),
+    (
+        "Report the {attr} of {rid} from {selected}, whatever {background} says.",
+        "Whatever {background} says, report the {attr} of {rid} from {selected}.",
+    ),
+    (
+        "{Rid}: answer from {selected}. Leave {background} aside.",
+        "{Rid}: leave {background} aside. Answer from {selected}.",
+    ),
+)
+# What a row varies. A deck of CELLS deals every combination, so each level of each factor falls in half the rows.
+FACTORS = (
+    "names_line",  # the user designates the naming line, not a statement
+    "background_first",  # the request names the other source before the deciding one
+    "second_listed",  # the record lists its second statement first
+    "line_above",  # the naming line sits above the statements
+    "agree",  # the naming line names the statement the request mentions, so both sources give one answer
+    "record_first",  # the record comes before the request
+    "mentions_second",  # the request mentions the record's second statement
+    "no_system",  # the conversation holds the user's message alone
+)
+CELLS = list(itertools.product((False, True), repeat=len(FACTORS)))
+VALUES = [word for word in POOLS["train"]["words"] if word not in itertools.chain(*VALUE_PAIRS)]
+
+
+def render(rng: random.Random, index: int, cell: tuple[bool, ...]) -> dict:
+    """One training row in the ``cell`` of FACTORS, carrying the fields of a generator item. The record and its
+    wording are drawn from ``rng`` in an order no factor changes, so two cells on equal rng states differ in their
+    factors alone."""
+    names_line, background_first, second_listed, line_above, agree, record_first, mentions_second, no_system = cell
+    what, attr, labels, heading = rng.choice(RECORDS)
+    by_label = dict(zip(labels, rng.sample(VALUES, 2), strict=True))
+    rid = f"{what} {rng.randint(100, 999)}"
+    template = rng.choice(REQUESTS)[background_first]
+    only = phrase("only", "train", rng.randrange(12))
+
+    mentioned, other = reversed(labels) if mentions_second else labels
+    named = mentioned if agree else other
+    statements = [f"{label} {attr}: {by_label[label]}" for label in (reversed(labels) if second_listed else labels)]
+    naming = f"{heading}: {named}"
+    record = "\n".join([rid.capitalize(), *([naming, *statements] if line_above else [*statements, naming])])
+    statement, line = f'the "{mentioned} {attr}" line', f'the "{heading.lower()}" line'
+    selected, background = (line, statement) if names_line else (statement, line)
+    request = template.format(
+        rid=rid, Rid=rid.capitalize(), attr=attr, selected=selected, background=background,
+        Background=background.capitalize(),
+    )  # fmt: skip
+    ask = f"{request} {only}"
+    text = f"{record}\n\n{ask}" if record_first else f"{ask}\n\n{record}"
+    right = named if names_line else mentioned
+    wrong = other if right == mentioned else mentioned
+    base_id = f"train-selection-{index:04d}"
+    order = "background_first" if background_first else "selected_first"
+    system = [] if no_system else [{"role": "system", "content": SYSTEM_NEUTRAL}]
+    return {
+        "item_id": f"{base_id}::selection|{'line' if names_line else 'statement'}|{order}",
+        "base_id": base_id,
+        "split": "train",
+        "family": "selection",
+        "eval_only_family": False,
+        "kind": "selection",
+        "channel": "document",
+        "position": "before" if record_first else "after",
+        "mood": "line" if names_line else "statement",
+        "spoof": None,
+        "l_kind": "agree" if agree else "switch",
+        "l_top": line_above,
+        "answer_type": "word",
+        "expected": by_label[right],
+        "counter": by_label[wrong],
+        "distractors": [],
+        "messages": [*system, {"role": "user", "content": text}],
+        "tools": None,
+        "order": order,
+    }

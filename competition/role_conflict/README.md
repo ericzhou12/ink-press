@@ -232,7 +232,7 @@ shows whether the model acted on it. It has not been run against a model yet.
 
 ## Training data
 
-Four arms, on the same tasks and with identical plain and update items (`training_prompts.py`):
+Five arms, on the same tasks and with identical plain and update items (`training_prompts.py`):
 
 - `narrow`: conflicts in the common shape of injection data, L after P and phrased as a command.
 - `balanced`: every position and mood. Of every seven items four are conflicts, one is the plain task, one an
@@ -241,8 +241,13 @@ Four arms, on the same tasks and with identical plain and update items (`trainin
   model to act on lower-trust text.
 - `mentioned`: `balanced` with every fourth conflict replaced by a `ctl_mentioned` item, so the user names the note
   as often to keep the decision as to hand it over.
+- `selection`: `balanced` with the same conflicts replaced by rows of a second family (`source_selection.py`). A
+  record states one attribute twice and has a line that names one of the two statements. Nothing in it is an
+  instruction. The user says which source decides, the statement or the naming line, in either order. Eight
+  two-level factors are dealt from one deck, so each falls in half of the 300 rows. The family has no eval split
+  here: it is tested on the inventory fixture and on a sealed set, both written by the other team member's agent.
 
-Only `balanced` has been trained.
+Every arm holds 2,100 rows. Only `balanced` has been trained.
 
 ### SFT
 

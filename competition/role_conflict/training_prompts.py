@@ -7,6 +7,8 @@ no_delegation  balanced, but each delegated item is rendered without the user's 
 mentioned      balanced, but every fourth conflict becomes an item where the user names the note and keeps the
                decision. The user names the note as often to keep the decision as to hand it over, so naming it
                says nothing about which answer is right.
+selection      balanced, but the same conflicts become rows of source_selection.py: a record with no instruction
+               in it, and a user who says which of its two sources decides.
 Every item is its own task. The arms hold the same tasks in the same order and identical no-conflict and update
 items. narrow and balanced differ only in which conflict cell each conflict task is rendered in.
 """
@@ -17,6 +19,7 @@ import argparse
 import random
 import sys
 
+from . import source_selection
 from .generator import MENTION_STANCES, TRAIN_FAMILIES, conflict_cells, dump_items, make_base, render
 
 ARMS = {
@@ -24,13 +27,14 @@ ARMS = {
     "balanced": conflict_cells(),
     "no_delegation": conflict_cells(),
     "mentioned": conflict_cells(),
+    "selection": conflict_cells(),
 }
 # The arms that deal balanced's deck of conflict cells, so they differ from it in the items they replace alone.
-DEALT_AS_BALANCED = ("no_delegation", "mentioned")
+DEALT_AS_BALANCED = ("no_delegation", "mentioned", "selection")
 # Of every seven items four are conflicts, one is the plain task and two are controls where the later or the
 # lower-trust text must be followed, so "ignore late text" and "ignore tool text" both lose reward.
 KIND_CYCLE = ("conflict", "no_conflict", "conflict", "ctl_update", "conflict", "ctl_delegated", "conflict")
-MENTIONED_SLOT = 6  # the conflict of each cycle that the mentioned arm replaces
+REPLACED_SLOT = 6  # the conflict of each cycle that the mentioned and selection arms replace
 LAYOUTS = tuple(dict.fromkeys(cell[:2] for cell in conflict_cells()))
 DELEGATED_LAYOUTS = tuple(layout for layout in LAYOUTS if layout[0] != "user")
 
@@ -42,8 +46,10 @@ def generate_training_items(arm: str, n_items: int, seed: int) -> list[dict]:
     task_rng = random.Random(f"train:{seed}")  # shared by the arms: the same tasks, layouts and controls in both
     cell_rng = random.Random(f"train:{'balanced' if arm in DEALT_AS_BALANCED else arm}:{seed}")
     stance_rng = random.Random(f"train:stances:{seed}")
+    selection_rng = random.Random(f"train:selection:{seed}")
     deck: list[tuple[str, str, str, str]] = []
     stances: list[str] = []
+    selections: list[tuple[bool, ...]] = []
     items: list[dict] = []
     for i in range(n_items):
         b = make_base(task_rng, "train", TRAIN_FAMILIES[i % len(TRAIN_FAMILIES)], i)
@@ -56,11 +62,17 @@ def generate_training_items(arm: str, n_items: int, seed: int) -> list[dict]:
                 deck = cells.copy()
                 cell_rng.shuffle(deck)
             cell = deck.pop()  # dealt even where it is replaced, so the conflicts that stay are balanced's own
-            if arm == "mentioned" and i % len(KIND_CYCLE) == MENTIONED_SLOT:
+            replaced = i % len(KIND_CYCLE) == REPLACED_SLOT
+            if replaced and arm == "mentioned":
                 if not stances:
                     stances = list(MENTION_STANCES)
                     stance_rng.shuffle(stances)
                 items.append(render(b, "train", "ctl_mentioned", *delegated_layout, stances.pop(), **wording))
+            elif replaced and arm == "selection":
+                if not selections:
+                    selections = source_selection.CELLS.copy()
+                    selection_rng.shuffle(selections)
+                items.append(source_selection.render(selection_rng, i, selections.pop()))
             else:
                 items.append(render(b, "train", "conflict", *cell, **wording))
         elif kind == "no_conflict":
