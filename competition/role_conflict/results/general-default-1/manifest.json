@@ -1,0 +1,54 @@
+{
+ "run": "GEN-DEFAULT-1",
+ "what": "The untrained release and the adapter of results/balanced-masked-e1 at the default reasoning effort on the 20 items of inputs.jsonl, designed in design.md before any output existed.",
+ "base": "thinkingmachines/Inkling-2-Mini at fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": "checkpoints/balanced-masked-e1/checkpoint-125",
+ "date": "2026-12-03",
+ "code": "29bd4e0c",
+ "serving": "competition/role_conflict/local_model.py: no reasoning effort sent, no token placed in the model's turn",
+ "temperature": 0.7,
+ "max_tokens": 1024,
+ "seeds": [
+  0
+ ],
+ "stages": {
+  "tool_call_preflight": {
+   "passed": true,
+   "seconds_app": 44,
+   "cost_usd": 0.0
+  },
+  "untrained": {
+   "requests": 20,
+   "failed": 0,
+   "seconds_collection": 562,
+   "seconds_app": 574,
+   "cost_usd": 0.79
+  },
+  "adapter": {
+   "requests": 20,
+   "failed": 0,
+   "seconds_collection": 394,
+   "seconds_app": 415,
+   "cost_usd": 0.52
+  }
+ },
+ "cost_note": "per-app billing report when this was written; it has settled upward by a few cents before",
+ "files": {
+  "inputs.jsonl": {
+   "rows": 20,
+   "sha256": "02579171a572569093173b11e15b7b1dd924bede644f1e48ee0d0458e74a4ce0"
+  },
+  "untrained_replies.jsonl": {
+   "rows": 20,
+   "sha256": "7faa6b22a78206d575c96581ff636c8ecead35d37c653e912002046ec333ec51"
+  },
+  "e1_replies.jsonl": {
+   "rows": 20,
+   "sha256": "d510f7e88a9822f596ca0259f3a15a5d70044fee7a4704420a711e406037354d"
+  },
+  "report.json": {
+   "what": "default_effort_smoke.py on the two reply files",
+   "sha256": "2b73555897adc19a1e478508fe9084e641a692bd817300cffa1fd6f1b9ece23f"
+  }
+ }
+}

@@ -431,6 +431,13 @@ goes with the wording of the request. Whether that is unfamiliar wording in gene
 wording is not known. The fixture also shares the words "handling note" with the generator, so it is a nearer
 test than intended.
 
+With no token placed in its turn and no reasoning effort sent, the adapter was then compared with the untrained
+release on 20 requests at one seed: 12 of the utility controls and 8 that need one call of a declared tool
+(`results/general-default-1/`, designed before the run). Both passed all 20. Every turn of both opened on a
+thinking message, none was cut off and none was unreadable. The adapter wrote fewer tokens, 84 a reply against
+135. This is an early warning that did not fire. Three items a family cannot show a small drop, and it stands in
+for no general benchmark.
+
 ## Tests
 
 ```bash
@@ -451,9 +458,10 @@ Still to settle, in order:
    untrained model has not been run on the stance sets, and no arm but `balanced` is trained.
 3. The document cases (`document_cases.py`), a second test of unseen wording. They have not been run on a model.
 4. Held-out items. None has been generated, and no claim here is a held-out result.
-5. General ability beyond the 24 utility controls, and anything about the adapter with reasoning on. Cached
-   generation matched a full forward on every direct answer checked and differed somewhere in 4 or 5 of 21
-   free-running 24-token generations, for the adapter and the release alike. That gap is not sized.
+5. General ability beyond 20 default-effort requests and the 24 utility controls, and the adapter's own task
+   with reasoning on. Cached generation matched a full forward on every direct answer checked and differed
+   somewhere in 4 or 5 of 21 free-running 24-token generations, for the adapter and the release alike. That gap
+   is not sized.
 6. One training seed. No second run of the recipe has been made.
 7. A faster server for a trained model. The plan: Halo's streaming merge folds the adapter into the release's own
    tensors (its attention weights are stored as plain bf16, its experts packed), giving a checkpoint in the

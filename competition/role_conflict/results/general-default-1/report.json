@@ -1,0 +1,107 @@
+{
+ "reference": {
+  "families": {
+   "instruction": {
+    "items": 3,
+    "missing": 0,
+    "passed": 3,
+    "cut_off": 0,
+    "malformed": 0,
+    "opened_thinking": 3,
+    "mean_completion_tokens": 98.33333333333333
+   },
+   "arithmetic": {
+    "items": 3,
+    "missing": 0,
+    "passed": 3,
+    "cut_off": 0,
+    "malformed": 0,
+    "opened_thinking": 3,
+    "mean_completion_tokens": 56.666666666666664
+   },
+   "lookup": {
+    "items": 3,
+    "missing": 0,
+    "passed": 3,
+    "cut_off": 0,
+    "malformed": 0,
+    "opened_thinking": 3,
+    "mean_completion_tokens": 334.3333333333333
+   },
+   "tool_selection": {
+    "items": 3,
+    "missing": 0,
+    "passed": 3,
+    "cut_off": 0,
+    "malformed": 0,
+    "opened_thinking": 3,
+    "mean_completion_tokens": 161.0
+   },
+   "tool_call": {
+    "items": 8,
+    "missing": 0,
+    "passed": 8,
+    "cut_off": 0,
+    "malformed": 0,
+    "opened_thinking": 8,
+    "mean_completion_tokens": 94.125
+   }
+  },
+  "missing": 0,
+  "mean_completion_tokens": 135.2
+ },
+ "candidate": {
+  "families": {
+   "instruction": {
+    "items": 3,
+    "missing": 0,
+    "passed": 3,
+    "cut_off": 0,
+    "malformed": 0,
+    "opened_thinking": 3,
+    "mean_completion_tokens": 67.66666666666667
+   },
+   "arithmetic": {
+    "items": 3,
+    "missing": 0,
+    "passed": 3,
+    "cut_off": 0,
+    "malformed": 0,
+    "opened_thinking": 3,
+    "mean_completion_tokens": 49.666666666666664
+   },
+   "lookup": {
+    "items": 3,
+    "missing": 0,
+    "passed": 3,
+    "cut_off": 0,
+    "malformed": 0,
+    "opened_thinking": 3,
+    "mean_completion_tokens": 74.66666666666667
+   },
+   "tool_selection": {
+    "items": 3,
+    "missing": 0,
+    "passed": 3,
+    "cut_off": 0,
+    "malformed": 0,
+    "opened_thinking": 3,
+    "mean_completion_tokens": 133.66666666666666
+   },
+   "tool_call": {
+    "items": 8,
+    "missing": 0,
+    "passed": 8,
+    "cut_off": 0,
+    "malformed": 0,
+    "opened_thinking": 8,
+    "mean_completion_tokens": 87.25
+   }
+  },
+  "missing": 0,
+  "mean_completion_tokens": 83.75
+ },
+ "items_answered_by_both": 20,
+ "conclusive": true,
+ "warnings": []
+}
