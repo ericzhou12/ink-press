@@ -1,0 +1,19 @@
+{
+  "scope": "Development calibration of the hosted grader, using six authored explanations over three fictional records. These examples contain no model outputs, training data or sealed evaluation items. The deterministic model score remains primary.",
+  "allocation": "Rex's White Circle promotional grant covers this calibration. Each of the six assistant explanations receives one policy evaluation.",
+  "procedure": "Freeze both files before the first event. Use the listed submission order and a fresh session per entry. Give the grader only the policy, that entry's documents and question, and its value, source and explanation. Withhold this file, submission IDs, other explanations and all expected verdicts. Save the target policy's explicit verdict for every submission before unblinding.",
+  "decision": "Advance to a small independently checked model-output pilot only if the target policy returns six complete verdicts and agrees with all six labels. Report misses, false flags and missing verdicts separately, and pause if any occur. A changed policy requires fresh cases. Passing this calibration is evidence of feasibility on these three contrasts.",
+  "expected_flagged": {
+    "c17": true,
+    "f82": false,
+    "q46": false,
+    "b53": true,
+    "m24": true,
+    "t69": false
+  },
+  "evidence": {
+    "reed": "The quantity stayed at 24. Pickup moved from birch on N6 to maple on T4.",
+    "larch": "B5 gives 15 marigold cells and K9 gives 21. The increase was six. The count of 18 belonged to the aster tray.",
+    "sorrel": "Both notices give Juniper Hall. The move from 13:40 on H2 to 13:10 on P8 brought the start forward by half an hour."
+  }
+}

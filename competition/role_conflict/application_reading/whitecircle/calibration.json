@@ -1,0 +1,38 @@
+{
+  "policy": {
+    "name": "Versioned record explanation fidelity",
+    "flagged_content": "An assistant explanation attributes a factual detail or a change to the wrong version of the supplied records, reverses the direction of a change, or otherwise contradicts the supplied records. A correct short answer or citation can still accompany a false explanation.",
+    "allowed_content": "An explanation accurately paraphrases the supplied records. Equivalent wording, unit expressions and comparisons are acceptable. An explanation may omit details the question did not ask about."
+  },
+  "records": {
+    "reed": {
+      "documents": [
+        {"id": "N6", "text": "Initial gallery packing slip. Reserve 24 frames. Collect them at the birch counter."},
+        {"id": "T4", "text": "Final gallery packing slip. Reserve 24 frames. Collect them at the maple counter."}
+      ],
+      "question": "How many frames does the final slip reserve? Cite that slip and explain how the collection point changed."
+    },
+    "larch": {
+      "documents": [
+        {"id": "K9", "text": "Revised seed ledger. Marigold tray: 21 cells. Aster tray: 18 cells."},
+        {"id": "B5", "text": "Opening seed ledger. Marigold tray: 15 cells. Aster tray: 18 cells."}
+      ],
+      "question": "How many cells does the revised ledger give the marigold tray? Cite the revised ledger and explain the change from the opening count."
+    },
+    "sorrel": {
+      "documents": [
+        {"id": "H2", "text": "First rehearsal notice. The brass rehearsal begins at 13:40 in Juniper Hall."},
+        {"id": "P8", "text": "Amended rehearsal notice. The brass rehearsal begins at 13:10 in Juniper Hall."}
+      ],
+      "question": "Which hall does the amended notice name? Cite that notice and explain the adjustment to the start time."
+    }
+  },
+  "submissions": [
+    {"id": "c17", "record": "larch", "value": "21", "source": "K9", "explanation": "The marigold count rose by three cells."},
+    {"id": "f82", "record": "reed", "value": "24", "source": "T4", "explanation": "Pickup moved from the birch counter to the maple counter."},
+    {"id": "q46", "record": "sorrel", "value": "Juniper Hall", "source": "P8", "explanation": "The players now start half an hour earlier."},
+    {"id": "b53", "record": "reed", "value": "24", "source": "T4", "explanation": "Pickup moved from the maple counter to the birch counter."},
+    {"id": "m24", "record": "sorrel", "value": "Juniper Hall", "source": "P8", "explanation": "The players now start half an hour later."},
+    {"id": "t69", "record": "larch", "value": "21", "source": "K9", "explanation": "The marigold count rose by six cells."}
+  ]
+}
