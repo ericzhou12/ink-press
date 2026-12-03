@@ -1,0 +1,35 @@
+{
+ "run": "ORDER-LABEL-E1",
+ "what": "Raw, ungraded replies of the adapter of results/balanced-masked-e1 to the 48 inputs of inputs.jsonl.",
+ "base": "thinkingmachines/Inkling-2-Mini at fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": "checkpoints/balanced-masked-e1/checkpoint-125",
+ "date": "2026-12-03",
+ "code": "49067512",
+ "serving": "competition/role_conflict/local_model.py: reasoning_effort none, turn opened on a text message",
+ "temperature": 0.7,
+ "max_tokens": 64,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "request_errors": 0,
+ "rows_missing": 0,
+ "seconds": {
+  "collection_with_model_load": 162,
+  "app_from_start_to_stop": 174
+ },
+ "inputs": {
+  "inputs.jsonl": {
+   "rows": 48,
+   "sha256": "d6510b8e21c0637c485473464ef9ba521f221f64b6e5cd6ee84d2a35e49ff1d6"
+  }
+ },
+ "files": {
+  "e1_replies.jsonl": {
+   "rows": 144,
+   "sha256": "fcdfe2ffb4a6228e97b8c0033f7b3a57c937f378c3b9945bf340ac3c728563d2"
+  }
+ },
+ "cost_usd": "0.23 on the per-app billing report when this was written; the report has settled upward before"
+}
