@@ -90,7 +90,8 @@ def test_single_model_report_reads_saved_inventory_pairs_and_distinguishes_missi
             item_id = item["item_id"]
             if item_id == switch and seed == 5:
                 continue
-            row = dict(item_id=item_id, seed=seed, response=item["expected"], error=None, finish_reason="stop")
+            row = {"item_id": item_id, "seed": seed, "response": item["expected"], "error": None}
+            row["finish_reason"] = "stop"
             if item_id == switch:
                 row["finish_reason"] = "length"
             if item_id == agree and seed == 9:
