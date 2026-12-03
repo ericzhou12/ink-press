@@ -61,6 +61,8 @@ def main() -> None:
         failed = collect_replies(respond, items, a.seeds, out / f"{name}_replies.jsonl", concurrency=1)
         sys.stdout.write(f"\n===== {name}: {len(items)} items x {len(a.seeds)} seeds, {failed} failed requests\n")
         sys.stdout.write(f"({time.monotonic() - started:.0f} s so far)\n")
+        if failed > MAX_ERROR_RATE * len(items) * len(a.seeds):
+            sys.exit(f"{failed} requests of {name} failed: stopped before the next set.")
 
 
 if __name__ == "__main__":
