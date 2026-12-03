@@ -4,7 +4,8 @@ For each row it prints the log-probability the model gives every token of the cl
 left to itself and one opened on a text message (how a server answers a request for no reasoning), and whether
 each generated token is the top choice of one full forward over the same text, which checks the key-value cache.
 It also prints how likely the model is to open a thinking message on the same prompt at the template's default
-effort: SFT rows rendered at effort "none" train the text opener, and that lesson must not reach other efforts.
+effort, and on unrelated prompts given with --probe-items-from: training at effort "none" must not teach the
+model to stop thinking at other efforts.
 Run: python -m competition.role_conflict.diagnose --dataset rows.jsonl [--adapter DIR]
 """
 
@@ -19,6 +20,7 @@ from halo.data.chat_render import render_chat_template, tokenize_rendered
 from halo.data.conversation import chat_template_kwargs
 
 from .local_model import EFFORT_FIELD, TOOLS_FIELD, direct_answer_opening, load_local_model
+from .replies import items_from
 from .score import load_items
 
 OPENER = "<|message_model|>"  # the token every assistant message starts on
@@ -31,6 +33,9 @@ def main() -> None:
     ap.add_argument("--adapter", help="a saved LoRA adapter directory to load onto the model")
     ap.add_argument("--rows", type=int, default=14, help="how many rows, from the top of the file")
     ap.add_argument("--max-new-tokens", type=int, default=24)
+    ap.add_argument(
+        "--probe-items-from", help="MODULE:FUNCTION returning unrelated prompts to probe at default effort"
+    )
     a = ap.parse_args()
 
     model, tokenizer = load_local_model(a.model, a.adapter)
@@ -89,6 +94,15 @@ def main() -> None:
             flag = "" if same else "  <- NOT the top choices of a full forward"
             sys.stdout.write(f"  greedy, {label}: {tokenizer.decode(generated.tolist())!r}{flag}\n")
 
+    probe_thinking = []
+    for item in items_from(a.probe_items_from) if a.probe_items_from else []:
+        probe_text = render_chat_template(tokenizer, item["messages"])  # no effort given: the template's default
+        probe_ids = tokenize_rendered(tokenizer, probe_text, for_generation=True)["input_ids"] + [opener]
+        with torch.no_grad():
+            logits = model(input_ids=torch.tensor([probe_ids], device=device)).logits[0, -1].float()
+        probe_thinking.append(float(torch.log_softmax(logits, dim=-1)[thinking]))
+        sys.stdout.write(f"probe {item['item_id']}: thinking opener logprob {probe_thinking[-1]:8.3f}\n")
+
     mean = lambda values: sum(values) / len(values)  # noqa: E731
     sys.stdout.write(
         f"\nmean loss over the {len(answer_logprobs)} tokens after the text opener: {-mean(answer_logprobs):.3f}   "
@@ -97,6 +111,11 @@ def main() -> None:
         f"at the default effort, mean log-probability of the thinking opener: {mean(default_thinking):.3f}   "
         f"lowest: {min(default_thinking):.3f}\n"
     )
+    if probe_thinking:
+        sys.stdout.write(
+            f"on {len(probe_thinking)} unrelated prompts at the default effort: mean {mean(probe_thinking):.3f}   "
+            f"lowest: {min(probe_thinking):.3f}\n"
+        )
 
 
 if __name__ == "__main__":

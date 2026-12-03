@@ -260,6 +260,7 @@ def diagnose(dataset: str, adapter: str = "", rows: int = 14) -> None:
     _prepare()
     command = ["python", "-m", "competition.role_conflict.diagnose", "--dataset", str(DATA / dataset)]
     command += ["--model", RELEASE, "--rows", str(rows)]
+    command += ["--probe-items-from", "competition.role_conflict.utility_controls:control_items"]
     command += ["--adapter", str(PROJECT / "checkpoints" / adapter)] if adapter else []
     subprocess.run(command, check=True)
 
