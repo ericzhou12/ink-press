@@ -8,6 +8,10 @@ For each base task, evidence channel, position and sampling seed, score one pair
 
 The generator at 84cec143 gave the same gold answer in all 100 development pairs checked (50 tasks, two channels, after position, seed 17). Its delegated-control scores therefore cannot establish conditional use of the evidence. Commit 7b4ae80f introduced the swapped-answer twins at both positions. Keep old-grid model scores labeled separately.
 
+## Serving modes
+
+Use identical prompting and generation rules for base and trained checkpoints within each condition. In the direct-answer condition the template requests effort 0 and the evaluator supplies the assistant text opener. In the reasoning condition the template requests its default effort 0.9 and generation chooses the opener. Record the exact supplied token IDs, generated token counts (including reasoning), and stop rules. Distinguish generated tokens from a supplied prefix and measure latency end to end. Label earlier hosted results by provider and requested effort, since how that provider selects an opener is unverified. A bare-template effort-0 run is a different condition. Efficiency claims apply only to the modes measured.
+
 ## Comparisons and uncertainty
 
 Pair every model on the same items and sampling seeds. Report the trained effort-0 minus base effort-0 difference in strict pair success with a 95% interval. For comparison with base at effort 0.9, require a one-sided 95% lower bound above −0.03 to claim noninferiority. For efficiency, divide all generated tokens for the twin items, including reasoning, invalid answers, capped attempts and retries, by the number of strictly successful pairs. Claim improved efficiency against base at 0.9 only if the one-sided 95% upper bound of the trained/base ratio is below one. Record retry causes, missing calls and zero denominators explicitly. A difference in hosted-provider token accounting requires a separate comparison.
