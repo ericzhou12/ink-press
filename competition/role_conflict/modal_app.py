@@ -226,7 +226,8 @@ def score(
     _prepare()
     out = PROJECT / "evals" / label / Path(items).stem
     command = ["python", "-m", "competition.role_conflict.score", "--items", str(DATA / items), "--out", str(out)]
-    command += ["--local-model", RELEASE, "--model", RELEASE, "--concurrency", "1", "--max-tokens", str(max_tokens)]
+    command += ["--local-model", str(RELEASE_SNAPSHOT), "--model", RELEASE, "--concurrency", "1"]
+    command += ["--max-tokens", str(max_tokens)]
     command += ["--temperature", str(temperature)]
     command += ["--adapter", str(PROJECT / "checkpoints" / adapter)] if adapter else []
     command += ["--extra-body", json.dumps({} if effort == "default" else {"reasoning_effort": effort})]
@@ -246,12 +247,14 @@ def dev_suite(label: str, adapter: str = "", twins: str = "dev_twins.jsonl", doc
     Results land under role_conflict/evals/``label``."""
     _prepare()
     command = ["python", "-m", "competition.role_conflict.dev_suite", "--out", str(PROJECT / "evals" / label)]
-    command += ["--twins", str(DATA / twins), "--model", RELEASE]
+    command += ["--twins", str(DATA / twins), "--model", str(RELEASE_SNAPSHOT)]
     command += ["--documents", str(DATA / documents)] if documents else []
     command += ["--adapter", str(PROJECT / "checkpoints" / adapter)] if adapter else []
+    started = time.monotonic()
     try:
         subprocess.run(command, check=True)
     finally:
+        sys.stdout.write(f"the whole job, model load included, took {time.monotonic() - started:.0f} s\n")
         volume.commit()
 
 
@@ -265,15 +268,20 @@ def batch_check(items: str, adapter: str = "") -> None:
 
 
 @app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=1800)
-def diagnose(dataset: str, adapter: str = "", rows: int = 14) -> None:
-    """Print the model's log-probabilities on the closing replies of ``dataset`` and check cached generation.
-    ``adapter`` names a saved adapter under role_conflict/checkpoints, e.g. smoke/checkpoint-10."""
+def diagnose(dataset: str, label: str, adapter: str = "", rows: int = 21) -> None:
+    """Print the model's log-probabilities on the closing replies of ``dataset``, check cached generation, and
+    record what it opens its turn with at the default effort (evals/gates/``label``.json). ``adapter`` names a
+    saved adapter under role_conflict/checkpoints, e.g. smoke/checkpoint-10. The base is the pinned snapshot."""
     _prepare()
     command = ["python", "-m", "competition.role_conflict.diagnose", "--dataset", str(DATA / dataset)]
-    command += ["--model", RELEASE, "--rows", str(rows)]
+    command += ["--model", str(RELEASE_SNAPSHOT), "--rows", str(rows)]
     command += ["--probe-items-from", "competition.role_conflict.utility_controls:control_items"]
+    command += ["--record", str(PROJECT / "evals" / "gates" / f"{label}.json")]
     command += ["--adapter", str(PROJECT / "checkpoints" / adapter)] if adapter else []
-    subprocess.run(command, check=True)
+    try:
+        subprocess.run(command, check=True)
+    finally:
+        volume.commit()
 
 
 @app.function(image=halo_image, volumes=volumes, cpu=8, memory=65536, timeout=2 * 3600)

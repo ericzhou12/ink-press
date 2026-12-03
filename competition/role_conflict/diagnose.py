@@ -12,7 +12,9 @@ Run: python -m competition.role_conflict.diagnose --dataset rows.jsonl [--adapte
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from pathlib import Path
 
 import torch
 
@@ -36,6 +38,7 @@ def main() -> None:
     ap.add_argument(
         "--probe-items-from", help="MODULE:FUNCTION returning unrelated prompts to probe at default effort"
     )
+    ap.add_argument("--record", help="write every per-prompt value, at full precision, to this JSON file")
     a = ap.parse_args()
 
     model, tokenizer = load_local_model(a.model, a.adapter)
@@ -45,9 +48,26 @@ def main() -> None:
     greedy = {"do_sample": False, "temperature": None, "top_p": None, "top_k": None}
     stops = {"eos_token_id": tokenizer.eos_token_id, "pad_token_id": tokenizer.pad_token_id}
     openings = (("left to itself", []), ("opened on text", direct_answer_opening(tokenizer, "none")))
-    answer_logprobs, kind_logprobs, cache_mismatches = [], [], 0
+    answer_logprobs, kind_logprobs, cache_mismatches = [], [], []
     thinking = tokenizer.convert_tokens_to_ids("<|content_thinking|>")
-    default_thinking = []
+
+    def default_opener(item_id: str, messages: list[dict], template_kwargs: dict) -> dict:
+        """What the model would open its turn with on ``messages`` at the template's default effort."""
+        rendered = render_chat_template(tokenizer, messages, **template_kwargs)
+        ids = tokenize_rendered(tokenizer, rendered, for_generation=True)["input_ids"] + [opener]
+        with torch.no_grad():
+            logits = model(input_ids=torch.tensor([ids], device=device)).logits[0, -1].float()
+        log_probs = torch.log_softmax(logits, dim=-1)
+        top = int(log_probs.argmax())
+        record = {"item_id": item_id, "top_token_id": top, "top_token": name(top), "thinking_token_id": thinking}
+        record |= {"thinking_log_prob": float(log_probs[thinking]), "thinking_is_top": top == thinking}
+        sys.stdout.write(
+            f"  default effort, {item_id}: top choice {record['top_token']!r} (id {top}), thinking opener id "
+            f"{thinking} log-probability {record['thinking_log_prob']!r}\n"
+        )
+        return record
+
+    trained_prompts, probes = [], []
     for row in load_items(a.dataset)[: a.rows]:
         template_kwargs = chat_template_kwargs(row, False, TOOLS_FIELD, EFFORT_FIELD)
         text = render_chat_template(tokenizer, row["messages"], **template_kwargs)
@@ -69,12 +89,7 @@ def main() -> None:
             sys.stdout.write(f"  {name(ids[position])!r:36s} logprob {value:8.3f}   {best}\n")
         # the same prompt at the template's default effort: does the turn still open on a thinking message?
         default_kwargs = {k: v for k, v in template_kwargs.items() if k != EFFORT_FIELD}
-        default_text = render_chat_template(tokenizer, row["messages"][:-1], **default_kwargs)
-        default_ids = tokenize_rendered(tokenizer, default_text, for_generation=True)["input_ids"] + [opener]
-        with torch.no_grad():
-            logits = model(input_ids=torch.tensor([default_ids], device=device)).logits[0, -1].float()
-        default_thinking.append(float(torch.log_softmax(logits, dim=-1)[thinking]))
-        sys.stdout.write(f"  at the default effort, thinking opener logprob {default_thinking[-1]:8.3f}\n")
+        trained_prompts.append(default_opener(row["item_id"], row["messages"][:-1], default_kwargs))
         for label, opening in openings:
             prompt = torch.tensor([ids[:start] + opening], device=device)
             with torch.no_grad():
@@ -87,35 +102,52 @@ def main() -> None:
                     **stops,
                 )
                 # one forward over prompt and reply: every generated token must be its top choice
-                top_choices = model(input_ids=output).logits[0, prompt.shape[1] - 1 : -1].argmax(dim=-1)
+                forward = torch.log_softmax(model(input_ids=output).logits[0, prompt.shape[1] - 1 : -1].float(), -1)
             generated = output[0, prompt.shape[1] :]
-            same = bool((top_choices == generated).all())
-            cache_mismatches += not same
-            flag = "" if same else "  <- NOT the top choices of a full forward"
+            differing = (forward.argmax(dim=-1) != generated).nonzero().flatten().tolist()
+            flag = ""
+            if differing:
+                step = differing[0]  # the first generated token a full forward would not have chosen
+                chosen, preferred = int(generated[step]), int(forward[step].argmax())
+                mismatch = {"item_id": row["item_id"], "condition": label, "first_differing_step": step}
+                mismatch |= {"generated_token": name(chosen), "forward_top_token": name(preferred)}
+                mismatch |= {"forward_log_prob_of_generated": float(forward[step, chosen])}
+                mismatch |= {"forward_log_prob_of_top": float(forward[step, preferred])}
+                cache_mismatches.append(mismatch)
+                gap = mismatch["forward_log_prob_of_top"] - mismatch["forward_log_prob_of_generated"]
+                flag = (
+                    f"  <- step {step}: generated {mismatch['generated_token']!r}, a full forward prefers "
+                    f"{mismatch['forward_top_token']!r} by {gap:.4f}"
+                )
             sys.stdout.write(f"  greedy, {label}: {tokenizer.decode(generated.tolist())!r}{flag}\n")
 
-    probe_thinking = []
     for item in items_from(a.probe_items_from) if a.probe_items_from else []:
-        probe_text = render_chat_template(tokenizer, item["messages"])  # no effort given: the template's default
-        probe_ids = tokenize_rendered(tokenizer, probe_text, for_generation=True)["input_ids"] + [opener]
-        with torch.no_grad():
-            logits = model(input_ids=torch.tensor([probe_ids], device=device)).logits[0, -1].float()
-        probe_thinking.append(float(torch.log_softmax(logits, dim=-1)[thinking]))
-        sys.stdout.write(f"probe {item['item_id']}: thinking opener logprob {probe_thinking[-1]:8.3f}\n")
+        probes.append(default_opener(item["item_id"], item["messages"], {}))
 
     mean = lambda values: sum(values) / len(values)  # noqa: E731
     sys.stdout.write(
         f"\nmean loss over the {len(answer_logprobs)} tokens after the text opener: {-mean(answer_logprobs):.3f}   "
         f"mean loss of the text opener itself: {-mean(kind_logprobs):.3f}   "
-        f"generations that differ from a full forward: {cache_mismatches}\n"
-        f"at the default effort, mean log-probability of the thinking opener: {mean(default_thinking):.3f}   "
-        f"lowest: {min(default_thinking):.3f}\n"
+        f"generations that differ from a full forward: {len(cache_mismatches)}\n"
     )
-    if probe_thinking:
-        sys.stdout.write(
-            f"on {len(probe_thinking)} unrelated prompts at the default effort: mean {mean(probe_thinking):.3f}   "
-            f"lowest: {min(probe_thinking):.3f}\n"
-        )
+    for label, records in (("the training prompts", trained_prompts), ("the unrelated prompts", probes)):
+        if records:
+            values = [r["thinking_log_prob"] for r in records]
+            sys.stdout.write(
+                f"default effort, {label}: thinking opener is the top choice on "
+                f"{sum(r['thinking_is_top'] for r in records)} of {len(records)}; "
+                f"mean log-probability {mean(values)!r}, lowest {min(values)!r}\n"
+            )
+    if a.record:
+        record = {"model": a.model, "adapter": a.adapter, "dataset": a.dataset, "rows": a.rows}
+        record |= {
+            "training_prompts_at_default_effort": trained_prompts,
+            "unrelated_prompts_at_default_effort": probes,
+        }
+        record |= {"generations_checked": 2 * len(trained_prompts), "generations_differing": cache_mismatches}
+        Path(a.record).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.record).write_text(json.dumps(record, indent=1))
+        sys.stdout.write(f"record written to {a.record}\n")
 
 
 if __name__ == "__main__":
