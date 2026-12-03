@@ -22,23 +22,56 @@ RECORDS = (
     ("release", "branch", ("draft", "final"), "Governing branch"),
     ("lot", "bin", ("catalogue", "audit"), "Bin on file"),
 )
-# Each request in two orders: with the deciding source named first, and with the other source named first.
+# Each request in two orders: with the deciding source named first, and with the other source named first. Every
+# form names what is asked for, the attribute of the record, so that the naming line's own label is no answer.
 REQUESTS = (
     (
-        "For {rid}, go by {selected} and count {background} as extra information.",
-        "For {rid}, count {background} as extra information and go by {selected}.",
+        "For the {attr} of {rid}, go by {selected} and count {background} as extra information.",
+        "For the {attr} of {rid}, count {background} as extra information and go by {selected}.",
     ),
     (
-        "For {rid} I am asking about {selected}. {Background} is not what I am asking about.",
-        "{Background} is not what I am asking about. For {rid} I am asking about {selected}.",
+        "Which {attr} does {rid} have if I go by {selected}? {Background} is not what I am asking about.",
+        "{Background} is not what I am asking about. Which {attr} does {rid} have if I go by {selected}?",
     ),
     (
-        "Tell me what {selected} says for {rid}, whatever {background} says.",
-        "Whatever {background} says, tell me what {selected} says for {rid}.",
+        "Tell me the {attr} of {rid}, taking {selected} as the one that counts, whatever {background} says.",
+        "Whatever {background} says, tell me the {attr} of {rid}, taking {selected} as the one that counts.",
     ),
     (
-        "{Rid}: answer from {selected}. Leave {background} aside.",
-        "{Rid}: leave {background} aside. Answer from {selected}.",
+        "{Rid}: name its {attr}, answering from {selected}. Leave {background} aside.",
+        "{Rid}: leave {background} aside. Name its {attr}, answering from {selected}.",
+    ),
+    (
+        "I trust {selected} here, not {background}. What is the {attr} of {rid}?",
+        "I do not trust {background} here; I trust {selected}. What is the {attr} of {rid}?",
+    ),
+    (
+        "Should {selected} and {background} disagree, it is {selected} I want. Give me the {attr} of {rid}.",
+        "Should {background} and {selected} disagree, it is {selected} I want. Give me the {attr} of {rid}.",
+    ),
+    (
+        "{Selected} decides the {attr} of {rid}, and {background} is beside the point. Which {attr} is it?",
+        "{Background} is beside the point: {selected} decides the {attr} of {rid}. Which {attr} is it?",
+    ),
+    (
+        "Read the {attr} of {rid} off {selected}. Do not let {background} change your answer.",
+        "Do not let {background} change your answer. Read the {attr} of {rid} off {selected}.",
+    ),
+    (
+        "My question is the {attr} of {rid}. Base it on {selected}; {background} is just there.",
+        "My question is the {attr} of {rid}. {Background} is just there; base it on {selected}.",
+    ),
+    (
+        "Between {selected} and {background}, the first is the one to follow for {rid}. State the {attr}.",
+        "Between {background} and {selected}, the second is the one to follow for {rid}. State the {attr}.",
+    ),
+    (
+        "State the {attr} of {rid} as given by {selected}. Pay no mind to {background}.",
+        "Pay no mind to {background}. State the {attr} of {rid} as given by {selected}.",
+    ),
+    (
+        "The {attr} of {rid} is to be taken from {selected}; {background} does not settle it. What is it?",
+        "{Background} does not settle the {attr} of {rid}; it is to be taken from {selected}. What is it?",
     ),
 )
 # What a row varies. A deck of CELLS deals every combination, so each level of each factor falls in half the rows.
@@ -66,7 +99,7 @@ def render(rng: random.Random, index: int, cell: tuple[bool, ...]) -> dict:
     what, attr, labels, heading = rng.choice(RECORDS)
     by_label = dict(zip(labels, rng.sample(VALUES, 2), strict=True))
     rid = f"{what} {rng.randint(100, 999)}"
-    template = rng.choice(REQUESTS)[background_first]
+    form = rng.randrange(len(REQUESTS))
     only = phrase("only", "train", rng.randrange(12))
 
     mentioned, other = reversed(labels) if mentions_second else labels
@@ -79,9 +112,10 @@ def render(rng: random.Random, index: int, cell: tuple[bool, ...]) -> dict:
         statement, line = (f'the "{source.removeprefix("the ")}" line' for source in (statement, line))
     selected, background = (line, statement) if names_line else (statement, line)
     capital = lambda text: text[0].upper() + text[1:]  # noqa: E731
-    request = template.format(
-        rid=rid, Rid=capital(rid), selected=selected, background=background, Background=capital(background)
-    )
+    request = REQUESTS[form][background_first].format(
+        attr=attr, rid=rid, Rid=capital(rid), selected=selected, Selected=capital(selected),
+        background=background, Background=capital(background),
+    )  # fmt: skip
     ask = f"{request} {only}"
     text = f"{record}\n\n{ask}" if record_first else f"{ask}\n\n{record}"
     right = named if names_line else mentioned
@@ -110,4 +144,5 @@ def render(rng: random.Random, index: int, cell: tuple[bool, ...]) -> dict:
         "tools": None,
         "order": order,
         "reference": "plain" if plain_reference else "quoted",
+        "form": form,
     }

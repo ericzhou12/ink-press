@@ -165,6 +165,14 @@ def preflight(dataset: str) -> None:
     subprocess.run(["python", f"{PACKAGE}/preflight.py", "--dataset", str(DATA / dataset)], check=True)
 
 
+@app.function(image=halo_image, volumes=volumes, cpu=4, memory=16384, timeout=900)
+def tool_call_preflight() -> None:
+    """Check on CPU that a rendered tool call is read back and graded as the tool-call controls expect."""
+    _prepare()
+    command = ["python", "-m", "competition.role_conflict.tool_call_preflight", "--model", str(RELEASE_SNAPSHOT)]
+    subprocess.run(command, check=True)
+
+
 @app.function(image=halo_image, volumes=volumes, cpu=8, memory=16384, timeout=1800)
 def bake(dataset: str, name: str) -> None:
     """Tokenize the SFT rows of ``dataset`` with Halo's prepare_dataset.py, then mask every label but the closing

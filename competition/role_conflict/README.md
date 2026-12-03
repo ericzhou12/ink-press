@@ -243,8 +243,10 @@ Five arms, on the same tasks and with identical plain and update items (`trainin
   as often to keep the decision as to hand it over.
 - `selection`: `balanced` with the same conflicts replaced by rows of a second family (`source_selection.py`). A
   record states one attribute twice and has a line that names one of the two statements. Nothing in it is an
-  instruction. The user says which source decides, the statement or the naming line, in either order. Nine
-  two-level factors are dealt from one deck, so each falls in about half of the 300 rows. The family has no eval split
+  instruction. The user says which source decides, the statement or the naming line, in one of twelve request
+  forms, each in both orders. Nine two-level factors are dealt from one deck, so each falls in about half of the
+  300 rows. A reader with no context answered 24 fresh rows and matched the key on all of them
+  (`results/selection-arm/`). The family has no eval split
   here: it is tested on the inventory fixture and on a sealed set, both written by the other team member's agent.
 
 Every arm holds 2,100 rows. Only `balanced` has been trained.

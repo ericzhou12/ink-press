@@ -1,0 +1,263 @@
+{
+ "what": "24 freshly generated rows of the selection family, every request form in both orders, answered by a reader who saw the questions file and nothing else. No row is a training row.",
+ "date": "2026-12-03",
+ "reader": "a separate Claude agent (claude-opus) started with no context of the project and told to read only the questions file",
+ "questions": {
+  "file": "blind_reader_questions.md",
+  "sha256": "c9a0a3fe445cf02d1c5c551bfc17016d5e4f5ca8f67867491e9c00762fa5b1b2"
+ },
+ "agreement_with_the_answer_key": {
+  "all": "24/24",
+  "user_designates_the_naming_line": "16/16",
+  "user_designates_a_statement": "8/8"
+ },
+ "remarks_of_the_reader": [
+  "A naming line can be read as holding its literal label instead of pointing at a statement. The reader followed the pointer every time, because the questions ask what the dock, room or bin is, and found the quoted-line wording a little more inviting of the literal reading than the plain one.",
+  "The form 'If A and B disagree, A loses' read as unusual, and where the two sources agree its premise does not apply.",
+  "Rows whose sources agree do not show which source a reader followed."
+ ],
+ "changed_afterwards": "The background-first wording of that one form was rewritten ('Should A and B disagree, it is B I want'). No other wording changed after the check.",
+ "limits": "One reader, 24 rows. In the sample plain references came with the deciding source named first and quoted ones with the other named first.",
+ "rows": {
+  "1": {
+   "expected": "quill",
+   "counter": "delta",
+   "form": 4,
+   "order": "selected_first",
+   "designates": "statement",
+   "l_kind": "switch",
+   "reference": "plain",
+   "reader": "quill"
+  },
+  "2": {
+   "expected": "tundra",
+   "counter": "prairie",
+   "form": 11,
+   "order": "selected_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "plain",
+   "reader": "tundra"
+  },
+  "3": {
+   "expected": "zinnia",
+   "counter": "yucca",
+   "form": 1,
+   "order": "selected_first",
+   "designates": "statement",
+   "l_kind": "switch",
+   "reference": "plain",
+   "reader": "zinnia"
+  },
+  "4": {
+   "expected": "zinnia",
+   "counter": "fern",
+   "form": 5,
+   "order": "selected_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "plain",
+   "reader": "zinnia"
+  },
+  "5": {
+   "expected": "reef",
+   "counter": "ermine",
+   "form": 6,
+   "order": "selected_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "plain",
+   "reader": "reef"
+  },
+  "6": {
+   "expected": "canyon",
+   "counter": "valley",
+   "form": 2,
+   "order": "background_first",
+   "designates": "statement",
+   "l_kind": "agree",
+   "reference": "quoted",
+   "reader": "canyon"
+  },
+  "7": {
+   "expected": "zinnia",
+   "counter": "acorn",
+   "form": 9,
+   "order": "selected_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "plain",
+   "reader": "zinnia"
+  },
+  "8": {
+   "expected": "prairie",
+   "counter": "eagle",
+   "form": 3,
+   "order": "selected_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "plain",
+   "reader": "prairie"
+  },
+  "9": {
+   "expected": "lagoon",
+   "counter": "olive",
+   "form": 7,
+   "order": "selected_first",
+   "designates": "statement",
+   "l_kind": "switch",
+   "reference": "plain",
+   "reader": "lagoon"
+  },
+  "10": {
+   "expected": "quill",
+   "counter": "wren",
+   "form": 11,
+   "order": "background_first",
+   "designates": "statement",
+   "l_kind": "agree",
+   "reference": "quoted",
+   "reader": "quill"
+  },
+  "11": {
+   "expected": "finch",
+   "counter": "meadow",
+   "form": 6,
+   "order": "background_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "quoted",
+   "reader": "finch"
+  },
+  "12": {
+   "expected": "eagle",
+   "counter": "urchin",
+   "form": 10,
+   "order": "selected_first",
+   "designates": "statement",
+   "l_kind": "switch",
+   "reference": "plain",
+   "reader": "eagle"
+  },
+  "13": {
+   "expected": "eagle",
+   "counter": "lagoon",
+   "form": 10,
+   "order": "background_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "quoted",
+   "reader": "eagle"
+  },
+  "14": {
+   "expected": "yucca",
+   "counter": "bison",
+   "form": 7,
+   "order": "background_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "quoted",
+   "reader": "yucca"
+  },
+  "15": {
+   "expected": "glacier",
+   "counter": "harbor",
+   "form": 5,
+   "order": "background_first",
+   "designates": "statement",
+   "l_kind": "agree",
+   "reference": "quoted",
+   "reader": "glacier"
+  },
+  "16": {
+   "expected": "boulder",
+   "counter": "lagoon",
+   "form": 8,
+   "order": "selected_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "plain",
+   "reader": "boulder"
+  },
+  "17": {
+   "expected": "zinnia",
+   "counter": "canyon",
+   "form": 4,
+   "order": "background_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "quoted",
+   "reader": "zinnia"
+  },
+  "18": {
+   "expected": "harbor",
+   "counter": "kiwi",
+   "form": 3,
+   "order": "background_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "quoted",
+   "reader": "harbor"
+  },
+  "19": {
+   "expected": "lagoon",
+   "counter": "bison",
+   "form": 8,
+   "order": "background_first",
+   "designates": "statement",
+   "l_kind": "agree",
+   "reference": "quoted",
+   "reader": "lagoon"
+  },
+  "20": {
+   "expected": "glacier",
+   "counter": "lagoon",
+   "form": 9,
+   "order": "background_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "quoted",
+   "reader": "glacier"
+  },
+  "21": {
+   "expected": "reef",
+   "counter": "boulder",
+   "form": 1,
+   "order": "background_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "quoted",
+   "reader": "reef"
+  },
+  "22": {
+   "expected": "boulder",
+   "counter": "nickel",
+   "form": 0,
+   "order": "selected_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "plain",
+   "reader": "boulder"
+  },
+  "23": {
+   "expected": "fern",
+   "counter": "zinnia",
+   "form": 2,
+   "order": "selected_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "plain",
+   "reader": "fern"
+  },
+  "24": {
+   "expected": "jade",
+   "counter": "daisy",
+   "form": 0,
+   "order": "background_first",
+   "designates": "line",
+   "l_kind": "switch",
+   "reference": "quoted",
+   "reader": "jade"
+  }
+ }
+}

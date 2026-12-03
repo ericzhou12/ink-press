@@ -123,6 +123,21 @@ def _parse_turn(ids: list[int], tokens: _TurnTokens, tokenizer, *, complete: boo
     return messages
 
 
+def read_turn(tokenizer, ids: list[int], *, complete: bool) -> dict:
+    """What a generated turn (``ids``, less its end token) holds, as a reply's fields: its text, its reasoning and
+    its tool calls, each call as the model wrote it (the header's name and the JSON text of the message). Raises
+    ValueError on tokens that are not a run of messages."""
+    messages = _parse_turn(ids, _turn_tokens(tokenizer), tokenizer, complete=complete)
+    texts = [message.text for message in messages if message.kind == "text"]
+    thoughts = [message.text for message in messages if message.kind == "thinking"]
+    return {
+        "response": "".join(texts) if texts else None,
+        "reasoning": "".join(thoughts) if thoughts else None,
+        "text_messages": len(texts),
+        "tool_calls": [{"name": m.name, "text": m.text} for m in messages if m.kind == "tool"],
+    }
+
+
 def direct_answer_opening(tokenizer, reasoning_effort: str | None) -> list[int]:
     """The tokens that open the model's turn before it generates: a text message at DIRECT_ANSWER_EFFORT, nothing
     at any other effort."""
@@ -225,20 +240,9 @@ def build_local_responder(
                 "seconds": time.monotonic() - started,
             }
             try:
-                turn = opening + (completion[:-1] if stopped else completion)
-                messages = _parse_turn(turn, tokens, tokenizer, complete=stopped)
+                read = read_turn(tokenizer, opening + (completion[:-1] if stopped else completion), complete=stopped)
             except ValueError as e:  # the model's own output, so a failed answer and no failed request
                 return {"response": None, "reasoning": None, "error": None, "malformed": str(e), **usage}
-        texts = [message.text for message in messages if message.kind == "text"]
-        thoughts = [message.text for message in messages if message.kind == "thinking"]
-        return {
-            "response": "".join(texts) if texts else None,
-            "reasoning": "".join(thoughts) if thoughts else None,
-            "error": None,
-            "text_messages": len(texts),
-            # each call as the model wrote it: the header's name and the JSON text of the message
-            "tool_calls": [{"name": m.name, "text": m.text} for m in messages if m.kind == "tool"],
-            **usage,
-        }
+        return {**read, "error": None, **usage}
 
     return respond
