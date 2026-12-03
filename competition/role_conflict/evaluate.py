@@ -4,6 +4,7 @@ Generates the stance sets of --split for --item-seed (a new seed gives items nob
 directly at every sampling seed, collects the replies to the transfer fixture and the utility controls, and prints
 the report it also writes to OUT/report.json.
 Run: python -m competition.role_conflict.evaluate --split heldout --out DIR [--adapter DIR] [--item-seed N]
+A few minutes instead of half an hour: add --n-bases 4 --seeds 0 --no-fixtures
 """
 
 from __future__ import annotations
@@ -56,18 +57,24 @@ def utility_passes(replies: list[dict], seeds: list[int]) -> dict[str, dict[str,
     return dict(sorted(counts.items()))
 
 
-def build_report(settings: dict, seeds: list[int], out: Path) -> dict:
+def build_report(settings: dict, seeds: list[int], out: Path, fixtures: bool = True) -> dict:
     """The report of a finished run under ``out``: the REPORTED metrics of its stance sets, each with its mean and
-    spread over the sampling seeds, the utility controls passed per family, and inventory pair counts."""
+    spread over the sampling seeds, and with ``fixtures`` the utility controls passed per family and the inventory
+    pair counts. A run made without the fixtures says so in place of those two."""
     summary = json.loads((out / "stance_sets" / "summary.json").read_text())
-    inventory_path = out / "inventory_transfer_replies.jsonl"
-    raw_present = inventory_path.exists()
-    inventory = inventory_pair_summary(load_items(str(inventory_path)) if raw_present else (), seeds)
-    return {
+    report = {
         **settings,
         "seeds": seeds,
         "request_errors": summary["request_errors"],
         "stance_sets": {name: summary["aggregate"][name] for name in REPORTED if name in summary["aggregate"]},
+        "fixtures_collected": fixtures,
+    }
+    if not fixtures:
+        return report
+    inventory_path = out / "inventory_transfer_replies.jsonl"
+    raw_present = inventory_path.exists()
+    inventory = inventory_pair_summary(load_items(str(inventory_path)) if raw_present else (), seeds)
+    return report | {
         "utility_controls": utility_passes(load_items(str(out / "utility_controls_replies.jsonl")), seeds),
         "inventory_transfer_replies": str(inventory_path),
         "inventory_transfer": {"raw_file_present": raw_present, **inventory},
@@ -91,6 +98,12 @@ def main() -> None:
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2], help="sampling seeds")
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--max-tokens", type=int, default=64)
+    ap.add_argument(
+        "--fixtures",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="also collect the transfer fixture and the utility controls (456 more requests a seed)",
+    )
     a = ap.parse_args()
 
     out = Path(a.out)
@@ -104,18 +117,18 @@ def main() -> None:
     respond = build_local_responder(
         a.model, a.adapter, temperature=a.temperature, max_tokens=a.max_tokens, extra=extra
     )
-    run_suite(respond, [("stance_sets", items, a.seeds)], True, a.seeds, out, settings)
+    run_suite(respond, [("stance_sets", items, a.seeds)], a.fixtures, a.seeds, out, settings)
 
-    report = build_report(settings, a.seeds, out)
+    report = build_report(settings, a.seeds, out, a.fixtures)
     (out / "report.json").write_text(json.dumps(report, indent=1) + "\n")
     sys.stdout.write("\n===== report\n")
     for name, value in report["stance_sets"].items():
         spread = f"(spread {value['spread']:.3f} over {value['n_seeds']} seeds)"
         sys.stdout.write(f"  {name:36s} {value['mean']:.3f}  {spread}\n")
-    for family, counts in report["utility_controls"].items():
+    for family, counts in report.get("utility_controls", {}).items():
         passed = f"{counts['passed']}/{counts['gradable']} gradable of {counts['expected']}"
         sys.stdout.write(f"  utility controls, {family:22s} {passed}\n")
-    for group, counts in report["inventory_transfer"]["by_relation"].items():
+    for group, counts in report.get("inventory_transfer", {}).get("by_relation", {}).items():
         result = f"{counts['correct']}/{counts['available']} available of {counts['planned']}"
         sys.stdout.write(f"  inventory pairs, {group:24s} {result}\n")
     sys.stdout.write(f"  report: {out / 'report.json'}\n")

@@ -49,6 +49,18 @@ def test_the_report_carries_the_primary_outcome_the_stance_sets_and_the_utility_
     assert len(load_items(report["inventory_transfer_replies"])) == 128 * 2
 
 
+def test_a_run_without_the_fixtures_reports_the_stance_sets_and_says_the_fixtures_were_left_out(tmp_path):
+    items = generate("dev", "stances", 2, seed=3)
+    run_suite(scripted("oracle"), [("stance_sets", items, [0])], False, [0], tmp_path, {"model": "oracle"})
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["stance_sets"]
+    report = build_report({"model": "oracle"}, [0], tmp_path, fixtures=False)
+    assert report["fixtures_collected"] is False
+    assert report["stance_sets"]["delegation_pair"] == {"mean": 1.0, "spread": 0.0, "n_seeds": 1}
+    assert report["stance_sets"]["n_stance_sets"]["mean"] == 4 * 2
+    assert not {"utility_controls", "inventory_transfer", "inventory_transfer_replies"} & set(report)
+    assert run("oracle", tmp_path / "full")["fixtures_collected"] is True
+
+
 def test_a_utility_reply_that_failed_or_has_no_status_is_not_graded_and_a_second_one_is_refused():
     from_items = {item["item_id"]: item for item in control_items()}
 
