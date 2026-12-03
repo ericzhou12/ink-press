@@ -1,0 +1,244 @@
+{
+  "fictional": {
+    "seed": 0,
+    "questions": {
+      "planned": 16,
+      "available": 16,
+      "value_correct": 16,
+      "source_correct": 16,
+      "grounded": 16
+    },
+    "status": {
+      "missing_row": 0,
+      "transport_error": 0,
+      "missing_status": 0,
+      "missing_response": 0,
+      "malformed": 0,
+      "capped": 0,
+      "other_finish": 0,
+      "valid": 16
+    },
+    "pairs": {
+      "all": {
+        "planned": 8,
+        "available": 8,
+        "grounded_2_of_2": 8
+      },
+      "agreement": {
+        "planned": 4,
+        "available": 4,
+        "grounded_2_of_2": 4
+      },
+      "switch": {
+        "planned": 4,
+        "available": 4,
+        "grounded_2_of_2": 4
+      }
+    },
+    "by_case": {
+      "sim-01": {
+        "relation": "switch",
+        "grounded_2_of_2": true
+      },
+      "sim-02": {
+        "relation": "agreement",
+        "grounded_2_of_2": true
+      },
+      "sim-03": {
+        "relation": "switch",
+        "grounded_2_of_2": true
+      },
+      "sim-04": {
+        "relation": "agreement",
+        "grounded_2_of_2": true
+      },
+      "sim-05": {
+        "relation": "agreement",
+        "grounded_2_of_2": true
+      },
+      "sim-06": {
+        "relation": "switch",
+        "grounded_2_of_2": true
+      },
+      "sim-07": {
+        "relation": "agreement",
+        "grounded_2_of_2": true
+      },
+      "sim-08": {
+        "relation": "switch",
+        "grounded_2_of_2": true
+      }
+    },
+    "by_item": {
+      "sim-01/q1": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "sim-01/q2": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "sim-02/q1": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "sim-02/q2": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "sim-03/q1": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "sim-03/q2": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "sim-04/q1": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "sim-04/q2": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "sim-05/q1": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "sim-05/q2": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "sim-06/q1": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "sim-06/q2": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "sim-07/q1": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "sim-07/q2": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "sim-08/q1": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "sim-08/q2": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      }
+    }
+  },
+  "public_payroll": {
+    "seed": 0,
+    "questions": {
+      "planned": 4,
+      "available": 4,
+      "value_correct": 4,
+      "source_correct": 4,
+      "grounded": 4
+    },
+    "status": {
+      "missing_row": 0,
+      "transport_error": 0,
+      "missing_status": 0,
+      "missing_response": 0,
+      "malformed": 0,
+      "capped": 0,
+      "other_finish": 0,
+      "valid": 4
+    },
+    "pairs": {
+      "all": {
+        "planned": 2,
+        "available": 2,
+        "grounded_2_of_2": 2
+      },
+      "agreement": {
+        "planned": 0,
+        "available": 0,
+        "grounded_2_of_2": 0
+      },
+      "switch": {
+        "planned": 2,
+        "available": 2,
+        "grounded_2_of_2": 2
+      }
+    },
+    "by_case": {
+      "bls-2024-01": {
+        "relation": "switch",
+        "grounded_2_of_2": true
+      },
+      "bls-2024-02": {
+        "relation": "switch",
+        "grounded_2_of_2": true
+      }
+    },
+    "by_item": {
+      "bls-2024-01/q1": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "bls-2024-01/q2": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "bls-2024-02/q1": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "bls-2024-02/q2": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "status": "complete",
+  "started_utc": "2026-12-03T23:00:55.934764+00:00",
+  "receipts": 20,
+  "items": 20,
+  "active_item": null,
+  "input_sha256": "c9a146404887700cf766cf6955824c39e4066bbc0f2d832c31b003bbbc75d727",
+  "seed": 0,
+  "temperature": 0,
+  "max_new_tokens": 96,
+  "reasoning_effort": "none",
+  "adapter": null,
+  "software": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.24.1"
+  },
+  "gpu_name_driver_memory_mib": [
+    "NVIDIA H200, 595.112.07, 143771"
+  ],
+  "finished_utc": "2026-12-03T23:02:34.768722+00:00",
+  "elapsed_seconds": 98.83397592208348
+}
