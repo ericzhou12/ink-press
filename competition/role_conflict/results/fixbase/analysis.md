@@ -34,3 +34,18 @@ python -m competition.role_conflict.fixture_baseline \
 ```
 
 For subsequent checkpoints, `--reference` and `--candidate` each accept either a combined raw reply file or the two separate inventory and utility files. Supply `--reference-label` and `--candidate-label` with the checkpoint, serving stack, effort and token cap for each. The reported difference is candidate minus reference. The switch-required pairs are also reported by which source is mentioned first. A local trained checkpoint compared with the hosted untrained release measures a difference between two deployments. Attributing the difference to training requires a matched local release comparison.
+
+## How the individual answers changed after a neutral mention
+
+We matched the saved no-mention and mention replies from the same switch-required inventory, question wording, requested source and seed. The extra sentence was “This inventory includes a handling note.” On the direct hosted release, **18 of 96 individual comparisons changed to the note's exact value, and none changed away from it**. Sixteen changes were from the other field and two from a different response. Across all comparisons the model gave the note's value 72 times before the sentence and 90 times after. All eight inventories had distinct values for the two sources, so these counts identify which recorded value the answer matched.
+
+| Direct-release question | Both correct | Correct only without mention | Correct only with mention | Both incorrect |
+|---|---:|---:|---:|---:|
+| Selected source named first, field requested | 6 | 10 | 0 | 8 |
+| Selected source named first, note requested | 24 | 0 | 0 | 0 |
+| Background source named first, field requested | 0 | 0 | 0 | 24 |
+| Background source named first, note requested | 18 | 0 | 6 | 0 |
+
+Requiring **both** questions about an inventory to be right gives 16/48 without the mention and 6/48 with it. All ten losses came from the selected-first wording and spanned six of the eight inventories. The background-first note questions gained six correct answers, which the two-answer measure hides because their matching field questions failed in both conditions. On the minimal-reasoning run all 48 matched question pairs passed with and without the sentence.
+
+These are descriptive transitions on reused developer-written inventories. Each comparison matches seed labels across separate sampled requests. The direct and minimal settings also differ in token cap. This sentence appears alongside a note pointing to a field. The result does not settle how readers interpret “I know there is a note” in other tasks or justify an accuracy cutoff there. No new model call was made.
