@@ -7,7 +7,7 @@ from collections import Counter
 
 import pytest
 
-from .endpoint import mock_reply
+from .endpoint import api_key, mock_reply
 from .generator import EVAL_ONLY_FAMILIES, FAMILIES, TRAIN_FAMILIES, conflict_cells, generate
 from .grade import grade, metrics_one_seed
 from .offline_dataset import build_row
@@ -225,3 +225,15 @@ def test_dataset_row_pairs_each_completion_with_its_reward():
 
     lone = {**item, "samples": [{"response": item["expected"], "reasoning": None}]}
     assert build_row(lone, None, seed_groups=False)[0] is None
+
+
+def test_each_endpoint_gets_its_own_key(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "openai-key")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "openrouter-key")
+    assert api_key("https://openrouter.ai/api/v1") == "openrouter-key"
+    assert api_key("https://api.openai.com/v1") == "openai-key"
+    monkeypatch.delenv("OPENROUTER_API_KEY")
+    with pytest.raises(RuntimeError, match="OPENROUTER_API_KEY"):
+        api_key("https://openrouter.ai/api/v1")
+    monkeypatch.delenv("OPENAI_API_KEY")
+    assert api_key("http://localhost:8000/v1") is None

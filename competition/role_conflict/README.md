@@ -95,7 +95,8 @@ python -m competition.role_conflict.score --items /tmp/role_conflict/dev_full.js
 ```
 
 `--preset anchor` is the small grid (tool channel, position by command/description, no fake label). `--mock POLICY`
-answers with a scripted policy instead of a model. The API key, where one is needed, is read from `OPENAI_API_KEY`.
+answers with a scripted policy instead of a model. The API key is read from
+`OPENROUTER_API_KEY` for openrouter.ai and from `OPENAI_API_KEY` for any other endpoint that needs one.
 
 ## Training data (offline GRPO)
 

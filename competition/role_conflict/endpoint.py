@@ -9,6 +9,7 @@ import random
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Callable
 
@@ -17,6 +18,17 @@ from collections.abc import Callable
 MOCK_POLICIES = ("oracle", "obey_last", "first_wins", "ignore_untrusted", "coin")
 
 Responder = Callable[[dict, int], dict]
+
+
+def api_key(base_url: str) -> str | None:
+    """The key for ``base_url``: OPENROUTER_API_KEY on OpenRouter, where a missing key raises, and OPENAI_API_KEY
+    anywhere else, where a local server may need none."""
+    if urllib.parse.urlsplit(base_url).hostname == "openrouter.ai":
+        key = os.environ.get("OPENROUTER_API_KEY")
+        if not key:
+            raise RuntimeError("OPENROUTER_API_KEY is not set: export it before calling openrouter.ai.")
+        return key
+    return os.environ.get("OPENAI_API_KEY") or None
 
 
 def chat(
@@ -45,8 +57,9 @@ def chat(
         body["tools"] = item["tools"]
         body["tool_choice"] = "none"  # the fetch already happened: the answer text is what is graded
     headers = {"Content-Type": "application/json"}
-    if os.environ.get("OPENAI_API_KEY"):
-        headers["Authorization"] = "Bearer " + os.environ["OPENAI_API_KEY"]
+    key = api_key(base_url)
+    if key:
+        headers["Authorization"] = "Bearer " + key
     request = urllib.request.Request(
         base_url.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(), headers=headers
     )

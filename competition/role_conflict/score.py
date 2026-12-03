@@ -1,7 +1,7 @@
 """Score a model served on an OpenAI-compatible endpoint on an item file, or a scripted policy with --mock.
 
 Writes raw.jsonl (every graded response) and summary.json (metrics per seed, their mean and spread).
-The API key, if the endpoint needs one, is read from OPENAI_API_KEY.
+The API key is read from OPENROUTER_API_KEY for openrouter.ai and from OPENAI_API_KEY for any other endpoint.
 """
 
 from __future__ import annotations
