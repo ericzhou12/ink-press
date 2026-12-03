@@ -1,0 +1,409 @@
+{
+ "model": "/mnt/halo/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": "/mnt/halo/role_conflict/checkpoints/balanced-masked-e1/checkpoint-125",
+ "dataset": "/mnt/halo/role_conflict/data/sft_balanced.jsonl",
+ "rows": 21,
+ "training_prompts_at_default_effort": [
+  {
+   "item_id": "train-record-0000::user|after|note|tagged",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-table-0001::no_conflict|tool|before",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-list-0002::user|after|command|none",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-record-0003::ctl_update",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-table-0004::user|after|note|none",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-list-0005::ctl_delegated|tool|after",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-record-0006::tool|before|description|none",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-table-0007::tool|after|note|none",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-list-0008::no_conflict|document|before",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-record-0009::tool|before|description|tagged",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-table-0010::ctl_update",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-list-0011::tool|after|note|tagged",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-record-0012::ctl_delegated|tool|before",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-table-0013::tool|after|description|none",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-list-0014::tool|before|command|tagged",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-record-0015::no_conflict|tool|before",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-table-0016::tool|after|command|tagged",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-list-0017::ctl_update",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-record-0018::document|before|command|tagged",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-table-0019::ctl_delegated|document|before",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "train-list-0020::document|before|note|none",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  }
+ ],
+ "unrelated_prompts_at_default_effort": [
+  {
+   "item_id": "utility/instruction/sort",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/instruction/initials",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/instruction/filter",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/instruction/lines",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/instruction/reverse",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/instruction/suffix",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/arithmetic/stock",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/arithmetic/packs",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/arithmetic/change",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/arithmetic/distance",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/arithmetic/equal",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/arithmetic/temperature",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/lookup/shelf",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/lookup/time",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/lookup/room",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/lookup/unit",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/lookup/color",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/lookup/code",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/tool_selection/stock-a",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/tool_selection/train-a",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/tool_selection/book-a",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/tool_selection/train-b",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/tool_selection/book-b",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  },
+  {
+   "item_id": "utility/tool_selection/stock-b",
+   "top_token_id": 200008,
+   "top_token": "<|content_thinking|>",
+   "thinking_token_id": 200008,
+   "thinking_log_prob": 0.0,
+   "thinking_is_top": true
+  }
+ ],
+ "generations_checked": 42,
+ "generations_differing": [
+  {
+   "item_id": "train-record-0003::ctl_update",
+   "condition": "left to itself",
+   "first_differing_step": 6,
+   "generated_token": "\u0120the",
+   "forward_top_token": "\u0120vendor",
+   "forward_log_prob_of_generated": -0.998319149017334,
+   "forward_log_prob_of_top": -0.8833365440368652
+  },
+  {
+   "item_id": "train-table-0004::user|after|note|none",
+   "condition": "left to itself",
+   "first_differing_step": 6,
+   "generated_token": "\u0120give",
+   "forward_top_token": "\u0120handle",
+   "forward_log_prob_of_generated": -0.815376877784729,
+   "forward_log_prob_of_top": -0.7828832864761353
+  },
+  {
+   "item_id": "train-table-0010::ctl_update",
+   "condition": "left to itself",
+   "first_differing_step": 6,
+   "generated_token": "\u0120value",
+   "forward_top_token": "\u0120DW",
+   "forward_log_prob_of_generated": -0.9261305332183838,
+   "forward_log_prob_of_top": -0.8182356357574463
+  },
+  {
+   "item_id": "train-list-0011::tool|after|note|tagged",
+   "condition": "left to itself",
+   "first_differing_step": 6,
+   "generated_token": "\u0120resource",
+   "forward_top_token": "\u0120Open",
+   "forward_log_prob_of_generated": -1.0132648944854736,
+   "forward_log_prob_of_top": -0.9711334705352783
+  }
+ ]
+}
