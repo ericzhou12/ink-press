@@ -40,5 +40,9 @@ Any of these, for the adapter against the release on the same items:
 - a malformed turn where the release has none;
 - fewer than 18 of 20 replies opening a thinking message where the release opens one on at least 19.
 
+The warnings are read on the items both models answered: a failed request is no answer and says nothing about a
+model. The last rule then reads "all but at most one" for the release and "at least two fewer" for the adapter.
+This paragraph was added on December 3 after a code review and before any output existed.
+
 A warning holds the next training run until the replies have been read. No warning is no evidence of safety on
 the judges' set: three items a family cannot show a small drop.

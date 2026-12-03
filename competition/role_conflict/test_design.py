@@ -367,6 +367,27 @@ def test_a_stance_set_missing_a_member_counts_as_failed():
     assert twice["n_stance_sets_incomplete"] == 1, "a stance answered twice is not one set"
 
 
+def test_a_stance_set_whose_requests_all_failed_still_counts_where_the_roster_is_known():
+    sets = generate("dev", "stances", 20, seed=0)
+    gone = (sets[0]["base_id"], sets[0]["channel"], sets[0]["position"])
+    answered = [item for item in sets if (item["base_id"], item["channel"], item["position"]) != gone]
+    assert len(sets) - len(answered) == 5
+    rows = [{field: item[field] for field in ROW_FIELDS} | grade(item, item["expected"]) for item in answered]
+    blind, told = metrics_one_seed(rows), metrics_one_seed(rows, sets)
+    assert blind["n_stance_sets"] == 79 and blind["n_stance_sets_incomplete"] == 0, "rows alone cannot know"
+    assert told["n_stance_sets"] == 80 and told["n_stance_sets_incomplete"] == 1
+    assert told["stance_set"] == pytest.approx(1 - 1 / 80) and told["n_delegation_twins_missing"] == 1
+    assert told["delegation_pair"] == 1, "the pair rate is over the pairs that were answered"
+
+
+def test_the_user_channel_of_the_full_grid_is_no_stance_set():
+    mentioned = [item for item in generate("dev", "stances", 20, seed=0) if item["kind"] == "ctl_mentioned"]
+    metrics = run_policy("oracle", [*DEV, *mentioned])
+    assert (
+        metrics["n_stance_sets"] == 4 * 20 and metrics["n_stance_sets_incomplete"] == 0 and metrics["stance_set"] == 1
+    )
+
+
 def test_a_quad_missing_one_position_is_not_counted():
     rows = []
     for item in DEV:

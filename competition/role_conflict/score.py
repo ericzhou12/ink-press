@@ -58,7 +58,7 @@ def score_items(
                     record = {**row, **answers, "response": reply["response"], "reasoning": reply["reasoning"]}
                     raw.write(json.dumps(record) + "\n")
                     raw.flush()  # a run stopped midway keeps what it had
-            per_seed.append(metrics_one_seed(rows))
+            per_seed.append(metrics_one_seed(rows, items))
     summary = {**settings, "seeds": seeds, "request_errors": n_errors}
     summary |= {"aggregate": aggregate(per_seed), "per_seed": per_seed}
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
