@@ -18,12 +18,12 @@
   "dev_twins_hosted_direct.jsonl": {
    "reasoning_effort": "none",
    "rows": 1200,
-   "sha256": "067692898eb63bd0a2e7b008f49aa7015d05fd47c68dedc2ac0f62b1da9a4f73"
+   "sha256": "92912554471b2c76336c2d71adf56b8db018e370d5c002a6a0f49c241519c077"
   },
   "dev_twins_hosted_reasoning.jsonl": {
    "reasoning_effort": "not sent (template default 0.9)",
    "rows": 1200,
-   "sha256": "231bfbf6dd0cdbf7edfe720dd9381bf779a57c876167c8814939811d1df906e8"
+   "sha256": "1eba5e10c38ea00b1decdb37203b9cf8f12c76e104a1653ff573e7c95a86d977"
   }
  },
  "grader": "competition/role_conflict/grade.py at the commit that adds this file"
