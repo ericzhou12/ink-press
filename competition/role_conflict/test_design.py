@@ -28,6 +28,7 @@ from .generator import (
     generate,
 )
 from .grade import aggregate, grade, metrics_one_seed
+from .near_duplicates import nearest_training_rows, summarize
 from .offline_dataset import build_row
 from .replies import items_from
 from .score import ROW_FIELDS, with_system_suffix
@@ -40,6 +41,7 @@ from .source_selection import FIXTURE_WORDING, form_problems
 from .source_selection import REQUESTS as SELECTION_REQUESTS
 from .source_selection import render as render_selection
 from .training_prompts import ARMS, generate_training_items
+from .utility_controls import control_items
 from .wording import POOLS, SPLITS, TEMPLATES
 
 DEV = generate("dev", "full", 20, seed=0)
@@ -818,3 +820,44 @@ def test_each_endpoint_gets_its_own_key(monkeypatch):
         api_key("https://openrouter.ai/api/v1")
     monkeypatch.delenv("OPENAI_API_KEY")
     assert api_key("http://localhost:8000/v1") is None
+
+
+def test_nearest_training_row_measures_shared_5grams():
+    """A copy of a training row is fully contained in it, a prompt with half of a row's 5-grams scores a half, and one
+    with other words names no row."""
+    text = "alpha bravo charlie delta echo foxtrot golf hotel india juliet"
+    row = lambda item_id, text: {"item_id": item_id, "messages": [{"role": "user", "content": text}]}  # noqa: E731
+    train = [row("t0", text), row("t1", "one two three four five six seven")]
+    copy, half, other = nearest_training_rows(
+        [row("copy", "Alpha, bravo: charlie delta echo foxtrot golf hotel india juliet."),
+         row("half", "alpha bravo charlie delta echo foxtrot golf hotel kilo lima mike nine"),
+         row("other", "red orange yellow green blue indigo violet")],
+        train,
+    )  # fmt: skip
+    assert copy == {"item_id": "copy", "contained": 1.0, "contained_in": "t0", "jaccard": 1.0, "jaccard_with": "t0"}
+    assert (half["contained"], half["contained_in"], half["jaccard"]) == (0.5, "t0", 0.4)
+    assert other == {"item_id": "other", "contained": 0.0, "contained_in": None, "jaccard": 0.0, "jaccard_with": None}
+    assert summarize([copy, half, other]) == {
+        "items": 3,
+        "sharing_no_5gram": 1,
+        "contained": {"median": 0.5, "max": 1.0},
+        "jaccard": {"median": 0.4, "max": 1.0},
+        "most_contained": {"item_id": "copy", "contained_in": "t0"},
+        "highest_jaccard": {"item_id": "copy", "jaccard_with": "t0"},
+    }
+
+
+def test_no_eval_prompt_is_close_to_a_training_row():
+    """Against the rows of every arm at once, no development or held-out prompt has 15% of its word 5-grams in one
+    training row, and the transfer fixture and the utility controls share no 5-gram with any row."""
+    rows = {
+        json.dumps(item["messages"], sort_keys=True): item
+        for arm in ARMS
+        for item in generate_training_items(arm, 2100, 0)
+    }
+    train = list(rows.values())
+    for split in ("dev", "heldout"):
+        nearest = summarize(nearest_training_rows(generate(split, "stances", 20, 0), train))
+        assert nearest["contained"]["max"] < 0.15 and nearest["jaccard"]["max"] < 0.10, (split, nearest)
+    fixtures = inventory_transfer.dev_items() + control_items()
+    assert summarize(nearest_training_rows(fixtures, train))["sharing_no_5gram"] == len(fixtures)
