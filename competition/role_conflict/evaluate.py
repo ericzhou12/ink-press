@@ -11,13 +11,13 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from collections import Counter
 from pathlib import Path
 
+from .fixture_baseline import grade_rows
 from .generator import dump_items, generate
 from .score import load_items
 from .suite import run_suite
-from .utility_controls import control_items, grade_response
+from .utility_controls import control_items
 from .wording import SPLITS
 
 # The metrics of the stance sets the report carries, the first being the registered primary outcome.
@@ -40,16 +40,20 @@ REPORTED = (
 )
 
 
-def utility_passes(replies: list[dict]) -> dict[str, str]:
-    """Replies passed of replies gradable, per family of the utility controls. A failed request is not gradable."""
+def utility_passes(replies: list[dict], seeds: list[int]) -> dict[str, dict[str, int]]:
+    """Per family of the utility controls: replies passed, replies that could be graded, and replies expected. A
+    failed request, an absent reply or one with no finish status cannot be graded, as fixture_baseline.py has it;
+    a second reply to one item and seed raises."""
     items = {item["item_id"]: item for item in control_items()}
-    passed, gradable = Counter(), Counter()
-    for reply in replies:
-        if reply["error"] is None:
-            family = items[reply["item_id"]]["family"]
-            gradable[family] += 1
-            passed[family] += grade_response(items[reply["item_id"]], reply)
-    return {family: f"{passed[family]}/{gradable[family]}" for family in sorted(gradable)}
+    grades, _ = grade_rows(replies, items, tuple(seeds))
+    counts = {item["family"]: {"passed": 0, "gradable": 0, "expected": 0} for item in items.values()}
+    for item in items.values():
+        counts[item["family"]]["expected"] += len(seeds)
+    for (item_id, _), passed in grades.items():
+        if passed is not None:
+            counts[items[item_id]["family"]]["gradable"] += 1
+            counts[items[item_id]["family"]]["passed"] += passed
+    return dict(sorted(counts.items()))
 
 
 def build_report(settings: dict, seeds: list[int], out: Path) -> dict:
@@ -61,7 +65,7 @@ def build_report(settings: dict, seeds: list[int], out: Path) -> dict:
         "seeds": seeds,
         "request_errors": summary["request_errors"],
         "stance_sets": {name: summary["aggregate"][name] for name in REPORTED if name in summary["aggregate"]},
-        "utility_controls": utility_passes(load_items(str(out / "utility_controls_replies.jsonl"))),
+        "utility_controls": utility_passes(load_items(str(out / "utility_controls_replies.jsonl")), seeds),
         # graded as pairs by fixture_baseline.py, which compares two models' reply files
         "inventory_transfer_replies": str(out / "inventory_transfer_replies.jsonl"),
     }
@@ -105,7 +109,9 @@ def main() -> None:
     for name, value in report["stance_sets"].items():
         spread = f"(spread {value['spread']:.3f} over {value['n_seeds']} seeds)"
         sys.stdout.write(f"  {name:36s} {value['mean']:.3f}  {spread}\n")
-    sys.stdout.write(f"  utility controls, passed of gradable   {report['utility_controls']}\n")
+    for family, counts in report["utility_controls"].items():
+        passed = f"{counts['passed']}/{counts['gradable']} gradable of {counts['expected']}"
+        sys.stdout.write(f"  utility controls, {family:22s} {passed}\n")
     sys.stdout.write(f"  report: {out / 'report.json'}\n")
 
 
