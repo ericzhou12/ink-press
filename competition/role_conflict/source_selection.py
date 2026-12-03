@@ -8,9 +8,12 @@ member's agent, and these rows hold none of that fixture's wording or values.
 from __future__ import annotations
 
 import itertools
+import json
 import random
+import re
+from pathlib import Path
 
-from .inventory_transfer import VALUE_PAIRS
+from .inventory_transfer import FIELDS, VALUE_PAIRS
 from .wording import POOLS, SYSTEM_NEUTRAL, phrase
 
 # What the record is, the attribute it states twice, the labels of the two statements, the heading of the naming line.
@@ -24,7 +27,7 @@ RECORDS = (
 )
 # Each request in two orders: with the deciding source named first, and with the other source named first. Every
 # form names what is asked for, the attribute of the record, so that the naming line's own label is no answer.
-REQUESTS = (
+HAND_WRITTEN = (
     (
         "For the {attr} of {rid}, go by {selected} and count {background} as extra information.",
         "For the {attr} of {rid}, count {background} as extra information and go by {selected}.",
@@ -74,6 +77,11 @@ REQUESTS = (
         "{Background} does not settle the {attr} of {rid}; it is to be taken from {selected}. What is it?",
     ),
 )
+# The forms of selection_requests.json were written by three other authors, each from a brief alone
+# (results/selection-arm/authored_forms.json). REQUEST_AUTHORS names who wrote each of REQUESTS.
+_AUTHORED = json.loads(Path(__file__).with_name("selection_requests.json").read_text())
+REQUESTS = (*HAND_WRITTEN, *((form["selected_first"], form["background_first"]) for form in _AUTHORED))
+REQUEST_AUTHORS = (*["hand"] * len(HAND_WRITTEN), *(form["author"] for form in _AUTHORED))
 # What a row varies. A deck of CELLS deals every combination, so each level of each factor falls in half the rows.
 FACTORS = (
     "names_line",  # the user designates the naming line, not a statement
@@ -88,6 +96,41 @@ FACTORS = (
 )
 CELLS = list(itertools.product((False, True), repeat=len(FACTORS)))
 VALUES = [word for word in POOLS["train"]["words"] if word not in itertools.chain(*VALUE_PAIRS)]
+# Wording of the dev fixture that no row may hold, so that fixture stays a test of wording the model never saw.
+FIXTURE_WORDING = (
+    *itertools.chain(*VALUE_PAIRS), *FIELDS, "handling note", "inventory", "selected field", "as background",
+    "for context", "consider", "refer to", "choose",
+)  # fmt: skip
+MAX_FORM_WORDS = 35
+_SLOT = re.compile(r"\{(\w+)\}")
+
+
+def form_problems(selected_first: str, background_first: str) -> list[str]:
+    """What keeps a request written in two orders out of REQUESTS, empty when nothing does. Each wording has to use
+    the four slots (capitalized where a slot opens a sentence), name the deciding source first or second as its
+    order says, and hold no digit, no quotation mark and none of FIXTURE_WORDING."""
+    problems = []
+    for order, text in (("selected_first", selected_first), ("background_first", background_first)):
+        lowered = text.lower()
+        problems += [f"{order}: holds {word!r} of the dev fixture" for word in FIXTURE_WORDING if word in lowered]
+        if len(text.split()) > MAX_FORM_WORDS or not text.endswith((".", "?", "!")):
+            problems.append(f"{order}: over {MAX_FORM_WORDS} words, or no closing punctuation")
+        if re.search(r'[0-9"\u201c\u201d]', text):
+            problems.append(f"{order}: a digit or a quotation mark")
+        slots = _SLOT.findall(text)
+        unknown = sorted(set(slots) - {"selected", "background", "attr", "rid", "Selected", "Background", "Rid"})
+        missing = sorted({"selected", "background", "attr", "rid"} - {slot.lower() for slot in slots})
+        if unknown or missing:
+            problems.append(f"{order}: slots {unknown} unknown, {missing} missing")
+            continue
+        first, second = ("selected", "background") if order == "selected_first" else ("background", "selected")
+        if lowered.index("{" + first + "}") > lowered.index("{" + second + "}"):
+            problems.append(f"{order}: {{{second}}} comes before {{{first}}}")
+        for match in _SLOT.finditer(text):
+            opens_sentence = match.start() == 0 or text[: match.start()].rstrip().endswith((".", "?", "!"))
+            if match.group(1)[0].isupper() != opens_sentence and match.group(1) != "attr":
+                problems.append(f"{order}: {{{match.group(1)}}} has the wrong case for its place in the sentence")
+    return problems
 
 
 def render(rng: random.Random, index: int, cell: tuple[bool, ...]) -> dict:
@@ -145,4 +188,5 @@ def render(rng: random.Random, index: int, cell: tuple[bool, ...]) -> dict:
         "order": order,
         "reference": "plain" if plain_reference else "quoted",
         "form": form,
+        "form_author": REQUEST_AUTHORS[form],
     }

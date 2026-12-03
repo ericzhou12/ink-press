@@ -1,0 +1,36 @@
+{
+ "what": "Request forms for the selection family written by three authors other than the one who wrote the first twelve.",
+ "date": "2026-12-03",
+ "authors": {
+  "a": "a Claude Code subagent started with model alias haiku",
+  "b": "a Claude Code subagent started with model alias sonnet",
+  "c": "a Claude Code subagent started with model alias opus"
+ },
+ "given": "author_brief.md and nothing else of the project; none saw the dev fixture or any existing form but the brief's one example",
+ "returned": {
+  "a": 30,
+  "b": 30,
+  "c": 30
+ },
+ "rejected_by_form_problems": [
+  {
+   "author": "a",
+   "form": 0,
+   "reason": "holds 'as background' of the dev fixture"
+  }
+ ],
+ "dropped_on_reading": [
+  {
+   "author": "a",
+   "form": 21,
+   "reason": "a standing rule (\"If you are asked for ...\") with no request in it"
+  },
+  {
+   "author": "a",
+   "form": 27,
+   "reason": "\"the value {selected} holds\": for a naming line that is its label, not the attribute"
+  }
+ ],
+ "kept": 87,
+ "file": "competition/role_conflict/selection_requests.json"
+}

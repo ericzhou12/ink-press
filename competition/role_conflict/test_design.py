@@ -6,6 +6,7 @@ import io
 import itertools
 import json
 import random
+import re
 import time
 import urllib.error
 import urllib.request
@@ -35,6 +36,8 @@ from .sft_dataset import IGNORED, reply_labels
 from .sft_dataset import build_row as build_sft_row
 from .source_selection import CELLS as SELECTION_CELLS
 from .source_selection import FACTORS as SELECTION_FACTORS
+from .source_selection import FIXTURE_WORDING, form_problems
+from .source_selection import REQUESTS as SELECTION_REQUESTS
 from .source_selection import render as render_selection
 from .training_prompts import ARMS, generate_training_items
 from .wording import POOLS, SPLITS, TEMPLATES
@@ -489,8 +492,9 @@ def test_selection_arm_is_balanced_with_the_same_conflicts_replaced_and_every_fa
         assert before["kind"] == "conflict" and other_arm["kind"] == "ctl_mentioned", (
             "the slot the mentioned arm replaces"
         )
-        text = after["messages"][-1]["content"]
-        assert text.count(after["expected"]) == 1 and text.count(after["counter"]) == 1, "the request names no value"
+        # as whole words: "determined" holds the value "ermine" and names no value
+        words = re.findall(r"[a-z]+", after["messages"][-1]["content"].lower())
+        assert words.count(after["expected"]) == 1 and words.count(after["counter"]) == 1, "the request names no value"
     assert len(rows) == 300 and len({row["item_id"] for row in rows}) == 300
     levels = {
         "names_line": [row["mood"] == "line" for row in rows],
@@ -539,9 +543,27 @@ def test_designating_the_other_source_flips_the_answer_only_where_the_sources_di
 def test_selection_rows_hold_none_of_the_fixture_wording():
     rows = [item for item in generate_training_items("selection", 2100, seed=0) if item["kind"] == "selection"]
     read = " ".join(m["content"] for row in rows for m in row["messages"]).lower()
-    fixture = [*itertools.chain(*inventory_transfer.VALUE_PAIRS), *inventory_transfer.FIELDS, "handling note"]
-    fixture += ["inventory", "selected field", "as background", "for context", "consider", "refer to", "choose"]
-    assert not [word for word in fixture if word in read]
+    assert set(FIXTURE_WORDING) >= {*itertools.chain(*inventory_transfer.VALUE_PAIRS), *inventory_transfer.FIELDS}
+    assert not [word for word in FIXTURE_WORDING if word in read]
+    # the fixture's own two requests would be turned away
+    for request in inventory_transfer.REQUESTS:
+        assert any("dev fixture" in problem for problem in form_problems(request, request))
+
+
+def test_every_request_form_passes_the_check_new_forms_go_through():
+    for selected_first, background_first in SELECTION_REQUESTS:
+        assert form_problems(selected_first, background_first) == [], selected_first
+    good = "Go by {selected} for the {attr} of {rid}, not by {background}."
+    swapped = "Do not go by {background} for the {attr} of {rid}; go by {selected}."
+    assert form_problems(good, swapped) == []
+    assert form_problems(swapped, good), "each wording names its own source first"
+    assert form_problems(good.replace(" of {rid}", ""), swapped), "the record is not named"
+    assert form_problems(good.replace("{attr}", "{value}"), swapped), "an unknown slot"
+    assert form_problems(good.replace("Go by", 'Go by the "x" line and'), swapped), "a quotation mark"
+    assert form_problems(good.replace("Go by", "In step 2 go by"), swapped), "a digit"
+    assert form_problems("{selected} decides the {attr} of {rid}, not {background}.", swapped), "no capital"
+    assert form_problems(good.replace("{selected}", "{Selected}"), swapped), "a capital inside a sentence"
+    assert form_problems(good + " " + "And so on " * 12 + ".", swapped), "too long"
 
 
 def test_dataset_row_pairs_each_completion_with_its_reward():

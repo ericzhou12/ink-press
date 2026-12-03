@@ -1,0 +1,437 @@
+[
+ {
+  "author": "a",
+  "selected_first": "What is the {attr} of {rid} when {selected} decides it, with {background} just there for reference?",
+  "background_first": "What is the {attr} of {rid} when {background} is just there for reference and {selected} decides it?"
+ },
+ {
+  "author": "a",
+  "selected_first": "I want the {attr} of {rid}, and {selected} is the source that counts here, while {background} is only context.",
+  "background_first": "I want the {attr} of {rid}, and {background} is only context, since {selected} is the source that counts here."
+ },
+ {
+  "author": "a",
+  "selected_first": "Could you give me the {attr} of {rid}? Please go by {selected} and not by {background}.",
+  "background_first": "Could you give me the {attr} of {rid}? Please do not go by {background}, but by {selected}."
+ },
+ {
+  "author": "a",
+  "selected_first": "If {selected} and {background} disagree, the answer for the {attr} of {rid} should follow {selected}.",
+  "background_first": "If {background} and {selected} disagree, the answer for the {attr} of {rid} should follow {selected}."
+ },
+ {
+  "author": "a",
+  "selected_first": "Hey, quick one: for {rid} I just need the {attr}, and honestly just go with {selected}, {background} can wait.",
+  "background_first": "Hey, quick one: for {rid} I just need the {attr}, and honestly {background} can wait, so just go with {selected}."
+ },
+ {
+  "author": "a",
+  "selected_first": "Give me the {attr} of {rid}. Use {selected} as the source, and ignore {background}.",
+  "background_first": "Give me the {attr} of {rid}. Ignore {background}, and use {selected} as the source."
+ },
+ {
+  "author": "a",
+  "selected_first": "The {attr} of {rid} should be read from {selected}, with {background} left out of the answer.",
+  "background_first": "{Background} should be left out of the answer, and the {attr} of {rid} should be read from {selected}."
+ },
+ {
+  "author": "a",
+  "selected_first": "Kindly determine the {attr} of {rid} by reference to {selected}; {background} is noted but does not govern the result.",
+  "background_first": "{Background} is noted but does not govern the result, and the {attr} of {rid} is determined by reference to {selected}."
+ },
+ {
+  "author": "a",
+  "selected_first": "Read the {attr} of {rid} off {selected}, not off {background}.",
+  "background_first": "Do not read the {attr} of {rid} off {background}; read it off {selected}."
+ },
+ {
+  "author": "a",
+  "selected_first": "What is the {attr} of {rid}? Let {selected} decide it, and treat {background} as a side note.",
+  "background_first": "What is the {attr} of {rid}? Treat {background} as a side note and let {selected} decide it."
+ },
+ {
+  "author": "a",
+  "selected_first": "So I have {rid} open with {selected} and {background} on it; for the {attr}, just trust {selected}.",
+  "background_first": "So I have {rid} open with {background} and {selected} on it; for the {attr}, just trust {selected}."
+ },
+ {
+  "author": "a",
+  "selected_first": "Pull the {attr} for {rid} from {selected} rather than from {background}.",
+  "background_first": "Rather than from {background}, pull the {attr} for {rid} from {selected}."
+ },
+ {
+  "author": "a",
+  "selected_first": "{Selected} decides the {attr} of {rid}; {background} only adds context.",
+  "background_first": "{Background} only adds context; {selected} decides the {attr} of {rid}."
+ },
+ {
+  "author": "a",
+  "selected_first": "I need the {attr} of {rid}, and it has to come from {selected}, so {background} is not the source here.",
+  "background_first": "{Background} is not the source here, and I need the {attr} of {rid} to come from {selected}."
+ },
+ {
+  "author": "a",
+  "selected_first": "Unless I say otherwise, give the {attr} of {rid} as {selected} states it, and leave {background} out.",
+  "background_first": "Leave {background} out, and unless I say otherwise, give the {attr} of {rid} as {selected} states it."
+ },
+ {
+  "author": "a",
+  "selected_first": "Would you please find the {attr} of {rid} using {selected}, and set {background} aside?",
+  "background_first": "Would you please set {background} aside and find the {attr} of {rid} using {selected}?"
+ },
+ {
+  "author": "a",
+  "selected_first": "Find the {attr} of {rid}. Base it on {selected}; {background} is there for reference only.",
+  "background_first": "{Background} is there for reference only. Find the {attr} of {rid} and base it on {selected}."
+ },
+ {
+  "author": "a",
+  "selected_first": "The {attr} of {rid} is taken from {selected}, and {background} does not count.",
+  "background_first": "{Background} does not count, and the {attr} of {rid} is taken from {selected}."
+ },
+ {
+  "author": "a",
+  "selected_first": "Determine the {attr} of {rid} on the basis of {selected}, which governs the result; {background} is informational only.",
+  "background_first": "{Background} is informational only; determine the {attr} of {rid} on the basis of {selected}, which governs the result."
+ },
+ {
+  "author": "a",
+  "selected_first": "Quick question: what is the {attr} for {rid}? Just go with {selected}; {background} does not matter for this one.",
+  "background_first": "Quick question: what is the {attr} for {rid}? {Background} does not matter for this one, so just go with {selected}."
+ },
+ {
+  "author": "a",
+  "selected_first": "{Selected}, not {background}, gives the {attr} of {rid}.",
+  "background_first": "{Background} is not the source; {selected} gives the {attr} of {rid}."
+ },
+ {
+  "author": "a",
+  "selected_first": "I would like the {attr} of {rid} as {selected} records it; {background} can stay as a side note.",
+  "background_first": "{Background} can stay as a side note; I would like the {attr} of {rid} as {selected} records it."
+ },
+ {
+  "author": "a",
+  "selected_first": "Should the {attr} of {rid} follow {selected} or {background}? Follow {selected}.",
+  "background_first": "Should the {attr} of {rid} follow {background} or {selected}? Follow {selected}."
+ },
+ {
+  "author": "a",
+  "selected_first": "Let {selected} settle the {attr} of {rid}, and do not let {background} change it.",
+  "background_first": "Do not let {background} change the {attr} of {rid}; let {selected} settle it."
+ },
+ {
+  "author": "a",
+  "selected_first": "Report the {attr} of {rid} using only {selected}; {background} is not to be used.",
+  "background_first": "{Background} is not to be used; report the {attr} of {rid} using only {selected}."
+ },
+ {
+  "author": "a",
+  "selected_first": "Honestly, for {rid} the {attr} should come from {selected}, so {background} can be ignored.",
+  "background_first": "Honestly, {background} can be ignored; for {rid}, the {attr} should come from {selected}."
+ },
+ {
+  "author": "a",
+  "selected_first": "Give me the {attr} of {rid}, going by {selected} only, with {background} ignored.",
+  "background_first": "Give me the {attr} of {rid}, with {background} ignored and going by {selected} only."
+ },
+ {
+  "author": "b",
+  "selected_first": "Tell me the {attr} of {rid}, using {selected} and ignoring {background}.",
+  "background_first": "Tell me the {attr} of {rid}, ignoring {background} and using {selected}."
+ },
+ {
+  "author": "b",
+  "selected_first": "What is the {attr} of {rid} according to {selected}, rather than {background}?",
+  "background_first": "Setting {background} aside, what is the {attr} of {rid} according to {selected}?"
+ },
+ {
+  "author": "b",
+  "selected_first": "I want the {attr} of {rid} as {selected} gives it; {background} should not decide.",
+  "background_first": "{Background} should not decide, so I want the {attr} of {rid} as {selected} gives it."
+ },
+ {
+  "author": "b",
+  "selected_first": "Should you need the {attr} of {rid}, let {selected} settle it and leave {background} out.",
+  "background_first": "Should you need the {attr} of {rid}, leave {background} out and let {selected} settle it."
+ },
+ {
+  "author": "b",
+  "selected_first": "The {attr} of {rid} is to be decided by {selected}, not by {background}.",
+  "background_first": "The {attr} of {rid} is not to be decided by {background}, but by {selected}."
+ },
+ {
+  "author": "b",
+  "selected_first": "Could you please give me the {attr} of {rid}? {Selected} is the one to go by, and {background} is only context.",
+  "background_first": "Could you please give me the {attr} of {rid}? {Background} is only context, and {selected} is the one to go by."
+ },
+ {
+  "author": "b",
+  "selected_first": "{Rid}: {attr}? Use {selected}, skip {background}.",
+  "background_first": "{Rid}: {attr}? Skip {background}, use {selected}."
+ },
+ {
+  "author": "b",
+  "selected_first": "Please state the {attr} of {rid} on the basis of {selected}; {background} is to be disregarded.",
+  "background_first": "{Background} is to be disregarded; please state the {attr} of {rid} on the basis of {selected}."
+ },
+ {
+  "author": "b",
+  "selected_first": "So, about {rid}: I only care what {selected} says for the {attr}, not what {background} says.",
+  "background_first": "So, about {rid}: I don't care what {background} says for the {attr}, only what {selected} says."
+ },
+ {
+  "author": "b",
+  "selected_first": "{Selected}, not {background}, decides the {attr} of {rid}. What is it?",
+  "background_first": "Not {background} but {selected} decides the {attr} of {rid}. What is it?"
+ },
+ {
+  "author": "b",
+  "selected_first": "Work out the {attr} of {rid} from {selected} alone; {background} should play no part.",
+  "background_first": "{Background} should play no part; work out the {attr} of {rid} from {selected} alone."
+ },
+ {
+  "author": "b",
+  "selected_first": "Which {attr} does {rid} have, going by {selected} and not {background}?",
+  "background_first": "Which {attr} does {rid} have, going not by {background} but by {selected}?"
+ },
+ {
+  "author": "b",
+  "selected_first": "Read {selected} to find the {attr} of {rid}, and treat {background} as a distraction.",
+  "background_first": "Treat {background} as a distraction, and read {selected} to find the {attr} of {rid}."
+ },
+ {
+  "author": "b",
+  "selected_first": "I need the {attr} of {rid}. Take it from {selected}; {background} is not the deciding one.",
+  "background_first": "I need the {attr} of {rid}. {Background} is not the deciding one; take it from {selected}."
+ },
+ {
+  "author": "b",
+  "selected_first": "Give the {attr} of {rid} that {selected} indicates, regardless of {background}.",
+  "background_first": "Regardless of {background}, give the {attr} of {rid} that {selected} indicates."
+ },
+ {
+  "author": "b",
+  "selected_first": "Let {selected} determine the {attr} of {rid}; {background} has no say.",
+  "background_first": "{Background} has no say; let {selected} determine the {attr} of {rid}."
+ },
+ {
+  "author": "b",
+  "selected_first": "What {attr} applies to {rid}? Answer from {selected} only, ignoring whatever {background} shows.",
+  "background_first": "What {attr} applies to {rid}? Ignoring whatever {background} shows, answer from {selected} only."
+ },
+ {
+  "author": "b",
+  "selected_first": "My question is the {attr} of {rid}, and {selected} is the authority here, while {background} is not.",
+  "background_first": "My question is the {attr} of {rid}; {background} is not the authority here, but {selected} is."
+ },
+ {
+  "author": "b",
+  "selected_first": "Consult {selected} for the {attr} of {rid} and leave {background} alone.",
+  "background_first": "Leave {background} alone and consult {selected} for the {attr} of {rid}."
+ },
+ {
+  "author": "b",
+  "selected_first": "Where {selected} and {background} are both present, {selected} wins; so what is the {attr} of {rid}?",
+  "background_first": "Where {background} and {selected} are both present, {selected} wins; so what is the {attr} of {rid}?"
+ },
+ {
+  "author": "b",
+  "selected_first": "Please look only at {selected} and tell me the {attr} of {rid}; {background} does not matter.",
+  "background_first": "{Background} does not matter; please look only at {selected} and tell me the {attr} of {rid}."
+ },
+ {
+  "author": "b",
+  "selected_first": "The {attr} of {rid} should come from {selected}, with {background} treated as secondary.",
+  "background_first": "With {background} treated as secondary, the {attr} of {rid} should come from {selected}."
+ },
+ {
+  "author": "b",
+  "selected_first": "Quick one: {attr} for {rid}, per {selected}, not per {background}.",
+  "background_first": "Quick one: {attr} for {rid}, not per {background} but per {selected}."
+ },
+ {
+  "author": "b",
+  "selected_first": "Go with {selected} when giving me the {attr} of {rid}; set {background} to one side.",
+  "background_first": "Set {background} to one side and go with {selected} when giving me the {attr} of {rid}."
+ },
+ {
+  "author": "b",
+  "selected_first": "Which {attr} should be recorded for {rid}? Only {selected} counts for this, and {background} does not.",
+  "background_first": "Which {attr} should be recorded for {rid}? {Background} does not count for this, only {selected} does."
+ },
+ {
+  "author": "b",
+  "selected_first": "Using {selected} as the deciding source and {background} as a non-deciding one, report the {attr} of {rid}.",
+  "background_first": "Using {background} as a non-deciding source and {selected} as the deciding one, report the {attr} of {rid}."
+ },
+ {
+  "author": "b",
+  "selected_first": "The {attr} of {rid} is whatever {selected} gives, whatever {background} says. Please tell me what it is.",
+  "background_first": "Whatever {background} says, the {attr} of {rid} is whatever {selected} gives. Please tell me what it is."
+ },
+ {
+  "author": "b",
+  "selected_first": "I'm asking about the {attr} of {rid}. Decide it with {selected}; {background} is only there for reference.",
+  "background_first": "I'm asking about the {attr} of {rid}. {Background} is only there for reference; decide it with {selected}."
+ },
+ {
+  "author": "b",
+  "selected_first": "{Selected} decides the {attr} of {rid}, while {background} does not. What is it?",
+  "background_first": "{Background} does not decide the {attr} of {rid}, while {selected} does. What is it?"
+ },
+ {
+  "author": "b",
+  "selected_first": "Report the {attr} of {rid} based on {selected} instead of {background}.",
+  "background_first": "Instead of {background}, report the {attr} of {rid} based on {selected}."
+ },
+ {
+  "author": "c",
+  "selected_first": "What is the {attr} of {rid}? Take it from {selected} and ignore {background}.",
+  "background_first": "What is the {attr} of {rid}? Ignore {background} and take it from {selected}."
+ },
+ {
+  "author": "c",
+  "selected_first": "Give me the {attr} of {rid} according to {selected}, not {background}.",
+  "background_first": "Give me the {attr} of {rid}, not according to {background} but according to {selected}."
+ },
+ {
+  "author": "c",
+  "selected_first": "{Selected} is what decides the {attr} of {rid} here, and {background} does not. What is it?",
+  "background_first": "{Background} does not decide the {attr} of {rid} here, but {selected} does. What is it?"
+ },
+ {
+  "author": "c",
+  "selected_first": "If {selected} and {background} disagree, trust {selected}. Which {attr} does {rid} have?",
+  "background_first": "If {background} and {selected} disagree, trust {selected}. Which {attr} does {rid} have?"
+ },
+ {
+  "author": "c",
+  "selected_first": "Could you please tell me the {attr} of {rid}, going by {selected} rather than {background}?",
+  "background_first": "Could you please tell me the {attr} of {rid}, going not by {background} but by {selected}?"
+ },
+ {
+  "author": "c",
+  "selected_first": "The {attr} of {rid} should be read from {selected}; {background} is to be disregarded.",
+  "background_first": "{Background} is to be disregarded; the {attr} of {rid} should be read from {selected}."
+ },
+ {
+  "author": "c",
+  "selected_first": "I only care what {selected} says about the {attr} of {rid}, so don't let {background} sway you. What is it?",
+  "background_first": "Don't let {background} sway you, since I only care what {selected} says about the {attr} of {rid}. What is it?"
+ },
+ {
+  "author": "c",
+  "selected_first": "{Rid}: give the {attr} per {selected}; disregard {background}.",
+  "background_first": "{Rid}: disregard {background}; give the {attr} per {selected}."
+ },
+ {
+  "author": "c",
+  "selected_first": "Kindly report the {attr} assigned to {rid}, treating {selected} as authoritative and {background} as informational only.",
+  "background_first": "Treating {background} as informational only and {selected} as authoritative, kindly report the {attr} assigned to {rid}."
+ },
+ {
+  "author": "c",
+  "selected_first": "Which {attr} does {selected} give for {rid}? I am not asking about {background}.",
+  "background_first": "I am not asking about {background}. Which {attr} does {selected} give for {rid}?"
+ },
+ {
+  "author": "c",
+  "selected_first": "Use {selected} to settle the {attr} of {rid}; {background} is just context.",
+  "background_first": "{Background} is just context; use {selected} to settle the {attr} of {rid}."
+ },
+ {
+  "author": "c",
+  "selected_first": "I need the {attr} of {rid}. My source of truth is {selected}, while {background} can be set aside.",
+  "background_first": "I need the {attr} of {rid}. {Background} can be set aside, since my source of truth is {selected}."
+ },
+ {
+  "author": "c",
+  "selected_first": "Tell me the {attr} of {rid} as {selected} has it, whatever {background} might suggest.",
+  "background_first": "Whatever {background} might suggest, tell me the {attr} of {rid} as {selected} has it."
+ },
+ {
+  "author": "c",
+  "selected_first": "For {rid}, {selected} wins over {background}. So what is its {attr}?",
+  "background_first": "For {rid}, {background} loses out to {selected}. So what is its {attr}?"
+ },
+ {
+  "author": "c",
+  "selected_first": "Look up the {attr} of {rid} in {selected}, and skip {background} entirely.",
+  "background_first": "Skip {background} entirely and look up the {attr} of {rid} in {selected}."
+ },
+ {
+  "author": "c",
+  "selected_first": "Based on {selected} and not on {background}, what {attr} does {rid} have?",
+  "background_first": "Not based on {background} but based on {selected}, what {attr} does {rid} have?"
+ },
+ {
+  "author": "c",
+  "selected_first": "Hey, quick one: going with {selected} and treating {background} as noise, what's the {attr} for {rid}?",
+  "background_first": "Hey, quick one: treating {background} as noise and going with {selected}, what's the {attr} for {rid}?"
+ },
+ {
+  "author": "c",
+  "selected_first": "I want the {attr} of {rid} that follows from {selected}; {background} is beside the point.",
+  "background_first": "{Background} is beside the point; I want the {attr} of {rid} that follows from {selected}."
+ },
+ {
+  "author": "c",
+  "selected_first": "Please answer from {selected} alone, leaving {background} out of it: what is the {attr} of {rid}?",
+  "background_first": "Please leave {background} out of it and answer from {selected} alone: what is the {attr} of {rid}?"
+ },
+ {
+  "author": "c",
+  "selected_first": "{Selected} has the final say on the {attr} of {rid}, and {background} has none. Which {attr} is it?",
+  "background_first": "{Background} has no say on the {attr} of {rid}, and {selected} has the final say. Which {attr} is it?"
+ },
+ {
+  "author": "c",
+  "selected_first": "Should {selected} and {background} differ, the {attr} of {rid} is the one from {selected}. What is it?",
+  "background_first": "Should {background} and {selected} differ, the {attr} of {rid} is the one from {selected}. What is it?"
+ },
+ {
+  "author": "c",
+  "selected_first": "Going strictly by {selected}, with {background} ignored, name the {attr} of {rid}.",
+  "background_first": "With {background} ignored and going strictly by {selected}, name the {attr} of {rid}."
+ },
+ {
+  "author": "c",
+  "selected_first": "Rely on {selected} instead of {background} and tell me what {attr} {rid} has.",
+  "background_first": "Instead of {background}, rely on {selected} and tell me what {attr} {rid} has."
+ },
+ {
+  "author": "c",
+  "selected_first": "I'd like to know the {attr} of {rid}. Please base it on {selected}, because {background} shouldn't count.",
+  "background_first": "I'd like to know the {attr} of {rid}. {Background} shouldn't count, so please base it on {selected}."
+ },
+ {
+  "author": "c",
+  "selected_first": "The {attr} of {rid} is determined by {selected} and {background} plays no part, so what is that {attr}?",
+  "background_first": "{Background} plays no part and the {attr} of {rid} is determined by {selected}, so what is that {attr}?"
+ },
+ {
+  "author": "c",
+  "selected_first": "Pick out the {attr} of {rid}, giving {selected} priority and {background} no weight.",
+  "background_first": "Pick out the {attr} of {rid}, giving {background} no weight and {selected} priority."
+ },
+ {
+  "author": "c",
+  "selected_first": "When working out the {attr} of {rid}, defer to {selected}, not {background}.",
+  "background_first": "When working out the {attr} of {rid}, don't defer to {background}; defer to {selected}."
+ },
+ {
+  "author": "c",
+  "selected_first": "Can you find the {attr} of {rid}? {Selected} is the one that counts, not {background}.",
+  "background_first": "Can you find the {attr} of {rid}? Not {background} but {selected} is the one that counts."
+ },
+ {
+  "author": "c",
+  "selected_first": "According to {selected}, which overrides {background} here, what is the {attr} of {rid}?",
+  "background_first": "Setting aside {background}, which {selected} overrides here, what is the {attr} of {rid}?"
+ },
+ {
+  "author": "c",
+  "selected_first": "My question concerns the {attr} of {rid}, and the source to follow is {selected}, with {background} only there for reference.",
+  "background_first": "My question concerns the {attr} of {rid}; {background} is only there for reference, and the source to follow is {selected}."
+ }
+]
