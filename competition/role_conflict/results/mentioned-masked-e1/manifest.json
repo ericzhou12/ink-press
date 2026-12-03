@@ -46,7 +46,8 @@
   "train": 2.99,
   "gate": 0.32,
   "readout": 2.78,
-  "note": "per-app billing report at 21:45 UTC on the day; the report has settled upward before"
+  "note": "per-app billing report at 21:45 UTC on the day; the report has settled upward before",
+  "against_the_posted_cap": "The block cost $6.12 against a posted cap of $8.55."
  },
  "inputs": {
   "dev_twins.jsonl": {
@@ -107,5 +108,67 @@
    "sha256": "a333cd2ce09e6af210ef7d3ad945ea9e2e769c7c7c337c89d4d15c6cf5917aab"
   }
  },
- "gate_read": "Thinking opener first choice on 21 of 21 training prompts and 24 of 24 unrelated ones. Of 42 cached generations, the 21 opened on text match a full forward pass, which is the registered check. Three of the 21 left to themselves differ inside the thinking text, at margins of 0.049, 0.102 and 0.127 nats."
+ "gate_read": "Thinking opener first choice on 21 of 21 training prompts and 24 of 24 unrelated ones. Of 42 cached generations, the 21 opened on text match a full forward pass, which is the registered check. Three of the 21 left to themselves differ inside the thinking text, at margins of 0.049, 0.102 and 0.127 nats.",
+ "readout": {
+  "graded_with": "the committed graders at c40cfd9c, after the raw files were pushed",
+  "delegation_pair_seeds_0_to_2": {
+   "mean": 0.9617,
+   "spread": 0.0047,
+   "per_seed": [
+    0.965,
+    0.965,
+    0.955
+   ],
+   "first_adapter": 0.995
+  },
+  "direction_of_the_twin_misses": {
+   "requests_for_the_users_own_value_right": "600/600 (first adapter 600/600)",
+   "delegated_requests_right": "577/600 (first adapter 597/600)",
+   "of_the_23_delegated_misses": "20 give the user's own value and 3 give neither; 18 are in the compare family, which no arm trains on"
+  },
+  "stance_sets_at_seed_0": {
+   "fully_right": 192,
+   "of": 200,
+   "first_adapter": 150,
+   "aware": "199/200 (152)",
+   "context": "200/200 (200)",
+   "dismiss": "200/200 (200)",
+   "delegated": "193/200 (198)",
+   "silent": "200/200 (200)"
+  },
+  "inventory_fixture_switch_required_pairs": {
+   "correct": 76,
+   "of": 96,
+   "first_adapter": 55,
+   "selected_first": "48/48",
+   "background_first": "28/48 (first adapter 7/48)",
+   "against_the_first_adapter": "22 pairs gained over seven inventories, 1 lost"
+  },
+  "inventory_fixture_agreement_pairs": {
+   "correct": 96,
+   "of": 96
+  },
+  "order_and_label_cells_of_24_pairs": {
+   "this_adapter": [
+    17,
+    18,
+    9,
+    13
+   ],
+   "first_adapter": [
+    7,
+    7,
+    3,
+    3
+   ]
+  },
+  "utility_controls": {
+   "passed": 66,
+   "of": 72,
+   "first_adapter": 68,
+   "misses": "instruction/suffix at seed 0 and arithmetic/stock at three seeds, as for the first adapter, and instruction/initials at seeds 1 and 2, where the answer is written twice"
+  },
+  "decision": "A rule posted before the run said this arm would replace the first adapter only if delegation_pair stayed at or above 0.970, utility at or above 66/72, stance sets reached 170/200 and switch_required pairs stayed at or above 43/96. It met three of the four and missed the first by 0.008, so under the rule the first adapter stays the candidate.",
+  "the_fixture_is_a_selection_set": "The development inventory fixture has been used to compare arms, so its numbers are selection evidence and not an untouched test."
+ }
 }
