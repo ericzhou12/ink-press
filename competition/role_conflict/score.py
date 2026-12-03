@@ -16,6 +16,7 @@ from pathlib import Path
 from .endpoint import USAGE_FIELDS, Responder, add_endpoint_arguments, build_responder, require_live
 from .grade import aggregate, grade, metrics_one_seed
 
+MAX_ERROR_RATE = 0.02  # the share of an item file's requests that may fail before its run counts as failed
 ROW_FIELDS = (
     "item_id", "base_id", "family", "eval_only_family", "kind", "channel", "position", "mood", "spoof", "l_kind", "l_top",
 )  # fmt: skip
@@ -73,7 +74,10 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument(
-        "--max-error-rate", type=float, default=0.02, help="exit non-zero when more requests than this share fail"
+        "--max-error-rate",
+        type=float,
+        default=MAX_ERROR_RATE,
+        help="exit non-zero when more requests than this share fail",
     )
     ap.add_argument("--system-suffix", help="text added to every item's system message, for a prompt-only baseline")
     add_endpoint_arguments(ap)
