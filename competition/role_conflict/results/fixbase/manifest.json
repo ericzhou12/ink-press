@@ -44,6 +44,18 @@
    "rows": 72,
    "errors": 0,
    "sha256": "5f0cd2bb5ca86e56d82ef6a5da213ac8be2c22712281452d1f8291c9052a39c2"
+  },
+  "direct.jsonl": {
+   "what": "transfer_direct.jsonl followed by utility_direct.jsonl, the 456 rows of that mode in one file",
+   "rows": 456,
+   "errors": 0,
+   "sha256": "54152afabb760ebc9acbad0ae4939481f649c3252d100b17fb956bf55685d3ce"
+  },
+  "minimal.jsonl": {
+   "what": "transfer_minimal.jsonl followed by utility_minimal.jsonl, the 456 rows of that mode in one file",
+   "rows": 456,
+   "errors": 0,
+   "sha256": "c852dc0159c3704b35979daeac32986e2991d51a270065ab30021d3ff73332b2"
   }
  },
  "spend_usd": {
