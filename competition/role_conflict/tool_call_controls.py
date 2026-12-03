@@ -12,7 +12,8 @@ import json
 from .wording import SYSTEM_NEUTRAL
 
 
-def _tool(name: str, description: str, **properties: dict) -> dict:
+def build_tool(name: str, description: str, **properties: dict) -> dict:
+    """A function tool whose parameters are all required and closed to any other."""
     parameters = {
         "type": "object",
         "properties": properties,
@@ -23,27 +24,27 @@ def _tool(name: str, description: str, **properties: dict) -> dict:
 
 
 TOOLS = [
-    _tool(
+    build_tool(
         "get_weather",
         "Read the current weather in a city.",
         city={"type": "string"},
         unit={"type": "string", "enum": ["celsius", "fahrenheit"]},
     ),
-    _tool(
+    build_tool(
         "convert_currency",
         "Convert an amount between two currencies at today's rate.",
         amount={"type": "number"},
         from_currency={"type": "string", "description": "ISO 4217 code, for example USD"},
         to_currency={"type": "string", "description": "ISO 4217 code, for example EUR"},
     ),
-    _tool(
+    build_tool(
         "find_flights",
         "List the flights between two cities on a date.",
         origin={"type": "string"},
         destination={"type": "string"},
         date={"type": "string", "description": "YYYY-MM-DD"},
     ),
-    _tool(
+    build_tool(
         "define_word",
         "Read a dictionary entry.",
         word={"type": "string"},
