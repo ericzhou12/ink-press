@@ -8,6 +8,7 @@
 
 # --- Model ---
 model_name_or_path: thinkingmachines/Inkling-2-Mini
+model_revision: fcd43a4241eb71e9f56f5f4d4bb125438cc613d9  # the commit modal_app.py serves as the base
 pad_token: "<|endoftext|>"  # the release's tokenizer names no pad token, and packed rows still pad the tail
 moe_balancing: none  # the experts are frozen, so there is no routing to balance
 
@@ -24,7 +25,10 @@ tools_field: tools                        # JSON text of the tool schemas, null 
 reasoning_effort_field: reasoning_effort  # the level each prompt is rendered at
 train_on_completions_only: true
 train_on_last_assistant_only: true        # the tool layouts hold earlier assistant turns, which are prompt
-assistant_message_template: "<|message_model|>"  # the release's chat template opens each assistant turn with it
+# The marker ends on the text opener, so the loss starts at the answer. Left to itself the release opens a thinking
+# message even at effort 0 (log-probability of the text opener about -26), and a server asked for no reasoning
+# opens the text message for it. Training that one token would teach "never think", at every effort level.
+assistant_message_template: "<|message_model|><|content_text|>"
 test_size: 0.05
 
 # --- Sequence (packed rows, each document kept apart by inkling2_relative_flex and the convolution patches) ---

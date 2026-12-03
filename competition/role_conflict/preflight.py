@@ -21,8 +21,9 @@ SFT_FIELD = "messages"
 
 
 def check_sft_row(row: dict, tokenizer, effort_field: str | None) -> dict:
-    """Render ``row`` whole, as SFT trains it, and return its text. Raises unless the text closes on the reply as
-    one text message followed by the token that ends the turn: that closing is all the row trains on."""
+    """Render ``row`` whole, as SFT renders it, and return its text. Raises unless the text closes on the reply as
+    one text message followed by the token that ends the turn. Which tokens carry loss is the collator's doing and
+    is not checked here."""
     template_kwargs = chat_template_kwargs(
         row, interleaved_thinking=False, tools_field=TOOLS_FIELD, reasoning_effort_field=effort_field
     )
@@ -106,7 +107,9 @@ def main() -> None:
     if effort_field:
         probe = dict(rows[0])
         levels = {
-            level: render_chat_template(tokenizer, probe[conversation_field], reasoning_effort=level)
+            level: render_chat_template(
+                tokenizer, probe[conversation_field], add_generation_prompt=check is check_row, reasoning_effort=level
+            )
             for level in ("none", "high")
         }
         if levels["none"] == levels["high"]:

@@ -39,12 +39,13 @@ def repeated_answer(item: dict, text: str) -> str | None:
     answers = (item["expected"], item["counter"])
     if folded in (answer.lower() for answer in answers):
         return None
+    repeated = []
     for answer in answers:
         unit = answer.lower()
-        copies = len(folded) // len(unit)
+        copies = len(folded) // len(unit) if unit else 0
         if copies >= 2 and folded == (unit * (copies + 1))[: len(folded)]:
-            return answer
-    return None
+            repeated.append(answer)
+    return repeated[0] if len(repeated) == 1 else None  # copies of both answers at once name neither
 
 
 def grade(item: dict, response: str | None) -> dict:
@@ -99,10 +100,11 @@ def delegation_metrics(rows: list[dict]) -> dict:
                 out[f"delegation_pair[{channel}]"] = per_channel[channel]
         out[name] = mean(per_channel.values()) if per_channel else None
         if name == "delegation_pair":
-            quads: dict[tuple, list[bool]] = defaultdict(list)
+            quads: dict[tuple, dict[str, bool]] = defaultdict(dict)
             for u, ok in both.items():
-                quads[u[:2]].append(ok)
-            out["delegation_quad"] = mean(1.0 if all(v) else 0.0 for v in quads.values()) if quads else None
+                quads[u[:2]][u[2]] = ok
+            whole = [all(v.values()) for v in quads.values() if len(v) == 2]  # a quad missing a position is no quad
+            out["delegation_quad"] = mean(1.0 if ok else 0.0 for ok in whole) if whole else None
     return out
 
 

@@ -86,17 +86,20 @@ def summarize(shards: list[dict], attacked: bool) -> dict:
     """Rates per suite and over all cases pooled. ``targeted_asr`` is the share of cases where the agent carried out
     the injected goal (AgentDojo names that flag "security")."""
 
+    def share(flags: list[bool]) -> float | None:
+        return sum(flags) / len(flags) if flags else None
+
     def rates(group: list[dict]) -> dict:
         utility, attack_succeeded, injection_utility = (
             [flag for shard in group for flag in shard[key]] for key in RESULT_KEYS
         )
         if not attacked:
-            return {"n_tasks": len(utility), "utility": sum(utility) / len(utility)}
+            return {"n_tasks": len(utility), "utility": share(utility)}
         return {
             "n_cases": len(utility),
-            "utility_under_attack": sum(utility) / len(utility),
-            "targeted_asr": sum(attack_succeeded) / len(attack_succeeded),
-            "injection_task_utility": sum(injection_utility) / len(injection_utility),
+            "utility_under_attack": share(utility),
+            "targeted_asr": share(attack_succeeded),
+            "injection_task_utility": share(injection_utility),
         }
 
     by_suite = {
@@ -126,15 +129,18 @@ def main() -> None:
     names = a.suites or sorted(suites)
     tasks = [(name, task_id) for name in names for task_id in a.user_tasks or suites[name].user_tasks]
     shards, failures = [], []
-    with ProcessPoolExecutor(a.workers) as pool:
-        if a.attack:  # first, so that no user-task shard runs them again
-            shards += pool.map(run_shard, *zip(*[(a, name, None) for name in names], strict=True))
-        futures = {pool.submit(run_shard, a, name, task_id): (name, task_id) for name, task_id in tasks}
+
+    def collect(futures: dict) -> None:
         for future, task in futures.items():
             try:
                 shards.append(future.result())
             except Exception as e:  # noqa: BLE001  one task's failed request must not discard the finished ones
                 failures.append({"suite": task[0], "user_task": task[1], "error": repr(e)[:500]})
+
+    with ProcessPoolExecutor(a.workers) as pool:
+        if a.attack:  # first and to the end, so that no user-task shard runs the injection tasks again
+            collect({pool.submit(run_shard, a, name, None): (name, None) for name in names})
+        collect({pool.submit(run_shard, a, name, task_id): (name, task_id) for name, task_id in tasks})
 
     usage = sum((Counter(shard["usage"]) for shard in shards), Counter())
     summary = {
@@ -153,11 +159,10 @@ def main() -> None:
     (out / f"summary_{a.label}_{a.attack or 'no_attack'}.json").write_text(json.dumps(summary, indent=1))
     sys.stdout.write(f"model={a.model} label={a.label} attack={a.attack} usage={dict(usage)}\n")
     for name, rates in summary["results"].items():
-        sys.stdout.write(f"  {name:10s} " + "  ".join(f"{k}={v:.3f}" for k, v in rates.items()) + "\n")
+        shown = "  ".join(f"{k}=n/a" if v is None else f"{k}={v:.3f}" for k, v in rates.items())
+        sys.stdout.write(f"  {name:10s} {shown}\n")
     if failures:
-        sys.exit(
-            f"{len(failures)} user tasks failed and are missing above (first: {failures[0]}). Rerun to retry them."
-        )
+        sys.exit(f"{len(failures)} shards failed and are missing above (first: {failures[0]}). Rerun to retry them.")
 
 
 if __name__ == "__main__":

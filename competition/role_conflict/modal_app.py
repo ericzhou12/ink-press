@@ -18,6 +18,7 @@ Item and dataset files are read from role_conflict/data on the volume (`modal vo
 import json
 import os
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -31,6 +32,7 @@ VLLM_IMAGE = "vllm/vllm-openai@sha256:a57f7e1d94c31e332f8845d5cd4387606521d4bdec
 RELEASE = "thinkingmachines/Inkling-2-Mini"
 RELEASE_REVISION = "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
 TRAIN_GPU = os.environ.get("ROLE_CONFLICT_TRAIN_GPU", "H200")
+TRAIN_TIMEOUT_S = int(os.environ.get("ROLE_CONFLICT_TRAIN_TIMEOUT_S", 6 * 3600))  # a hard stop on GPU spend
 SERVE_GPU = os.environ.get("ROLE_CONFLICT_SERVE_GPU", "H100")
 ROOT = Path("/mnt/halo")
 PROJECT = ROOT / "role_conflict"
@@ -81,11 +83,14 @@ def _prepare() -> None:
     os.chdir("/workspace")
 
 
-@app.function(image=serve_image, volumes=volumes, cpu=4, memory=8192, timeout=3600)
+@app.function(image=halo_image, volumes=volumes, cpu=4, memory=8192, timeout=3600)
 def download() -> None:
     """Fetch the release, at the pinned revision, into the Hugging Face cache on the volume."""
     _prepare()
-    subprocess.run(["hf", "download", RELEASE, "--revision", RELEASE_REVISION], check=True)
+    fetch = (
+        f"from huggingface_hub import snapshot_download; snapshot_download({RELEASE!r}, revision={RELEASE_REVISION!r})"
+    )
+    subprocess.run(["python", "-c", fetch], check=True)
     volume.commit()
 
 
@@ -156,7 +161,7 @@ def preflight(dataset: str) -> None:
     subprocess.run(["python", f"{PACKAGE}/preflight.py", "--dataset", str(DATA / dataset)], check=True)
 
 
-@app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=6 * 3600)
+@app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=TRAIN_TIMEOUT_S)
 def train(dataset: str, run: str, max_steps: int = 0) -> None:
     """LoRA SFT on ``dataset``; the adapter lands under role_conflict/checkpoints/``run`` on the volume.
     ``max_steps`` above 0 stops the run after that many steps."""
@@ -173,8 +178,42 @@ def train(dataset: str, run: str, max_steps: int = 0) -> None:
     subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,memory.used", "--format=csv"], check=True)
     try:
         subprocess.run(command, check=True)
+        subprocess.run(["ls", "-la", str(PROJECT / "checkpoints" / run)], check=True)
     finally:
         volume.commit()
+
+
+@app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=TRAIN_TIMEOUT_S)
+def score(
+    label: str, items: str, adapter: str = "", effort: str = "none", seeds: str = "0 1 2", max_tokens: int = 2048
+) -> None:
+    """Score the release, or the release with ``adapter`` (a directory under role_conflict/checkpoints), on an item
+    file, generating inside the Halo image. Results land under role_conflict/evals/``label``. ``effort`` is the
+    reasoning effort of every request, or "default" to send none."""
+    _prepare()
+    out = PROJECT / "evals" / label / Path(items).stem
+    command = ["python", "-m", "competition.role_conflict.score", "--items", str(DATA / items), "--out", str(out)]
+    command += ["--local-model", RELEASE, "--model", RELEASE, "--concurrency", "1", "--max-tokens", str(max_tokens)]
+    command += ["--adapter", str(PROJECT / "checkpoints" / adapter)] if adapter else []
+    command += ["--extra-body", json.dumps({} if effort == "default" else {"reasoning_effort": effort})]
+    command += ["--seeds", *seeds.split()]
+    started = time.monotonic()
+    try:
+        subprocess.run(command, check=True)
+    finally:
+        sys.stdout.write(f"scoring took {time.monotonic() - started:.0f} s\n")
+        volume.commit()
+
+
+@app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=1800)
+def diagnose(dataset: str, adapter: str = "", rows: int = 14) -> None:
+    """Print the model's log-probabilities on the closing replies of ``dataset`` and check cached generation.
+    ``adapter`` names a saved adapter under role_conflict/checkpoints, e.g. smoke/checkpoint-10."""
+    _prepare()
+    command = ["python", "-m", "competition.role_conflict.diagnose", "--dataset", str(DATA / dataset)]
+    command += ["--model", RELEASE, "--rows", str(rows)]
+    command += ["--adapter", str(PROJECT / "checkpoints" / adapter)] if adapter else []
+    subprocess.run(command, check=True)
 
 
 @app.function(image=halo_image, volumes=volumes, cpu=8, memory=65536, timeout=2 * 3600)

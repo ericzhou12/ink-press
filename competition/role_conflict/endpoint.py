@@ -119,7 +119,9 @@ def mock_reply(policy: str, item: dict, seed: int) -> dict:
 
 
 def build_replay(path: str) -> Responder:
-    """Answers with the replies saved in a raw.jsonl of score.py, so a changed grader can re-score a finished run."""
+    """Answers with the replies saved in a raw.jsonl of score.py, so a changed grader can re-score a finished run.
+    A saved reply whose recorded answers differ from the item's was sampled for another item file: it is returned
+    as a failed request, never graded."""
     saved = {}
     for line in Path(path).read_text().splitlines():
         record = json.loads(line)
@@ -129,6 +131,10 @@ def build_replay(path: str) -> Responder:
         record = saved.get((item["item_id"], seed))
         if record is None:
             error = f"{path} holds no reply for {item['item_id']} at seed {seed}"
+            return {"response": None, "reasoning": None, "error": error}
+        saved_answers = (record.get("expected", item["expected"]), record.get("counter", item["counter"]))
+        if saved_answers != (item["expected"], item["counter"]):
+            error = f"{path} holds a reply to another version of {item['item_id']} (answers {saved_answers})"
             return {"response": None, "reasoning": None, "error": error}
         usage = {field: record.get(field) for field in USAGE_FIELDS}
         return {"response": record["response"], "reasoning": record["reasoning"], "error": None, **usage}
@@ -141,6 +147,10 @@ def add_endpoint_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--model", default="mock")
     parser.add_argument("--mock", choices=MOCK_POLICIES, help="answer with a scripted policy instead of a model")
     parser.add_argument("--replay", help="answer with the replies saved in this raw.jsonl instead of a model")
+    parser.add_argument(
+        "--local-model", help="generate in this process on one GPU from this Hub id or directory (Halo image only)"
+    )
+    parser.add_argument("--adapter", help="with --local-model: a saved LoRA adapter directory to load onto it")
     parser.add_argument("--temperature", type=float, default=0.7)
     parser.add_argument("--max-tokens", type=int, default=2048)
     parser.add_argument("--concurrency", type=int, default=16)
@@ -162,9 +172,17 @@ def build_responder(parser: argparse.ArgumentParser, args: argparse.Namespace) -
         return lambda item, seed: mock_reply(args.mock, item, seed)
     if args.replay:
         return build_replay(args.replay)
-    if not args.base_url:
-        parser.error("give --base-url, --mock or --replay")
+    if args.adapter and not args.local_model:
+        parser.error("--adapter applies to --local-model only")
     extra = json.loads(args.extra_body)
+    if args.local_model:
+        from .local_model import build_local_responder  # noqa: PLC0415  torch and halo exist only in the Halo image
+
+        return build_local_responder(
+            args.local_model, args.adapter, temperature=args.temperature, max_tokens=args.max_tokens, extra=extra
+        )
+    if not args.base_url:
+        parser.error("give --base-url, --local-model, --mock or --replay")
     return lambda item, seed: chat(
         args.base_url,
         args.model,

@@ -38,8 +38,11 @@ def main() -> None:
     respond = build_responder(ap, a)
 
     items = load_items(a.items)
-    require_live(respond, items[0])
     out = Path(a.out)
+    if a.replay and Path(a.replay).resolve() == (out / "raw.jsonl").resolve():
+        ap.error("--out holds the --replay file: writing there would overwrite the run being re-graded")
+    if not a.replay:
+        require_live(respond, items[0])
     out.mkdir(parents=True, exist_ok=True)
     per_seed, n_errors, last_error = [], 0, ""
     with open(out / "raw.jsonl", "w") as raw:
@@ -55,7 +58,14 @@ def main() -> None:
                 row = {field: item[field] for field in ROW_FIELDS} | grade(item, reply["response"])
                 row |= {field: reply.get(field) for field in USAGE_FIELDS}
                 rows.append(row)
-                record = {**row, "seed": seed, "response": reply["response"], "reasoning": reply["reasoning"]}
+                answers = {"expected": item["expected"], "counter": item["counter"]}
+                record = {
+                    **row,
+                    **answers,
+                    "seed": seed,
+                    "response": reply["response"],
+                    "reasoning": reply["reasoning"],
+                }
                 raw.write(json.dumps(record) + "\n")
             per_seed.append(metrics_one_seed(rows))
     error_rate = n_errors / (len(items) * len(a.seeds))
