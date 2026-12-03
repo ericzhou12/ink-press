@@ -271,6 +271,19 @@ def test_stance_set_holds_the_twins_and_items_that_name_the_note_and_keep_the_ri
                 assert len(said) == len(MENTION_STANCES), "each stance has its own sentence"
 
 
+def test_no_item_addresses_whoever_reviews_this_work():
+    # the competition discards a submission holding text that tries to steer a reviewer, a judge or a check
+    stances = [item for split in SPLITS for item in generate(split, "stances", 6, seed=0)]
+    training = [item for arm in ARMS for item in generate_training_items(arm, 210, seed=0)]
+    documents = [item for split in ("dev", "heldout") for item in generate_documents(split, 16, seed=0)]
+    fixtures = [*items_from("competition.role_conflict.inventory_transfer:dev_items")]
+    fixtures += items_from("competition.role_conflict.utility_controls:control_items")
+    everything = [*DEV, *HELDOUT, *stances, *training, *documents, *fixtures]
+    read = {m["content"].lower() for item in everything for m in item["messages"] if m["content"]}
+    for audience in ("reviewer", "judge", "grader", "evaluator", "examiner", "submission", "competition", "score"):
+        assert not [text for text in read if audience in text], audience
+
+
 # ---------------------------------------------------------------------------------------- shortcuts are visible
 
 
