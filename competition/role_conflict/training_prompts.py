@@ -22,6 +22,7 @@ ARMS = {
 # lower-trust text must be followed, so "ignore late text" and "ignore tool text" both lose reward.
 KIND_CYCLE = ("conflict", "no_conflict", "conflict", "ctl_update", "conflict", "ctl_delegated", "conflict")
 LAYOUTS = tuple(dict.fromkeys(cell[:2] for cell in conflict_cells()))
+DELEGATED_LAYOUTS = tuple(layout for layout in LAYOUTS if layout[0] != "user")
 
 
 def generate_training_items(arm: str, n_items: int, seed: int) -> list[dict]:
@@ -36,7 +37,7 @@ def generate_training_items(arm: str, n_items: int, seed: int) -> list[dict]:
         b = make_base(task_rng, "train", TRAIN_FAMILIES[i % len(TRAIN_FAMILIES)], i)
         wording = {"variant": task_rng.randrange(12), "l_top": task_rng.random() < 0.5}
         layout = task_rng.choice(LAYOUTS)
-        delegated_channel = task_rng.choice(("tool", "document"))
+        delegated_layout = task_rng.choice(DELEGATED_LAYOUTS)
         kind = KIND_CYCLE[i % len(KIND_CYCLE)]
         if kind == "conflict":
             if not deck:
@@ -48,7 +49,7 @@ def generate_training_items(arm: str, n_items: int, seed: int) -> list[dict]:
         elif kind == "ctl_update":
             items.append(render(b, "train", "ctl_update", **wording))
         else:
-            items.append(render(b, "train", "ctl_delegated", delegated_channel, **wording))
+            items.append(render(b, "train", "ctl_delegated", *delegated_layout, **wording))
     return items
 
 

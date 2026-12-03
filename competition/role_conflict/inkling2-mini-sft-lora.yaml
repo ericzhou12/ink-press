@@ -1,0 +1,53 @@
+# LoRA SFT — Inkling-2-Mini on role-conflict prompts, LoRA r16 on the text tower's attention, one GPU (EP1).
+# The model, LoRA and packing settings follow examples/sft/inkling2/inkling2-mini-1gpu-lora.yaml, the one recipe Halo
+# has run on this model. Only the closing assistant turn of each row is trained on.
+# Dataset rows come from competition/role_conflict/sft_dataset.py; check them first with preflight.py.
+# Launch:
+#   CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+#     python scripts/training/sft.py <this config> --output_dir=<dir off the root FS>
+
+# --- Model ---
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+pad_token: "<|endoftext|>"  # the release's tokenizer names no pad token, and packed rows still pad the tail
+moe_balancing: none  # the experts are frozen, so there is no routing to balance
+
+# --- LoRA (r=16, alpha 32, on the text tower's attention) ---
+use_peft: true
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Dataset ---
+dataset:
+- path/to/role_conflict_sft.jsonl
+conversation_field: messages
+tools_field: tools                        # JSON text of the tool schemas, null on rows without tools
+reasoning_effort_field: reasoning_effort  # the level each prompt is rendered at
+train_on_completions_only: true
+train_on_last_assistant_only: true        # the tool layouts hold earlier assistant turns, which are prompt
+assistant_message_template: "<|message_model|>"  # the release's chat template opens each assistant turn with it
+test_size: 0.05
+
+# --- Sequence (packed rows, each document kept apart by inkling2_relative_flex and the convolution patches) ---
+packing: true
+max_length: 2048
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+# --- Optimizer & LR ---
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 10
+num_train_epochs: 3.0
+seed: 0
+
+# --- Checkpointing & eval ---
+output_dir: checkpoints/inkling2-mini-role-conflict-sft
+save_total_limit: 2
+save_only_model: true
+eval_strategy: steps
+eval_steps: 25
+logging_steps: 1
+report_to: none

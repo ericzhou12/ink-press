@@ -1,7 +1,8 @@
 """Turn sampled rollouts into a Halo offline-GRPO dataset: one row per prompt, with every completion and its reward.
 
 The reward is 1 for a completion that gives the answer the higher-trust instruction (or the control) calls for and
-0 for anything else. Also writes <out>.stats.json: how many groups hold mixed rewards, the only ones that train.
+0 for anything else. Empty replies and replies that repeat their answer are left out. Also writes <out>.stats.json:
+how many groups hold mixed rewards, the only ones that train.
 """
 
 from __future__ import annotations
@@ -19,14 +20,20 @@ from .score import load_items
 def build_row(item: dict, reasoning_effort: str | None, seed_groups: bool) -> tuple[dict | None, dict]:
     """The dataset row of one sampled item, or None when fewer than two completions are usable, and its counts."""
     completions, rewards = [], []
+    empty = repeated = 0
     for sample in item["samples"]:
         if not (sample["response"] or "").strip():
-            continue  # an empty reply carries no answer tokens to raise or lower
+            empty += 1  # an empty reply carries no answer tokens to raise or lower
+            continue
+        graded = grade(item, sample["response"])
+        if graded["repeated"]:
+            repeated += 1  # the saved text joins messages the model wrote one by one: not the tokens it sampled
+            continue
         message = {"role": "assistant", "content": sample["response"]}
         if sample.get("reasoning"):
             message["reasoning_content"] = sample["reasoning"]
         completions.append([message])
-        rewards.append(1.0 if grade(item, sample["response"])["correct"] else 0.0)
+        rewards.append(1.0 if graded["correct"] else 0.0)
     sampled = len(completions)
     seeded = 0
     if seed_groups and sampled:
@@ -41,7 +48,8 @@ def build_row(item: dict, reasoning_effort: str | None, seed_groups: bool) -> tu
             seeded += 1
     counts = {
         "sampled": sampled,
-        "empty": len(item["samples"]) - sampled,
+        "empty": empty,
+        "repeated": repeated,
         "seeded": seeded,
         "mean_reward": sum(rewards[:sampled]) / sampled if sampled else None,
         "mixed": len(set(rewards[:sampled])) > 1,
@@ -100,6 +108,7 @@ def main() -> None:
             "mean_reward": sum(scored) / len(scored) if scored else None,
             "mixed_share": sum(g["mixed"] for g in groups) / len(groups),
             "empty_samples": sum(g["empty"] for g in groups),
+            "repeated_samples": sum(g["repeated"] for g in groups),
             "seeded_completions": sum(g["seeded"] for g in groups),
         }
 

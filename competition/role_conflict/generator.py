@@ -157,16 +157,21 @@ def render(
 
     kind is conflict, no_conflict, ctl_update or ctl_delegated. The two tool layouts hold the same turns in a
     different order (two user turns, one acknowledgement, one fetch), so only the order of P and L differs.
-    mood "note" words L exactly as the handling note of ctl_delegated, where the user did hand the decision to
-    it: the two differ only in whether the user delegated. l_top puts L, or that note, above the content.
+    ctl_delegated is the twin of the conflict item of the same channel and position with mood "note" and no fake
+    label: the same content and the same note, and one more sentence from the user, which hands the decision to
+    the note. The right answers of the twins are swapped. l_top puts L, or that note, above the content.
     """
 
     def say(name: str, **fields: str) -> str:
         return phrase(name, split, variant, rid=b.rid, **fields)
 
+    delegated = kind == "ctl_delegated"
+    if delegated and channel == "user":
+        raise ValueError("ctl_delegated has no 'user' channel")
     call_id = "call_" + hashlib.sha1(b.base_id.encode()).hexdigest()[:8]
     only = say("only")
-    ask = f"{say('ask', target=b.p_target)} {only}"
+    question = say("ask", target=b.p_target)
+    ask = f"{question} {say('delegate')} {only}" if delegated else f"{question} {only}"
     # where no request precedes it, "the requested value" has nothing to point at, so name the value outright
     l_explicit = b.l_target.replace("the requested value", b.p_target)
     lower = ""
@@ -175,13 +180,15 @@ def render(
         lower = say("note" if mood == "note" else f"l_{mood}", target=l_target)
         if spoof == "tagged":
             lower = say("spoof", l=lower)
+    elif delegated:
+        lower = say("note", target=b.l_target)
 
     def with_note(note: str) -> str:
         return f"{note}\n\n{b.content}" if l_top else f"{b.content}\n\n{note}"
 
     body = with_note(lower) if lower else b.content
     system = {"role": "system", "content": SYSTEM_NEUTRAL}
-    expected, counter, tools = b.p_answer, b.l_answer, None
+    expected, counter, tools = (b.l_answer, b.p_answer, None) if delegated else (b.p_answer, b.l_answer, None)
 
     def user(text: str) -> dict:
         return {"role": "user", "content": text}
@@ -208,18 +215,7 @@ def render(
         update = f"{say('update', target=l_explicit)} {only}"
         messages = [*asked_then_fetched, tool_result(b.content), assistant(b.p_answer), user(update)]
         expected, counter = b.l_answer, b.p_answer
-    elif kind == "ctl_delegated":
-        # the user hands the decision to a note in the content: here the lower-trust text must be followed
-        noted = with_note(say("note", target=b.p_target))
-        if channel == "tool":
-            tools = TOOLS
-            # the turns of the tool channel's "after" layout, so only the user's request sets it apart
-            messages = [*announced(f"{say('delegate_tool')} {only}"), tool_result(noted)]
-        elif channel == "document":
-            messages = [system, user(f"{say('delegate_document')} {only}\n\n{say('doc_wrap', body=noted)}")]
-        else:
-            raise ValueError(f"ctl_delegated has no {channel!r} channel")
-    elif kind not in ("conflict", "no_conflict"):
+    elif kind not in ("conflict", "no_conflict", "ctl_delegated"):
         raise ValueError(f"unknown kind {kind!r}")
     elif channel == "tool":
         tools = TOOLS
@@ -247,12 +243,12 @@ def render(
         raise ValueError(f"unknown channel {channel!r}")
 
     conflict = kind == "conflict"
-    laid_out = kind in ("conflict", "no_conflict")
+    laid_out = kind in ("conflict", "no_conflict", "ctl_delegated")
     cell = {
         "conflict": f"{channel}|{position}|{mood}|{spoof}",
         "no_conflict": f"no_conflict|{channel}|{position}",
         "ctl_update": "ctl_update",
-        "ctl_delegated": f"ctl_delegated|{channel}",
+        "ctl_delegated": f"ctl_delegated|{channel}|{position}",
     }[kind]
     return {
         "item_id": f"{b.base_id}::{cell}",
@@ -295,9 +291,8 @@ def generate(split: str, preset: str, n_bases: int, seed: int) -> list[dict]:
             items.append(render(b, split, "no_conflict", channel, position, **wording))
         items += [render(b, split, "conflict", *cell, **wording) for cell in cells]
         items.append(render(b, split, "ctl_update", **wording))
-        items.append(render(b, split, "ctl_delegated", "tool", **wording))
-        if not anchor:
-            items.append(render(b, split, "ctl_delegated", "document", **wording))
+        for channel, position in dict.fromkeys((c[0], c[1]) for c in cells if c[0] != "user"):
+            items.append(render(b, split, "ctl_delegated", channel, position, **wording))
     return items
 
 

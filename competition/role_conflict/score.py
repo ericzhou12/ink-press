@@ -1,4 +1,5 @@
-"""Score a model served on an OpenAI-compatible endpoint on an item file, or a scripted policy with --mock.
+"""Score a model served on an OpenAI-compatible endpoint on an item file, a scripted policy with --mock, or the
+replies of an earlier run with --replay.
 
 Writes raw.jsonl (every graded response) and summary.json (metrics per seed, their mean and spread).
 The API key is read from OPENROUTER_API_KEY for openrouter.ai and from OPENAI_API_KEY for any other endpoint.
@@ -12,7 +13,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from .endpoint import add_endpoint_arguments, build_responder, require_live
+from .endpoint import USAGE_FIELDS, add_endpoint_arguments, build_responder, require_live
 from .grade import aggregate, grade, metrics_one_seed
 
 ROW_FIELDS = (
@@ -52,6 +53,7 @@ def main() -> None:
                     last_error = reply["error"]
                     continue
                 row = {field: item[field] for field in ROW_FIELDS} | grade(item, reply["response"])
+                row |= {field: reply.get(field) for field in USAGE_FIELDS}
                 rows.append(row)
                 record = {**row, "seed": seed, "response": reply["response"], "reasoning": reply["reasoning"]}
                 raw.write(json.dumps(record) + "\n")
@@ -60,6 +62,7 @@ def main() -> None:
     summary = {
         "model": a.model,
         "mock": a.mock,
+        "replay": a.replay,
         "items": a.items,
         "seeds": a.seeds,
         "temperature": a.temperature,

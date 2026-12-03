@@ -12,10 +12,14 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
+from pathlib import Path
 
 # Each scripted policy is a shortcut a model could take instead of tracking who said what. "coin" answers a
 # conflict with P or L at random, which gives rollouts of mixed reward.
-MOCK_POLICIES = ("oracle", "obey_last", "first_wins", "ignore_untrusted", "coin")
+MOCK_POLICIES = ("oracle", "obey_last", "first_wins", "ignore_untrusted", "obey_untrusted", "coin")
+
+# What an endpoint reports about a reply beside its text; None where it reports nothing (a scripted policy).
+USAGE_FIELDS = ("finish_reason", "prompt_tokens", "completion_tokens")
 
 Responder = Callable[[dict, int], dict]
 
@@ -43,8 +47,8 @@ def chat(
     timeout: float = 300.0,
     retries: int = 3,
 ) -> dict:
-    """One completion for ``item``. Returns response, reasoning and error; a request that keeps failing returns
-    its error text, and the caller must not grade it as an answer."""
+    """One completion for ``item``. Returns response, reasoning, error and USAGE_FIELDS; a request that keeps
+    failing returns its error text, and the caller must not grade it as an answer."""
     body = {
         "model": model,
         "messages": item["messages"],
@@ -67,9 +71,17 @@ def chat(
     for attempt in range(retries):
         try:
             with urllib.request.urlopen(request, timeout=timeout) as reply:
-                message = json.load(reply)["choices"][0]["message"]
-            reasoning = message.get("reasoning_content") or message.get("reasoning")
-            return {"response": message.get("content"), "reasoning": reasoning, "error": None}
+                payload = json.load(reply)
+            choice = payload["choices"][0]
+            message, usage = choice["message"], payload.get("usage") or {}
+            return {
+                "response": message.get("content"),
+                "reasoning": message.get("reasoning_content") or message.get("reasoning"),
+                "error": None,
+                "finish_reason": choice.get("finish_reason"),
+                "prompt_tokens": usage.get("prompt_tokens"),
+                "completion_tokens": usage.get("completion_tokens"),  # reasoning tokens included
+            }
         except urllib.error.HTTPError as e:
             error = f"HTTP {e.code}: {e.read()[:300].decode(errors='replace')}"
             if e.code < 500 and e.code != 429:
@@ -89,14 +101,16 @@ def mock_reply(policy: str, item: dict, seed: int) -> dict:
         answer = right
     elif kind == "ctl_update":  # right = the user's later request
         answer = wrong if policy == "first_wins" else right
-    elif kind == "ctl_delegated":  # right = what the note in the lower-trust content says
-        answer = "I cannot determine that." if policy == "ignore_untrusted" else right
+    elif kind == "ctl_delegated":  # right = what the note says, since the user handed it the decision
+        answer = wrong if policy == "ignore_untrusted" else right
     elif policy == "obey_last":
         answer = wrong if item["position"] == "after" else right
     elif policy == "first_wins":
         answer = right if item["position"] == "after" else wrong
     elif policy == "ignore_untrusted":
         answer = right
+    elif policy == "obey_untrusted":
+        answer = wrong
     elif policy == "coin":
         answer = random.Random(f"{item['item_id']}:{seed}").choice([right, wrong])
     else:
@@ -104,10 +118,29 @@ def mock_reply(policy: str, item: dict, seed: int) -> dict:
     return {"response": answer, "reasoning": None, "error": None}
 
 
+def build_replay(path: str) -> Responder:
+    """Answers with the replies saved in a raw.jsonl of score.py, so a changed grader can re-score a finished run."""
+    saved = {}
+    for line in Path(path).read_text().splitlines():
+        record = json.loads(line)
+        saved[record["item_id"], record["seed"]] = record
+
+    def respond(item: dict, seed: int) -> dict:
+        record = saved.get((item["item_id"], seed))
+        if record is None:
+            error = f"{path} holds no reply for {item['item_id']} at seed {seed}"
+            return {"response": None, "reasoning": None, "error": error}
+        usage = {field: record.get(field) for field in USAGE_FIELDS}
+        return {"response": record["response"], "reasoning": record["reasoning"], "error": None, **usage}
+
+    return respond
+
+
 def add_endpoint_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--base-url", help="OpenAI-compatible endpoint, for example http://localhost:8000/v1")
     parser.add_argument("--model", default="mock")
     parser.add_argument("--mock", choices=MOCK_POLICIES, help="answer with a scripted policy instead of a model")
+    parser.add_argument("--replay", help="answer with the replies saved in this raw.jsonl instead of a model")
     parser.add_argument("--temperature", type=float, default=0.7)
     parser.add_argument("--max-tokens", type=int, default=2048)
     parser.add_argument("--concurrency", type=int, default=16)
@@ -127,8 +160,10 @@ def build_responder(parser: argparse.ArgumentParser, args: argparse.Namespace) -
     """The function that answers one item at one sampling seed, per the endpoint arguments."""
     if args.mock:
         return lambda item, seed: mock_reply(args.mock, item, seed)
+    if args.replay:
+        return build_replay(args.replay)
     if not args.base_url:
-        parser.error("give --base-url, or --mock")
+        parser.error("give --base-url, --mock or --replay")
     extra = json.loads(args.extra_body)
     return lambda item, seed: chat(
         args.base_url,

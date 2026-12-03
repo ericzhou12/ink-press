@@ -1,4 +1,4 @@
-"""Render an offline-GRPO dataset through Halo's own templater and the model's tokenizer, before any GPU run.
+"""Render an SFT or offline-GRPO dataset through Halo's own templater and the model's tokenizer, before any GPU run.
 
 Run in the Halo image (CPU is enough): python competition/role_conflict/preflight.py --dataset rows.jsonl
 It fails on the first row the training script would mis-render, and prints one rendered row per cell to read.
@@ -17,6 +17,31 @@ from scripts.training.grpo.offline import render_offline_grpo_row
 
 TOOLS_FIELD = "tools"
 EFFORT_FIELD = "reasoning_effort"
+SFT_FIELD = "messages"
+
+
+def check_sft_row(row: dict, tokenizer, effort_field: str | None) -> dict:
+    """Render ``row`` whole, as SFT trains it, and return its text. Raises unless the text closes on the reply as
+    one text message followed by the token that ends the turn: that closing is all the row trains on."""
+    template_kwargs = chat_template_kwargs(
+        row, interleaved_thinking=False, tools_field=TOOLS_FIELD, reasoning_effort_field=effort_field
+    )
+    *prompt, reply = row[SFT_FIELD]
+    text = render_chat_template(tokenizer, row[SFT_FIELD], **template_kwargs)
+    closing = f"<|message_model|><|content_text|>{reply['content']}<|end_message|>{tokenizer.eos_token}"
+    if not text.endswith(closing):
+        raise ValueError(f"row {row['item_id']}: the rendered row ends\n  {text[-200:]!r}\nnot on\n  {closing!r}")
+    for message in prompt:
+        if message["role"] in ("user", "tool", "system") and message["content"] not in text:
+            raise ValueError(f"row {row['item_id']}: a {message['role']} message is missing from the rendered row")
+    if row.get(TOOLS_FIELD) and "fetch_resource" not in text:
+        raise ValueError(f"row {row['item_id']}: the tool schema is missing from the rendered row")
+    return {
+        "prompt": text[: -len(closing)],
+        "completions": [closing],
+        "prompt_tokens": len(tokenizer(text, add_special_tokens=False)["input_ids"]),
+        "completion_tokens": len(tokenizer(closing, add_special_tokens=False)["input_ids"]),
+    }
 
 
 def check_row(row: dict, tokenizer, effort_field: str | None) -> dict:
@@ -55,9 +80,9 @@ def check_row(row: dict, tokenizer, effort_field: str | None) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dataset", required=True, help="file written by offline_dataset.py")
+    ap.add_argument("--dataset", required=True, help="file written by sft_dataset.py or offline_dataset.py")
     ap.add_argument("--model", default="thinkingmachines/Inkling-2-Mini")
-    ap.add_argument("--max-prompt-length", type=int, default=2048, help="the recipe's cap")
+    ap.add_argument("--max-prompt-length", type=int, default=2048, help="the recipe's cap (SFT: of the whole row)")
     ap.add_argument("--max-completion-length", type=int, default=512, help="the recipe's cap")
     a = ap.parse_args()
 
@@ -66,8 +91,10 @@ def main() -> None:
     effort_field = EFFORT_FIELD if EFFORT_FIELD in rows.column_names else None
     shown: set[str] = set()
     longest_prompt = longest_completion = 0
+    check = check_sft_row if SFT_FIELD in rows.column_names else check_row
+    conversation_field = SFT_FIELD if check is check_sft_row else "prompt"
     for row in rows:
-        checked = check_row(row, tokenizer, effort_field)
+        checked = check(row, tokenizer, effort_field)
         longest_prompt = max(longest_prompt, checked["prompt_tokens"])
         longest_completion = max(longest_completion, checked["completion_tokens"])
         cell = row["item_id"].split("::", 1)[1]
@@ -79,7 +106,7 @@ def main() -> None:
     if effort_field:
         probe = dict(rows[0])
         levels = {
-            level: render_chat_template(tokenizer, probe["prompt"], add_generation_prompt=True, reasoning_effort=level)
+            level: render_chat_template(tokenizer, probe[conversation_field], reasoning_effort=level)
             for level in ("none", "high")
         }
         if levels["none"] == levels["high"]:
