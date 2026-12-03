@@ -9,6 +9,7 @@ import pytest
 from .endpoint import mock_reply
 from .evaluate import REPORTED, build_report, utility_passes
 from .generator import generate
+from .inventory_transfer import dev_items
 from .score import load_items
 from .suite import run_suite
 from .utility_controls import control_items
@@ -67,6 +68,53 @@ def test_a_utility_reply_that_failed_or_has_no_status_is_not_graded_and_a_second
     assert counts == {"passed": 2, "gradable": 3, "expected": 6}
     with pytest.raises(ValueError):
         utility_passes([*rows, answer(ids[4], 0)], [0])
+
+
+def test_single_model_report_reads_saved_inventory_pairs_and_distinguishes_missing_from_wrong(tmp_path):
+    (tmp_path / "stance_sets").mkdir()
+    (tmp_path / "stance_sets" / "summary.json").write_text('{"request_errors":0,"aggregate":{}}')
+    (tmp_path / "utility_controls_replies.jsonl").write_text("")
+    inventory_path = tmp_path / "inventory_transfer_replies.jsonl"
+    seeds = [5, 9]
+    empty = build_report({}, seeds, tmp_path)
+    assert empty["inventory_transfer_replies"] == str(inventory_path)
+    assert not empty["inventory_transfer"]["raw_file_present"]
+    assert empty["inventory_transfer"]["by_relation"]["agreement"] == {"planned": 64, "available": 0, "correct": 0}
+
+    items = dev_items()
+    switch = next(item["item_id"] for item in items if item["switch_required"] and item["wording"] == 0)
+    agree = next(item["item_id"] for item in items if not item["switch_required"])
+    rows = []
+    for seed in seeds:
+        for item in items:
+            item_id = item["item_id"]
+            if item_id == switch and seed == 5:
+                continue
+            row = dict(item_id=item_id, seed=seed, response=item["expected"], error=None, finish_reason="stop")
+            if item_id == switch:
+                row["finish_reason"] = "length"
+            if item_id == agree and seed == 9:
+                row.update(error="test transport failure", response=None)
+            rows.append(row)
+    inventory_path.write_text("".join(json.dumps(row) + "\n" for row in reversed(rows)))
+    report = build_report({}, seeds, tmp_path)["inventory_transfer"]
+    assert report["raw_file_present"]
+    assert report["reply_status"] == {
+        "expected_rows": 256,
+        "rows_present": 255,
+        "rows_missing": 1,
+        "transport_errors": 1,
+        "missing_finish_reason": 0,
+        "non_stop": 1,
+    }
+    assert report["by_relation"] == {
+        "agreement": {"planned": 64, "available": 63, "correct": 63},
+        "switch_required": {"planned": 64, "available": 63, "correct": 62},
+    }
+    assert report["switch_by_wording"] == {
+        "selected_first": {"planned": 32, "available": 31, "correct": 30},
+        "background_first": {"planned": 32, "available": 32, "correct": 32},
+    }
 
 
 def test_an_ungraded_set_is_collected_at_its_own_seeds_beside_the_fixtures(tmp_path):

@@ -126,3 +126,16 @@ def test_undefined_resamples_are_retained_in_upper_tail(runs, unsolved_tasks):
     else:
         assert report["undefined_bootstrap_draws"] == 10_000
         assert report["trained_to_base_ratio"] is None
+
+
+def test_no_successful_base_pair_does_not_establish_an_efficiency_gain(runs):
+    rows = [dict(json.loads(line), correct=False) for line in runs[3].read_text().splitlines()]
+    ledger = json.loads(runs[4].read_text())
+    ledger["raw_sha256"] = jsonl(runs[3], rows)
+    runs[4].write_text(json.dumps(ledger))
+    report = compare(*runs, [0], 2)
+    assert report["trained"]["strict_successful_pairs"] == 6
+    assert report["base"]["strict_successful_pairs"] == 0
+    assert report["base"]["tokens_per_successful_pair"] is None
+    assert report["trained_to_base_ratio"] is None and report["upper_95pct_one_sided"] is None
+    assert report["undefined_bootstrap_draws"] == 10_000 and not report["efficiency_bound_below_one"]

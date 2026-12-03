@@ -93,13 +93,7 @@ def compare(units, reference, candidate, metric_names, seeds=SEEDS):
     return report
 
 
-def _analyze(reference_rows, candidate_rows, labels, metric_names):
-    if any(not label.strip() for label in labels) or labels[0].strip() == labels[1].strip():
-        raise ValueError("Supply distinct, nonempty condition labels.")
-    inventory, utility = dev_items(), control_items()
-    roster = {item["item_id"]: item for item in inventory + utility}
-    reference, reference_status = grade_rows(reference_rows, roster)
-    candidate, candidate_status = grade_rows(candidate_rows, roster)
+def _inventory_groups(inventory):
     pairs = defaultdict(list)
     groups = defaultdict(list)
     wording_groups = defaultdict(list)
@@ -112,6 +106,37 @@ def _analyze(reference_rows, candidate_rows, labels, metric_names):
         groups[group].append((base_id, members))
         if group == "switch_required":
             wording_groups[("selected_first", "background_first")[wording]].append((base_id, members))
+    return groups, wording_groups
+
+
+def inventory_pair_summary(rows, seeds=SEEDS):
+    """Count jointly correct pairs for one model. Each pair at one sampling seed is one planned observation."""
+    seeds = tuple(seeds)
+    if not seeds or any(type(seed) is not int for seed in seeds) or len(set(seeds)) != len(seeds):
+        raise ValueError("Supply distinct integer sampling seeds.")
+    inventory = dev_items()
+    grades, status = grade_rows(rows, {item["item_id"]: item for item in inventory}, seeds)
+    groups, wording_groups = _inventory_groups(inventory)
+
+    def counts(units):
+        scores = [outcome(grades, members, seed) for _, members in units for seed in seeds]
+        return {"planned": len(scores), "available": len(scores) - scores.count(None), "correct": scores.count(True)}
+
+    return {
+        "reply_status": status,
+        "by_relation": {group: counts(units) for group, units in sorted(groups.items())},
+        "switch_by_wording": {group: counts(units) for group, units in sorted(wording_groups.items())},
+    }
+
+
+def _analyze(reference_rows, candidate_rows, labels, metric_names):
+    if any(not label.strip() for label in labels) or labels[0].strip() == labels[1].strip():
+        raise ValueError("Supply distinct, nonempty condition labels.")
+    inventory, utility = dev_items(), control_items()
+    roster = {item["item_id"]: item for item in inventory + utility}
+    reference, reference_status = grade_rows(reference_rows, roster)
+    candidate, candidate_status = grade_rows(candidate_rows, roster)
+    groups, wording_groups = _inventory_groups(inventory)
     for item in utility:
         groups[item["family"]].append((item["item_id"], [item["item_id"]]))
     canonical = json.dumps(sorted(roster.values(), key=lambda item: item["item_id"]), sort_keys=True)

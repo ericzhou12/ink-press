@@ -152,6 +152,7 @@ def read_run(items, manifest_hash, raw_path, ledger_path, seeds):
 
 
 def ratio(trained_tokens, trained_success, base_tokens, base_success):
+    """Use the upper-tail sentinel when either per-success cost or their ratio has a zero denominator."""
     if not (trained_success and base_success and base_tokens):
         return math.inf
     return (trained_tokens * base_success) / (base_tokens * trained_success)

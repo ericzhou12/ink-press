@@ -13,7 +13,7 @@ import json
 import sys
 from pathlib import Path
 
-from .fixture_baseline import grade_rows
+from .fixture_baseline import grade_rows, inventory_pair_summary
 from .generator import dump_items, generate
 from .score import load_items
 from .suite import run_suite
@@ -58,16 +58,19 @@ def utility_passes(replies: list[dict], seeds: list[int]) -> dict[str, dict[str,
 
 def build_report(settings: dict, seeds: list[int], out: Path) -> dict:
     """The report of a finished run under ``out``: the REPORTED metrics of its stance sets, each with its mean and
-    spread over the sampling seeds, and the utility controls passed per family."""
+    spread over the sampling seeds, the utility controls passed per family, and inventory pair counts."""
     summary = json.loads((out / "stance_sets" / "summary.json").read_text())
+    inventory_path = out / "inventory_transfer_replies.jsonl"
+    raw_present = inventory_path.exists()
+    inventory = inventory_pair_summary(load_items(str(inventory_path)) if raw_present else (), seeds)
     return {
         **settings,
         "seeds": seeds,
         "request_errors": summary["request_errors"],
         "stance_sets": {name: summary["aggregate"][name] for name in REPORTED if name in summary["aggregate"]},
         "utility_controls": utility_passes(load_items(str(out / "utility_controls_replies.jsonl")), seeds),
-        # graded as pairs by fixture_baseline.py, which compares two models' reply files
-        "inventory_transfer_replies": str(out / "inventory_transfer_replies.jsonl"),
+        "inventory_transfer_replies": str(inventory_path),
+        "inventory_transfer": {"raw_file_present": raw_present, **inventory},
     }
 
 
@@ -112,6 +115,9 @@ def main() -> None:
     for family, counts in report["utility_controls"].items():
         passed = f"{counts['passed']}/{counts['gradable']} gradable of {counts['expected']}"
         sys.stdout.write(f"  utility controls, {family:22s} {passed}\n")
+    for group, counts in report["inventory_transfer"]["by_relation"].items():
+        result = f"{counts['correct']}/{counts['available']} available of {counts['planned']}"
+        sys.stdout.write(f"  inventory pairs, {group:24s} {result}\n")
     sys.stdout.write(f"  report: {out / 'report.json'}\n")
 
 

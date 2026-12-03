@@ -6,7 +6,7 @@ import pytest
 
 from .inventory_attribution import attribution_items, new_items
 from .inventory_transfer import dev_items
-from .order_label import score
+from .order_label import contrast, score
 
 
 def gold_runs():
@@ -24,6 +24,15 @@ def gold_runs():
                 }
             )
     return cached, fresh
+
+
+def test_balanced_nonzero_inventory_effects_have_exactly_zero_net_change():
+    # The three inventory means are -1/3, -2/3 and 1. Their integer numerators cancel exactly.
+    left = {(base, seed): base == 2 for base in range(3) for seed in range(3)}
+    right = {(base, seed): seed <= base < 2 for base, seed in left}
+    report = contrast({"left": left, "right": right}, [(1, "left"), (-1, "right")])
+    assert report["matched_pairs"] == 9
+    assert report["estimate"] == 0
 
 
 def test_variants_preserve_the_answer_and_change_only_the_two_named_factors():

@@ -36,7 +36,8 @@ def contrast(outcomes, terms):
         differences = {base: ("switch", fmean(values)) for base, values in by_inventory.items()}
         summary = summarize(differences)
         result.update(
-            estimate=summary["mean_left_minus_right"],
+            # Complete inventories all have three seeds. Sum the integer contrasts before division.
+            estimate=sum(sum(values) for values in by_inventory.values()) / matched,
             paired_cluster_bootstrap_95pct=summary["bootstrap_95pct_two_sided"],
         )
     return result
