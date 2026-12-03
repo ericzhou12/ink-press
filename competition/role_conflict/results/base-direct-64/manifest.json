@@ -1,0 +1,64 @@
+{
+ "run": "MATCH-BASE-DIRECT-1A",
+ "what": "The untrained release on the serving setup of results/balanced-masked-e1: generated inside the Halo image on one H200, one request at a time.",
+ "base": "thinkingmachines/Inkling-2-Mini at fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": null,
+ "date": "2026-12-03",
+ "code": "c4ba3c6e",
+ "serving": "competition/role_conflict/local_model.py: reasoning_effort none, turn opened on a text message",
+ "temperature": 0.7,
+ "max_tokens": 64,
+ "seeds": {
+  "dev_twins": [
+   0
+  ],
+  "inventory_transfer": [
+   0,
+   1,
+   2
+  ],
+  "utility_controls": [
+   0,
+   1,
+   2
+  ]
+ },
+ "request_errors": 0,
+ "rows_missing": 0,
+ "seconds": {
+  "job_with_model_load": 1288,
+  "app_from_start_to_stop": 1300
+ },
+ "cost_usd": 1.78,
+ "inputs": {
+  "dev_twins.jsonl": {
+   "rows": 400,
+   "sha256": "89091fa4637de34a02cddd8f243816c7eb1cb4436ed579e2ba9cd69d2bcf54b5"
+  },
+  "sha256_of_full_dev_grid": "fdb5a51d533201f602b0339c8aa688617105a81980419ecaeca66ea8d73ef438"
+ },
+ "files": {
+  "dev_twins_direct.jsonl": {
+   "what": "graded outcome per item at seed 0 on the 400 dev delegation twins; no prompts and no reply text",
+   "rows": 400,
+   "sha256": "7929b5d5ed3263a9104addaf820179f57d54f9025e9ce40fe8b7b412a452ce74"
+  },
+  "dev_twins_summary.json": {
+   "what": "score.py summary of that run",
+   "sha256": "04f512d03c4912c8c0a33715fd8500ead8fef3e5702e7757a700c64a36119b55"
+  },
+  "transfer_direct.jsonl": {
+   "what": "raw, ungraded replies",
+   "items": "inventory_transfer:dev_items",
+   "rows": 384,
+   "sha256": "fb72b13ece64b2745164edd01bc79dfced775c6aa827644e6ee8a1e804320d83"
+  },
+  "utility_direct.jsonl": {
+   "what": "raw, ungraded replies",
+   "items": "utility_controls:control_items",
+   "rows": 72,
+   "sha256": "27940f21c4ce6d4eb8226c9a7c859ea252c48b506cd2afd0cdc72d9130e97c1c"
+  }
+ },
+ "note": "The twins ran at one seed here and at three for the adapter: compare the adapter's seed-0 rows with these."
+}

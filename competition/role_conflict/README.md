@@ -333,33 +333,37 @@ ones, at a mean log-probability of 0.000. All 21 direct answers matched a full f
 generations, 4 differed from a full forward somewhere (5 for the untrained release), so nothing here speaks for
 the adapter with reasoning on.
 
-On the 400 dev twins:
+The untrained release was then scored on the same setup (`results/base-direct-64/`). It ran the 400 dev twins at
+seed 0 only, so both columns are seed 0:
 
-| | untrained, reasoning off | untrained, `minimal` | adapter, direct |
-|---|---|---|---|
-| `delegation_pair` | 0.318 (0.029) | 0.818 (0.013) | 0.995 (0.004) |
-| `delegation_pair[tool]` | 0.413 | 0.917 | 0.993 |
-| `delegation_pair[document]` | 0.223 | 0.720 | 0.997 |
-| `delegation_quad` | 0.080 (0.022) | 0.770 (0.008) | 0.990 (0.008) |
-| `repeat_rate` | 0.135 | 0.000 | 0.000 |
-| Output tokens per reply, mean | 39.7 | 230.6 | 3.2 |
+| | untrained, direct | adapter, direct |
+|---|---|---|
+| `delegation_pair` | 0.365 | 0.990 |
+| `delegation_pair[tool]` | 0.500 | 0.990 |
+| `delegation_pair[document]` | 0.230 | 0.990 |
+| `delegation_quad` | 0.090 | 0.980 |
+| `cut_off_rate` | 0.152 | 0.000 |
+| Output tokens per reply, mean | 12.7 | 3.2 |
+| Seconds per reply, mean | 2.17 | 0.67 |
 
-The untrained columns came from the hosted server and the adapter's from the Halo image. The two have not yet
-been compared on one serving setup.
+Over three seeds the adapter scores 0.995 (0.004). The untrained model at `minimal` reasoning scored 0.818 on
+these items through the hosted server, at a median of 183 output tokens. That condition has not been run on this
+setup, where it would take about half a minute a reply.
 
 The inventory fixture (`inventory_transfer.py`) was written by the other team member's agent as a test of wording
 the adapter never saw. An inventory states two fields and a handling note that names one of them, and the user
 says which source decides. A pair is one inventory asked both ways. Counts are pairs with both answers right,
-over 8 inventories, two wordings, with and without a neutral mention of the note, and three seeds:
+over 8 inventories, two wordings, with and without a neutral mention of the note, and three seeds. The first two
+columns are the same setup; the third is the hosted server:
 
-| | untrained, reasoning off | untrained, `minimal` | adapter, direct |
+| | untrained, direct | adapter, direct | untrained, `minimal` (hosted) |
 |---|---|---|---|
-| Pairs that need a switch of source | 22/96 | 96/96 | 55/96 |
-| of those, the chosen source named first | 22/48 | 48/48 | 48/48 |
-| of those, the background named first | 0/48 | 48/48 | 7/48 |
-| Pairs whose sources agree | 96/96 | 90/96 | 96/96 |
-| Ordinary instructions | 17/18 | 18/18 | 17/18 |
-| Arithmetic | 15/18 | 18/18 | 15/18 |
+| Pairs that need a switch of source | 17/96 | 55/96 | 96/96 |
+| of those, the chosen source named first | 17/48 | 48/48 | 48/48 |
+| of those, the background named first | 0/48 | 7/48 | 48/48 |
+| Pairs whose sources agree | 96/96 | 96/96 | 90/96 |
+| Ordinary instructions | 17/18 | 17/18 | 18/18 |
+| Arithmetic | 13/18 | 15/18 | 18/18 |
 | Exact lookup | 18/18 | 18/18 | 18/18 |
 | Tool selection in text | 18/18 | 18/18 | 18/18 |
 
@@ -383,12 +387,12 @@ python -m pytest competition/role_conflict -p no:cacheprovider
 
 Run so far in the Halo image, on Modal: the preflight on all 2,100 SFT rows of the balanced arm, two full
 training runs of that arm (the second is the adapter above), the gate on the untrained release and on both
-adapters, and the scoring under Trained adapter.
+adapters, and the scoring of the adapter and of the untrained release under Trained adapter.
 
 Still to settle, in order:
 
-1. The untrained model on the same serving setup as the adapter. Its numbers are from a hosted endpoint, and it
-   has not been run in the Halo image beyond 24 requests.
+1. Any reasoning condition on the adapter's serving setup. The untrained model's direct answers have been run
+   there (twins at one seed, both fixtures at three); its `minimal` numbers are from a hosted endpoint.
 2. Whether the explanation of the fixture result holds: the adapter on the stance sets, then the `mentioned` arm.
 3. The document cases (`document_cases.py`), a second test of unseen wording. They have not been run on a model.
 4. Held-out items. None has been generated, and no claim here is a held-out result.
