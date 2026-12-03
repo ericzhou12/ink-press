@@ -413,9 +413,23 @@ stance sets at seed 0 (`results/balanced-masked-e1-mentions/`):
 The adapter reads "just for context" and "ignore" correctly every time. A bare mention of the note is where it
 slips: in 48 of 200 it answers with the note's value, more often in the two families it never trained on (30 of
 80 wrong) than in the three it did (18 of 120). So the fixture's background-first failure is not explained by the
-user naming the note. What is left is the form of the request there: two sentences, the background named first,
-and a note that calls its field "selected". The fixture also shares the words "handling note" with the
-generator, so it is a nearer test than intended.
+user naming the note.
+
+Two more candidates were then tested on the eight inventories that need a switch, with the neutral mention left
+out (`results/order-label-e1/`, designed and graded by the other team member's agent): the order of the request's
+two sentences, and the word "selected" in the note's label. Pairs right of 24, three seeds:
+
+| | label "selected field" | label "field" |
+|---|---|---|
+| background named first (the original) | 7 | 7 |
+| the two sentences swapped | 3 | 3 |
+
+Swapping the sentences lost four pairs and gained none under each label, and shortening the label brought no net
+benefit. In all four cells the adapter answers the request for the note correctly every time and gives the note's
+value to most requests for the field. With the fixture's other request wording it passes 48 of 48. So the failure
+goes with the wording of the request. Whether that is unfamiliar wording in general or something about this
+wording is not known. The fixture also shares the words "handling note" with the generator, so it is a nearer
+test than intended.
 
 ## Tests
 
@@ -433,8 +447,8 @@ Still to settle, in order:
 
 1. Any reasoning condition on the adapter's serving setup. The untrained model's direct answers have been run
    there (twins at one seed, both fixtures at three); its `minimal` numbers are from a hosted endpoint.
-2. Why the adapter fails the fixture's background-first wording. The first explanation did not hold. The untrained
-   model has not been run on the stance sets, and the `mentioned` arm is not trained.
+2. Why the adapter fails one request wording of the fixture. Three explanations were tested and none held. The
+   untrained model has not been run on the stance sets, and no arm but `balanced` is trained.
 3. The document cases (`document_cases.py`), a second test of unseen wording. They have not been run on a model.
 4. Held-out items. None has been generated, and no claim here is a held-out result.
 5. General ability beyond the 24 utility controls, and anything about the adapter with reasoning on. Cached
