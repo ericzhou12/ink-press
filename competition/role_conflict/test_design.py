@@ -96,6 +96,12 @@ def test_the_scored_dev_grid_is_the_one_on_record(tmp_path):
     assert digest == "fdb5a51d533201f602b0339c8aa688617105a81980419ecaeca66ea8d73ef438"
 
 
+def test_the_trained_arm_is_the_one_on_record(tmp_path):
+    # the prompts of the adapter in results/balanced-masked-e1: a template change must not move them
+    digest = dump_items(generate_training_items("balanced", 2100, seed=0), str(tmp_path / "train.jsonl"))
+    assert digest == "1f2347bccd961de7e262b7fe36dc94a7f21fd1d8211e7c59429553eecc6a7773"
+
+
 def test_generation_is_seeded():
     assert generate("heldout", "full", 20, seed=0) == HELDOUT
     assert generate("heldout", "full", 20, seed=1) != HELDOUT
