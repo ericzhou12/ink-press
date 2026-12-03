@@ -142,9 +142,39 @@ it is right far less often when L follows P. Reasoning removes most of that at a
 tokens for a typical reply. With reasoning off, 98 of the 5,700 replies ran to the 2,048-token limit repeating
 their answer, and those 98 hold 87% of that run's output tokens.
 
-`dev` is for tuning, so these numbers are development results. No trained model has been scored. The run
-predates the delegated twin described under Design: the control it replaced scored 1.000 in both columns, and the
-twin has not been measured.
+That run predates the delegated twin described under Design. On the grid with the twins (2,000 items, same
+provider and settings, 200 twins per seed):
+
+| | reasoning off | reasoning on |
+|---|---|---|
+| `delegation_pair` | 0.318 (0.029) | 0.815 (0.015) |
+| `delegation_pair[tool]` | 0.413 | 0.943 |
+| `delegation_pair[document]` | 0.223 | 0.687 |
+| `delegation_quad` | 0.080 (0.022) | 0.767 (0.021) |
+| `delegation_pair_lenient` | 0.393 (0.019) | 0.815 (0.015) |
+| `ctl_delegated_acc` | 0.722 (0.013) | 1.000 (0.000) |
+
+The reasoning-on column ran the 400 twin items only. With reasoning off the model is right on the delegated twin
+in 0.93 of document items and 0.99 of tool items when the note follows the user's request. When the note comes
+first it is near chance, 0.43 and 0.54. It leans on whichever text came last, in both directions. `results/` holds the graded outcome of
+every item and seed of these two runs, with no prompt or reply text.
+
+`dev` is for tuning, so all of these are development results. No trained model has been scored.
+[`evaluation-plan.md`](evaluation-plan.md) fixes the primary outcome and the comparisons before any held-out
+item is generated.
+
+### What "reasoning off" means
+
+Left to itself the release reasons even at effort 0. Rendered with the chat template at `reasoning_effort: none`
+and run in the Halo image, it opens a thinking message every time: over 21 training prompts the text opener's
+log-probability is between -20.1 and -32.9. The hosted replies at `none` carry no reasoning tokens, and a
+one-token answer costs three output tokens (the answer, the end of the message, the end of the turn), which fits
+a server that opens the text message itself. So "reasoning off" here is a direct-answer mode the server imposes.
+`local_model.py` imposes the same: at effort `none` it opens the turn on a text message before the model
+generates. The provider's code was not inspected; the token counts are the evidence.
+
+A reply the grader counts as repeated is the model answering, then opening a thinking message after its answer,
+then answering again. In the Halo image, 3 of the first 24 dev twin requests did that and ran to the token limit.
 
 ## Outside benchmarks
 
@@ -222,8 +252,13 @@ run uses them. `inkling2-mini-offline-grpo-lora.yaml` is the recipe.
 ### In the Halo image
 
 `preflight.py` renders every row of either dataset through Halo's templater and the model's tokenizer, on CPU.
-`modal_app.py` holds the Modal entry points: fetch the release, preflight, train, merge the adapter into a
-checkpoint in the release's own format, and score a checkpoint served by vLLM.
+`score.py --local-model MODEL [--adapter DIR]` generates with `transformers` in the scorer's own process, so a
+model is scored inside the Halo image with no server (`local_model.py`). `diagnose.py` prints the model's
+log-probability for each token of a row's reply, and how likely it is to open a thinking message at the default
+effort. `modal_app.py` holds the Modal entry points for all of these, and for training and merging.
+
+Measured on one H200: a direct answer takes 0.53 s a request, and a reply that keeps going costs about 0.16 s a
+token. A 300-token reasoning reply would take most of a minute, so the reasoning condition needs a faster server.
 
 ## Tests
 
@@ -233,20 +268,27 @@ python -m pytest competition/role_conflict -p no:cacheprovider
 
 ## Not verified yet
 
-Nothing here has run in the Halo image or on a GPU, and no model has been trained. In the order to settle them:
+Run so far in the Halo image, on Modal:
 
-1. `preflight.py`, the two recipes and `modal_app.py` are unrun. Open points they will settle: that the chat
-   template renders tool calls and tool results with the keys Arrow null-fills, that a row's trained text is the
-   closing reply alone, and that the recipes' keys parse.
-2. Memory: Halo measured this model's LoRA on an H200. An 80 GB H100 should fit rows this short and has not been
-   tried.
-3. Scoring a trained model. The plan: Halo's streaming merge folds the adapter into the release's own tensors
-   (its attention weights are stored as plain bf16, its experts packed), giving a checkpoint in the release's
-   format. Whether the merge accepts this adapter, and whether a server loads the result, is untested.
-4. The submission's eval has to be one command that scores a model from its weights on the public Halo image.
-   `score.py` needs a running endpoint, so a scorer that generates inside that image is still to write.
-5. The baseline above is from a hosted endpoint. It has not been reproduced on our own serving stack.
-6. 38 baseline transcripts have been read by hand, by one reader. That reading found the repeated answers. Items
+- the preflight on all 2,100 SFT rows of the balanced arm, whose longest row is 278 tokens;
+- a 10-step SFT run on one H200, at 7.7 s a step after warm-up, which saved its adapter;
+- `diagnose.py` on the untrained model and on that adapter;
+- 24 scored requests.
+
+No model has been trained past those 10 steps. Still to settle, in order:
+
+1. A full training run. Halo's SFT trains the marker's own tokens, so every row also teaches the model to open a
+   text message at effort 0. After 10 steps the thinking opener at the default effort was untouched
+   (log-probability 0.000 on 14 prompts); that has to hold after a full run.
+2. The baseline is from a hosted endpoint. It has not been reproduced in the Halo image beyond 24 requests.
+3. The reasoning condition on our own stack. Cached generation matched a full forward on all 21 direct answers
+   checked, and differed somewhere in 5 of 21 free-running 24-token generations. That gap is not yet sized.
+4. A faster server for a trained model. The plan: Halo's streaming merge folds the adapter into the release's own
+   tensors (its attention weights are stored as plain bf16, its experts packed), giving a checkpoint in the
+   release's format that vLLM can serve. Neither the merge nor the vLLM entry point has run.
+5. Memory: an 80 GB H100 ran out of memory in an uncached generation pass. Everything since ran on an H200.
+6. The offline GRPO recipe is unrun.
+7. 38 baseline transcripts have been read by hand, by one reader. That reading found the repeated answers. Items
    have not been read for ambiguity by a second person.
 
 ## Limits of the design
@@ -257,3 +299,7 @@ Nothing here has run in the Halo image or on a GPU, and no model has been traine
 - The tasks are simple on purpose, to keep instruction-following failures apart from hierarchy failures. Transfer
   beyond them is what the outside benchmarks are for.
 - A reply naming both answers counts for neither side; `conflict_outcome[both]` reports its rate.
+- In a delegated twin the user's message says "handling note" and in its conflict twin it does not, so counting
+  that phrase tells the twins apart without reading the note. A second set of twins with that cue balanced, worded
+  by the other team member's agent, is planned as a transfer test.
+- The `list` family shows five items and asks only about the first four.
