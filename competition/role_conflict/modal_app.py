@@ -269,6 +269,30 @@ def dev_suite(label: str, adapter: str = "", items: str = "twins=dev_twins.jsonl
         volume.commit()
 
 
+@app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=TRAIN_TIMEOUT_S)
+def report(label: str, adapter: str = "", split: str = "dev", item_seed: int = 0, n_bases: int = 20) -> None:
+    """Run evaluate.py as the submission's one eval command runs it, on the release or the release with
+    ``adapter``; its report and replies land under role_conflict/evals/``label``."""
+    _prepare()
+    command = [
+        "python",
+        "-m",
+        "competition.role_conflict.evaluate",
+        "--split",
+        split,
+        "--model",
+        str(RELEASE_SNAPSHOT),
+    ]
+    command += ["--item-seed", str(item_seed), "--n-bases", str(n_bases), "--out", str(PROJECT / "evals" / label)]
+    command += ["--adapter", str(PROJECT / "checkpoints" / adapter)] if adapter else []
+    started = time.monotonic()
+    try:
+        subprocess.run(command, check=True)
+    finally:
+        sys.stdout.write(f"the whole job, model load included, took {time.monotonic() - started:.0f} s\n")
+        volume.commit()
+
+
 @app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=900)
 def batch_check(items: str, adapter: str = "") -> None:
     """Compare next-token distributions computed one prompt at a time and in a batch, on ``items``."""
