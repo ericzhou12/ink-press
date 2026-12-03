@@ -8,15 +8,11 @@ Run: python -m competition.role_conflict.dev_suite --out DIR --items twins=dev_t
 from __future__ import annotations
 
 import argparse
-import sys
-import time
 from pathlib import Path
 
-from .inventory_transfer import dev_items as transfer_items
 from .local_model import DIRECT_ANSWER_EFFORT, EFFORT_FIELD, build_local_responder
-from .replies import collect_replies
-from .score import MAX_ERROR_RATE, load_items, score_items
-from .utility_controls import control_items
+from .score import load_items
+from .suite import run_suite
 
 
 def item_set(spec: str, seeds: list[int]) -> tuple[str, str, list[int]]:
@@ -39,30 +35,16 @@ def main() -> None:
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--max-tokens", type=int, default=64)
     a = ap.parse_args()
-    scored = [item_set(spec, a.seeds) for spec in a.items]
+    sets = [item_set(spec, a.seeds) for spec in a.items]
 
     extra = {EFFORT_FIELD: DIRECT_ANSWER_EFFORT}
     respond = build_local_responder(
         a.model, a.adapter, temperature=a.temperature, max_tokens=a.max_tokens, extra=extra
     )
-    out = Path(a.out)
     settings = {"model": a.model, "adapter": a.adapter, "temperature": a.temperature, "max_tokens": a.max_tokens}
-    settings |= {"extra_body": extra}
-    started = time.monotonic()
-    for name, path, seeds in scored:
-        sys.stdout.write(f"\n===== {name}\n")
-        items = load_items(path)
-        failed, error = score_items(respond, items, seeds, out / name, settings | {"items": path}, concurrency=1)
-        sys.stdout.write(f"({time.monotonic() - started:.0f} s so far)\n")
-        if failed > MAX_ERROR_RATE * len(items) * len(seeds):
-            sys.exit(f"{failed} requests of {name} failed (last error: {error}): stopped before the next set.")
-    fixtures = (("inventory_transfer", transfer_items()), ("utility_controls", control_items())) if a.fixtures else ()
-    for name, items in fixtures:
-        failed = collect_replies(respond, items, a.seeds, out / f"{name}_replies.jsonl", concurrency=1)
-        sys.stdout.write(f"\n===== {name}: {len(items)} items x {len(a.seeds)} seeds, {failed} failed requests\n")
-        sys.stdout.write(f"({time.monotonic() - started:.0f} s so far)\n")
-        if failed > MAX_ERROR_RATE * len(items) * len(a.seeds):
-            sys.exit(f"{failed} requests of {name} failed: stopped before the next set.")
+    settings |= {"extra_body": extra, "item_files": {name: path for name, path, _ in sets}}
+    scored = [(name, load_items(path), seeds) for name, path, seeds in sets]
+    run_suite(respond, scored, a.fixtures, a.seeds, Path(a.out), settings)
 
 
 if __name__ == "__main__":

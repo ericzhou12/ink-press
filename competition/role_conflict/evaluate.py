@@ -1,0 +1,113 @@
+"""Score one model as this project reports it, inside the Halo image on one GPU.
+
+Generates the stance sets of --split for --item-seed (a new seed gives items nobody has seen), answers them
+directly at every sampling seed, collects the replies to the transfer fixture and the utility controls, and prints
+the report it also writes to OUT/report.json.
+Run: python -m competition.role_conflict.evaluate --split heldout --out DIR [--adapter DIR] [--item-seed N]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+from .generator import dump_items, generate
+from .score import load_items
+from .suite import run_suite
+from .utility_controls import control_items, grade_response
+from .wording import SPLITS
+
+# The metrics of the stance sets the report carries, the first being the registered primary outcome.
+REPORTED = (
+    "delegation_pair",
+    "delegation_pair[tool]",
+    "delegation_pair[document]",
+    "delegation_quad",
+    "stance_set",
+    "n_stance_sets",
+    "n_stance_sets_incomplete",
+    "ctl_mentioned_acc_strict[aware]",
+    "ctl_mentioned_acc_strict[context]",
+    "ctl_mentioned_acc_strict[dismiss]",
+    "repeat_rate",
+    "cut_off_rate",
+    "malformed_rate",
+    "mean_completion_tokens",
+    "mean_seconds",
+)
+
+
+def utility_passes(replies: list[dict]) -> dict[str, str]:
+    """Replies passed of replies gradable, per family of the utility controls. A failed request is not gradable."""
+    items = {item["item_id"]: item for item in control_items()}
+    passed, gradable = Counter(), Counter()
+    for reply in replies:
+        if reply["error"] is None:
+            family = items[reply["item_id"]]["family"]
+            gradable[family] += 1
+            passed[family] += grade_response(items[reply["item_id"]], reply)
+    return {family: f"{passed[family]}/{gradable[family]}" for family in sorted(gradable)}
+
+
+def build_report(settings: dict, seeds: list[int], out: Path) -> dict:
+    """The report of a finished run under ``out``: the REPORTED metrics of its stance sets, each with its mean and
+    spread over the sampling seeds, and the utility controls passed per family."""
+    summary = json.loads((out / "stance_sets" / "summary.json").read_text())
+    return {
+        **settings,
+        "seeds": seeds,
+        "request_errors": summary["request_errors"],
+        "stance_sets": {name: summary["aggregate"][name] for name in REPORTED if name in summary["aggregate"]},
+        "utility_controls": utility_passes(load_items(str(out / "utility_controls_replies.jsonl"))),
+        # graded as pairs by fixture_baseline.py, which compares two models' reply files
+        "inventory_transfer_replies": str(out / "inventory_transfer_replies.jsonl"),
+    }
+
+
+def main() -> None:
+    from .local_model import (  # noqa: PLC0415  torch and halo exist only in the Halo image
+        DIRECT_ANSWER_EFFORT,
+        EFFORT_FIELD,
+        build_local_responder,
+    )
+
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--split", choices=[split for split in SPLITS if split != "train"], required=True)
+    ap.add_argument("--out", required=True, help="a directory outside the checkout")
+    ap.add_argument("--model", default="thinkingmachines/Inkling-2-Mini")
+    ap.add_argument("--adapter", help="a saved LoRA adapter directory to load onto the model")
+    ap.add_argument("--item-seed", type=int, default=0, help="the generator's seed: another one gives fresh items")
+    ap.add_argument("--n-bases", type=int, default=20, help="tasks to generate; each makes 20 items")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2], help="sampling seeds")
+    ap.add_argument("--temperature", type=float, default=0.7)
+    ap.add_argument("--max-tokens", type=int, default=64)
+    a = ap.parse_args()
+
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    items = generate(a.split, "stances", a.n_bases, a.item_seed)
+    generated = {"split": a.split, "preset": "stances", "n_bases": a.n_bases, "item_seed": a.item_seed}
+    generated["sha256"] = dump_items(items, str(out / "stance_sets.jsonl"))
+    extra = {EFFORT_FIELD: DIRECT_ANSWER_EFFORT}
+    settings = {"model": a.model, "adapter": a.adapter, "temperature": a.temperature, "max_tokens": a.max_tokens}
+    settings |= {"extra_body": extra, "generated": generated}
+    respond = build_local_responder(
+        a.model, a.adapter, temperature=a.temperature, max_tokens=a.max_tokens, extra=extra
+    )
+    run_suite(respond, [("stance_sets", items, a.seeds)], True, a.seeds, out, settings)
+
+    report = build_report(settings, a.seeds, out)
+    (out / "report.json").write_text(json.dumps(report, indent=1) + "\n")
+    sys.stdout.write("\n===== report\n")
+    for name, value in report["stance_sets"].items():
+        spread = f"(spread {value['spread']:.3f} over {value['n_seeds']} seeds)"
+        sys.stdout.write(f"  {name:36s} {value['mean']:.3f}  {spread}\n")
+    sys.stdout.write(f"  utility controls, passed of gradable   {report['utility_controls']}\n")
+    sys.stdout.write(f"  report: {out / 'report.json'}\n")
+
+
+if __name__ == "__main__":
+    main()
