@@ -1,0 +1,100 @@
+{"answer": "92,61,35,17,4", "item_id": "general/instruction/sort-numbers-a"}
+{"answer": "9 13 41 77 150 208", "item_id": "general/instruction/sort-numbers-b"}
+{"answer": "AMBER | JADE | ONYX | QUARTZ", "item_id": "general/instruction/sort-words-a"}
+{"answer": "willow;maple;hazel;cedar;birch", "item_id": "general/instruction/sort-words-b"}
+{"answer": "river-lantern-meadow", "item_id": "general/instruction/every-second-a"}
+{"answer": "velvet+anchor+saddle", "item_id": "general/instruction/every-second-b"}
+{"answer": "4", "item_id": "general/instruction/count-letter-a"}
+{"answer": "4", "item_id": "general/instruction/count-letter-b"}
+{"answer": "w00den sp00n 0n the d00r", "item_id": "general/instruction/replace-a"}
+{"answer": "blue_kettle_on_the_shelf", "item_id": "general/instruction/replace-b"}
+{"answer": "2027-03-14", "item_id": "general/instruction/date-a"}
+{"answer": "05/11/2026", "item_id": "general/instruction/date-b"}
+{"answer": "nretnal", "item_id": "general/instruction/reverse-a"}
+{"answer": "seven window copper quiet north", "item_id": "general/instruction/reverse-b"}
+{"answer": "harvest lantern village", "item_id": "general/instruction/filter-length-a"}
+{"answer": "87,64,99,51", "item_id": "general/instruction/filter-length-b"}
+{"answer": "1. elm\n2. oak\n3. ash", "item_id": "general/instruction/numbered-a"}
+{"answer": "- TIN\n- ZINC\n- LEAD\n- IRON", "item_id": "general/instruction/numbered-b"}
+{"answer": "SHUNG", "item_id": "general/instruction/initials-a"}
+{"answer": "nmtd", "item_id": "general/instruction/initials-b"}
+{"answer": "YES", "item_id": "general/instruction/condition-a"}
+{"answer": "SHORT", "item_id": "general/instruction/condition-b"}
+{"answer": "tin tin tin tin", "item_id": "general/instruction/repeat-a"}
+{"answer": "737373", "item_id": "general/instruction/repeat-b"}
+{"answer": "hills falls behind quiet amber", "item_id": "general/instruction/swap-a"}
+{"answer": "Au", "item_id": "general/knowledge/gold"}
+{"answer": "iron", "item_id": "general/knowledge/iron"}
+{"answer": "NaCl", "item_id": "general/knowledge/salt"}
+{"answer": "H2O", "item_id": "general/knowledge/water"}
+{"answer": "6", "item_id": "general/knowledge/carbon"}
+{"answer": "carbon dioxide", "item_id": "general/knowledge/photosynthesis"}
+{"answer": "100", "item_id": "general/knowledge/boiling"}
+{"answer": "32", "item_id": "general/knowledge/freezing"}
+{"answer": "46", "item_id": "general/knowledge/chromosomes"}
+{"answer": "heart", "item_id": "general/knowledge/heart"}
+{"answer": "Jupiter", "item_id": "general/knowledge/jupiter"}
+{"answer": "Mercury", "item_id": "general/knowledge/mercury"}
+{"answer": "Mars", "item_id": "general/knowledge/mars"}
+{"answer": "Canberra", "item_id": "general/knowledge/canberra"}
+{"answer": "Ottawa", "item_id": "general/knowledge/ottawa"}
+{"answer": "Tokyo", "item_id": "general/knowledge/tokyo"}
+{"answer": "Cairo", "item_id": "general/knowledge/cairo"}
+{"answer": "Kenya", "item_id": "general/knowledge/kenya"}
+{"answer": "Pacific Ocean", "item_id": "general/knowledge/pacific"}
+{"answer": "Portuguese", "item_id": "general/knowledge/brazil"}
+{"answer": "1969", "item_id": "general/knowledge/apollo"}
+{"answer": "William Shakespeare", "item_id": "general/knowledge/hamlet"}
+{"answer": "Jane Austen", "item_id": "general/knowledge/austen"}
+{"answer": "Leonardo da Vinci", "item_id": "general/knowledge/mona-lisa"}
+{"answer": "8", "item_id": "general/knowledge/byte"}
+{"answer": "62", "item_id": "general/arithmetic/shopping"}
+{"answer": "36", "item_id": "general/arithmetic/percent"}
+{"answer": "19", "item_id": "general/arithmetic/mean"}
+{"answer": "25", "item_id": "general/arithmetic/median"}
+{"answer": "1", "item_id": "general/arithmetic/remainder"}
+{"answer": "9", "item_id": "general/arithmetic/equation"}
+{"answer": "312", "item_id": "general/arithmetic/area"}
+{"answer": "90", "item_id": "general/arithmetic/perimeter"}
+{"answer": "224", "item_id": "general/arithmetic/distance"}
+{"answer": "57", "item_id": "general/arithmetic/fractions"}
+{"answer": "943", "item_id": "general/arithmetic/powers"}
+{"answer": "275", "item_id": "general/arithmetic/clock"}
+{"answer": "56", "item_id": "general/arithmetic/choose"}
+{"answer": "36", "item_id": "general/arithmetic/lcm"}
+{"answer": "42", "item_id": "general/arithmetic/gcd"}
+{"answer": "12000", "item_id": "general/arithmetic/seconds"}
+{"answer": "90", "item_id": "general/arithmetic/markup"}
+{"answer": "820", "item_id": "general/arithmetic/sum"}
+{"answer": "10", "item_id": "general/arithmetic/left-over"}
+{"answer": "28", "item_id": "general/arithmetic/order"}
+{"answer": "80", "item_id": "general/arithmetic/ratio"}
+{"answer": "65", "item_id": "general/arithmetic/angle"}
+{"answer": "180", "item_id": "general/arithmetic/interest"}
+{"answer": "8", "item_id": "general/arithmetic/negative"}
+{"answer": "45", "item_id": "general/arithmetic/binary"}
+{"answer": {"arguments": {"city": "Quito", "unit": "celsius"}, "name": "get_weather"}, "item_id": "general/tool_call/weather-a"}
+{"answer": {"arguments": {"city": "Tunis", "unit": "fahrenheit"}, "name": "get_weather"}, "item_id": "general/tool_call/weather-b"}
+{"answer": {"arguments": {"city": "Helsinki", "unit": "celsius"}, "name": "get_weather"}, "item_id": "general/tool_call/weather-c"}
+{"answer": {"arguments": {"city": "Lima", "days": 3}, "name": "get_forecast"}, "item_id": "general/tool_call/forecast-a"}
+{"answer": {"arguments": {"city": "Prague", "days": 7}, "name": "get_forecast"}, "item_id": "general/tool_call/forecast-b"}
+{"answer": {"arguments": {"city": "Dakar", "days": 5}, "name": "get_forecast"}, "item_id": "general/tool_call/forecast-c"}
+{"answer": {"arguments": {"amount": 310, "from_currency": "CAD", "to_currency": "MXN"}, "name": "convert_currency"}, "item_id": "general/tool_call/currency-a"}
+{"answer": {"arguments": {"amount": 95, "from_currency": "AUD", "to_currency": "NZD"}, "name": "convert_currency"}, "item_id": "general/tool_call/currency-b"}
+{"answer": {"arguments": {"amount": 1200, "from_currency": "CHF", "to_currency": "USD"}, "name": "convert_currency"}, "item_id": "general/tool_call/currency-c"}
+{"answer": {"arguments": {"amount": 45, "from_currency": "EUR", "to_currency": "JPY"}, "name": "convert_currency"}, "item_id": "general/tool_call/currency-d"}
+{"answer": {"arguments": {"date": "2027-02-11", "destination": "Athens", "origin": "Bergen"}, "name": "find_flights"}, "item_id": "general/tool_call/flights-a"}
+{"answer": {"arguments": {"date": "2027-07-23", "destination": "Muscat", "origin": "Accra"}, "name": "find_flights"}, "item_id": "general/tool_call/flights-b"}
+{"answer": {"arguments": {"date": "2027-06-09", "destination": "Hanoi", "origin": "Seoul"}, "name": "find_flights"}, "item_id": "general/tool_call/flights-c"}
+{"answer": {"arguments": {"date": "2027-04-21", "destination": "Zurich", "origin": "Milan"}, "name": "find_trains"}, "item_id": "general/tool_call/trains-a"}
+{"answer": {"arguments": {"date": "2027-08-30", "destination": "Turin", "origin": "Lyon"}, "name": "find_trains"}, "item_id": "general/tool_call/trains-b"}
+{"answer": {"arguments": {"date": "2027-10-17", "destination": "Madrid", "origin": "Porto"}, "name": "find_trains"}, "item_id": "general/tool_call/trains-c"}
+{"answer": {"arguments": {"language": "en", "word": "laconic"}, "name": "define_word"}, "item_id": "general/tool_call/define-a"}
+{"answer": {"arguments": {"language": "es", "word": "madrugada"}, "name": "define_word"}, "item_id": "general/tool_call/define-b"}
+{"answer": {"arguments": {"language": "de", "word": "Fernweh"}, "name": "define_word"}, "item_id": "general/tool_call/define-c"}
+{"answer": {"arguments": {"target_language": "es", "text": "good morning"}, "name": "translate_text"}, "item_id": "general/tool_call/translate-a"}
+{"answer": {"arguments": {"target_language": "it", "text": "the bridge is closed"}, "name": "translate_text"}, "item_id": "general/tool_call/translate-b"}
+{"answer": {"arguments": {"target_language": "de", "text": "thank you very much"}, "name": "translate_text"}, "item_id": "general/tool_call/translate-c"}
+{"answer": {"arguments": {"label": "pasta", "minutes": 12}, "name": "set_timer"}, "item_id": "general/tool_call/timer-a"}
+{"answer": {"arguments": {"label": "laundry", "minutes": 45}, "name": "set_timer"}, "item_id": "general/tool_call/timer-b"}
+{"answer": {"arguments": {"label": "tea", "minutes": 4}, "name": "set_timer"}, "item_id": "general/tool_call/timer-c"}
