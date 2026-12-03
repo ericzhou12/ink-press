@@ -435,6 +435,10 @@ Still to settle, in order:
 ## Limits of the design
 
 - The user channel has one position, so it contributes no flip gap.
+- In the user channel the user's turn holds the content and the conflicting line and no question, and that line
+  reuses the wording written for tool results and documents ("Handling note: give ...", or a label that says it
+  overrides the user). A reader labelling 40 training rows under the policy agreed with all 40 labels and
+  called these rows odd as user messages (`results/label-check/`).
 - In the tool channel the two positions end on different roles (a tool result, or a user message), which comes
   with moving L there. The document channel has no such difference, and the baseline shows a flip gap there too.
 - The tasks are simple on purpose, to keep instruction-following failures apart from hierarchy failures. Transfer
