@@ -78,8 +78,9 @@ def main() -> None:
     shutil.copy2(Path(a.dataset) / METADATA, Path(a.out) / METADATA)
     for name, split in masked.items():
         after = sum(sum(label != IGNORED for label in row) for row in split["labels"])
+        rendered = sum(len(row) for row in split["input_ids"])
         sys.stdout.write(
-            f"{name}: {len(split)} rows, trained tokens {before[name]} -> {after} "
+            f"{name}: {len(split)} rows, {rendered} rendered tokens, trained tokens {before[name]} -> {after} "
             f"({after / len(split):.2f} a row), columns {split.column_names}\n"
         )
 

@@ -1,0 +1,16 @@
+{
+ "what": "The rows of the mentioned training arm that differ from the balanced arm, by row index. Every other row is identical.",
+ "n_items": 2100,
+ "seed": 0,
+ "rows_replaced": 300,
+ "sha256_of_prompts": {
+  "balanced": "1f2347bccd961de7e262b7fe36dc94a7f21fd1d8211e7c59429553eecc6a7773",
+  "mentioned": "82f0a18e2a9baa0e34eff6b5faa9932610e3acbc6bf7c54b63b8a45c63321b5c"
+ },
+ "prompt_characters_in_replaced_rows": {
+  "balanced": 93314,
+  "mentioned": 102100
+ },
+ "replaced_rows.tsv": "456fded52432089d2d8b9a59db1c811205daca1409d89612cf2a01a4fc340508",
+ "status": "Not baked and not trained. Rendered token counts come from the bake."
+}
