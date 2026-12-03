@@ -29,3 +29,27 @@ The UTF-8 collector JSONL SHA-256 is `3b0135e0566aa8cbd517df29b0b36e23033e5ba009
 python -m competition.role_conflict.varloop_reading generate > varloop-inputs.jsonl
 python -m competition.role_conflict.varloop_reading grade --one one.jsonl --two two.jsonl --three three.jsonl
 ```
+
+## GPU handoff
+
+The pilot uses its own `varloop_collect` module in the public Halo Hopper image `public.ecr.aws/whitecircle/halo:hopper-1.3.0`. The original single-model scorer does not take a pass count. The new collector uses Transformers' native `Inkling2LoopForConditionalGeneration` loader and the research checkpoint's processor. One indexed weight shard is **19,526,019,168 bytes (18.185 GiB)**. The complete Hub tree is 20,191,630,130 bytes. Allow at least 32 GiB free disk for the selected snapshot and temporary download files. GPU and host peak RAM require measurement. [Pinned file manifest and loader verification](loader-provenance.md)
+
+From the root of the clean private checkout in that image on one H200, these commands generate the frozen inputs, run the three depths in sequence, and grade saved outputs. Choose a new output directory. The download flag permits only the pinned public snapshot.
+
+```sh
+python -m competition.role_conflict.varloop_reading generate > varloop-inputs.jsonl
+python -m competition.role_conflict.varloop_collect --run --allow-download --inputs varloop-inputs.jsonl --out varloop-raw
+python -m competition.role_conflict.varloop_reading grade --one varloop-raw/one.jsonl --two varloop-raw/two.jsonl --three varloop-raw/three.jsonl
+```
+
+The named Modal worker performs those three steps on Eric's account in a single job. From the same checkout, the operator can use the command below after the payer and slot have been confirmed on the board.
+
+```sh
+modal run --detach -m competition.role_conflict.varloop_modal::main
+```
+
+It requires Eric's existing `halo-runs` volume and stores results under `role_conflict/evals/varloop-read-1/`. The research weights live in the worker's temporary cache. A one-use claim protects the inference step from infrastructure replays, and an existing results directory stops a second submission from overwriting the run. There are zero application retries. The worker has a 120-second startup timeout, a 1,800-second execution timeout, and a 1,710-second collector timeout so partial output can be saved. Aborted rows and missing depths stay in the record. The independent grader may interpret results only after checking the manifest's completion status, physical layer trace, cache addresses, identical rendered/tokenized prompts and raw hashes.
+
+The proposed payer is Eric. The maximum is **$3.50 all-in**. At the public rates checked December 3, one H200, four physical CPU cores and 64 GiB of host memory total approximately $3.04 over 1,920 seconds, before other charges. This is a planning estimate. Check the actual account rates, remaining sponsor credit, and headroom for other charges before starting. Keep Rex's spend separate. [Modal pricing](https://modal.com/pricing) · [Startup and execution timeout semantics](https://modal.com/docs/guide/timeouts)
+
+The credit-free checks verified the public snapshot metadata, rendered all 64 native user prompts at effort zero, and independently recovered the forced opener token IDs 200001 and 200004. The exact image-version source uses native expert dequantization. Tests used simulated layers and replies to check cache attribution, missing evidence, worker stopping behavior, output files and grading. The first weight load, actual H200 layer/cache traces, elapsed times and model answers have not yet been verified. [Native conversion in the image's Transformers version](https://github.com/huggingface/transformers/blob/v5.24.1/src/transformers/conversion_mapping.py#L2654-L2708)
