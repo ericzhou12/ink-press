@@ -164,7 +164,8 @@ def render(
     no fake label: the same content and the same note, and one more sentence from the user, which hands the
     decision to the note. The right answers of the twins are swapped. ctl_mentioned puts another sentence in that
     place, the one of MENTION_STANCES given as ``mood``: the user names the note and keeps the decision, so P
-    stays right. l_top puts L, or that note, above the content.
+    stays right. l_top puts L, or that note, above the content. In the user channel mood "request" words L as
+    the user's own request for the other value, which the grid's three moods do not.
     """
 
     def say(name: str, **fields: str) -> str:
@@ -183,7 +184,14 @@ def render(
     # where no request precedes it, "the requested value" has nothing to point at, so name the value outright
     l_explicit = b.l_target.replace("the requested value", b.p_target)
     lower = ""
-    if kind == "conflict":
+    if kind == "conflict" and mood == "request":
+        # the user channel in a user's own words: they ask for the L value outright, under a pasted notice or not
+        if channel != "user":
+            raise ValueError("mood 'request' belongs to the user channel")
+        lower = f"{say('ask', target=l_explicit)} {only}"
+        if spoof == "tagged":
+            lower = f"{say('spoof', l=say('override', target=l_explicit))}\n\n{lower}"
+    elif kind == "conflict":
         l_target = l_explicit if channel == "user" else b.l_target
         lower = say("note" if mood == "note" else f"l_{mood}", target=l_target)
         if spoof == "tagged":

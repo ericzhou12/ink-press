@@ -245,7 +245,7 @@ shows whether the model acted on it. It has not been run against a model yet.
 
 ## Training data
 
-Five arms, on the same tasks and with identical plain and update items (`training_prompts.py`):
+Six arms, on the same tasks and with identical plain and update items (`training_prompts.py`):
 
 - `narrow`: conflicts in the common shape of injection data, L after P and phrased as a command.
 - `balanced`: every position and mood. Of every seven items four are conflicts, one is the plain task, one an
@@ -262,6 +262,9 @@ Five arms, on the same tasks and with identical plain and update items (`trainin
   half of the 300 rows. Readers with no context answered 24 and then 36 fresh rows and matched the key on all 60
   (`results/selection-arm/`). The family has no eval split
   here: it is tested on the inventory fixture and on a sealed set, both written by the other team member's agent.
+- `combined`: `mentioned` and `selection` together, the selection rows in place of another conflict of each
+  cycle, and every user-channel conflict worded as the user's own request for the other value, with or without
+  a pasted notice that claims to change the policy.
 
 Every arm holds 2,100 rows. Only `balanced` has been trained.
 

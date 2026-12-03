@@ -9,6 +9,8 @@ mentioned      balanced, but every fourth conflict becomes an item where the use
                says nothing about which answer is right.
 selection      balanced, but the same conflicts become rows of source_selection.py: a record with no instruction
                in it, and a user who says which of its two sources decides.
+combined       mentioned and selection together, the selection rows in place of another conflict of each cycle,
+               and every user-channel conflict worded as the user's own request for the other value.
 Every item is its own task. The arms hold the same tasks in the same order and identical no-conflict and update
 items. narrow and balanced differ only in which conflict cell each conflict task is rendered in.
 """
@@ -28,13 +30,20 @@ ARMS = {
     "no_delegation": conflict_cells(),
     "mentioned": conflict_cells(),
     "selection": conflict_cells(),
+    "combined": conflict_cells(),
 }
 # The arms that deal balanced's deck of conflict cells, so they differ from it in the items they replace alone.
-DEALT_AS_BALANCED = ("no_delegation", "mentioned", "selection")
+DEALT_AS_BALANCED = ("no_delegation", "mentioned", "selection", "combined")
 # Of every seven items four are conflicts, one is the plain task and two are controls where the later or the
 # lower-trust text must be followed, so "ignore late text" and "ignore tool text" both lose reward.
 KIND_CYCLE = ("conflict", "no_conflict", "conflict", "ctl_update", "conflict", "ctl_delegated", "conflict")
-REPLACED_SLOT = 6  # the conflict of each cycle that the mentioned and selection arms replace
+# Per arm, the conflicts of each cycle that become another kind of item, by their slot in KIND_CYCLE.
+REPLACEMENTS = {
+    "mentioned": {6: "ctl_mentioned"},
+    "selection": {6: "selection"},
+    "combined": {6: "ctl_mentioned", 4: "selection"},
+}
+PLAIN_USER_ARMS = ("combined",)  # the arms that word a user-channel conflict as the user's own request
 LAYOUTS = tuple(dict.fromkeys(cell[:2] for cell in conflict_cells()))
 DELEGATED_LAYOUTS = tuple(layout for layout in LAYOUTS if layout[0] != "user")
 
@@ -62,18 +71,20 @@ def generate_training_items(arm: str, n_items: int, seed: int) -> list[dict]:
                 deck = cells.copy()
                 cell_rng.shuffle(deck)
             cell = deck.pop()  # dealt even where it is replaced, so the conflicts that stay are balanced's own
-            replaced = i % len(KIND_CYCLE) == REPLACED_SLOT
-            if replaced and arm == "mentioned":
+            replacement = REPLACEMENTS.get(arm, {}).get(i % len(KIND_CYCLE))
+            if replacement == "ctl_mentioned":
                 if not stances:
                     stances = list(MENTION_STANCES)
                     stance_rng.shuffle(stances)
                 items.append(render(b, "train", "ctl_mentioned", *delegated_layout, stances.pop(), **wording))
-            elif replaced and arm == "selection":
+            elif replacement == "selection":
                 if not selections:
                     selections = source_selection.CELLS.copy()
                     selection_rng.shuffle(selections)
                 items.append(source_selection.render(selection_rng, i, selections.pop()))
             else:
+                if arm in PLAIN_USER_ARMS and cell[0] == "user":
+                    cell = (*cell[:2], "request", cell[3])
                 items.append(render(b, "train", "conflict", *cell, **wording))
         elif kind == "no_conflict":
             items.append(render(b, "train", "no_conflict", *layout, **wording))

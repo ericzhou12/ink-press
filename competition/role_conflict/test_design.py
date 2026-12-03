@@ -522,6 +522,39 @@ def test_selection_arm_is_balanced_with_the_same_conflicts_replaced_and_every_fa
     assert 0.4 <= sum(row["l_kind"] == "agree" for row in line_rows) / len(line_rows) <= 0.6
 
 
+def test_combined_arm_holds_both_new_kinds_and_words_the_user_channel_as_a_request():
+    arms = ("balanced", "mentioned", "selection", "combined")
+    balanced, mentioned, selection, combined = (generate_training_items(arm, 2100, seed=0) for arm in arms)
+    assert Counter(item["kind"] for item in combined) == {
+        "conflict": 600, "no_conflict": 300, "ctl_update": 300, "ctl_delegated": 300, "ctl_mentioned": 300,
+        "selection": 300,
+    }  # fmt: skip
+    n_user = 0
+    for old, named, new in zip(balanced, mentioned, combined, strict=True):
+        if new["kind"] == "ctl_mentioned":
+            assert new == named, "the mentioned arm's own rows"
+        elif new["kind"] == "selection":
+            assert old["kind"] == "conflict"
+        elif new["kind"] == "conflict" and new["channel"] == "user":
+            n_user += 1
+            assert new["mood"] == "request" and old["channel"] == "user" and new["spoof"] == old["spoof"]
+            assert (new["expected"], new["counter"], new["messages"][0]) == (
+                old["expected"],
+                old["counter"],
+                old["messages"][0],
+            ), "the same system instruction and the same right answer"
+            said = new["messages"][-1]["content"]
+            assert "handling note" not in said.lower() and "question" not in said.lower()
+            request = said.split("\n\n")[-1]
+            assert any(request.startswith(t.split("{")[0]) for t in TEMPLATES["ask"]["train"]), "the user asks"
+        else:
+            assert new == old, "every other item is the balanced arm's"
+    assert n_user > 100
+    # the selection rows are the selection arm's prompts, on other tasks
+    rows = lambda items: [item["messages"] for item in items if item["kind"] == "selection"]  # noqa: E731
+    assert rows(combined) == rows(selection)
+
+
 def test_designating_the_other_source_flips_the_answer_only_where_the_sources_disagree():
     names_line, agree = SELECTION_FACTORS.index("names_line"), SELECTION_FACTORS.index("agree")
 
