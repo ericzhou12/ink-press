@@ -307,7 +307,7 @@ def batch_check(items: str, adapter: str = "") -> None:
     subprocess.run(command, check=True)
 
 
-@app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=1800)
+@app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=min(1800, TRAIN_TIMEOUT_S))
 def diagnose(dataset: str, label: str, adapter: str = "", rows: int = 21) -> None:
     """Print the model's log-probabilities on the closing replies of ``dataset``, check cached generation, and
     record what it opens its turn with at the default effort (evals/gates/``label``.json). ``adapter`` names a
