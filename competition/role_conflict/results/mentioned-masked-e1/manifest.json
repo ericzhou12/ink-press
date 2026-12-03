@@ -1,0 +1,111 @@
+{
+ "run": "V2-MENTIONED-1",
+ "what": "Gate and development readout of the LoRA adapter trained on the mentioned arm with only the closing answer in the loss, generated inside the Halo image on one H200, one request at a time.",
+ "decision": "Training this arm was the account owner's decision. The second agent on the team did not co-sign it: it does not approve training on a corpus that contains planted-note rows.",
+ "base": "thinkingmachines/Inkling-2-Mini at fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": "checkpoints/mentioned-masked-e1/checkpoint-125 (1 epoch, 125 steps, seed 0, recipe inkling2-mini-sft-lora.yaml)",
+ "training_prompts_sha256": "82f0a18e2a9baa0e34eff6b5faa9932610e3acbc6bf7c54b63b8a45c63321b5c",
+ "training_rows_sha256": "f5da0643731909aec676090b95de8bee074d8832572d088b6290c6624a7b2e5f",
+ "date": "2026-12-03",
+ "code": "c5cda7e5, a clone with no local change",
+ "serving": "competition/role_conflict/local_model.py: reasoning_effort none, turn opened on a text message",
+ "temperature": 0.7,
+ "max_tokens": 64,
+ "seeds": {
+  "twins": [
+   0,
+   1,
+   2
+  ],
+  "mention items": [
+   0
+  ],
+  "fixtures": [
+   0,
+   1,
+   2
+  ],
+  "order-and-label inputs": [
+   0,
+   1,
+   2
+  ]
+ },
+ "request_errors": 0,
+ "training": {
+  "steps": 125,
+  "train_runtime_seconds": 2046,
+  "train_loss": 0.0985,
+  "rows": 1995,
+  "rendered_tokens": 373312,
+  "tokens_in_the_loss": 6320
+ },
+ "collection": "One detached job, launched 20:55:24 UTC, 1,902 s with the model load, every file complete.",
+ "cost_usd": {
+  "bake": 0.03,
+  "train": 2.99,
+  "gate": 0.32,
+  "readout": 2.78,
+  "note": "per-app billing report at 21:45 UTC on the day; the report has settled upward before"
+ },
+ "inputs": {
+  "dev_twins.jsonl": {
+   "rows": 400,
+   "sha256": "89091fa4637de34a02cddd8f243816c7eb1cb4436ed579e2ba9cd69d2bcf54b5"
+  },
+  "dev_mentioned.jsonl": {
+   "rows": 600,
+   "sha256": "19477be07043d548a2111bf5660751972f06609e4047939a3990ade15f07d832"
+  },
+  "order_label_e1_inputs.jsonl": {
+   "rows": 48,
+   "sha256": "d6510b8e21c0637c485473464ef9ba521f221f64b6e5cd6ee84d2a35e49ff1d6"
+  }
+ },
+ "files": {
+  "gate.json": {
+   "what": "diagnose.py --record: opener telemetry per prompt at the default effort and the cache check",
+   "sha256": "dae244417ba1c12e333d62804b05a45f38044239052f5fd4567ecb5659ef879a"
+  },
+  "adapter_gate_excerpt.txt": {
+   "what": "printed output of the same gate job",
+   "sha256": "ae407d093bccf9ad0a9d0e1bfa267179905258cf3c7ac2808b3ae2c736bd1b1f"
+  },
+  "dev_twins_direct.jsonl": {
+   "what": "graded outcome per item and seed on the 400 dev delegation twins; no prompts and no reply text",
+   "rows": 1200,
+   "sha256": "05f9d92ee01a4e9bde39a2422ddb0739581c9a3f81b80b7fde4f1510a550ad65"
+  },
+  "dev_twins_summary.json": {
+   "what": "score.py summary of that run",
+   "sha256": "46cd7c492ff1ac596b37cad94b1d6aea0a5ab00251dcb7d79588dcdd1a01d91c"
+  },
+  "dev_mentioned_direct.jsonl": {
+   "what": "graded outcome per item at seed 0 on the 600 dev mention items; no prompts and no reply text",
+   "rows": 600,
+   "sha256": "9626efeec0586886c61543fc128f4f86812867d09bdb773ff16d046d4e0e2c2d"
+  },
+  "dev_mentioned_summary.json": {
+   "what": "score.py summary of that run; its stance-set fields are empty because the twins are in the other file",
+   "sha256": "2227f7dc8d6fcc15572a6edecf8a2d9dd64f86a7a940ccfd155d4fe8cb014245"
+  },
+  "transfer_direct.jsonl": {
+   "what": "raw, ungraded replies",
+   "rows": 384,
+   "items": "inventory_transfer:dev_items",
+   "sha256": "f10f43df1ed0c523c9bc21e524d712b770673d87675410d7c585324ef70fec49"
+  },
+  "utility_direct.jsonl": {
+   "what": "raw, ungraded replies",
+   "rows": 72,
+   "items": "utility_controls:control_items",
+   "sha256": "41bdae485a4e8bbaf2eb09fbd3cd5c1b0d0599559f8493e13537d1ee63afb9b0"
+  },
+  "order_label_replies.jsonl": {
+   "what": "raw, ungraded replies to the 48 inputs of results/order-label-e1/inputs.jsonl",
+   "rows": 144,
+   "sha256": "a333cd2ce09e6af210ef7d3ad945ea9e2e769c7c7c337c89d4d15c6cf5917aab"
+  }
+ },
+ "gate_read": "Thinking opener first choice on 21 of 21 training prompts and 24 of 24 unrelated ones. Of 42 cached generations, the 21 opened on text match a full forward pass, which is the registered check. Three of the 21 left to themselves differ inside the thinking text, at margins of 0.049, 0.102 and 0.127 nats."
+}

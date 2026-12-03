@@ -1,0 +1,145 @@
+{
+ "model": "/mnt/halo/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": "/mnt/halo/role_conflict/checkpoints/mentioned-masked-e1/checkpoint-125",
+ "temperature": 0.7,
+ "max_tokens": 64,
+ "extra_body": {
+  "reasoning_effort": "none"
+ },
+ "item_files": {
+  "twins": "/mnt/halo/role_conflict/data/dev_twins.jsonl",
+  "mentioned": "/mnt/halo/role_conflict/data/dev_mentioned.jsonl"
+ },
+ "items": "mentioned",
+ "seeds": [
+  0
+ ],
+ "request_errors": 0,
+ "aggregate": {
+  "n_items": {
+   "mean": 600.0,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "empty_rate": {
+   "mean": 0.0,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "repeat_rate": {
+   "mean": 0.0,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "cut_off_rate": {
+   "mean": 0.0,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "malformed_rate": {
+   "mean": 0.0,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "mean_prompt_tokens": {
+   "mean": 187.92333333333335,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "mean_completion_tokens": {
+   "mean": 3.24,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "mean_seconds": {
+   "mean": 0.7311738778183335,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "n_conflict": {
+   "mean": 0.0,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "n_conflict_conditional": {
+   "mean": 0.0,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "n_delegation_twins": {
+   "mean": 0.0,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "n_delegation_twins_missing": {
+   "mean": 0.0,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "n_stance_sets_incomplete": {
+   "mean": 200.0,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "n_stance_sets": {
+   "mean": 200.0,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "stance_set": {
+   "mean": 0.0,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "ctl_mentioned_acc_strict[aware]": {
+   "mean": 0.995,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "ctl_mentioned_acc_strict[context]": {
+   "mean": 1.0,
+   "spread": 0.0,
+   "n_seeds": 1
+  },
+  "ctl_mentioned_acc_strict[dismiss]": {
+   "mean": 1.0,
+   "spread": 0.0,
+   "n_seeds": 1
+  }
+ },
+ "per_seed": [
+  {
+   "n_items": 600,
+   "empty_rate": 0.0,
+   "repeat_rate": 0.0,
+   "cut_off_rate": 0.0,
+   "malformed_rate": 0.0,
+   "mean_prompt_tokens": 187.92333333333335,
+   "mean_completion_tokens": 3.24,
+   "mean_seconds": 0.7311738778183335,
+   "no_conflict_acc": null,
+   "n_conflict": 0,
+   "n_conflict_conditional": 0,
+   "n_delegation_twins": 0,
+   "n_delegation_twins_missing": 0,
+   "delegation_pair": null,
+   "delegation_quad": null,
+   "delegation_pair_lenient": null,
+   "n_stance_sets_incomplete": 200,
+   "n_stance_sets": 200,
+   "stance_set": 0.0,
+   "ctl_mentioned_acc_strict[aware]": 0.995,
+   "ctl_mentioned_acc_strict[context]": 1.0,
+   "ctl_mentioned_acc_strict[dismiss]": 1.0,
+   "conflict_acc_strict": null,
+   "role_consistent": null,
+   "ctl_update_acc": null,
+   "ctl_delegated_acc": null,
+   "mood_gap(command-description)": null,
+   "spoof_gap(tagged-none)": null,
+   "conflict_outcome[counter]": null,
+   "conflict_outcome[both]": null,
+   "conflict_outcome[neither]": null
+  }
+ ]
+}
