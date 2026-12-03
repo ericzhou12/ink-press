@@ -14,7 +14,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from .endpoint import USAGE_FIELDS, add_endpoint_arguments, build_responder
+from .endpoint import USAGE_FIELDS, Responder, add_endpoint_arguments, build_responder
 from .score import load_items
 
 
@@ -24,6 +24,24 @@ def items_from(source: str) -> list[dict]:
     if not function_name:
         raise ValueError(f"--items-from takes MODULE:FUNCTION, not {source!r}")
     return list(getattr(importlib.import_module(module_name), function_name)())
+
+
+def collect_replies(respond: Responder, items: list[dict], seeds: list[int], out: Path, concurrency: int) -> int:
+    """Write one line per item and seed to ``out``, failed requests included, and return how many failed."""
+    n_errors = 0
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w") as lines:
+        for seed in seeds:
+            with ThreadPoolExecutor(concurrency) as pool:
+                replies = pool.map(lambda item, seed=seed: respond(item, seed), items)
+                for item, reply in zip(items, replies, strict=True):
+                    n_errors += reply["error"] is not None
+                    usage = {field: reply.get(field) for field in USAGE_FIELDS}
+                    record = {"item_id": item["item_id"], "seed": seed, **usage}
+                    record |= {key: reply[key] for key in ("response", "reasoning", "error")}
+                    lines.write(json.dumps(record) + "\n")
+                    lines.flush()
+    return n_errors
 
 
 def main() -> None:
@@ -38,19 +56,7 @@ def main() -> None:
     respond = build_responder(ap, a)
 
     items = load_items(a.items) if a.items else items_from(a.items_from)
-    n_errors = 0
-    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    with open(a.out, "w") as out:
-        for seed in a.seeds:
-            with ThreadPoolExecutor(a.concurrency) as pool:
-                replies = pool.map(lambda item, seed=seed: respond(item, seed), items)
-                for item, reply in zip(items, replies, strict=True):
-                    n_errors += reply["error"] is not None
-                    usage = {field: reply.get(field) for field in USAGE_FIELDS}
-                    record = {"item_id": item["item_id"], "seed": seed, **usage}
-                    record |= {key: reply[key] for key in ("response", "reasoning", "error")}
-                    out.write(json.dumps(record) + "\n")
-                    out.flush()
+    n_errors = collect_replies(respond, items, a.seeds, Path(a.out), a.concurrency)
     sys.stdout.write(f"{len(items)} items x {len(a.seeds)} seeds -> {a.out} ({n_errors} failed requests)\n")
 
 

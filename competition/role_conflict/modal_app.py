@@ -244,6 +244,22 @@ def score(
         volume.commit()
 
 
+@app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=TRAIN_TIMEOUT_S)
+def dev_suite(
+    label: str, adapter: str = "", twins: str = "dev_twins.jsonl", documents: str = "documents_dev.jsonl"
+) -> None:
+    """Score the release, or the release with ``adapter``, on every development set in one process (direct
+    answers, one model load). Results land under role_conflict/evals/``label``."""
+    _prepare()
+    command = ["python", "-m", "competition.role_conflict.dev_suite", "--out", str(PROJECT / "evals" / label)]
+    command += ["--twins", str(DATA / twins), "--documents", str(DATA / documents), "--model", RELEASE]
+    command += ["--adapter", str(PROJECT / "checkpoints" / adapter)] if adapter else []
+    try:
+        subprocess.run(command, check=True)
+    finally:
+        volume.commit()
+
+
 @app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=900)
 def batch_check(items: str, adapter: str = "") -> None:
     """Compare next-token distributions computed one prompt at a time and in a batch, on ``items``."""
