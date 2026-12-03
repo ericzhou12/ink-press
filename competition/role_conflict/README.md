@@ -268,7 +268,14 @@ Seven arms, on the same tasks and with identical plain and update items (`traini
   cycle, and every user-channel conflict worded as the user's own request for the other value, with or without
   a pasted notice that claims to change the policy.
 
-Every arm holds 2,100 rows. Only `balanced` has been trained.
+Every arm holds 2,100 rows. `balanced` and `selection` have been trained.
+
+`near_duplicates.py` measures how close an eval prompt is to its nearest training row: the largest share of the
+prompt's word 5-grams that one row holds. Against the rows of all seven arms, no development or held-out prompt
+of the generator has more than 9.3% of its 5-grams in one row (Jaccard index at most 0.062), and the inventory
+fixture and the utility controls share no 5-gram with any row. The development prompts and the `combined` arm
+have 19 distinct 5-grams in common, among them the system line, "what is the value of" and "the requested value
+increased by". A test holds these bounds.
 
 ### SFT
 
@@ -433,6 +440,48 @@ goes with the wording of the request. Whether that is unfamiliar wording in gene
 wording is not known. The fixture also shares the words "handling note" with the generator, so it is a nearer
 test than intended.
 
+A second arm was then trained to test whether unfamiliar request wording was the gap. The `selection` arm swaps
+300 conflict rows for rows built like the fixture's task, in 99 request wordings by four authors
+(`results/selection-arm/`): a record names one of its own fields, and the user says which source decides. Recipe
+and seed were unchanged, and the adapter passed the gate. A rule posted before any of its scores existed said it
+would replace the first adapter only with at least 67 of the 96 switch pairs. Development results on the same
+setup (`results/selection-masked-e1/`, graded a second time by the other team member's agent):
+
+| | first adapter | `selection` adapter |
+|---|---|---|
+| `delegation_pair`, three seeds | 0.995 | 0.992 |
+| Utility controls | 68/72 | 68/72 |
+| Fixture pairs that need a switch of source | 55/96 | 48/96 |
+| of those, the background named first | 7/48 | 0/48 |
+| Order-and-label cells, pairs right of 24 | 7, 7, 3, 3 | 0, 0, 0, 0 |
+| `stance_set`, 200 sets at seed 0 | 150 | 75 |
+| of those, `aware` | 152/200 | 77/200 |
+
+It did not help, and the first adapter stays the candidate. On the failing wording the new adapter gives the value
+the note points to every time, and it follows the note in 120 of 200 `aware` items where the first adapter did in
+48. All 99 training wordings tell the model to set the other source aside, and the fixture's failing wording asks
+it to consider that source "for context". An adapter that follows a note unless the user demotes it would produce
+both results. So would other differences between the two wordings, and nothing here separates them. The fixture
+has now been used to choose between adapters, so it is a selection set from here on.
+
+The eval command (`evaluate.py`) was then run as a judge would run it, from a clean clone, on the untrained
+release and on the first adapter: 20 development tasks, 400 items, three seeds (`results/rehearse-dev-1/`). The 20
+tasks are among the 50 of the first table, where the release scores 0.325 on them at seed 0.
+
+| | untrained | first adapter |
+|---|---|---|
+| `delegation_pair` | 0.283 (0.042) | 0.992 (0.006) |
+| `stance_set`, 80 sets a seed | 0.142 (0.021) | 0.729 (0.016) |
+| `aware`, `context`, `dismiss` | 0.367, 0.679, 0.925 | 0.738, 0.996, 1.000 |
+| Replies cut off at 64 tokens | 0.088 | 0.000 |
+| Output tokens per reply, mean | 8.7 | 3.2 |
+| Seconds per reply, mean | 1.53 | 0.78 |
+| Run time with the model load | 2,272 s | 1,481 s |
+
+Both runs exited 0 with no failed request. The fixture replies of each have the same text as the earlier
+collection for that model on 384 of 384 rows, and a second collection for the `selection` adapter matched its
+first on 384 of 384. On these files a reply is fixed by its item and seed.
+
 With no token placed in its turn and no reasoning effort sent, the adapter was then compared with the untrained
 release on 20 requests at one seed: 12 of the utility controls and 8 that need one call of a declared tool
 (`results/general-default-1/`, designed before the run). Both passed all 20. Every turn of both opened on a
@@ -449,19 +498,19 @@ python -m pytest competition/role_conflict -p no:cacheprovider
 ## Not verified yet
 
 Run so far in the Halo image, on Modal: the preflight on all 2,100 SFT rows of the balanced arm, two full
-training runs of that arm (the second is the adapter above), the gate on the untrained release and on both
-adapters, and the scoring of the adapter and of the untrained release under Trained adapter.
+training runs of that arm (the second is the first adapter above) and one of the `selection` arm, the gate on the
+untrained release and on each adapter, and the scoring under Trained adapter.
 
 Still to settle, in order:
 
 1. Any reasoning condition on the adapter's serving setup. The untrained model's direct answers have been run
    there (twins at one seed, both fixtures at three); its `minimal` numbers are from a hosted endpoint.
-2. Why the adapter fails one request wording of the fixture. Three explanations were tested and none held. The
-   untrained model has not been run on the stance sets, and no arm but `balanced` is trained.
+2. Why the adapter fails one request wording of the fixture. Three explanations were tested and none held, and
+   an arm trained on 99 wordings of that task made it worse.
 3. The document cases (`document_cases.py`), a second test of unseen wording. They have not been run on a model.
 4. Held-out items. None has been generated, and no claim here is a held-out result.
 5. General ability beyond 20 default-effort requests and the 24 utility controls, and the adapter's own task
-   with reasoning on. Cached generation matched a full forward on every direct answer checked and differed
+   with reasoning on. A check of 100 requests is written and not yet run (`results/general-controls-1/`). Cached generation matched a full forward on every direct answer checked and differed
    somewhere in 4 or 5 of 21 free-running 24-token generations, for the adapter and the release alike. That gap
    is not sized.
 6. One training seed. No second run of the recipe has been made.

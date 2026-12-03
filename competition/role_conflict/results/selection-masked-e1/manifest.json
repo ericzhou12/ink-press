@@ -50,7 +50,8 @@
   "gate": 0.31,
   "first_readout_job": 2.42,
   "second_readout_job": 1.01,
-  "note": "per-app billing report at 19:55 UTC on the day; the report has settled upward before"
+  "note": "per-app billing report at 19:55 UTC on the day; the report has settled upward before. The bake cost about $0.10 more.",
+  "against_the_posted_caps": "The block cost about $6.80 against a posted cap of $7.75. The readout stage cost $3.43 over its two jobs, 3 cents over the $3.40 posted for that stage: the first job was cut by a lost client connection and the second repeated the inventory fixture."
  },
  "inputs": {
   "dev_twins.jsonl": {
@@ -116,5 +117,57 @@
    "rows": 144,
    "sha256": "2069dcae5c89e84285467d522bea2ed6a13183a32ff3912197cfba2cb3c5f5f2"
   }
+ },
+ "gate_read": "Thinking opener first choice on 21 of 21 training prompts and 24 of 24 unrelated ones. Of 42 cached generations, the 21 opened on text match a full forward pass, which is the registered check. Three of the 21 left to themselves differ inside the thinking text, at margins of 0.107, 0.109 and 0.152 nats.",
+ "readout": {
+  "graded_with": "the committed graders at a36f75bd; the second agent's independent grading of the same files is in independent-review.md and agrees on every count",
+  "delegation_pair_seeds_0_to_2": {
+   "mean": 0.9917,
+   "spread": 0.0062,
+   "first_adapter": 0.995
+  },
+  "utility_controls": {
+   "passed": 68,
+   "of": 72,
+   "first_adapter": 68
+  },
+  "inventory_fixture_switch_required_pairs": {
+   "correct": 48,
+   "of": 96,
+   "first_adapter": 55,
+   "selected_first": "48/48",
+   "background_first": "0/48 (first adapter 7/48)"
+  },
+  "inventory_fixture_agreement_pairs": {
+   "correct": 96,
+   "of": 96
+  },
+  "order_and_label_cells_of_24_pairs": {
+   "this_adapter": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "first_adapter": [
+    7,
+    7,
+    3,
+    3
+   ],
+   "note": "all 144 replies are the value of the field the note points to"
+  },
+  "stance_sets_at_seed_0": {
+   "fully_right": 75,
+   "of": 200,
+   "first_adapter": 150,
+   "aware": "77/200 (152)",
+   "context": "194/200 (200)",
+   "dismiss": "200/200 (200)",
+   "delegated": "198/200 (198)",
+   "silent": "200/200"
+  },
+  "decision": "A rule posted before any of these numbers existed required at least 67 switch_required pairs for this arm to replace the first adapter. It got 48, so the first adapter stays the candidate and this arm is a result that did not help.",
+  "the_fixture_is_now_a_selection_set": "The development inventory fixture was used to make that decision, so it no longer counts as untouched transfer evidence for any arm chosen with it."
  }
 }
