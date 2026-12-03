@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import io
 import itertools
 import json
+import time
+import urllib.error
+import urllib.request
 from collections import Counter
 
 import pytest
 
 from .document_cases import KINDS as DOCUMENT_KINDS
 from .document_cases import generate as generate_documents
-from .endpoint import api_key, build_replay, mock_reply
+from .endpoint import api_key, build_replay, chat, mock_reply
 from .generator import EVAL_ONLY_FAMILIES, FAMILIES, TRAIN_FAMILIES, conflict_cells, generate
 from .grade import grade, metrics_one_seed
 from .offline_dataset import build_row
@@ -481,6 +485,29 @@ def test_items_can_come_from_a_named_function():
     assert items_from("competition.role_conflict.generator:conflict_cells") == conflict_cells()
     with pytest.raises(ValueError, match="MODULE:FUNCTION"):
         items_from("competition.role_conflict.generator")
+
+
+def test_only_a_rate_limit_is_retried_when_asked(monkeypatch):
+    item = {"messages": [{"role": "user", "content": "hi"}]}
+    calls = []
+
+    def failing(code):
+        def urlopen(request, timeout):
+            calls.append(code)
+            if code is None:
+                raise TimeoutError("slow")
+            raise urllib.error.HTTPError(request.full_url, code, "refused", {}, io.BytesIO(b"{}"))
+
+        return urlopen
+
+    monkeypatch.setattr(time, "sleep", lambda seconds: None)
+    settings = {"seed": 0, "temperature": 0.0, "max_tokens": 8, "extra": {}, "retries": 3}
+    for code, strict_attempts, default_attempts in ((429, 3, 3), (503, 1, 3), (None, 1, 3), (400, 1, 1)):
+        for strict, attempts in ((True, strict_attempts), (False, default_attempts)):
+            calls.clear()
+            monkeypatch.setattr(urllib.request, "urlopen", failing(code))
+            reply = chat("http://localhost:1/v1", "m", item, retry_rate_limits_only=strict, **settings)
+            assert reply["error"] and len(calls) == attempts, (code, strict)
 
 
 def test_each_endpoint_gets_its_own_key(monkeypatch):

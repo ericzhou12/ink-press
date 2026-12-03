@@ -39,6 +39,8 @@ SERVE_GPU = os.environ.get("ROLE_CONFLICT_SERVE_GPU", "H100")
 ROOT = Path("/mnt/halo")
 PROJECT = ROOT / "role_conflict"
 DATA = PROJECT / "data"
+# The pinned revision as `download` leaves it in the Hugging Face cache: tools that take no revision read it here.
+RELEASE_SNAPSHOT = ROOT / "hf" / "hub" / "models--thinkingmachines--Inkling-2-Mini" / "snapshots" / RELEASE_REVISION
 PACKAGE = "competition/role_conflict"
 SERVED_NAME = "inkling-2-mini"
 PORT = 8000
@@ -173,22 +175,15 @@ def bake(dataset: str, name: str) -> None:
         shutil.rmtree(stale, ignore_errors=True)
     prepare = [
         "python", "scripts/before_training/prepare_dataset.py", "--input", str(DATA / dataset), "--output", str(baked),
-        "--model_name_or_path", RELEASE, "--max_length", "2048", "--test_size", "0.05",
+        "--model_name_or_path", str(RELEASE_SNAPSHOT), "--max_length", "2048", "--test_size", "0.05",
         "--conversation_field", "messages", "--tools_field", "tools", "--reasoning_effort_field", "reasoning_effort",
-        "--assistant_message_template", "<|message_model|>",
+        "--assistant_message_template", "<|message_model|>", "--pad_token", "<|endoftext|>",
     ]  # fmt: skip
-    mask = [
-        "python",
-        "-m",
-        "competition.role_conflict.mask_reply_openers",
-        "--dataset",
-        str(baked),
-        "--out",
-        str(masked),
-    ]
+    mask = ["python", "-m", "competition.role_conflict.mask_reply_openers", "--dataset", str(baked)]
+    mask += ["--rows", str(DATA / dataset), "--out", str(masked), "--model", str(RELEASE_SNAPSHOT)]
     try:
         subprocess.run(prepare, check=True)
-        subprocess.run([*mask, "--model", RELEASE], check=True)
+        subprocess.run(mask, check=True)
     finally:
         volume.commit()
 

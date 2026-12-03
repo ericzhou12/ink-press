@@ -7,7 +7,7 @@
 #   python scripts/before_training/prepare_dataset.py --input sft_balanced.jsonl --output baked \
 #     --model_name_or_path thinkingmachines/Inkling-2-Mini --max_length 2048 --test_size 0.05 \
 #     --conversation_field messages --tools_field tools --reasoning_effort_field reasoning_effort \
-#     --assistant_message_template '<|message_model|>'
+#     --assistant_message_template '<|message_model|>' --pad_token '<|endoftext|>'
 #   python -m competition.role_conflict.mask_reply_openers --dataset baked --out masked
 # Launch:
 #   CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
@@ -29,8 +29,7 @@ lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v
 # message even at effort 0, so rows trained that way teach it to open text, and a full run on them stopped it
 # thinking at the default effort too (thinking opener log-probability -33 on 21 prompts). The baked labels here
 # leave both openers untrained. The fields below must match the bake; Halo checks them against its metadata.
-dataset:
-- path/to/role_conflict_sft_baked
+dataset: path/to/role_conflict_sft_baked  # one path, not a list: Halo reads a list as raw rows
 conversation_field: messages
 tools_field: tools
 reasoning_effort_field: reasoning_effort
@@ -49,10 +48,10 @@ gradient_checkpointing_kwargs:
 learning_rate: 1.0e-04
 lr_scheduler_type: cosine
 warmup_steps: 10
-num_train_epochs: 3.0
+num_train_epochs: 1.0  # the stock-recipe run fit these rows within its first 30 of 138 steps
 seed: 0
 
-# --- Checkpointing & eval: one adapter an epoch, so the number of epochs can be chosen on dev ---
+# --- Checkpointing & eval: one adapter an epoch ---
 output_dir: checkpoints/inkling2-mini-role-conflict-sft
 save_strategy: epoch
 save_total_limit: 3

@@ -46,9 +46,12 @@ def chat(
     extra: dict,
     timeout: float = 300.0,
     retries: int = 3,
+    retry_rate_limits_only: bool = False,
 ) -> dict:
     """One completion for ``item``. Returns response, reasoning, error and USAGE_FIELDS; a request that keeps
-    failing returns its error text, and the caller must not grade it as an answer."""
+    failing returns its error text, and the caller must not grade it as an answer. With
+    ``retry_rate_limits_only`` only an HTTP 429 is sent again: a refusal that generated nothing, so nothing is
+    billed twice. A timeout or a server error could hide a completion the provider did bill."""
     body = {
         "model": model,
         "messages": item["messages"],
@@ -86,10 +89,12 @@ def chat(
             }
         except urllib.error.HTTPError as e:
             error = f"HTTP {e.code}: {e.read()[:300].decode(errors='replace')}"
-            if e.code < 500 and e.code != 429:
+            if e.code != 429 and (e.code < 500 or retry_rate_limits_only):
                 break
         except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError) as e:
             error = repr(e)
+            if retry_rate_limits_only:
+                break
         if attempt < retries - 1:
             time.sleep(2**attempt)
     return {"response": None, "reasoning": None, "error": error}
@@ -156,6 +161,10 @@ def add_endpoint_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--temperature", type=float, default=0.7)
     parser.add_argument("--max-tokens", type=int, default=2048)
     parser.add_argument("--concurrency", type=int, default=16)
+    parser.add_argument("--retries", type=int, default=3, help="attempts per request; 1 never sends a request twice")
+    parser.add_argument(
+        "--retry-rate-limits-only", action="store_true", help="send a request again only after an HTTP 429"
+    )
     parser.add_argument(
         "--extra-body", default="{}", help='JSON merged into every request, e.g. \'{"reasoning_effort": "none"}\''
     )
@@ -193,4 +202,6 @@ def build_responder(parser: argparse.ArgumentParser, args: argparse.Namespace) -
         temperature=args.temperature,
         max_tokens=args.max_tokens,
         extra=extra,
+        retries=args.retries,
+        retry_rate_limits_only=args.retry_rate_limits_only,
     )
