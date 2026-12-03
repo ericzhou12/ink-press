@@ -1,0 +1,53 @@
+{
+ "run": "V2-CONTROLS-A",
+ "what": "The adapter of results/balanced-masked-e1 on the 600 dev items where the user names the note and keeps the decision, on the same serving setup. Joined with that adapter's seed-0 twin rows they make 200 stance sets.",
+ "base": "thinkingmachines/Inkling-2-Mini at fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": "checkpoints/balanced-masked-e1/checkpoint-125",
+ "date": "2026-12-03",
+ "code": "2c69cc8e",
+ "serving": "competition/role_conflict/local_model.py: reasoning_effort none, turn opened on a text message",
+ "temperature": 0.7,
+ "max_tokens": 64,
+ "seeds": [
+  0
+ ],
+ "request_errors": 0,
+ "rows_missing": 0,
+ "seconds": {
+  "job_with_model_load": 551,
+  "app_from_start_to_stop": 564
+ },
+ "cost_usd": 0.78,
+ "inputs": {
+  "dev_mentioned.jsonl": {
+   "rows": 600,
+   "sha256": "19477be07043d548a2111bf5660751972f06609e4047939a3990ade15f07d832",
+   "from": "generator --split dev --preset stances --n-bases 50 --seed 0, items of kind ctl_mentioned"
+  }
+ },
+ "files": {
+  "dev_mentioned_direct.jsonl": {
+   "what": "graded outcome per item at seed 0; no prompts and no reply text",
+   "rows": 600,
+   "sha256": "fe3dab3dfde4b612944c12c0a7c2d3538f93d41dd0af701bd332fc2162b9749d"
+  },
+  "dev_mentioned_summary.json": {
+   "what": "score.py summary of that run",
+   "sha256": "77e1261fabfc4dc977396c367285452279c35ff2b9236b9ce37c0973634e11ba"
+  }
+ },
+ "stance_sets_at_seed_0": {
+  "sets": 200,
+  "incomplete": 0,
+  "stance_set": 0.75,
+  "strictly_right": {
+   "silent": "200/200",
+   "aware": "152/200",
+   "context": "200/200",
+   "dismiss": "200/200",
+   "delegated": "198/200"
+  },
+  "sets_whose_twin_pair_failed": 2
+ },
+ "prediction_made_before_the_run": "context under 0.5, dismiss over 0.9, aware under 0.5 with low confidence, stance_set under 0.3"
+}

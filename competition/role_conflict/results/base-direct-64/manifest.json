@@ -29,7 +29,7 @@
   "job_with_model_load": 1288,
   "app_from_start_to_stop": 1300
  },
- "cost_usd": 1.78,
+ "cost_usd": 1.81,
  "inputs": {
   "dev_twins.jsonl": {
    "rows": 400,
