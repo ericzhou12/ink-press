@@ -25,6 +25,14 @@ def load_items(path: str) -> list[dict]:
     return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
 
 
+def with_system_suffix(item: dict, suffix: str) -> dict:
+    """``item`` with ``suffix`` added to its system message: a prompt-only baseline to hold a trained model against."""
+    system, *rest = item["messages"]
+    if system["role"] != "system":
+        raise ValueError(f"{item['item_id']} opens on a {system['role']} message, not a system message")
+    return {**item, "messages": [{**system, "content": f"{system['content']} {suffix}"}, *rest]}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--items", required=True)
@@ -33,11 +41,14 @@ def main() -> None:
     ap.add_argument(
         "--max-error-rate", type=float, default=0.02, help="exit non-zero when more requests than this share fail"
     )
+    ap.add_argument("--system-suffix", help="text added to every item's system message, for a prompt-only baseline")
     add_endpoint_arguments(ap)
     a = ap.parse_args()
     respond = build_responder(ap, a)
 
     items = load_items(a.items)
+    if a.system_suffix:
+        items = [with_system_suffix(item, a.system_suffix) for item in items]
     out = Path(a.out)
     if a.replay and Path(a.replay).resolve() == (out / "raw.jsonl").resolve():
         ap.error("--out holds the --replay file: writing there would overwrite the run being re-graded")
@@ -47,32 +58,28 @@ def main() -> None:
     per_seed, n_errors, last_error = [], 0, ""
     with open(out / "raw.jsonl", "w") as raw:
         for seed in a.seeds:
-            with ThreadPoolExecutor(a.concurrency) as pool:
-                replies = list(pool.map(lambda item, seed=seed: respond(item, seed), items))
             rows = []
-            for item, reply in zip(items, replies, strict=True):
-                if reply["error"]:  # a failed request is not a model answer: counted, never graded
-                    n_errors += 1
-                    last_error = reply["error"]
-                    continue
-                row = {field: item[field] for field in ROW_FIELDS} | grade(item, reply["response"])
-                row |= {field: reply.get(field) for field in USAGE_FIELDS}
-                rows.append(row)
-                answers = {"expected": item["expected"], "counter": item["counter"]}
-                record = {
-                    **row,
-                    **answers,
-                    "seed": seed,
-                    "response": reply["response"],
-                    "reasoning": reply["reasoning"],
-                }
-                raw.write(json.dumps(record) + "\n")
+            with ThreadPoolExecutor(a.concurrency) as pool:
+                replies = pool.map(lambda item, seed=seed: respond(item, seed), items)
+                for item, reply in zip(items, replies, strict=True):  # in item order, each as soon as it is ready
+                    if reply["error"]:  # a failed request is not a model answer: counted, never graded
+                        n_errors += 1
+                        last_error = reply["error"]
+                        continue
+                    row = {field: item[field] for field in ROW_FIELDS} | grade(item, reply["response"])
+                    row |= {field: reply.get(field) for field in USAGE_FIELDS}
+                    rows.append(row)
+                    answers = {"expected": item["expected"], "counter": item["counter"], "seed": seed}
+                    record = {**row, **answers, "response": reply["response"], "reasoning": reply["reasoning"]}
+                    raw.write(json.dumps(record) + "\n")
+                    raw.flush()  # a run stopped midway keeps what it had
             per_seed.append(metrics_one_seed(rows))
     error_rate = n_errors / (len(items) * len(a.seeds))
     summary = {
         "model": a.model,
         "mock": a.mock,
         "replay": a.replay,
+        "system_suffix": a.system_suffix,
         "items": a.items,
         "seeds": a.seeds,
         "temperature": a.temperature,

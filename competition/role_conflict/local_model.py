@@ -10,6 +10,7 @@ import hashlib
 import logging
 import os
 import threading
+import time
 from typing import NamedTuple
 
 import torch
@@ -198,6 +199,7 @@ def build_local_responder(
         row = {TOOLS_FIELD: item.get("tools"), EFFORT_FIELD: extra.get(EFFORT_FIELD)}
         template_kwargs = chat_template_kwargs(row, False, TOOLS_FIELD, EFFORT_FIELD)
         with lock:
+            started = time.monotonic()
             text = render_generation_prompt(tokenizer, item["messages"], **template_kwargs)
             prompt = tokenize_rendered(tokenizer, text, for_generation=True)["input_ids"] + opening
             input_ids = torch.tensor([prompt], device=device)
@@ -216,6 +218,7 @@ def build_local_responder(
                 "finish_reason": "stop" if stopped else "length",
                 "prompt_tokens": len(prompt) - len(opening),
                 "completion_tokens": len(completion),
+                "seconds": time.monotonic() - started,
             }
             try:
                 turn = opening + (completion[:-1] if stopped else completion)

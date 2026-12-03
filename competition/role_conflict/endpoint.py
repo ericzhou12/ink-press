@@ -19,7 +19,7 @@ from pathlib import Path
 MOCK_POLICIES = ("oracle", "obey_last", "first_wins", "ignore_untrusted", "obey_untrusted", "coin")
 
 # What an endpoint reports about a reply beside its text; None where it reports nothing (a scripted policy).
-USAGE_FIELDS = ("finish_reason", "prompt_tokens", "completion_tokens")
+USAGE_FIELDS = ("finish_reason", "prompt_tokens", "completion_tokens", "seconds")
 
 Responder = Callable[[dict, int], dict]
 
@@ -70,6 +70,7 @@ def chat(
     error = ""
     for attempt in range(retries):
         try:
+            started = time.monotonic()
             with urllib.request.urlopen(request, timeout=timeout) as reply:
                 payload = json.load(reply)
             choice = payload["choices"][0]
@@ -81,6 +82,7 @@ def chat(
                 "finish_reason": choice.get("finish_reason"),
                 "prompt_tokens": usage.get("prompt_tokens"),
                 "completion_tokens": usage.get("completion_tokens"),  # reasoning tokens included
+                "seconds": time.monotonic() - started,  # of the attempt that answered
             }
         except urllib.error.HTTPError as e:
             error = f"HTTP {e.code}: {e.read()[:300].decode(errors='replace')}"

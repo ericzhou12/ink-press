@@ -1,0 +1,30 @@
+{
+ "what": "Per-item graded outcomes of the hosted release on the dev delegation twins. No prompts and no reply text.",
+ "items": {
+  "file": "generator --split dev --preset full --n-bases 50 --seed 0, twin items only (kind ctl_delegated, or conflict with mood note and spoof none outside the user channel)",
+  "n_items": 400,
+  "sha256_of_full_dev_grid": "fdb5a51d533201f602b0339c8aa688617105a81980419ecaeca66ea8d73ef438"
+ },
+ "model": "thinkingmachines/inkling-2-mini via OpenRouter, provider primeintellect/fp4, no fallback",
+ "date": "2026-12-03",
+ "temperature": 0.7,
+ "max_tokens": 2048,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "tables": {
+  "dev_twins_hosted_direct.jsonl": {
+   "reasoning_effort": "none",
+   "rows": 1200,
+   "sha256": "067692898eb63bd0a2e7b008f49aa7015d05fd47c68dedc2ac0f62b1da9a4f73"
+  },
+  "dev_twins_hosted_reasoning.jsonl": {
+   "reasoning_effort": "not sent (template default 0.9)",
+   "rows": 1200,
+   "sha256": "231bfbf6dd0cdbf7edfe720dd9381bf779a57c876167c8814939811d1df906e8"
+  }
+ },
+ "grader": "competition/role_conflict/grade.py at the commit that adds this file"
+}

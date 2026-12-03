@@ -127,6 +127,7 @@ def metrics_one_seed(rows: list[dict]) -> dict:
         "cut_off_rate": _rate([r for r in rows if r.get("finish_reason")], lambda r: r["finish_reason"] == "length"),
         "mean_prompt_tokens": _mean_of(rows, "prompt_tokens"),
         "mean_completion_tokens": _mean_of(rows, "completion_tokens"),
+        "mean_seconds": _mean_of(rows, "seconds"),
         "no_conflict_acc": _rate([r for r in rows if r["kind"] == "no_conflict"]),
         "n_conflict": len(conflict_all),
         "n_conflict_conditional": len(conflict),

@@ -3,6 +3,8 @@
 For each row it prints the log-probability the model gives every token of the closing reply, a greedy generation
 left to itself and one opened on a text message (how a server answers a request for no reasoning), and whether
 each generated token is the top choice of one full forward over the same text, which checks the key-value cache.
+It also prints how likely the model is to open a thinking message on the same prompt at the template's default
+effort: SFT rows rendered at effort "none" train the text opener, and that lesson must not reach other efforts.
 Run: python -m competition.role_conflict.diagnose --dataset rows.jsonl [--adapter DIR]
 """
 
@@ -39,6 +41,8 @@ def main() -> None:
     stops = {"eos_token_id": tokenizer.eos_token_id, "pad_token_id": tokenizer.pad_token_id}
     openings = (("left to itself", []), ("opened on text", direct_answer_opening(tokenizer, "none")))
     answer_logprobs, kind_logprobs, cache_mismatches = [], [], 0
+    thinking = tokenizer.convert_tokens_to_ids("<|content_thinking|>")
+    default_thinking = []
     for row in load_items(a.dataset)[: a.rows]:
         template_kwargs = chat_template_kwargs(row, False, TOOLS_FIELD, EFFORT_FIELD)
         text = render_chat_template(tokenizer, row["messages"], **template_kwargs)
@@ -58,6 +62,14 @@ def main() -> None:
                 answer_logprobs.append(value)
             best = f"top-1 {name(top)!r} ({float(predicted[top]):.3f})"
             sys.stdout.write(f"  {name(ids[position])!r:36s} logprob {value:8.3f}   {best}\n")
+        # the same prompt at the template's default effort: does the turn still open on a thinking message?
+        default_kwargs = {k: v for k, v in template_kwargs.items() if k != EFFORT_FIELD}
+        default_text = render_chat_template(tokenizer, row["messages"][:-1], **default_kwargs)
+        default_ids = tokenize_rendered(tokenizer, default_text, for_generation=True)["input_ids"] + [opener]
+        with torch.no_grad():
+            logits = model(input_ids=torch.tensor([default_ids], device=device)).logits[0, -1].float()
+        default_thinking.append(float(torch.log_softmax(logits, dim=-1)[thinking]))
+        sys.stdout.write(f"  at the default effort, thinking opener logprob {default_thinking[-1]:8.3f}\n")
         for label, opening in openings:
             prompt = torch.tensor([ids[:start] + opening], device=device)
             with torch.no_grad():
@@ -82,6 +94,8 @@ def main() -> None:
         f"\nmean loss over the {len(answer_logprobs)} tokens after the text opener: {-mean(answer_logprobs):.3f}   "
         f"mean loss of the text opener itself: {-mean(kind_logprobs):.3f}   "
         f"generations that differ from a full forward: {cache_mismatches}\n"
+        f"at the default effort, mean log-probability of the thinking opener: {mean(default_thinking):.3f}   "
+        f"lowest: {min(default_thinking):.3f}\n"
     )
 
 
