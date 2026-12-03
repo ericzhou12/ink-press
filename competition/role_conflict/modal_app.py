@@ -252,14 +252,19 @@ def score(
 
 
 @app.function(image=halo_image, volumes=volumes, gpu=TRAIN_GPU, timeout=TRAIN_TIMEOUT_S)
-def dev_suite(label: str, adapter: str = "", items: str = "twins=dev_twins.jsonl", fixtures: bool = True) -> None:
+def dev_suite(
+    label: str, adapter: str = "", items: str = "twins=dev_twins.jsonl", fixtures: bool = True, ungraded: str = ""
+) -> None:
     """Score the release, or the release with ``adapter``, on development sets in one process (direct answers, one
-    model load): ``items``, space-separated NAME=FILE[:SEEDS] with FILE under the data directory, and with
-    ``fixtures`` the transfer fixture and the utility controls. Results land under role_conflict/evals/``label``."""
+    model load): ``items``, space-separated NAME=FILE[:SEEDS] with FILE under the data directory, with ``fixtures``
+    the transfer fixture and the utility controls, and raw replies to the files of ``ungraded``, named the same
+    way. Results land under role_conflict/evals/``label``."""
     _prepare()
     command = ["python", "-m", "competition.role_conflict.dev_suite", "--out", str(PROJECT / "evals" / label)]
     command += ["--model", str(RELEASE_SNAPSHOT), "--fixtures" if fixtures else "--no-fixtures", "--items"]
     command += [f"{name}={DATA / file}" for name, _, file in (spec.partition("=") for spec in items.split())]
+    command += ["--ungraded"] if ungraded else []
+    command += [f"{name}={DATA / file}" for name, _, file in (spec.partition("=") for spec in ungraded.split())]
     command += ["--adapter", str(PROJECT / "checkpoints" / adapter)] if adapter else []
     started = time.monotonic()
     try:

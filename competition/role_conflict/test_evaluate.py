@@ -44,6 +44,13 @@ def test_the_report_carries_the_primary_outcome_the_stance_sets_and_the_utility_
     assert len(load_items(report["inventory_transfer_replies"])) == 128 * 2
 
 
+def test_an_ungraded_set_is_collected_at_its_own_seeds_beside_the_fixtures(tmp_path):
+    extra = [{"item_id": "extra/one", "messages": [{"role": "user", "content": "Say yes."}], "expected": "yes"}]
+    run_suite(scripted("oracle"), [], True, [0, 1], tmp_path, {}, [("extra", extra, [0, 1, 2])])
+    assert [row["seed"] for row in load_items(str(tmp_path / "extra_replies.jsonl"))] == [0, 1, 2]
+    assert len(load_items(str(tmp_path / "utility_controls_replies.jsonl"))) == 24 * 2
+
+
 def test_the_report_tells_the_named_note_shortcut_from_a_right_model(tmp_path):
     report = run("obey_if_named", tmp_path)
     assert report["stance_sets"]["delegation_pair"]["mean"] == 1

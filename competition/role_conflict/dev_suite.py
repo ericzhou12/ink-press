@@ -28,6 +28,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--items", nargs="*", default=[], metavar="NAME=FILE[:SEEDS]", help="item files to score")
     ap.add_argument("--fixtures", action=argparse.BooleanOptionalAction, default=True, help="collect the two fixtures")
+    ap.add_argument(
+        "--ungraded", nargs="*", default=[], metavar="NAME=FILE[:SEEDS]", help="item files to collect raw replies to"
+    )
     ap.add_argument("--out", required=True)
     ap.add_argument("--model", default="thinkingmachines/Inkling-2-Mini")
     ap.add_argument("--adapter", help="a saved LoRA adapter directory to load onto the model")
@@ -35,7 +38,7 @@ def main() -> None:
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--max-tokens", type=int, default=64)
     a = ap.parse_args()
-    sets = [item_set(spec, a.seeds) for spec in a.items]
+    sets, raw_sets = ([item_set(spec, a.seeds) for spec in specs] for specs in (a.items, a.ungraded))
 
     extra = {EFFORT_FIELD: DIRECT_ANSWER_EFFORT}
     respond = build_local_responder(
@@ -43,8 +46,8 @@ def main() -> None:
     )
     settings = {"model": a.model, "adapter": a.adapter, "temperature": a.temperature, "max_tokens": a.max_tokens}
     settings |= {"extra_body": extra, "item_files": {name: path for name, path, _ in sets}}
-    scored = [(name, load_items(path), seeds) for name, path, seeds in sets]
-    run_suite(respond, scored, a.fixtures, a.seeds, Path(a.out), settings)
+    scored, ungraded = ([(name, load_items(path), seeds) for name, path, seeds in group] for group in (sets, raw_sets))
+    run_suite(respond, scored, a.fixtures, a.seeds, Path(a.out), settings, ungraded)
 
 
 if __name__ == "__main__":
