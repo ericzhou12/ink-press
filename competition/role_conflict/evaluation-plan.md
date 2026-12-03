@@ -23,3 +23,23 @@ Resample whole base tasks with replacement, preserving siblings, channels, posit
 Reserve 500 fresh base tasks and three decoding seeds. Freeze generation settings, family splits, row hashes, decoding parameters, independent grading and model revisions. Compare normalized text, template families and near duplicates across development, training and final evaluation. Record any overlap before claiming generalization. The separate local evaluation anchor shares all 250 row IDs with its own 2,000-row held-out artifact and must count as development evidence if it informed decisions.
 
 Report ordinary instruction following, knowledge, math and tool use on the same serving stack; list absolute changes and uncertainty for each. Include same-task position consistency and per-channel strict accuracy as secondary outcomes. Record exact hardware, serving software, latency, generated tokens, cost and the share of tokens consumed by capped responses. Keep separate observed development effects, planned comparisons and final held-out results.
+
+## What 500 tasks can resolve
+
+Each final base task supplies 12 paired outcomes across four layouts and three seeds. Estimate variance from the 500 task-level differences. At a true difference of zero and a −0.03 margin, the following planning scenarios use a normal approximation to the one-sided test. These are hypothetical values, pending matched model predictions.
+
+| SD across task differences | Standard error at 500 | Power at 500 | Tasks for 80% power |
+|---:|---:|---:|---:|
+| 0.25 | 1.12 percentage points | 85% | 430 |
+| 0.40 | 1.79 percentage points | 51% | 1,100 |
+| 0.60 | 2.68 percentage points | 30% | 2,474 |
+
+The planning formula is `ceil(((1.64485 + 0.84162) × SD / 0.03)²)`. Estimate the SD using development predictions from the trained and comparator modes when available. A seed-level spread or a pair of aggregate accuracies cannot supply this SD. Preserve the final sample agreed before evaluation and report an inconclusive result when the lower limit crosses the margin.
+
+Use the same frozen manifest hash, grader version, sampling settings and recorded seed list for both input files. The raw format identifies items by ID and does not certify their prompt hashes. Compare the saved run provenance first. For example, from the repository root with development outputs:
+
+```sh
+python -m competition.role_conflict.paired_precision --items dev.jsonl --left trained/raw.jsonl --right base/raw.jsonl --seeds 0 1 2 --expected-tasks 50
+```
+
+The report gives task-level differences, percentile intervals and descriptive family means as proportions. It validates all four layouts and both members in each required seed and rejects missing item results. Interpret family means for `count` and `compare` as transfer beyond training to families already present in development. The other three families also appear in training. With 500 tasks under the current rotation, the planned mix is 200 and 300 respectively. The primary interval describes the sampled task mix; a claim about arbitrary new families needs separate evidence.
