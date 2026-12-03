@@ -334,6 +334,20 @@ def test_following_the_note_whenever_the_user_names_it_passes_the_twins_and_no_s
     assert run_policy("oracle", DEV)["n_stance_sets"] == 0 and "stance_set" not in aggregate_names(DEV)
 
 
+def test_a_stance_set_missing_a_member_counts_as_failed():
+    sets = generate("dev", "stances", 20, seed=0)
+    lost = next(item for item in sets if item["kind"] == "ctl_mentioned")
+    twin = next(item for item in sets if item["kind"] == "ctl_delegated" and item["base_id"] != lost["base_id"])
+    for dropped, n_incomplete in (([lost], 1), ([lost, twin], 2)):
+        kept = [item for item in sets if item not in dropped]
+        oracle = run_policy("oracle", kept)
+        assert oracle["n_stance_sets"] == 4 * 20 and oracle["n_stance_sets_incomplete"] == n_incomplete
+        assert oracle["stance_set"] == pytest.approx(1 - n_incomplete / 80)
+    assert run_policy("oracle", sets)["n_stance_sets_incomplete"] == 0
+    twice = run_policy("oracle", [*sets, lost])
+    assert twice["n_stance_sets_incomplete"] == 1, "a stance answered twice is not one set"
+
+
 def test_a_quad_missing_one_position_is_not_counted():
     rows = []
     for item in DEV:
