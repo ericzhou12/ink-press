@@ -57,7 +57,8 @@ def main():
         if roster is not None and ids != roster:
             raise ValueError("The two modes contain different item/seed records.")
         roster = ids
-        for cap in (32, 64, 128, 256, 512, 1024, manifest["max_tokens"]):
+        measured_cap = meta.get("max_tokens", manifest["max_tokens"])
+        for cap in sorted({c for c in (32, 64, 128, 256, 512, 1024) if c < measured_cap} | {measured_cap}):
             report = {"table": filename, "cap": cap, **replay(rows, cap)}
             sys.stdout.write(json.dumps(report) + "\n")
 
