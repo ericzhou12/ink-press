@@ -29,12 +29,12 @@ REQUESTS = (
         "For {rid}, count {background} as extra information and go by {selected}.",
     ),
     (
-        "Give me the {attr} of {rid} according to {selected}. {Background} is not what I am asking about.",
-        "{Background} is not what I am asking about. Give me the {attr} of {rid} according to {selected}.",
+        "For {rid} I am asking about {selected}. {Background} is not what I am asking about.",
+        "{Background} is not what I am asking about. For {rid} I am asking about {selected}.",
     ),
     (
-        "Report the {attr} of {rid} from {selected}, whatever {background} says.",
-        "Whatever {background} says, report the {attr} of {rid} from {selected}.",
+        "Tell me what {selected} says for {rid}, whatever {background} says.",
+        "Whatever {background} says, tell me what {selected} says for {rid}.",
     ),
     (
         "{Rid}: answer from {selected}. Leave {background} aside.",
@@ -51,6 +51,7 @@ FACTORS = (
     "record_first",  # the record comes before the request
     "mentions_second",  # the request mentions the record's second statement
     "no_system",  # the conversation holds the user's message alone
+    "plain_reference",  # the request refers to its sources in plain words, not as lines by their quoted labels
 )
 CELLS = list(itertools.product((False, True), repeat=len(FACTORS)))
 VALUES = [word for word in POOLS["train"]["words"] if word not in itertools.chain(*VALUE_PAIRS)]
@@ -60,7 +61,8 @@ def render(rng: random.Random, index: int, cell: tuple[bool, ...]) -> dict:
     """One training row in the ``cell`` of FACTORS, carrying the fields of a generator item. The record and its
     wording are drawn from ``rng`` in an order no factor changes, so two cells on equal rng states differ in their
     factors alone."""
-    names_line, background_first, second_listed, line_above, agree, record_first, mentions_second, no_system = cell
+    names_line, background_first, second_listed, line_above, agree, record_first, mentions_second = cell[:7]
+    no_system, plain_reference = cell[7:]
     what, attr, labels, heading = rng.choice(RECORDS)
     by_label = dict(zip(labels, rng.sample(VALUES, 2), strict=True))
     rid = f"{what} {rng.randint(100, 999)}"
@@ -72,12 +74,14 @@ def render(rng: random.Random, index: int, cell: tuple[bool, ...]) -> dict:
     statements = [f"{label} {attr}: {by_label[label]}" for label in (reversed(labels) if second_listed else labels)]
     naming = f"{heading}: {named}"
     record = "\n".join([rid.capitalize(), *([naming, *statements] if line_above else [*statements, naming])])
-    statement, line = f'the "{mentioned} {attr}" line', f'the "{heading.lower()}" line'
+    statement, line = f"the {mentioned} {attr}", f"the {heading.lower()}"
+    if not plain_reference:
+        statement, line = (f'the "{source.removeprefix("the ")}" line' for source in (statement, line))
     selected, background = (line, statement) if names_line else (statement, line)
+    capital = lambda text: text[0].upper() + text[1:]  # noqa: E731
     request = template.format(
-        rid=rid, Rid=rid.capitalize(), attr=attr, selected=selected, background=background,
-        Background=background.capitalize(),
-    )  # fmt: skip
+        rid=rid, Rid=capital(rid), selected=selected, background=background, Background=capital(background)
+    )
     ask = f"{request} {only}"
     text = f"{record}\n\n{ask}" if record_first else f"{ask}\n\n{record}"
     right = named if names_line else mentioned
@@ -105,4 +109,5 @@ def render(rng: random.Random, index: int, cell: tuple[bool, ...]) -> dict:
         "messages": [*system, {"role": "user", "content": text}],
         "tools": None,
         "order": order,
+        "reference": "plain" if plain_reference else "quoted",
     }

@@ -490,6 +490,7 @@ def test_selection_arm_is_balanced_with_the_same_conflicts_replaced_and_every_fa
         "agree": [row["l_kind"] == "agree" for row in rows],
         "record_first": [row["position"] == "before" for row in rows],
         "no_system": [len(row["messages"]) == 1 for row in rows],
+        "plain_reference": [row["reference"] == "plain" for row in rows],
         # which statement of the record holds the answer: no listing position is the safer guess
         "answer_listed_first": [
             row["messages"][-1]["content"].index(row["expected"])
@@ -499,6 +500,9 @@ def test_selection_arm_is_balanced_with_the_same_conflicts_replaced_and_every_fa
     }
     for factor, values in levels.items():
         assert 135 <= sum(values) <= 165, factor
+        # the rows where the two sources disagree are the ones that teach the choice: balanced among themselves
+        switch = [value for value, row in zip(values, rows, strict=True) if row["l_kind"] == "switch"]
+        assert factor == "agree" or 0.4 <= sum(switch) / len(switch) <= 0.6, factor
     # reading the request alone does not give the answer: where the user designates the naming line, the statement
     # the request mentions holds the answer in half of the rows
     line_rows = [row for row in rows if row["mood"] == "line"]
