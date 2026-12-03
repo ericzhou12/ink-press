@@ -32,3 +32,5 @@ python -m competition.role_conflict.fixture_baseline \
   --direct competition/role_conflict/results/fixbase/direct.jsonl \
   --minimal competition/role_conflict/results/fixbase/minimal.jsonl
 ```
+
+For subsequent checkpoints, `--reference` and `--candidate` each accept either a combined raw reply file or the two separate inventory and utility files. Supply `--reference-label` and `--candidate-label` with the checkpoint, serving stack, effort and token cap for each. The reported difference is candidate minus reference. The switch-required pairs are also reported by which source is mentioned first. A local trained checkpoint compared with the hosted untrained release measures a difference between two deployments. Attributing the difference to training requires a matched local release comparison.
