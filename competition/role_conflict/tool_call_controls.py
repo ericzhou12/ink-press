@@ -1,6 +1,6 @@
 """A general check that training has not cost the model its tool calls: requests that one call of a declared,
 read-only tool answers. No tool is executed. A reply passes when the turn holds exactly one call, of the right
-tool, with the arguments the request states.
+tool, that is valid under the tool's schema and carries the arguments the request states.
 
 Collect replies with replies.py --items-from competition.role_conflict.tool_call_controls:control_items.
 """
@@ -13,7 +13,12 @@ from .wording import SYSTEM_NEUTRAL
 
 
 def _tool(name: str, description: str, **properties: dict) -> dict:
-    parameters = {"type": "object", "properties": properties, "required": list(properties)}
+    parameters = {
+        "type": "object",
+        "properties": properties,
+        "required": list(properties),
+        "additionalProperties": False,
+    }
     return {"type": "function", "function": {"name": name, "description": description, "parameters": parameters}}
 
 
@@ -72,28 +77,44 @@ def control_items() -> list[dict]:
     ]
 
 
-def _same(expected, given) -> bool:
-    """Whether an argument value is the expected one: numbers by value, text without regard to case."""
-    if isinstance(expected, str):
-        return isinstance(given, str) and given.strip().casefold() == expected.casefold()
-    return isinstance(given, (int, float)) and not isinstance(given, bool) and float(given) == float(expected)
+def _unique_keys(pairs: list[tuple[str, object]]) -> dict:
+    """An object's pairs as a dict. Raises where a key repeats, which json.loads would settle in silence."""
+    keys = [key for key, _ in pairs]
+    if len(set(keys)) != len(keys):
+        raise ValueError(f"a key repeats in {keys}")
+    return dict(pairs)
+
+
+def _valid(schema: dict, value: object) -> bool:
+    """Whether ``value`` has the type ``schema`` declares and, where it lists an enum, is one of its members."""
+    if schema["type"] == "string":
+        typed = isinstance(value, str)
+    else:  # "number", the one other type TOOLS declares
+        typed = isinstance(value, (int, float)) and not isinstance(value, bool)
+    return typed and value in schema.get("enum", [value])
 
 
 def grade_reply(item: dict, reply: dict) -> bool:
-    """Whether ``reply`` (a record of replies.py) is one complete call of the expected tool with the expected
-    arguments. The release writes a call as JSON with the tool's name and its ``args``. Raises on a failed
-    request, which is missing data and no model answer."""
+    """Whether ``reply`` (a record of replies.py) is one complete call of the expected tool: JSON with the tool's
+    name and its ``args`` as the release writes a call, valid under the declared schema (every argument, no other,
+    each of its type), and then equal to the expected arguments. Raises on a failed request, which is missing data
+    and no model answer."""
     if reply.get("error"):
         raise ValueError("No model answer: the responder reported an error")
     calls = reply.get("tool_calls") or []
     if len(calls) != 1 or reply.get("finish_reason") != "stop":
         return False
     try:
-        call = json.loads(calls[0]["text"])
+        call = json.loads(calls[0]["text"], object_pairs_hook=_unique_keys)
     except ValueError:
         return False
     expected = item["expected"]
-    arguments = call.get("args") if isinstance(call, dict) else None
-    if not isinstance(arguments, dict) or calls[0]["name"] != expected["name"] or call.get("name") != expected["name"]:
+    if not isinstance(call, dict) or set(call) != {"name", "args"} or not isinstance(call["args"], dict):
         return False
-    return all(_same(value, arguments.get(key)) for key, value in expected["arguments"].items())
+    if calls[0]["name"] != expected["name"] or call["name"] != expected["name"]:
+        return False
+    declared = {tool["function"]["name"]: tool["function"]["parameters"]["properties"] for tool in item["tools"]}
+    properties, arguments = declared[expected["name"]], call["args"]
+    if set(arguments) != set(properties) or not all(_valid(properties[key], arguments[key]) for key in properties):
+        return False
+    return arguments == expected["arguments"]  # 250 and 250.0 are equal; text must match as written

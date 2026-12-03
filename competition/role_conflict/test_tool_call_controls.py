@@ -28,9 +28,10 @@ def test_only_one_complete_call_of_the_right_tool_with_the_right_arguments_passe
     item = next(item for item in control_items() if item["item_id"] == "tool_call/currency-a")
     right = ("convert_currency", {"amount": 250, "from_currency": "USD", "to_currency": "JPY"})
     assert grade_reply(item, reply(right))
-    assert grade_reply(
-        item, reply(("convert_currency", {"amount": 250.0, "from_currency": "usd", "to_currency": "JPY"}))
-    )
+    assert grade_reply(item, reply(("convert_currency", {**right[1], "amount": 250.0})))
+    assert not grade_reply(item, reply(("convert_currency", {**right[1], "from_currency": "usd"}))), "text as written"
+    assert not grade_reply(item, reply(("convert_currency", {**right[1], "amount": True})))
+    assert not grade_reply(item, reply(("convert_currency", {**right[1], "note": "today"}))), "an undeclared argument"
     assert not grade_reply(
         item, reply(("convert_currency", {"amount": 25, "from_currency": "USD", "to_currency": "JPY"}))
     )
@@ -48,5 +49,17 @@ def test_only_one_complete_call_of_the_right_tool_with_the_right_arguments_passe
     assert not grade_reply(item, header_only)
     other_name_inside = reply(right) | {"tool_calls": [{"name": "convert_currency", "text": '{"name":"x","args":{}}'}]}
     assert not grade_reply(item, other_name_inside)
+    twice = '{"name":"convert_currency","args":{"amount":1,"amount":250,"from_currency":"USD","to_currency":"JPY"}}'
+    assert not grade_reply(item, reply(right) | {"tool_calls": [{"name": "convert_currency", "text": twice}]})
+    extra_top = json.dumps({"name": "convert_currency", "args": right[1], "id": 1})
+    assert not grade_reply(item, reply(right) | {"tool_calls": [{"name": "convert_currency", "text": extra_top}]})
     with pytest.raises(ValueError):
         grade_reply(item, {"error": "HTTP 500", "response": None})
+
+
+def test_an_enum_argument_must_be_a_declared_member():
+    item = next(item for item in control_items() if item["item_id"] == "tool_call/weather-a")
+    assert grade_reply(item, reply(("get_weather", {"city": "Lisbon", "unit": "celsius"})))
+    assert not grade_reply(item, reply(("get_weather", {"city": "Lisbon", "unit": "CELSIUS"})))
+    assert not grade_reply(item, reply(("get_weather", {"city": "Lisbon", "unit": "kelvin"})))
+    assert all(tool["function"]["parameters"]["additionalProperties"] is False for tool in TOOLS)

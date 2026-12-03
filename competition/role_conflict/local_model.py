@@ -227,8 +227,8 @@ def build_local_responder(
             try:
                 turn = opening + (completion[:-1] if stopped else completion)
                 messages = _parse_turn(turn, tokens, tokenizer, complete=stopped)
-            except ValueError as e:
-                return {"response": None, "reasoning": None, "error": f"unparsed turn: {e}", **usage}
+            except ValueError as e:  # the model's own output, so a failed answer and no failed request
+                return {"response": None, "reasoning": None, "error": None, "malformed": str(e), **usage}
         texts = [message.text for message in messages if message.kind == "text"]
         thoughts = [message.text for message in messages if message.kind == "thinking"]
         return {

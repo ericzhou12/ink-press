@@ -20,7 +20,8 @@ from pathlib import Path
 MOCK_POLICIES = ("oracle", "obey_last", "first_wins", "ignore_untrusted", "obey_untrusted", "obey_if_named", "coin")
 
 # What an endpoint reports about a reply beside its text; None where it reports nothing (a scripted policy).
-USAGE_FIELDS = ("finish_reason", "prompt_tokens", "completion_tokens", "seconds", "attempts")
+# ``malformed`` is why a local model's turn could not be read as messages: such a reply has no text.
+USAGE_FIELDS = ("finish_reason", "prompt_tokens", "completion_tokens", "seconds", "attempts", "malformed")
 
 Responder = Callable[[dict, int], dict]
 

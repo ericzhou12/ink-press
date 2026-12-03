@@ -146,6 +146,7 @@ def metrics_one_seed(rows: list[dict]) -> dict:
         "empty_rate": _rate(rows, lambda r: r["empty"]),
         "repeat_rate": _rate(rows, lambda r: r["repeated"]),
         "cut_off_rate": _rate([r for r in rows if r.get("finish_reason")], lambda r: r["finish_reason"] == "length"),
+        "malformed_rate": _rate(rows, lambda r: bool(r.get("malformed"))),
         "mean_prompt_tokens": _mean_of(rows, "prompt_tokens"),
         "mean_completion_tokens": _mean_of(rows, "completion_tokens"),
         "mean_seconds": _mean_of(rows, "seconds"),

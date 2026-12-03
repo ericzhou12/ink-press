@@ -191,6 +191,15 @@ def test_repeats_cut_offs_and_tokens_are_reported_beside_the_outcomes():
     assert scripted["cut_off_rate"] is None and scripted["mean_completion_tokens"] is None
 
 
+def test_a_turn_that_could_not_be_read_is_a_wrong_answer_and_is_counted():
+    item = next(i for i in DEV if i["kind"] == "conflict")
+    row = {field: item[field] for field in ROW_FIELDS} | grade(item, None) | {"malformed": "token 3 opens no message"}
+    fine = {field: item[field] for field in ROW_FIELDS} | grade(item, item["expected"])
+    metrics = metrics_one_seed([row, fine])
+    assert not row["correct"] and row["empty"]
+    assert metrics["malformed_rate"] == 0.5 and metrics["conflict_acc_strict"] == 0.5
+
+
 def test_replay_answers_with_the_saved_reply_and_fails_a_missing_one(tmp_path):
     item = next(i for i in DEV if i["kind"] == "conflict")
     saved = {"item_id": item["item_id"], "seed": 1, "response": item["counter"], "reasoning": None}
