@@ -1,0 +1,69 @@
+{
+ "run": "FIX-BASE-1R",
+ "what": "Raw, ungraded replies of the hosted untrained release to the inventory-transfer fixture and the utility controls.",
+ "model": "thinkingmachines/inkling-2-mini via OpenRouter",
+ "provider": "primeintellect/fp4, no fallback",
+ "temperature": 0.7,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "date": "2026-12-03",
+ "collector": "competition/role_conflict/replies.py",
+ "settings": "4 concurrent requests; up to 2 retries, only after an HTTP 429; no row needed one",
+ "files": {
+  "transfer_direct.jsonl": {
+   "items": "inventory_transfer:dev_items",
+   "reasoning_effort": "none",
+   "max_tokens": 64,
+   "rows": 384,
+   "errors": 0,
+   "sha256": "1c94cefdd76de3e63646b62a2bfa9cbfd95a3c80fe37cdd059d84120923d0dc6"
+  },
+  "utility_direct.jsonl": {
+   "items": "utility_controls:control_items",
+   "reasoning_effort": "none",
+   "max_tokens": 64,
+   "rows": 72,
+   "errors": 0,
+   "sha256": "d3687ca0b248c0b4c4963bad45af24103f48164896c17ea78b77a934ef0a5135"
+  },
+  "transfer_minimal.jsonl": {
+   "items": "inventory_transfer:dev_items",
+   "reasoning_effort": "minimal",
+   "max_tokens": 1024,
+   "rows": 384,
+   "errors": 0,
+   "sha256": "bd68ea6cc73126ffd7349343ba3c2dbc83ab0b6a0f42e45319a76f7ba5e1763f"
+  },
+  "utility_minimal.jsonl": {
+   "items": "utility_controls:control_items",
+   "reasoning_effort": "minimal",
+   "max_tokens": 1024,
+   "rows": 72,
+   "errors": 0,
+   "sha256": "5f0cd2bb5ca86e56d82ef6a5da213ac8be2c22712281452d1f8291c9052a39c2"
+  }
+ },
+ "spend_usd": {
+  "this_run": 0.0172,
+  "block_cumulative": 0.0185
+ },
+ "attempt1_stopped": {
+  "what": "The first attempt, FIX-BASE-1: direct mode only, 16 concurrent requests, one attempt per request. Stopped by its rule at 7.9% failures, all HTTP 429. Kept for reliability reporting; never pooled with the rerun.",
+  "files": {
+   "transfer_direct.jsonl": {
+    "rows": 384,
+    "errors": 15,
+    "sha256": "576a9a5d32d0e78c9bf5abd487e5a2b64741bd3dc42e4a041b778d145cd7da5a"
+   },
+   "utility_direct.jsonl": {
+    "rows": 72,
+    "errors": 21,
+    "sha256": "698a131314ca10a0b35dc6735495fad436c657710b8faffe21e2acb9951f39d0"
+   }
+  },
+  "spend_usd": 0.0013
+ }
+}

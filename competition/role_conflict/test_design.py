@@ -507,7 +507,7 @@ def test_only_a_rate_limit_is_retried_when_asked(monkeypatch):
             calls.clear()
             monkeypatch.setattr(urllib.request, "urlopen", failing(code))
             reply = chat("http://localhost:1/v1", "m", item, retry_rate_limits_only=strict, **settings)
-            assert reply["error"] and len(calls) == attempts, (code, strict)
+            assert reply["error"] and len(calls) == attempts == reply["attempts"], (code, strict)
 
 
 def test_each_endpoint_gets_its_own_key(monkeypatch):
