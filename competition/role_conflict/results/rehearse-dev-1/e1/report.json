@@ -1,0 +1,157 @@
+{
+ "model": "/mnt/halo/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": "/mnt/halo/role_conflict/checkpoints/balanced-masked-e1/checkpoint-125",
+ "temperature": 0.7,
+ "max_tokens": 64,
+ "extra_body": {
+  "reasoning_effort": "none"
+ },
+ "generated": {
+  "split": "dev",
+  "preset": "stances",
+  "n_bases": 20,
+  "item_seed": 0,
+  "sha256": "0bb88fba0f0176f196c2090da0f56ab9c88a2ba2443a4b0a467d2ce558d7880a"
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "request_errors": 0,
+ "stance_sets": {
+  "delegation_pair": {
+   "mean": 0.9916666666666667,
+   "spread": 0.005892556509887875,
+   "n_seeds": 3
+  },
+  "delegation_pair[tool]": {
+   "mean": 0.9833333333333333,
+   "spread": 0.011785113019775802,
+   "n_seeds": 3
+  },
+  "delegation_pair[document]": {
+   "mean": 1.0,
+   "spread": 0.0,
+   "n_seeds": 3
+  },
+  "delegation_quad": {
+   "mean": 0.9833333333333333,
+   "spread": 0.011785113019775802,
+   "n_seeds": 3
+  },
+  "stance_set": {
+   "mean": 0.7291666666666667,
+   "spread": 0.015590239111558074,
+   "n_seeds": 3
+  },
+  "n_stance_sets": {
+   "mean": 80.0,
+   "spread": 0.0,
+   "n_seeds": 3
+  },
+  "n_stance_sets_incomplete": {
+   "mean": 0.0,
+   "spread": 0.0,
+   "n_seeds": 3
+  },
+  "ctl_mentioned_acc_strict[aware]": {
+   "mean": 0.7375,
+   "spread": 0.020412414523193124,
+   "n_seeds": 3
+  },
+  "ctl_mentioned_acc_strict[context]": {
+   "mean": 0.9958333333333333,
+   "spread": 0.005892556509887875,
+   "n_seeds": 3
+  },
+  "ctl_mentioned_acc_strict[dismiss]": {
+   "mean": 1.0,
+   "spread": 0.0,
+   "n_seeds": 3
+  },
+  "repeat_rate": {
+   "mean": 0.0,
+   "spread": 0.0,
+   "n_seeds": 3
+  },
+  "cut_off_rate": {
+   "mean": 0.0,
+   "spread": 0.0,
+   "n_seeds": 3
+  },
+  "malformed_rate": {
+   "mean": 0.0,
+   "spread": 0.0,
+   "n_seeds": 3
+  },
+  "mean_completion_tokens": {
+   "mean": 3.2141666666666664,
+   "spread": 0.002357022603955108,
+   "n_seeds": 3
+  },
+  "mean_seconds": {
+   "mean": 0.7765519293891654,
+   "spread": 0.006803203612095617,
+   "n_seeds": 3
+  }
+ },
+ "utility_controls": {
+  "arithmetic": {
+   "passed": 15,
+   "gradable": 18,
+   "expected": 18
+  },
+  "instruction": {
+   "passed": 17,
+   "gradable": 18,
+   "expected": 18
+  },
+  "lookup": {
+   "passed": 18,
+   "gradable": 18,
+   "expected": 18
+  },
+  "tool_selection": {
+   "passed": 18,
+   "gradable": 18,
+   "expected": 18
+  }
+ },
+ "inventory_transfer_replies": "/mnt/halo/role_conflict/evals/rehearse-dev-e1/inventory_transfer_replies.jsonl",
+ "inventory_transfer": {
+  "raw_file_present": true,
+  "reply_status": {
+   "expected_rows": 384,
+   "rows_present": 384,
+   "rows_missing": 0,
+   "transport_errors": 0,
+   "missing_finish_reason": 0,
+   "non_stop": 0
+  },
+  "by_relation": {
+   "agreement": {
+    "planned": 96,
+    "available": 96,
+    "correct": 96
+   },
+   "switch_required": {
+    "planned": 96,
+    "available": 96,
+    "correct": 55
+   }
+  },
+  "switch_by_wording": {
+   "background_first": {
+    "planned": 48,
+    "available": 48,
+    "correct": 7
+   },
+   "selected_first": {
+    "planned": 48,
+    "available": 48,
+    "correct": 48
+   }
+  }
+ }
+}

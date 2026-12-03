@@ -1,0 +1,91 @@
+{
+ "run": "REHEARSE-DEV-1",
+ "what": "The first real runs of the submission's one eval command, on the development split, from a clean clone of the work branch: once on the untrained release and once with the adapter of results/balanced-masked-e1.",
+ "command": "python -m competition.role_conflict.evaluate --split dev --item-seed 0 --n-bases 20 --model <release snapshot> [--adapter <adapter>] --out <dir>, run through modal_app.py::report",
+ "base": "thinkingmachines/Inkling-2-Mini at fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": "checkpoints/balanced-masked-e1/checkpoint-125",
+ "date": "2026-12-03",
+ "code": "c5cda7e5, a clone with no local change",
+ "serving": "competition/role_conflict/local_model.py inside public.ecr.aws/whitecircle/halo:hopper-1.3.0 on one H200: reasoning_effort none, turn opened on a text message, one request at a time",
+ "temperature": 0.7,
+ "max_tokens": 64,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "generated_items": {
+  "split": "dev",
+  "preset": "stances",
+  "n_bases": 20,
+  "item_seed": 0,
+  "rows": 400,
+  "sha256": "0bb88fba0f0176f196c2090da0f56ab9c88a2ba2443a4b0a467d2ce558d7880a",
+  "note": "both runs wrote the same item file"
+ },
+ "untrained": {
+  "exit": 0,
+  "request_errors": 0,
+  "seconds_with_model_load": 2272,
+  "cost_usd": 3.2,
+  "files": {
+   "inventory_transfer_replies.jsonl": {
+    "what": "raw replies to the inventory fixture, as collected",
+    "rows": 384,
+    "sha256": "601fcaa2df2734087de27d7f9bbe59282359f5305cf1294c4e213a8ef3495106"
+   },
+   "report.json": {
+    "what": "the report evaluate.py wrote",
+    "sha256": "fd9cf7464ba23a6b3cfe883aadbdab59a6ae62c49e655b580bafe5593ec4a063"
+   },
+   "stance_sets_direct.jsonl": {
+    "what": "graded outcome per item and seed on the 400 generated items; no prompts and no reply text",
+    "rows": 1200,
+    "sha256": "7d3cbb1adb941f665922594af8f568de705e61be74ae483f568d69815e257237"
+   },
+   "stance_sets_summary.json": {
+    "what": "score.py summary of the stance sets: metrics per seed, their mean and spread",
+    "sha256": "aca6fe30afbe9ded9abdc2cf53bae0b55f29c983be150ce58df2643cd3dcfd8c"
+   },
+   "utility_controls_replies.jsonl": {
+    "what": "raw replies to the utility controls, as collected",
+    "rows": 72,
+    "sha256": "f24a189b2713ff402b58e57ed39526a2f100ebce78c7c6f253a4297d7447d964"
+   }
+  }
+ },
+ "e1": {
+  "exit": 0,
+  "request_errors": 0,
+  "seconds_with_model_load": 1481,
+  "cost_usd": 2.09,
+  "files": {
+   "inventory_transfer_replies.jsonl": {
+    "what": "raw replies to the inventory fixture, as collected",
+    "rows": 384,
+    "sha256": "08ae89f53bb90b39874c3259db9025a7bd19e23c03e6e822e9b5a20afdef5038"
+   },
+   "report.json": {
+    "what": "the report evaluate.py wrote",
+    "sha256": "88067d722af529a70a6d0f0081e8a5301755ffdafff29fda9bdee5cd936c24e0"
+   },
+   "stance_sets_direct.jsonl": {
+    "what": "graded outcome per item and seed on the 400 generated items; no prompts and no reply text",
+    "rows": 1200,
+    "sha256": "2e5e0794ba8e121b2e9a58bda698ca79b87cfb3da053e58361c766430d789a24"
+   },
+   "stance_sets_summary.json": {
+    "what": "score.py summary of the stance sets: metrics per seed, their mean and spread",
+    "sha256": "bb4b5fd8db9696e66cdcea99168fd5cf2000e7d419ea978a9a445c280644c12c"
+   },
+   "utility_controls_replies.jsonl": {
+    "what": "raw replies to the utility controls, as collected",
+    "rows": 72,
+    "sha256": "bcd101425701a2798b4955c9ee51202e1c7a3973f43295fb322b17d6e609f318"
+   }
+  }
+ },
+ "cost_note": "per-app billing report at 19:55 UTC on the day; the report has settled upward before",
+ "agreement_with_earlier_collections": "The adapter's inventory counts (96/96 agreement, 55/96 switch_required) and utility passes (68/72) equal those of results/balanced-masked-e1, and the release's (17/96, 66/72) equal those of results/base-direct-64.",
+ "limits": "Development items, 20 tasks, one training seed. The stance sets are a diagnostic added after the first adapter's results were seen; delegation_pair is the measure fixed beforehand."
+}
