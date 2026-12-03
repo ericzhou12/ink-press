@@ -233,14 +233,18 @@ def build_local_responder(
                 return {"response": None, "reasoning": None, "error": error}
             completion = output[0, len(prompt) :].tolist()
             stopped = bool(completion) and completion[-1] == tokens.end_turn
+            turn = opening + (completion[:-1] if stopped else completion)
             usage = {
                 "finish_reason": "stop" if stopped else "length",
                 "prompt_tokens": len(prompt) - len(opening),
                 "completion_tokens": len(completion),
                 "seconds": time.monotonic() - started,
+                # read off the tokens themselves, so a turn that cannot be parsed or was cut off keeps them
+                "first_token": tokenizer.convert_ids_to_tokens(completion[0]) if completion else None,
+                "first_kind": next((tokens.kinds[token] for token in turn if token in tokens.kinds), "unknown"),
             }
             try:
-                read = read_turn(tokenizer, opening + (completion[:-1] if stopped else completion), complete=stopped)
+                read = read_turn(tokenizer, turn, complete=stopped)
             except ValueError as e:  # the model's own output, so a failed answer and no failed request
                 return {"response": None, "reasoning": None, "error": None, "malformed": str(e), **usage}
         return {**read, "error": None, **usage}

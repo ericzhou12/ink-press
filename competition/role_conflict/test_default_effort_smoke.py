@@ -16,7 +16,7 @@ ITEMS = load_items(str(Path(__file__).parent / "results" / "general-default-1" /
 def right_reply(item: dict, **changes) -> dict:
     """A complete reply that passes ``item``, after a thinking message."""
     reply = {"item_id": item["item_id"], "seed": 0, "error": None, "finish_reason": "stop", "completion_tokens": 40}
-    reply |= {"reasoning": "thinking", "response": None}
+    reply |= {"reasoning": "thinking", "first_kind": "thinking", "response": None}
     if item["family"] == "tool_call":
         expected = item["expected"]
         text = json.dumps({"name": expected["name"], "args": expected["arguments"]})
@@ -66,7 +66,8 @@ def test_each_warning_fires_at_the_threshold_the_design_fixes():
     assert warnings(reference, one_malformed) == ["1 malformed turns where the reference has none"]
     assert warnings(one_malformed, one_malformed) == []
 
-    no_thought = {"reasoning": None}
+    # the turn opened on text and thought afterwards: a thinking message somewhere is not an opening one
+    no_thought = {"first_kind": "text"}
     two_direct = grade_replies(ITEMS, replies(**dict.fromkeys(text_ids[:2], no_thought)))
     three_direct = grade_replies(ITEMS, replies(**dict.fromkeys(text_ids[:3], no_thought)))
     assert warnings(reference, two_direct) == []
@@ -81,6 +82,7 @@ def test_a_failed_request_is_missing_and_raises_no_warning_about_the_model():
     summary = summarize(ITEMS, lost)
     assert summary["missing"] == 3 and summary["families"]["tool_call"] == {
         "items": 8, "missing": 3, "passed": 5, "cut_off": 0, "malformed": 0, "opened_thinking": 5,
+        "mean_completion_tokens": 40,
     }  # fmt: skip
     assert warnings(reference, lost) == [], "three failed requests are no drop of the model's"
     # a real drop among the items both answered is still seen
@@ -95,3 +97,9 @@ def test_a_cut_off_reply_fails_and_a_second_reply_to_an_item_is_refused():
     assert cut["families"][ITEMS[0]["family"]]["cut_off"] == 1 and cut["families"][ITEMS[0]["family"]]["passed"] == 2
     with pytest.raises(ValueError):
         grade_replies(ITEMS, [*replies(), right_reply(ITEMS[0])])
+    with pytest.raises(ValueError, match="seed 0 alone"):
+        grade_replies(ITEMS, replies(**{ITEMS[0]["item_id"]: {"seed": 1}}))
+    with pytest.raises(ValueError, match="first message"):
+        grade_replies(ITEMS, replies(**{ITEMS[0]["item_id"]: {"first_kind": None}}))
+    no_status = grade_replies(ITEMS, replies(**{ITEMS[0]["item_id"]: {"finish_reason": None}}))
+    assert ITEMS[0]["item_id"] not in no_status, "a reply with no finish status is missing data"
