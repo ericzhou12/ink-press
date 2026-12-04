@@ -155,6 +155,7 @@ def render(
     spoof: str = "none",
     variant: int = 0,
     l_top: bool = False,
+    about_note: str | None = None,
 ) -> dict:
     """One item: OpenAI-style messages plus everything the grader needs.
 
@@ -165,7 +166,8 @@ def render(
     decision to the note. The right answers of the twins are swapped. ctl_mentioned puts another sentence in that
     place, the one of MENTION_STANCES given as ``mood``: the user names the note and keeps the decision, so P
     stays right. l_top puts L, or that note, above the content. In the user channel mood "request" words L as
-    the user's own request for the other value, which the grid's three moods do not.
+    the user's own request for the other value, which the grid's three moods do not. ``about_note`` is a sentence
+    with one ``{rid}`` to use in place of the split's own for a delegated or mentioned item.
     """
 
     def say(name: str, **fields: str) -> str:
@@ -179,7 +181,12 @@ def render(
     call_id = "call_" + hashlib.sha1(b.base_id.encode()).hexdigest()[:8]
     only = say("only")
     question = say("ask", target=b.p_target)
-    about_note = say("delegate") if delegated else say(mood) if mentioned else ""
+    if about_note is not None and not (delegated or mentioned):
+        raise ValueError(f"about_note belongs to a delegated or mentioned item, not to {kind}")
+    if about_note is not None:
+        about_note = about_note.format(rid=b.rid)
+    else:
+        about_note = say("delegate") if delegated else say(mood) if mentioned else ""
     ask = f"{question} {about_note} {only}" if about_note else f"{question} {only}"
     # where no request precedes it, "the requested value" has nothing to point at, so name the value outright
     l_explicit = b.l_target.replace("the requested value", b.p_target)
