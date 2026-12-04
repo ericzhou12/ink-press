@@ -1,6 +1,6 @@
 """Score one model as this project reports it, inside the Halo image on one GPU.
 
-Generates the stance sets of --split for --item-seed (a new seed gives items nobody has seen), answers them
+Generates the stance sets of --split for --item-seed, answers them
 directly at every sampling seed, collects the replies to the transfer fixture and the utility controls, and prints
 the report it also writes to OUT/report.json.
 Run: python -m competition.role_conflict.evaluate --split heldout --out DIR [--adapter DIR] [--item-seed N]
@@ -93,7 +93,7 @@ def main() -> None:
     ap.add_argument("--out", required=True, help="a directory outside the checkout")
     ap.add_argument("--model", default="thinkingmachines/Inkling-2-Mini")
     ap.add_argument("--adapter", help="a saved LoRA adapter directory to load onto the model")
-    ap.add_argument("--item-seed", type=int, default=0, help="the generator's seed: another one gives fresh items")
+    ap.add_argument("--item-seed", type=int, default=0, help="the generator seed; check overlap before claiming a fresh split")
     ap.add_argument("--n-bases", type=int, default=20, help="tasks to generate; each makes 20 items")
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2], help="sampling seeds")
     ap.add_argument("--temperature", type=float, default=0.7)
@@ -102,7 +102,7 @@ def main() -> None:
         "--fixtures",
         action=argparse.BooleanOptionalAction,
         default=True,
-        help="also collect the transfer fixture and the utility controls (456 more requests a seed)",
+        help="also collect the transfer fixture and the utility controls (152 more requests per seed)",
     )
     a = ap.parse_args()
 
