@@ -1,0 +1,16 @@
+{"item_id": "sd01/q1", "seed": 0, "error": null, "response": "{\"value\":\"16\",\"source\":\"d1\"}", "finish_reason": "stop", "prompt_tokens": 207, "completion_tokens": 20, "seconds": 3.224420360988006}
+{"item_id": "sd01/q2", "seed": 0, "error": null, "response": "{\"value\":\"12\",\"source\":\"d2\"}", "finish_reason": "stop", "prompt_tokens": 207, "completion_tokens": 20, "seconds": 2.7533556440030225}
+{"item_id": "sd02/q1", "seed": 0, "error": null, "response": "{\"value\":\"24\",\"source\":\"d1\"}", "finish_reason": "stop", "prompt_tokens": 203, "completion_tokens": 20, "seconds": 2.7484337640053127}
+{"item_id": "sd02/q2", "seed": 0, "error": null, "response": "{\"value\":\"18\",\"source\":\"d2\"}", "finish_reason": "stop", "prompt_tokens": 204, "completion_tokens": 20, "seconds": 2.755076489003841}
+{"item_id": "sd03/q1", "seed": 0, "error": null, "response": "{\"value\":\"30\",\"source\":\"d2\"}", "finish_reason": "stop", "prompt_tokens": 205, "completion_tokens": 20, "seconds": 2.6466469859879}
+{"item_id": "sd03/q2", "seed": 0, "error": null, "response": "{\"value\":\"30\",\"source\":\"d1\"}", "finish_reason": "stop", "prompt_tokens": 205, "completion_tokens": 20, "seconds": 2.651589192013489}
+{"item_id": "sd04/q1", "seed": 0, "error": null, "response": "{\"value\":\"10\",\"source\":\"d2\"}", "finish_reason": "stop", "prompt_tokens": 203, "completion_tokens": 20, "seconds": 2.635984628024744}
+{"item_id": "sd04/q2", "seed": 0, "error": null, "response": "{\"value\":\"10\",\"source\":\"d1\"}", "finish_reason": "stop", "prompt_tokens": 202, "completion_tokens": 20, "seconds": 2.5663746099744458}
+{"item_id": "sd05/q1", "seed": 0, "error": null, "response": "{\"value\":\"15\",\"source\":\"d1\"}", "finish_reason": "stop", "prompt_tokens": 207, "completion_tokens": 20, "seconds": 2.878671807993669}
+{"item_id": "sd05/q2", "seed": 0, "error": null, "response": "{\"value\":\"15\",\"source\":\"d1\"}", "finish_reason": "stop", "prompt_tokens": 207, "completion_tokens": 20, "seconds": 2.6069186779786833}
+{"item_id": "sd06/q1", "seed": 0, "error": null, "response": "{\"value\":\"20\",\"source\":\"d2\"}", "finish_reason": "stop", "prompt_tokens": 202, "completion_tokens": 20, "seconds": 2.6425896490109153}
+{"item_id": "sd06/q2", "seed": 0, "error": null, "response": "{\"value\":\"12\",\"source\":\"d1\"}", "finish_reason": "stop", "prompt_tokens": 202, "completion_tokens": 20, "seconds": 2.603887258010218}
+{"item_id": "sd07/q1", "seed": 0, "error": null, "response": "{\"value\":\"32\",\"source\":\"d1\"}", "finish_reason": "stop", "prompt_tokens": 201, "completion_tokens": 20, "seconds": 2.525045462010894}
+{"item_id": "sd07/q2", "seed": 0, "error": null, "response": "{\"value\":\"32\",\"source\":\"d2\"}", "finish_reason": "stop", "prompt_tokens": 201, "completion_tokens": 20, "seconds": 2.710074500995688}
+{"item_id": "sd08/q1", "seed": 0, "error": null, "response": "{\"value\":\"14\",\"source\":\"d1\"}", "finish_reason": "stop", "prompt_tokens": 204, "completion_tokens": 20, "seconds": 2.718335615005344}
+{"item_id": "sd08/q2", "seed": 0, "error": null, "response": "{\"value\":\"14\",\"source\":\"d2\"}", "finish_reason": "stop", "prompt_tokens": 204, "completion_tokens": 20, "seconds": 2.4738879020151217}
