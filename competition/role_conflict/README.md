@@ -297,20 +297,24 @@ effort: over 21 training prompts at the default effort, the mean log-probability
 
 So the rows are tokenized once and their labels rewritten. `mask_reply_openers.py` leaves only the reply's text
 and the two tokens that close it in the loss, then checks every row against its source. On the balanced arm that
-is 6,320 trained tokens of 57,120, about three a row. In the Halo image:
+is 6,320 trained tokens of 57,120, about three a row. In the Halo image, pass the same pinned snapshot
+to the dataset bake and label check, as the Modal run did.
 
 ```bash
+snapshot=$(python -c 'from huggingface_hub import snapshot_download; print(snapshot_download(
+    "thinkingmachines/Inkling-2-Mini", revision="fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"))')
 python scripts/before_training/prepare_dataset.py --input /tmp/role_conflict/sft_balanced.jsonl \
-    --output /tmp/role_conflict/baked --model_name_or_path thinkingmachines/Inkling-2-Mini \
+    --output /tmp/role_conflict/baked --model_name_or_path "$snapshot" \
     --max_length 2048 --test_size 0.05 --conversation_field messages --tools_field tools \
     --reasoning_effort_field reasoning_effort --assistant_message_template '<|message_model|>' \
     --pad_token '<|endoftext|>'
 python -m competition.role_conflict.mask_reply_openers --dataset /tmp/role_conflict/baked \
-    --rows /tmp/role_conflict/sft_balanced.jsonl --out /tmp/role_conflict/masked
+    --rows /tmp/role_conflict/sft_balanced.jsonl --out /tmp/role_conflict/masked --model "$snapshot"
 ```
 
-`inkling2-mini-sft-lora.yaml` trains from that artifact: LoRA of rank 16 on the text tower's attention, one epoch,
-125 steps, 27 minutes on one H200.
+In a copy of `inkling2-mini-sft-lora.yaml`, set `dataset` to `/tmp/role_conflict/masked` before launching
+training. The run applied rank-16 LoRA to the text tower's attention for one epoch and reached 125 steps
+in 27 minutes on one H200.
 
 A trained adapter is scored only after it passes a gate, fixed before the run (`evaluation-plan.md`). At the
 default effort the thinking opener has to stay the model's first choice on 21 training prompts and on 24 unrelated

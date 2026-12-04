@@ -4,6 +4,8 @@ The release answered 15 of 16 questions correctly, including seven of eight pair
 
 The team-only asset came from the private GitHub release `team-e1-adapter`. Its archive SHA-256 is `cc83424f64d7d10a98ae97782edeaf64fbbd6b8127c5e6c5fc0d06591ab4d130`. The bundle accepts exactly six pinned inference files. The optimizer scheduler and other training metadata are kept outside the run. The worker receives the candidate as read-only files and keeps credentials and answer keys outside the container. [Package builder](prepare.py)
 
+The saved adapter configuration records base revision `fcd43a4241eb71e9f56f5f4d4bb125438cc613d9`, LoRA rank 16, alpha 32, zero dropout and the same text-attention targets as the training recipe. The separate saved trainer state reports 125 of 125 optimizer steps and an epoch value of 1.0. These records match the claimed configuration and progress. Verify the published adapter's inference-file hashes against this copy when it is available. [Training recipe](../../inkling2-mini-sft-lora.yaml)
+
 From the repository root, the following command builds the local package from the verified inference files. It makes no cluster request.
 
 ```sh

@@ -2,14 +2,15 @@
 # The model and LoRA settings follow examples/sft/inkling2/inkling2-mini-1gpu-lora.yaml, the one recipe Halo has run
 # on this model. The dataset is pre-tokenized and its labels are baked: each row trains the text of its closing
 # reply and the end of its turn, nothing else.
-# Build the dataset, in the Halo image:
+# Build the dataset in the Halo image. Set snapshot to the pinned release directory as shown in README.md.
 #   python -m competition.role_conflict.sft_dataset --items train_balanced.jsonl --out sft_balanced.jsonl
 #   python scripts/before_training/prepare_dataset.py --input sft_balanced.jsonl --output baked \
-#     --model_name_or_path thinkingmachines/Inkling-2-Mini --max_length 2048 --test_size 0.05 \
+#     --model_name_or_path "$snapshot" --max_length 2048 --test_size 0.05 \
 #     --conversation_field messages --tools_field tools --reasoning_effort_field reasoning_effort \
 #     --assistant_message_template '<|message_model|>' --pad_token '<|endoftext|>'
-#   python -m competition.role_conflict.mask_reply_openers --dataset baked --rows sft_balanced.jsonl --out masked
-# Launch:
+#   python -m competition.role_conflict.mask_reply_openers --dataset baked --rows sft_balanced.jsonl \
+#     --out masked --model "$snapshot"
+# Set dataset to the masked output directory, then launch.
 #   CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
 #     python scripts/training/sft.py <this config> --output_dir=<dir off the root FS>
 
