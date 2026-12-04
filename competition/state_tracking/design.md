@@ -40,7 +40,15 @@ reasoning. It reports, by depth:
   An item whose samples all score alike gives offline GRPO nothing to learn from.
 
 The study goes on only if reasoning beats direct answers by 30 points at two adjacent depths, and 30% of items
-have mixed samples.
+have mixed samples. `readout.py` grades the replies and applies that rule.
+
+```bash
+python -m competition.state_tracking.generator --split dev --n-sets 20 --out items.jsonl
+# three collections with competition.role_conflict.replies: direct at seed 0, minimal reasoning at seed 0,
+# and direct at seeds 0 to 7 for the samples
+python -m competition.state_tracking.readout --items items.jsonl \
+    --replies direct=direct.jsonl reasoned=reasoned.jsonl sampled=sampled.jsonl
+```
 
 ## If it goes on
 

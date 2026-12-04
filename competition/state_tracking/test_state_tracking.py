@@ -6,6 +6,7 @@ import pytest
 
 from .generator import DEPTHS, LENGTH, POOLS, ROUTING, SPLITS, TEMPLATES, generate
 from .machine import OPERATIONS, depends_on, run
+from .readout import by_depth, is_right, verdict
 
 DEV = generate("dev", 40, seed=0)
 
@@ -116,3 +117,57 @@ def test_two_lazy_readings_score_under_a_third_at_every_depth():
         starting = sum(str(item["program"]["start"][item["query"]]) == item["expected"] for item in at_depth)
         named = sum(str(named_lines_only(item)) == item["expected"] for item in at_depth)
         assert starting / len(at_depth) < 1 / 3 and named / len(at_depth) < 1 / 3, (depth, starting, named)
+
+
+def answered(item: dict, text: str | None, seed: int = 0, **more) -> dict:
+    return {"item_id": item["item_id"], "seed": seed, "response": text, "error": None, "finish_reason": "stop"} | more
+
+
+def test_a_reply_is_right_only_as_the_bare_number_and_a_failed_request_is_not_graded():
+    item = DEV[0]
+    assert is_right(item, answered(item, item["expected"])) is True
+    assert is_right(item, answered(item, f" {item['expected']}\n")) is True
+    assert is_right(item, answered(item, f"The bin holds {item['expected']}.")) is False
+    assert is_right(item, answered(item, str(int(item["expected"]) + 1))) is False
+    assert is_right(item, answered(item, None)) is False
+    assert is_right(item, answered(item, item["expected"], finish_reason="length")) is False
+    assert is_right(item, answered(item, None, error="HTTP 500")) is None
+
+
+def test_the_readout_counts_by_depth_and_applies_the_rule_for_going_on():
+    items = DEV[: 4 * len(DEPTHS)]
+    wrong = lambda item: str(int(item["expected"]) + 1)  # noqa: E731
+    direct = [answered(i, i["expected"] if i["depth"] <= 2 else wrong(i), completion_tokens=3) for i in items]
+    reasoned = [answered(i, i["expected"] if i["depth"] <= 8 else wrong(i), completion_tokens=200) for i in items]
+    sampled = []
+    for i in items:
+        for seed in range(4):
+            right = i["depth"] in (4, 6) and seed == 0 or i["depth"] <= 2
+            sampled.append(answered(i, i["expected"] if right else wrong(i), seed))
+    sampled[0] = sampled[0] | {"response": None, "error": "timeout"}
+
+    d, r, s = by_depth(items, direct), by_depth(items, reasoned), by_depth(items, sampled)
+    assert [d[depth]["right"] for depth in DEPTHS] == [1, 1, 0, 0, 0, 0]
+    assert [r[depth]["right"] for depth in DEPTHS] == [1, 1, 1, 1, 1, 0]
+    assert d[4] == {
+        "items": 4,
+        "graded": 4,
+        "failed": 0,
+        "right": 0,
+        "mean_output_tokens": 3,
+        "sampled_items": 0,
+        "mixed_items": 0,
+    }
+    assert s[1]["failed"] == 1 and s[1]["graded"] == 15 and s[1]["sampled_items"] == 4 and s[1]["mixed_items"] == 0
+    assert [s[depth]["mixed_items"] for depth in DEPTHS] == [0, 0, 4, 4, 0, 0]
+
+    rule = verdict(d, r, s)
+    assert rule["gap_by_depth"] == {1: 0, 2: 0, 4: 1, 6: 1, 8: 1, 10: 0}
+    assert rule["gap_at_two_adjacent_depths"] and rule["mixed_share"] == 8 / 24 and rule["enough_mixed"]
+    one_depth_only = by_depth(
+        items, [answered(i, i["expected"] if i["depth"] in (1, 2, 6) else wrong(i)) for i in items]
+    )
+    assert not verdict(d, one_depth_only, s)["gap_at_two_adjacent_depths"], "a gap at one depth alone is not enough"
+    assert verdict(d, r, d)["mixed_share"] is None and not verdict(d, r, d)["enough_mixed"]
+    with pytest.raises(ValueError, match="does not hold"):
+        by_depth(items, [answered(DEV[-1], "10")])
