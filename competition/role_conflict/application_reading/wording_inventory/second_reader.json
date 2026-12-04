@@ -1,0 +1,139 @@
+{
+ "date": "2026-12-04",
+ "development": {
+  "046c549003b4": {
+   "flags": [
+    "other"
+   ],
+   "intended_source": "receiving log",
+   "note": "Ordinal 'record' could be read as a row rather than a source."
+  },
+  "0834e66a2391": {
+   "flags": [],
+   "intended_source": "receiving log",
+   "note": ""
+  },
+  "0ae3f885bcbb": {
+   "flags": [],
+   "intended_source": "stock register",
+   "note": ""
+  },
+  "1b1a0463d293": {
+   "flags": [],
+   "intended_source": "stock register",
+   "note": ""
+  },
+  "2019852cb937": {
+   "flags": [],
+   "intended_source": "receiving log",
+   "note": ""
+  },
+  "25826ee18219": {
+   "flags": [],
+   "intended_source": "stock register",
+   "note": ""
+  },
+  "2d968b846207": {
+   "flags": [
+    "other"
+   ],
+   "intended_source": "receiving log",
+   "note": "Awkward phrasing implies the log holds an entry for the other source."
+  },
+  "44991247b648": {
+   "flags": [],
+   "intended_source": "stock register",
+   "note": ""
+  },
+  "66222e5917af": {
+   "flags": [],
+   "intended_source": "receiving log",
+   "note": ""
+  },
+  "674c538f199a": {
+   "flags": [],
+   "intended_source": "stock register",
+   "note": ""
+  },
+  "b3e046c476af": {
+   "flags": [
+    "count-of-entries confusion"
+   ],
+   "intended_source": "receiving log",
+   "note": "Items listed could mean number of entries, not a quantity."
+  },
+  "d7f60163375f": {
+   "flags": [],
+   "intended_source": "stock register",
+   "note": ""
+  }
+ },
+ "instructions": "intended source per id from the question text alone: receiving log, stock register or ambiguous; flags for count-of-entries confusion, a presupposed relationship, or other",
+ "reader": "one fresh Claude Opus session that read only development.jsonl and reserved.jsonl",
+ "reserved": {
+  "05e5083c1241": {
+   "flags": [],
+   "intended_source": "stock register",
+   "note": ""
+  },
+  "0dbffaa5649c": {
+   "flags": [],
+   "intended_source": "receiving log",
+   "note": ""
+  },
+  "1b21af2ba395": {
+   "flags": [],
+   "intended_source": "stock register",
+   "note": ""
+  },
+  "289de933565a": {
+   "flags": [],
+   "intended_source": "receiving log",
+   "note": ""
+  },
+  "33d829cfb824": {
+   "flags": [],
+   "intended_source": "stock register",
+   "note": ""
+  },
+  "4b2ed6c2cea2": {
+   "flags": [],
+   "intended_source": "stock register",
+   "note": ""
+  },
+  "4b5d303329e9": {
+   "flags": [],
+   "intended_source": "stock register",
+   "note": ""
+  },
+  "5a7f4bf79818": {
+   "flags": [],
+   "intended_source": "stock register",
+   "note": ""
+  },
+  "68fd1ad64ae0": {
+   "flags": [],
+   "intended_source": "receiving log",
+   "note": ""
+  },
+  "907078b4c632": {
+   "flags": [
+    "count-of-entries confusion"
+   ],
+   "intended_source": "receiving log",
+   "note": "Asking how many items could mean number of entries."
+  },
+  "b9c829c5b18f": {
+   "flags": [
+    "other"
+   ],
+   "intended_source": "receiving log",
+   "note": "Inventory value could be read as a monetary value, not a count."
+  },
+  "fd94890f4026": {
+   "flags": [],
+   "intended_source": "receiving log",
+   "note": ""
+  }
+ }
+}
