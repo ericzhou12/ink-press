@@ -14,7 +14,8 @@ Four named bins hold whole units. Twelve numbered steps change them: add, remove
 The user asks how many units one bin holds at the end, and the reply is one two-digit number. `machine.run` gives
 the right answer. No text from a model and no Python from an item is ever executed.
 
-What varies is the **depth**: how many of the twelve steps the answer depends on (`machine.depends_on`). Items
+What varies is the **depth**: how many of the twelve steps the answer depends on, its dependency steps
+(`machine.depends_on`). On this machine those steps form one chain, since each passes on a single count. Items
 come in sets of six, at depths 1, 2, 4, 6, 8 and 10. The six share their starting counts, their twelve operations
 and amounts in order, the asked bin and the length of the answer. They differ only in which bins the steps name.
 So a set separates how much must be computed from how much must be read.
@@ -26,6 +27,14 @@ asked bin was right on 60% of depth-1 items. With it, on 1,800 development items
 |---|---|---|---|---|---|---|
 | The asked bin's starting count | 0.05 | 0.10 | 0.03 | 0.04 | 0.03 | 0.01 |
 | Only the lines that name the asked bin | 0.04 | 0.02 | 0.02 | 0.06 | 0.10 | 0.17 |
+| Follow the swaps and copies back, then give that bin's starting count | 1.00 | 0.09 | 0.03 | 0.03 | 0.02 | 0.00 |
+| The commonest answer of other items | 0.03 | 0.05 | 0.05 | 0.04 | 0.03 | 0.03 |
+
+The last two rows are from 900 items, with the commonest answer taken from another 900. At depth 1 the one step
+the answer depends on is the swap or copy itself, so following it back is the whole task there: depth 1 measures
+redirection with no arithmetic, and the other depths measure both. The six prompts of a set have the same number
+of words, since they differ only in bin names. Whether they have the same number of tokens has to be checked with
+the model's tokenizer.
 
 Train, development and held-out items share no bin name and no sentence. A test holds the table's bound, the set
 structure and the split separation.

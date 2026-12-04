@@ -92,9 +92,9 @@ def test_splits_share_no_bin_name_and_no_sentence_and_a_seed_fixes_the_items():
         generate("test", 1, seed=0)
 
 
-def test_two_lazy_readings_score_under_a_third_at_every_depth():
+def test_lazy_readings_score_under_a_third_and_a_sets_prompts_are_equally_long():
     """Answering with the asked bin's starting count, or applying only the lines that name it, is right on fewer
-    than a third of the items at each depth."""
+    than a third of the items at each depth, and so is skipping the arithmetic past depth 1."""
 
     def named_lines_only(item: dict) -> int:
         query, count = item["query"], item["program"]["start"][item["query"]]
@@ -111,12 +111,30 @@ def test_two_lazy_readings_score_under_a_third_at_every_depth():
                 count += step["amount"] if step["bins"][1] == query else -step["amount"]
         return count
 
+    def source_bin_start(item: dict) -> int:
+        """Follow the swaps and copies back to the bin the answer comes from and give its starting count."""
+        source = item["query"]
+        for step in reversed(item["program"]["operations"]):
+            first, second = (*step["bins"], None)[:2]
+            if step["kind"] == "copy" and first == source:
+                source = second
+            elif step["kind"] == "swap" and source in (first, second):
+                source = second if source == first else first
+        return item["program"]["start"][source]
+
     items = generate("dev", 150, seed=0)
     for depth in DEPTHS:
         at_depth = [item for item in items if item["depth"] == depth]
         starting = sum(str(item["program"]["start"][item["query"]]) == item["expected"] for item in at_depth)
         named = sum(str(named_lines_only(item)) == item["expected"] for item in at_depth)
+        redirected = sum(str(source_bin_start(item)) == item["expected"] for item in at_depth)
         assert starting / len(at_depth) < 1 / 3 and named / len(at_depth) < 1 / 3, (depth, starting, named)
+        # At depth 1 the redirection is the whole task; past it, skipping the arithmetic has to fail.
+        assert redirected == len(at_depth) if depth == 1 else redirected / len(at_depth) < 1 / 3, (depth, redirected)
+    sets = {}
+    for item in items:
+        sets.setdefault(item["set_id"], set()).add(len(item["messages"][1]["content"].split()))
+    assert all(len(lengths) == 1 for lengths in sets.values()), "the prompts of a set have the same number of words"
 
 
 def answered(item: dict, text: str | None, seed: int = 0, **more) -> dict:
