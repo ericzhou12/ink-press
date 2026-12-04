@@ -30,7 +30,7 @@ asked bin was right on 60% of depth-1 items. With it, on 1,800 development items
 Train, development and held-out items share no bin name and no sentence. A test holds the table's bound, the set
 structure and the split separation.
 
-## First experiment: is there anything to learn?
+## The first experiment
 
 One probe of the untrained release on 20 development sets (120 items), answering directly and with minimal
 reasoning. It reports, by depth:
