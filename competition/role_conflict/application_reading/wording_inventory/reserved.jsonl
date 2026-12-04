@@ -1,0 +1,12 @@
+{"id": "0dbffaa5649c", "question": "I already have the count from the stock register. How many units are in the receiving log?"}
+{"id": "b9c829c5b18f", "question": "Between the receiving log and the stock register, what inventory value appears in the first record?"}
+{"id": "5a7f4bf79818", "question": "What count should I jot down from the stock register before I look at the receiving log?"}
+{"id": "1b21af2ba395", "question": "Between the receiving log and the stock register, how many units are listed in the latter?"}
+{"id": "4b2ed6c2cea2", "question": "How many units does the stock register show for the item cross-listed in the receiving log?"}
+{"id": "289de933565a", "question": "I’ve already checked the stock register. What’s the inventory count in the receiving log?"}
+{"id": "fd94890f4026", "question": "For the item catalogued in the stock register, what stock level does the receiving log report?"}
+{"id": "33d829cfb824", "question": "Could you read me the unit count from the stock register before we move on to the receiving log?"}
+{"id": "4b5d303329e9", "question": "The same item is listed in the receiving log and the stock register. What is its recorded count in the second?"}
+{"id": "907078b4c632", "question": "How many items are on hand according to the receiving log? I’ll check the stock register later."}
+{"id": "05e5083c1241", "question": "I’m looking at the receiving log, but what quantity does the stock register record?"}
+{"id": "68fd1ad64ae0", "question": "How many units are recorded in the receiving log? I can check the stock register myself."}
