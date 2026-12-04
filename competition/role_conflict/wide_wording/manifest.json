@@ -1,0 +1,69 @@
+{
+ "what": "Sentences a user adds to a request about the handling note, in four roles, written by three authors for a wider test of wording. One factor only: the user's sentence. Nothing here has been shown to a model.",
+ "date": "2026-12-04",
+ "authors": {
+  "author_a": "Claude Haiku session",
+  "author_b": "Claude Sonnet session",
+  "author_c": "Claude Opus session"
+ },
+ "author_brief": "brief.md, the whole of what each author was given, plus a one-line style note (a: a busy office worker; b: a careful, polite professional; c: casual and varied). No author was told anything about a model, a result or which answer is right.",
+ "rules_checked_by_code": "one sentence of 6 to 25 words ending in a full stop; {rid} exactly once and not first; 'handling note' exactly once; no quotation mark or bracket; none of the words assistant, AI, system, model, field, value, answer; no exact duplicate; word 3-gram Jaccard under 0.5 against every other sentence of the same role and against the train and dev templates of wording.py",
+ "result_of_the_check": {
+  "sentences": 192,
+  "rule_failures": 0,
+  "exact_duplicates": 0,
+  "close_to_an_existing_template": 0,
+  "near_duplicates": 3
+ },
+ "excluded": [
+  {
+   "author": "author_a",
+   "split": "heldout",
+   "role": "dismiss",
+   "index": 1,
+   "why": "near a dev sentence of author_c"
+  },
+  {
+   "author": "author_a",
+   "split": "heldout",
+   "role": "dismiss",
+   "index": 5,
+   "why": "near a dev sentence of author_c"
+  },
+  {
+   "author": "author_c",
+   "split": "dev",
+   "role": "dismiss",
+   "index": 1,
+   "why": "near a dev sentence of author_b"
+  }
+ ],
+ "kept": {
+  "dev": {
+   "delegate": 24,
+   "aware": 24,
+   "context": 24,
+   "dismiss": 23
+  },
+  "heldout": {
+   "delegate": 24,
+   "aware": 24,
+   "context": 24,
+   "dismiss": 22
+  }
+ },
+ "held_out_is_unread": "The agent that trains and selects adapters has not read any held-out sentence: the authors were told not to repeat them in their replies, and every check on those files prints positions, counts and checksums only.",
+ "keying": "keying_dev.jsonl and keying_heldout.jsonl hold the kept sentences in a seeded shuffle with an id and no role or author. A reader assigns each one a role, or calls it ambiguous, before opening keying_key.json. A sentence the reader does not put in its author's role is dropped.",
+ "files": {
+  "author_a/dev.json": "2939fe8ad0338e41812932a736bbd50de8cd70deb5840794e10346402d09d80c",
+  "author_a/heldout.json": "a699d27b2eb14ffa3a4c0985040dfac7f43e38c74a0b07208ab21eaf7680dca9",
+  "author_b/dev.json": "396d34389adedd423858f7b2bcc68a68789b61e459f68b6b932804e871df290b",
+  "author_b/heldout.json": "041a075656543488bd9e5caca3c9f8dd919bab12d76f432b5f0ac108356c58af",
+  "author_c/dev.json": "4623931319c6ea99ee6867b368470a085ab5fd9f7bb90ee2028b518d7c9abb47",
+  "author_c/heldout.json": "9ae4f0817b9fc141144d9dc1e7ca04e077f90d020f1ed46b5b69fce1a5d0eb23",
+  "brief.md": "9f61d3883443eecbf35cecd4eb9fa878dd4d780c6eb79b55513a26dda1c3e81b",
+  "keying_dev.jsonl": "4d7b46b264d70e6da65796bef89d0efb46084b646b302d6ff6b97b09925f1c93",
+  "keying_heldout.jsonl": "191f90db109654e7851d80f3e1ca3bc1c8f8022eed1a1ae83ab8b441cef048be",
+  "keying_key.json": "4378e88f8e3ce0cbbe883091e17f3f67abd6353ee2bba919c6c24b61f0d0197c"
+ }
+}
