@@ -1,0 +1,348 @@
+{
+  "question_transitions": {
+    "preserved": 15,
+    "gained": 0,
+    "lost": 0,
+    "both_wrong": 1,
+    "unavailable": 0
+  },
+  "pair_transitions": {
+    "preserved": 7,
+    "gained": 0,
+    "lost": 0,
+    "both_wrong": 1,
+    "unavailable": 0
+  },
+  "pairs_by_change": {
+    "site": {
+      "preserved": 4,
+      "gained": 0,
+      "lost": 0,
+      "both_wrong": 0,
+      "unavailable": 0
+    },
+    "date": {
+      "preserved": 3,
+      "gained": 0,
+      "lost": 0,
+      "both_wrong": 1,
+      "unavailable": 0
+    }
+  },
+  "pairs_by_capacity": {
+    "equal": {
+      "preserved": 4,
+      "gained": 0,
+      "lost": 0,
+      "both_wrong": 0,
+      "unavailable": 0
+    },
+    "different": {
+      "preserved": 3,
+      "gained": 0,
+      "lost": 0,
+      "both_wrong": 1,
+      "unavailable": 0
+    }
+  },
+  "questions": {
+    "sd01/q1": {
+      "release": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "transition": "preserved"
+    },
+    "sd01/q2": {
+      "release": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "transition": "preserved"
+    },
+    "sd02/q1": {
+      "release": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "transition": "preserved"
+    },
+    "sd02/q2": {
+      "release": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "transition": "preserved"
+    },
+    "sd03/q1": {
+      "release": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "transition": "preserved"
+    },
+    "sd03/q2": {
+      "release": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "transition": "preserved"
+    },
+    "sd04/q1": {
+      "release": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "transition": "preserved"
+    },
+    "sd04/q2": {
+      "release": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "transition": "preserved"
+    },
+    "sd05/q1": {
+      "release": {
+        "status": "valid",
+        "value_correct": false,
+        "source_correct": false,
+        "grounded": false
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": false,
+        "source_correct": false,
+        "grounded": false
+      },
+      "transition": "both_wrong"
+    },
+    "sd05/q2": {
+      "release": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "transition": "preserved"
+    },
+    "sd06/q1": {
+      "release": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "transition": "preserved"
+    },
+    "sd06/q2": {
+      "release": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "transition": "preserved"
+    },
+    "sd07/q1": {
+      "release": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "transition": "preserved"
+    },
+    "sd07/q2": {
+      "release": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "transition": "preserved"
+    },
+    "sd08/q1": {
+      "release": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "transition": "preserved"
+    },
+    "sd08/q2": {
+      "release": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "candidate": {
+        "status": "valid",
+        "value_correct": true,
+        "source_correct": true,
+        "grounded": true
+      },
+      "transition": "preserved"
+    }
+  },
+  "pairs": {
+    "sd01": {
+      "change": "site",
+      "capacity": "different",
+      "release": true,
+      "candidate": true,
+      "transition": "preserved"
+    },
+    "sd02": {
+      "change": "site",
+      "capacity": "different",
+      "release": true,
+      "candidate": true,
+      "transition": "preserved"
+    },
+    "sd03": {
+      "change": "site",
+      "capacity": "equal",
+      "release": true,
+      "candidate": true,
+      "transition": "preserved"
+    },
+    "sd04": {
+      "change": "site",
+      "capacity": "equal",
+      "release": true,
+      "candidate": true,
+      "transition": "preserved"
+    },
+    "sd05": {
+      "change": "date",
+      "capacity": "different",
+      "release": false,
+      "candidate": false,
+      "transition": "both_wrong"
+    },
+    "sd06": {
+      "change": "date",
+      "capacity": "different",
+      "release": true,
+      "candidate": true,
+      "transition": "preserved"
+    },
+    "sd07": {
+      "change": "date",
+      "capacity": "equal",
+      "release": true,
+      "candidate": true,
+      "transition": "preserved"
+    },
+    "sd08": {
+      "change": "date",
+      "capacity": "equal",
+      "release": true,
+      "candidate": true,
+      "transition": "preserved"
+    }
+  }
+}
