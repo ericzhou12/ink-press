@@ -36,3 +36,13 @@ The second reader named the intended source on all 24 questions. Five were exclu
 | Reserved | 12 | 10 | 3 / 3 / 4 | 160 | 80 |
 
 In the original phrasing, three retained development questions and four retained reserved questions request the receiving log. Every source-swapped sibling requests the opposite source, so the combined requests target each source equally within each split. The 304 requests per checkpoint reuse the same eight inventories. All five exclusions were set before either model answered.
+
+## Scoring saved replies
+
+From the repository root, compare two sets of seed-zero replies from the same split.
+
+```sh
+python3 -m competition.role_conflict.application_reading.wording_inventory.grade --split development --release release.jsonl --candidate candidate.jsonl
+```
+
+The scorer verifies the frozen source key, requests and pairings before comparing answers. It reports how often both answers are correct, separately for equal and unequal quantities, with counts for each wording and author. Each wording has equal weight within a complete split. A cutoff or an observed invalid answer counts as a failure. An absent reply or a transport failure leaves the pair unavailable. When a group is incomplete, its available counts and matched gains and losses remain visible, and the affected full-group rate or difference is left blank.
