@@ -14,3 +14,14 @@ python3 "$base/prepare.py" e1-inference.tar --e1 "$verified_adapter_files"
 The release and adapter share identical templates, tokenizer vocabularies and processor configurations. Their tokenizer configuration files differ, so the collector compares the actual prompt token IDs, direct-answer opening and stop and pad IDs inside the pinned image before model loading. A mismatch aborts the run. Successful collection records the number of matched prompts and a digest of their token IDs. This check covers the two conditions on MIT. The sampled Modal collections use different inputs and decoding settings and remain a separate result.
 
 The pending allocation is Rex's MIT `mit_general` on `mit_preemptable`, using one H200, four CPUs and 96 GB of host memory. The estimate is three GPU minutes and the cap is ten. Stop at 16 replies, the first infrastructure failure or the time cap. The comparison awaits confirmation of the allocation. No candidate responses have been collected.
+
+## Compare the collected runs
+
+Set the candidate path to the directory containing the two saved worker outputs, `raw.jsonl` and `diagnostics.json`.
+
+```sh
+python3 -m competition.role_conflict.application_reading.scope_date.compare \
+  --release competition/role_conflict/results/mit-scope-date-base-1 --candidate "$candidate_run"
+```
+
+The comparison checks the frozen case and key hashes, settings and prompt parity before scoring. It records preserved, gained, lost, both wrong and unavailable outcomes for each question and case. A missing attempt is unavailable. A completed answer that omits the correct value or citation is a failure. Use the paired counts alongside the individual question results so a new error remains visible even if it cancels out a gain.
