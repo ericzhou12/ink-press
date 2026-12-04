@@ -1,0 +1,59 @@
+{
+  "frozen_labels_commit": "e254f5bb",
+  "author_pool_commit": "49cb5f91",
+  "decision": "Exclude every item with a veto or any disagreement between the blinded reader and author. No substitution or relabeling.",
+  "splits": {
+    "dev": {
+      "planned": 95,
+      "kept": 94,
+      "eligible_by_authored_role": {
+        "aware": 24,
+        "context": 24,
+        "delegate": 24,
+        "dismiss": 23
+      },
+      "kept_by_authored_role": {
+        "aware": 24,
+        "context": 24,
+        "delegate": 24,
+        "dismiss": 22
+      },
+      "excluded_ids": [
+        "8f7223cce8"
+      ],
+      "disagreement_counts": {
+        "dismiss to ambiguous": 1
+      },
+      "audience_or_content_vetoes": 0
+    },
+    "heldout": {
+      "planned": 94,
+      "kept": 89,
+      "eligible_by_authored_role": {
+        "aware": 24,
+        "context": 24,
+        "delegate": 24,
+        "dismiss": 22
+      },
+      "kept_by_authored_role": {
+        "aware": 24,
+        "context": 24,
+        "delegate": 20,
+        "dismiss": 21
+      },
+      "excluded_ids": [
+        "8c31fb892c",
+        "9edc713d4d",
+        "c344d75128",
+        "e4e6fef048",
+        "ff4bf9894f"
+      ],
+      "disagreement_counts": {
+        "delegate to ambiguous": 4,
+        "dismiss to ambiguous": 1
+      },
+      "audience_or_content_vetoes": 0
+    }
+  },
+  "reader_context": "Separate reader per split, with item IDs and sentences only. Readers knew the broad study hypothesis and had shared conversation context. They had no item-level author or label assignments before freezing. This measures agreement with one reader per item."
+}
