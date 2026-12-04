@@ -7,8 +7,8 @@ import json
 import pytest
 
 from .endpoint import mock_reply
-from .evaluate import REPORTED, build_report, utility_passes
-from .generator import generate
+from .evaluate import REPORTED, build_report, main, utility_passes
+from .generator import dump_items, generate
 from .inventory_transfer import dev_items
 from .score import load_items
 from .suite import run_suite
@@ -59,6 +59,22 @@ def test_a_run_without_the_fixtures_reports_the_stance_sets_and_says_the_fixture
     assert report["stance_sets"]["n_stance_sets"]["mean"] == 4 * 2
     assert not {"utility_controls", "inventory_transfer", "inventory_transfer_replies"} & set(report)
     assert run("oracle", tmp_path / "full")["fixtures_collected"] is True
+
+
+def test_the_command_stops_before_loading_a_model_when_the_items_are_not_the_registered_ones(tmp_path, monkeypatch):
+    """The development items of the first full run still regenerate to their recorded checksum, and a run told to
+    expect another checksum exits with both, having written the item file and loaded nothing."""
+    registered = "0bb88fba0f0176f196c2090da0f56ab9c88a2ba2443a4b0a467d2ce558d7880a"
+    items = generate("dev", "stances", 20, seed=0)
+    assert dump_items(items, str(tmp_path / "items.jsonl")) == registered
+    wrong = "0" * 64
+    monkeypatch.setattr(
+        "sys.argv", ["evaluate", "--split", "dev", "--out", str(tmp_path / "run"), "--expect-sha256", wrong]
+    )
+    with pytest.raises(SystemExit) as stopped:
+        main()
+    assert registered in str(stopped.value) and wrong in str(stopped.value)
+    assert [path.name for path in (tmp_path / "run").iterdir()] == ["stance_sets.jsonl"]
 
 
 def test_a_utility_reply_that_failed_or_has_no_status_is_not_graded_and_a_second_one_is_refused():
