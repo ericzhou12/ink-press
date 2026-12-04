@@ -10,4 +10,17 @@ A reader who has not seen the target or author labels should record which source
 
 The frozen source-key SHA-256 is `0c4aa6327409589f10f06d5e299052b5b3c70d09ad450752df7466b23151cad2`. The source key is held separately until blind review. The [development questions](development.jsonl) hash to `816aed70e95a3211bc07acc77734b86ff4f1fad23636a4f557d326a62ed4c57e` and the [reserved questions](reserved.jsonl) to `8b707b5066862e49d68c3d9f37db181e3b62801fbccfcccf4ec58ecb87c7fc03`.
 
-For a future matched model run, present every retained wording against the same records. Exchange the two source names within a question to create its paired sibling. An example only passes when both requested quantities are correct. Counterbalance document order, include changed and equal quantities, and report the two groups separately. Equal quantities alone cannot identify source choice. Average across records within a wording and weight wordings equally; display individual wording and author results. Freeze the records and serving settings before inference. Neither pool is used in training or checkpoint selection. This handoff contains authored questions only. No model-performance result or spend accompanies it.
+For a future matched model run, present every retained wording against the same records. Exchange the two source names within a question to create its paired sibling. An example only passes when both requested quantities are correct. Counterbalance document order, include changed and equal quantities, and report the two groups separately. Equal quantities alone cannot identify source choice. Average across records within a wording and weight wordings equally; display individual wording and author results. Freeze the records and serving settings before inference. Neither pool is used in training or checkpoint selection. All checks below use authored data. Model performance remains unmeasured.
+
+## Matched records and offline checks
+
+The [eight fixed records](records.jsonl) contain four unequal pairs of quantities and four equal pairs. The four unequal pairs cross which source appears first with which source has the larger count. Each combination occurs once. Both sources have the same marginal distribution of quantities. For each wording there are 16 separate questions and eight paired outcomes. A reader who always takes the first displayed number, the larger number, or the receiving log's number gets 12/16 questions and 4/8 pairs right. Each of those rules fails all four unequal pairs. Report this split even when the overall score looks high.
+
+A source-name swap preserves the wording's syntax and the order in which the requested and background sources are mentioned. A difference between two authored questions can reflect that order or other linguistic differences. The same eight records appear under every wording, so the number of model requests does not count independent records.
+
+The [renderer](render.py) takes a JSON array of retained wording IDs and one split. It produces an opaque content ID and a single user message per request. The separate pairing manifest is for local scoring. Each pair has identical document text, layout and response instructions. An offline construction check across the original pools produced 192 unique requests per split and found no repeated requests across splits. This counted possible requests before exclusions; it did not run the model.
+
+```sh
+python3 -m competition.role_conflict.application_reading.wording_inventory.render --split development --retained retained-development.json > inputs.jsonl
+python3 -m competition.role_conflict.application_reading.wording_inventory.render --split development --retained retained-development.json --pairing > pairing.jsonl
+```
