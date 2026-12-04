@@ -2,7 +2,7 @@ from collections import defaultdict
 
 import pytest
 
-from .render import render
+from competition.role_conflict.application_reading.wording_inventory.render import render
 
 
 def test_each_wording_uses_all_eight_records_and_swaps_only_the_question():
