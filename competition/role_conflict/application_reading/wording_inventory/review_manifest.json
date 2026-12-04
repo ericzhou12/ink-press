@@ -1,0 +1,52 @@
+{
+  "source_key_precommit": "e2b39d24",
+  "blind_review_commit": "0533bfe2",
+  "source_key_sha256": "0c4aa6327409589f10f06d5e299052b5b3c70d09ad450752df7466b23151cad2",
+  "blind_review_sha256": "85319cb257875dfdb55ed89dfbbbb0cdda0d5193b3fad68f59e403fbad7931b9",
+  "decision": "Exclude any flagged or source-disagreeing question, with no replacement. Freeze retained IDs before model inference.",
+  "splits": {
+    "development": {
+      "source_agreement": 12,
+      "reviewed": 12,
+      "excluded_ids": [
+        "046c549003b4",
+        "2d968b846207",
+        "b3e046c476af"
+      ],
+      "retained_by_author": {
+        "a": 3,
+        "b": 4,
+        "c": 2
+      },
+      "retained_original_targets": {
+        "receiving log": 3,
+        "stock register": 6
+      },
+      "requests_per_checkpoint": 144,
+      "paired_cases_per_checkpoint": 72,
+      "inputs_sha256": "f9582b1d7c9186b4817fb6a1b07883622b75f879dae25bfccbff5dd5fb86afae",
+      "pairing_sha256": "8cdd33fda65534afbcecb6b841d9bff3b5dc6d60d7c2e614de59d8de01c16a5c"
+    },
+    "reserved": {
+      "source_agreement": 12,
+      "reviewed": 12,
+      "excluded_ids": [
+        "907078b4c632",
+        "b9c829c5b18f"
+      ],
+      "retained_by_author": {
+        "a": 3,
+        "b": 3,
+        "c": 4
+      },
+      "retained_original_targets": {
+        "receiving log": 4,
+        "stock register": 6
+      },
+      "requests_per_checkpoint": 160,
+      "paired_cases_per_checkpoint": 80,
+      "inputs_sha256": "ebf1ccc67d3cca7e72763dd79c2530cda2c5778a4e0a463b9d225653165ce393",
+      "pairing_sha256": "71ddd72bc02d2ffad93012115a69f4b604bd343e17243f27c8195ffd6dfe61e3"
+    }
+  }
+}
