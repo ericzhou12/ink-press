@@ -1,5 +1,6 @@
 """Turn sampled replies to the bin items into Halo training rows: one offline-GRPO group per prompt, holding
-every complete reply with its reward, or one supervised row per prompt, holding its best reply.
+every complete reply with its reward, or one supervised row per prompt, holding its best reply. The rows of the
+last sets go to a validation file, by one rule for both kinds of row.
 
 Run: python -m competition.state_tracking.pool --items items.jsonl --replies replies.jsonl --out rows.jsonl
 Add --reward correct for the plain 0 or 1, or --supervised for the rows of the supervised comparison.
@@ -81,6 +82,19 @@ def supervised_rows(items: list[dict], replies: list[dict], reward: str) -> list
     return rows
 
 
+def split_by_set(items: list[dict], rows: list[dict], validation_sets: int) -> tuple[list[dict], list[dict]]:
+    """``rows`` as training rows and validation rows: a row is for validation when its item belongs to one of the
+    last ``validation_sets`` sets of ``items`` in the order of their ids. The rule reads the items alone, so the
+    offline-GRPO rows and the supervised rows of one pool split alike. Raises unless some set is left to train on."""
+    sets = sorted({item["set_id"] for item in items})
+    if not 0 <= validation_sets < len(sets):
+        raise ValueError(f"{validation_sets} validation sets leave none of the {len(sets)} to train on")
+    held = set(sets[len(sets) - validation_sets :])
+    set_of = {item["item_id"]: item["set_id"] for item in items}
+    train = [row for row in rows if set_of[row["item_id"]] not in held]
+    return train, [row for row in rows if set_of[row["item_id"]] in held]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--items", required=True)
@@ -88,12 +102,17 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--reward", choices=REWARDS, default="credit")
     ap.add_argument("--supervised", action="store_true", help="write the supervised comparison's rows")
+    ap.add_argument("--validation-sets", type=int, default=0, help="how many of the last sets go to OUT.validation")
     a = ap.parse_args()
     items, replies = load(a.items), load(a.replies)
     rows = supervised_rows(items, replies, a.reward) if a.supervised else grpo_rows(items, replies, a.reward)
-    with open(a.out, "w") as f:
-        f.writelines(json.dumps(row) + "\n" for row in rows)
-    sys.stdout.write(f"{len(rows)} rows from {len(items)} items -> {a.out}\n")
+    train, validation = split_by_set(items, rows, a.validation_sets)
+    files = {a.out: train} | ({f"{a.out}.validation": validation} if a.validation_sets else {})
+    for path, part in files.items():
+        with open(path, "w") as f:
+            f.writelines(json.dumps(row) + "\n" for row in part)
+        sys.stdout.write(f"{len(part)} rows -> {path}\n")
+    sys.stdout.write(f"{len(rows)} of {len(items)} items have replies that earn two different rewards\n")
 
 
 if __name__ == "__main__":

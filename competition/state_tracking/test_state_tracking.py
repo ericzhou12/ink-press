@@ -32,7 +32,7 @@ from .generator import (
     generate_chains,
 )
 from .machine import OPERATIONS, depends_on, run
-from .pool import REWARDS, assistant_message, complete_replies, grpo_rows, supervised_rows
+from .pool import REWARDS, assistant_message, complete_replies, grpo_rows, split_by_set, supervised_rows
 from .prompt_baseline import DRAFT_INSTRUCTION, with_draft_instruction
 from .readout import by_depth, by_length, grade, is_right, paired_gap, verdict
 
@@ -551,3 +551,25 @@ def test_training_rows_hold_whole_replies_with_their_rewards():
         "role": "assistant",
         "content": third["expected"],
     }, "the earlier seed on a tie"
+
+
+def test_both_kinds_of_row_split_into_training_and_validation_alike():
+    items = DEV[: 4 * len(DEPTHS)]  # four sets
+    top = CAPS[-1]
+    replies = []
+    for item in items:
+        replies.append(answered(item, item["expected"], 0, completion_tokens=top // 2))
+        replies.append(answered(item, item["expected"], 1, completion_tokens=top // 4))
+    groups, taught = grpo_rows(items, replies, "credit"), supervised_rows(items, replies, "credit")
+    assert len(groups) == len(taught) == len(items)
+    train, validation = split_by_set(items, groups, 1)
+    taught_train, taught_validation = split_by_set(items, taught, 1)
+    assert [row["item_id"] for row in train] == [row["item_id"] for row in taught_train]
+    assert [row["item_id"] for row in validation] == [row["item_id"] for row in taught_validation]
+    last_set = sorted({item["set_id"] for item in items})[-1]
+    assert {row["item_id"] for row in validation} == {i["item_id"] for i in items if i["set_id"] == last_set}
+    assert len(train) == 3 * len(DEPTHS) and not {r["item_id"] for r in train} & {r["item_id"] for r in validation}
+    assert split_by_set(items, groups, 0) == (groups, [])
+    for bad in (4, 5, -1):
+        with pytest.raises(ValueError, match="validation sets"):
+            split_by_set(items, groups, bad)

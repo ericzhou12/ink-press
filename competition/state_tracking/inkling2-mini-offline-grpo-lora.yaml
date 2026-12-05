@@ -4,7 +4,10 @@
 # (--max_steps=10 --save_strategy=no) on groups known to hold two rewards.
 # Rows come from pool.py, which writes only groups whose replies earn at least two different rewards:
 #   python -m competition.state_tracking.pool --items train_items.jsonl --replies train_replies.jsonl \
-#     --out grpo_rows.jsonl [--reward correct]
+#     --out grpo_rows.jsonl --validation-sets 3 [--reward correct]
+# The two files become one dataset with its own split, the same sets as the supervised recipe validates on:
+#   python -c "import datasets as d; d.DatasetDict(train=d.Dataset.from_json('grpo_rows.jsonl'), \
+#     test=d.Dataset.from_json('grpo_rows.jsonl.validation')).save_to_disk('grpo_rows')"
 # Launch:
 #   CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
 #     python scripts/training/grpo/offline.py <this config> --output_dir=<dir off the root FS> --report_to=none
@@ -22,8 +25,7 @@ lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v
 
 # --- Dataset ---
 dataset:
-- path/to/grpo_rows.jsonl
-test_size: 0.05
+- path/to/grpo_rows  # the save_to_disk directory; it carries its split, so no test_size
 reasoning_effort_field: reasoning_effort  # the level the replies were sampled at
 
 # --- Offline GRPO ---

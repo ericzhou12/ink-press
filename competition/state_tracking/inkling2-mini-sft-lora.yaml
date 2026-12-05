@@ -4,9 +4,12 @@
 # has trained this model, with one difference: each reply is trained from its opener on, reasoning included,
 # so the labels of prepare_dataset.py are used as they are.
 #   python -m competition.state_tracking.pool --items train_items.jsonl --replies train_replies.jsonl \
-#     --out sft_rows.jsonl --supervised
-#   python scripts/before_training/prepare_dataset.py --input sft_rows.jsonl --output baked \
-#     --model_name_or_path "$snapshot" --max_length 2048 --test_size 0.05 \
+#     --out sft_rows.jsonl --supervised --validation-sets 3
+# The two files become one dataset with its own split, the same sets as the GRPO recipe validates on:
+#   python -c "import datasets as d; d.DatasetDict(train=d.Dataset.from_json('sft_rows.jsonl'), \
+#     test=d.Dataset.from_json('sft_rows.jsonl.validation')).save_to_disk('sft_rows')"
+#   python scripts/before_training/prepare_dataset.py --input ./sft_rows --output baked \
+#     --model_name_or_path "$snapshot" --max_length 2048 \
 #     --conversation_field messages --reasoning_effort_field reasoning_effort \
 #     --assistant_message_template '<|message_model|>' --pad_token '<|endoftext|>'
 # Set dataset to the baked directory, then launch.
