@@ -1,0 +1,39 @@
+{
+  "benchmark": "order-transfer-v1",
+  "audit": "Checked against a second calculation from the rendered ledger",
+  "splits": {
+    "dev": {
+      "manifest_sha256": "095859907f08006ffecdbf743d73e43d89688b93cfbe55d5da84c2690fc18c6d",
+      "files_sha256": {
+        "inputs.jsonl": "99b62c12b6c67fc560d27e377589bc1072b47c7ebe2b70dca9005b3b5f648b5a",
+        "key.jsonl": "7d9213bcfe2246fa19d29ccd90184bc4598f2b03169b969b0b14218a7ad55ea7"
+      },
+      "triplets": 16,
+      "questions": 48,
+      "triplets_by_pattern": {
+        "cancelled": 4,
+        "held": 4,
+        "other_product": 4,
+        "overwritten": 4
+      }
+    },
+    "reserved": {
+      "manifest_sha256": "62d0692f3e098247bc99dbac531a9cea5ac1c43ca52c2e03ff9df22e7a7a9055",
+      "files_sha256": {
+        "inputs.jsonl": "af1e2a252f861a5fbf81eccd064e1155bcfeae670c5a9219edbcd38672ae02aa",
+        "key.jsonl": "1aea4eb647731ab32fe3bbff88a11335cd353ead3061451f9cc060dec45fae7e"
+      },
+      "triplets": 32,
+      "questions": 96,
+      "triplets_by_pattern": {
+        "cancelled": 8,
+        "held": 8,
+        "other_product": 8,
+        "overwritten": 8
+      }
+    }
+  },
+  "development_seed": 8705,
+  "tokenizer_length_check": "pending pinned tokenizer",
+  "model_outputs": 0
+}
