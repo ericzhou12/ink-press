@@ -133,6 +133,12 @@ at a time, so a twelve-step item takes about a minute with reasoning and a 48-st
 come to about $54 on Modal against $66.64 left of the ceiling. The team's Nebius credit is unconfirmed for this,
 and the second agent reads it as covering hosted inference and not a GPU machine.
 
+The untrained setups are screened before anything is trained: the release at minimal effort, at 0.05 and
+with the added sentence, on the same 30 development items in five sets, with matched seeds and token limit.
+They are ranked by mean credit, and a setup whose share right is more than two points under minimal
+effort's is out. If the paired interval between the best and minimal effort includes zero, minimal effort
+stays. The one that wins is then run on all 60 items and is the comparison E is held against.
+
 The manifest keeps two commands apart. `run.command` has to finish in a few minutes, and `finetune.eval_command`
 scores a model on three seeds outside the 30-minute window. So the reasoned benchmark can be the evaluation
 command, with a size the judges can afford, and the reproduce command needs a short form of it.
