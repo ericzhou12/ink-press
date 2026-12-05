@@ -15,7 +15,8 @@ from .budgets import (
     paired_credit_difference,
     spread_of_right_replies,
 )
-from .evaluate import build_report
+from .compare import require_comparable, roster_of
+from .evaluate import build_report, dump
 from .evaluate import main as evaluate_main
 from .generator import (
     CHAIN_LENGTHS,
@@ -31,6 +32,7 @@ from .generator import (
     generate_chains,
 )
 from .machine import OPERATIONS, depends_on, run
+from .pool import REWARDS, assistant_message, complete_replies, grpo_rows, supervised_rows
 from .prompt_baseline import DRAFT_INSTRUCTION, with_draft_instruction
 from .readout import by_depth, by_length, grade, is_right, paired_gap, verdict
 
@@ -407,21 +409,57 @@ def test_two_models_are_compared_on_the_pairs_both_answered():
     reply = lambda i, tokens, seed: answered(i, i["expected"], seed, completion_tokens=tokens)  # noqa: E731
     long = [reply(i, top // 2, seed) for i in items for seed in (0, 1)]
     short = [reply(i, top // 4, seed) for i in items for seed in (0, 1)]
-    paired = paired_credit_difference(items, long, short)
+    paired = paired_credit_difference(items, long, short, [0, 1])
     assert paired == {
-        "first_graded": 24,
-        "second_graded": 24,
+        "scheduled_pairs": 24,
+        "first_missing": 0,
+        "second_missing": 0,
         "both_graded": 24,
         "difference": 0.25,
         "interval": [0.25, 0.25],
+        "bounds_with_missing": [0.25, 0.25],
     }
-    assert paired_credit_difference(items, short, long)["difference"] == -0.25
+    assert paired_credit_difference(items, short, long, [0, 1])["difference"] == -0.25
+    wrong = [answered(i, "0", seed, completion_tokens=5) for i in items for seed in (0, 1)]
+    assert paired_credit_difference(items, long, wrong, [0, 1])["difference"] == -0.5, "a wrong reply earns 0"
     lost = [r | {"response": None, "error": "HTTP 500"} if r["seed"] == 1 else r for r in short]
-    partly = paired_credit_difference(items, long, lost)
-    assert (partly["first_graded"], partly["second_graded"], partly["both_graded"]) == (24, 12, 12)
+    partly = paired_credit_difference(items, long, lost, [0, 1])
+    assert (partly["first_missing"], partly["second_missing"], partly["both_graded"]) == (0, 12, 12)
     assert partly["difference"] == 0.25, "a lost request is no answer and does not move the difference"
-    other_seed = paired_credit_difference(items, long, [reply(i, 10, 5) for i in items])
-    assert other_seed["both_graded"] == 0 and other_seed["difference"] is None and other_seed["interval"] is None
+    # each of the 12 lost replies could have earned 0 or 1 against the 0.5 its pair earned
+    assert partly["bounds_with_missing"] == [(12 * 0.25 + 12 * -0.5) / 24, (12 * 0.25 + 12 * 0.5) / 24]
+    unanswered = paired_credit_difference(items, long, [], [0, 1])
+    assert unanswered["both_graded"] == 0 and unanswered["difference"] is None and unanswered["interval"] is None
+    assert unanswered["bounds_with_missing"] == [-0.5, 0.5]
+    with pytest.raises(ValueError, match="outside the scheduled seeds"):
+        paired_credit_difference(items, long, [reply(i, 10, 5) for i in items], [0, 1])
+
+
+def test_runs_are_compared_only_on_one_roster_and_one_set_of_settings(tmp_path):
+    report = {
+        "model": "m",
+        "temperature": 0.7,
+        "max_tokens": CAPS[-1],
+        "extra_body": {"reasoning_effort": "minimal"},
+        "seeds": [0, 1, 2],
+        "adapter": None,
+        "generated": {"roster_sha256": "a" * 64, "sha256": "a" * 64, "draft_sentence": False},
+    }
+    drafted = report | {"generated": {"roster_sha256": "a" * 64, "sha256": "b" * 64, "draft_sentence": True}}
+    require_comparable(report, report | {"adapter": "checkpoints/e"})
+    require_comparable(report, drafted)
+    for change in ({"seeds": [0]}, {"temperature": 0.0}, {"extra_body": {"reasoning_effort": "low"}}, {"model": "n"}):
+        with pytest.raises(ValueError, match=next(iter(change))):
+            require_comparable(report, report | change)
+    other_roster = report | {"generated": report["generated"] | {"roster_sha256": "c" * 64}}
+    with pytest.raises(ValueError, match="roster_sha256"):
+        require_comparable(report, other_roster)
+
+    items = DEV[:2]
+    for name, rows in (("plain", items), ("drafted", with_draft_instruction(items))):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "items.jsonl").write_text(dump(rows))
+    assert roster_of(tmp_path / "plain") == roster_of(tmp_path / "drafted") == items
 
 
 def test_the_evaluation_report_and_its_refusal_of_unregistered_items(tmp_path, monkeypatch):
@@ -454,4 +492,50 @@ def test_the_evaluation_report_and_its_refusal_of_unregistered_items(tmp_path, m
     assert (
         DRAFT_INSTRUCTION
         in json.loads((tmp_path / "items.jsonl").read_text().splitlines()[0])["messages"][0]["content"]
+    )
+
+
+def test_training_rows_hold_whole_replies_with_their_rewards():
+    first, second, third = DEV[0], DEV[len(DEPTHS)], DEV[2 * len(DEPTHS)]
+    items = [first, second, third]
+    top = CAPS[-1]
+
+    def said(item, text, seed, tokens, **more):
+        return answered(item, text, seed, completion_tokens=tokens, reasoning=f"work {seed}") | more
+
+    replies = [
+        said(first, first["expected"], 1, top // 4),  # written out of seed order
+        said(first, first["expected"], 0, top // 2),
+        said(first, "0", 2, top // 8),
+        said(first, first["expected"], 3, 5, finish_reason="length"),
+        said(first, "  ", 4, 5),
+        said(first, None, 5, None, error="timeout"),
+        said(second, "0", 0, 9),
+        said(third, third["expected"], 0, top // 2, reasoning=None),
+        said(third, third["expected"], 1, top // 2),
+    ]
+    whole = complete_replies(items, replies)
+    assert [reply["seed"] for reply in whole[first["item_id"]]] == [0, 1, 2], "cut-off, empty and failed are out"
+    assert assistant_message(replies[0]) == {
+        "role": "assistant",
+        "content": first["expected"],
+        "reasoning_content": "work 1",
+    }
+    assert "reasoning_content" not in assistant_message(replies[7])
+
+    rows = grpo_rows(items, replies, "credit")
+    assert [row["item_id"] for row in rows] == [first["item_id"], third["item_id"]], "one whole reply is no group"
+    assert rows[0]["prompt"] == first["messages"] and rows[0]["rewards"] == [0.5, 0.75, 0.0]
+    assert rows[0]["completions"][1] == [assistant_message(replies[0])]
+    assert rows[0]["reasoning_effort"] == "minimal" and rows[1]["rewards"] == [0.5, 0.5]
+    assert grpo_rows(items, replies, "correct")[0]["rewards"] == [1.0, 1.0, 0.0]
+    assert REWARDS == ("credit", "correct")
+    with pytest.raises(ValueError, match="reward"):
+        grpo_rows(items, replies, "length")
+
+    taught = supervised_rows(items, replies)
+    assert [row["item_id"] for row in taught] == [first["item_id"], third["item_id"]], "no right reply, no row"
+    assert taught[0]["messages"] == [*first["messages"], assistant_message(replies[0])], "the shortest right reply"
+    assert taught[1]["messages"][-1] == {"role": "assistant", "content": third["expected"]}, (
+        "the earlier seed on a tie"
     )

@@ -26,6 +26,11 @@ from .readout import load
 REASONING_EFFORT = "minimal"  # the lowest named effort at which the release still writes its reasoning
 
 
+def dump(items: list[dict]) -> str:
+    """``items`` as the JSON lines this command writes and checksums."""
+    return "".join(json.dumps(item, sort_keys=True) + "\n" for item in items)
+
+
 def build_report(items: list[dict], replies: list[dict], seeds: list[int]) -> dict:
     """What a finished run reports: ``budgets.by_budget`` over every reply, whose interval redraws whole sets with
     all their seeds, then the mean credit of each sampling seed and the mean generated tokens and seconds of an
@@ -64,12 +69,13 @@ def main() -> None:
 
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    items = generate(a.split, a.n_sets, a.item_seed)
-    if a.draft_sentence:
-        items = with_draft_instruction(items)
-    blob = "".join(json.dumps(item, sort_keys=True) + "\n" for item in items)
+    roster = generate(a.split, a.n_sets, a.item_seed)
+    items = with_draft_instruction(roster) if a.draft_sentence else roster
+    blob = dump(items)
     (out / "items.jsonl").write_text(blob)
     generated = {"split": a.split, "n_sets": a.n_sets, "item_seed": a.item_seed, "draft_sentence": a.draft_sentence}
+    # Two runs are comparable when their rosters match; the items differ when one of them adds the sentence.
+    generated["roster_sha256"] = hashlib.sha256(dump(roster).encode()).hexdigest()
     generated["sha256"] = hashlib.sha256(blob.encode()).hexdigest()
     if a.expect_sha256 and generated["sha256"] != a.expect_sha256:
         sys.exit(

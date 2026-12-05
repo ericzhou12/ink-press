@@ -75,28 +75,37 @@ def by_budget(items: list[dict], replies: list[dict]) -> dict:
     }
 
 
-def paired_credit_difference(items: list[dict], first: list[dict], second: list[dict]) -> dict:
-    """The mean credit of ``second`` less that of ``first`` over the (item, seed) pairs both have graded, with how
-    many replies each has graded, how many pairs both have, and the difference's interval over sets, whose
-    seeds stay together. The difference is None where they share no pair. Raises as ``readout.grade`` does."""
+def paired_credit_difference(items: list[dict], first: list[dict], second: list[dict], seeds: list[int]) -> dict:
+    """The mean credit of ``second`` less that of ``first`` over the (item, seed) pairs both have graded, with its
+    interval over sets, whose seeds stay together. Also the scheduled pairs (every item at every seed), how many
+    each side is missing, and the least and most the difference could be over all scheduled pairs if each missing
+    reply had earned anything from 0 to 1. The difference is None where they share no pair. Raises as
+    ``readout.grade`` does, and on a reply at a seed outside ``seeds``."""
     known = {item["item_id"]: item for item in items}
+    scheduled = [(item_id, seed) for item_id in known for seed in seeds]
     credits = []
     for replies in (first, second):
         grade(items, replies)
-        credits.append(
-            {(reply["item_id"], reply["seed"]): credit(known[reply["item_id"]], reply) for reply in replies}
-        )
-    a, b = ({key for key, value in side.items() if value is not None} for side in credits)
+        stray = sorted({reply["seed"] for reply in replies} - set(seeds))
+        if stray:
+            raise ValueError(f"replies at seeds {stray} are outside the scheduled seeds {seeds}")
+        side = {(reply["item_id"], reply["seed"]): credit(known[reply["item_id"]], reply) for reply in replies}
+        credits.append({key: value for key, value in side.items() if value is not None})
+    before, after = credits
     by_set = defaultdict(list)
-    for key in a & b:
-        by_set[known[key[0]]["set_id"]].append(credits[1][key] - credits[0][key])
+    for key in before.keys() & after.keys():
+        by_set[known[key[0]]["set_id"]].append(after[key] - before[key])
     differences = [value for values in by_set.values() for value in values]
+    least = [after.get(key, 0.0) - before.get(key, 1.0) for key in scheduled]
+    most = [after.get(key, 1.0) - before.get(key, 0.0) for key in scheduled]
     return {
-        "first_graded": len(a),
-        "second_graded": len(b),
-        "both_graded": len(a & b),
+        "scheduled_pairs": len(scheduled),
+        "first_missing": len(scheduled) - len(before),
+        "second_missing": len(scheduled) - len(after),
+        "both_graded": len(differences),
         "difference": mean(differences) if differences else None,
         "interval": interval_over_sets(by_set),
+        "bounds_with_missing": [mean(least), mean(most)] if scheduled else None,
     }
 
 
