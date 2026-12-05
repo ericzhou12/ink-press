@@ -2,8 +2,10 @@
 every complete reply with its reward, or one supervised row per prompt, holding its best reply. The rows of the
 last sets go to a validation file, by one rule for both kinds of row.
 
-Run: python -m competition.state_tracking.pool --items items.jsonl --replies replies.jsonl --out rows.jsonl
-Add --reward correct for the plain 0 or 1, or --supervised for the rows of the supervised comparison.
+Run: python -m competition.state_tracking.pool --items items.jsonl --replies NAME=replies.jsonl [NAME=...] \
+    --out rows.jsonl
+Each NAME is where a file's replies came from, such as plain or draft; all are scored for the items as --items
+holds them. Add --reward correct for the plain 0 or 1, or --supervised for the supervised comparison's rows.
 """
 
 from __future__ import annotations
@@ -18,6 +20,22 @@ from .evaluate import REASONING_EFFORT
 from .readout import grade, is_right, load
 
 REWARDS = ("credit", "correct")  # the token credit of budgets.py, or 1 for a right reply and 0 for a wrong one
+
+
+SEEDS_PER_SOURCE = 1000  # a source's seeds are renumbered into its own block of this many
+
+
+def merge_sources(sources: dict[str, list[dict]]) -> list[dict]:
+    """The replies of every source in one list, each carrying ``source`` and ``source_seed`` and a seed unique
+    across sources, so one item may hold a reply at seed 0 from each. Raises on a seed too large to renumber."""
+    merged = []
+    for index, (name, replies) in enumerate(sources.items()):
+        for reply in replies:
+            if not 0 <= reply["seed"] < SEEDS_PER_SOURCE:
+                raise ValueError(f"seed {reply['seed']} of source {name!r} is outside 0 to {SEEDS_PER_SOURCE - 1}")
+            renumbered = index * SEEDS_PER_SOURCE + reply["seed"]
+            merged.append(reply | {"source": name, "source_seed": reply["seed"], "seed": renumbered})
+    return merged
 
 
 def complete_replies(items: list[dict], replies: list[dict]) -> dict[str, list[dict]]:
@@ -82,6 +100,27 @@ def supervised_rows(items: list[dict], replies: list[dict], reward: str) -> list
     return rows
 
 
+def provenance(items: list[dict], replies: list[dict], reward: str) -> list[dict]:
+    """For each group of ``grpo_rows``, in its order: the item and, per completion, where the reply came from,
+    its seed there, its generated tokens and its reward. A reply that was never merged has no source."""
+    whole = complete_replies(items, replies)
+    return [
+        {
+            "item_id": row["item_id"],
+            "completions": [
+                {
+                    "source": reply.get("source"),
+                    "seed": reply.get("source_seed", reply["seed"]),
+                    "completion_tokens": reply.get("completion_tokens"),
+                    "reward": earned,
+                }
+                for reply, earned in zip(whole[row["item_id"]], row["rewards"], strict=True)
+            ],
+        }
+        for row in grpo_rows(items, replies, reward)
+    ]
+
+
 def split_by_set(items: list[dict], rows: list[dict], validation_sets: int) -> tuple[list[dict], list[dict]]:
     """``rows`` as training rows and validation rows: a row is for validation when its item belongs to one of the
     last ``validation_sets`` sets of ``items`` in the order of their ids. The rule reads the items alone, so the
@@ -98,16 +137,19 @@ def split_by_set(items: list[dict], rows: list[dict], validation_sets: int) -> t
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--items", required=True)
-    ap.add_argument("--replies", required=True)
+    ap.add_argument("--replies", required=True, nargs="+", metavar="NAME=FILE")
     ap.add_argument("--out", required=True)
     ap.add_argument("--reward", choices=REWARDS, default="credit")
     ap.add_argument("--supervised", action="store_true", help="write the supervised comparison's rows")
     ap.add_argument("--validation-sets", type=int, default=0, help="how many of the last sets go to OUT.validation")
     a = ap.parse_args()
-    items, replies = load(a.items), load(a.replies)
+    items = load(a.items)
+    replies = merge_sources({name: load(path) for name, _, path in (spec.partition("=") for spec in a.replies)})
     rows = supervised_rows(items, replies, a.reward) if a.supervised else grpo_rows(items, replies, a.reward)
     train, validation = split_by_set(items, rows, a.validation_sets)
     files = {a.out: train} | ({f"{a.out}.validation": validation} if a.validation_sets else {})
+    if not a.supervised:
+        files[f"{a.out}.provenance"] = provenance(items, replies, a.reward)
     for path, part in files.items():
         with open(path, "w") as f:
             f.writelines(json.dumps(row) + "\n" for row in part)

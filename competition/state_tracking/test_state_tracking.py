@@ -32,7 +32,17 @@ from .generator import (
     generate_chains,
 )
 from .machine import OPERATIONS, depends_on, run
-from .pool import REWARDS, assistant_message, complete_replies, grpo_rows, split_by_set, supervised_rows
+from .pool import (
+    REWARDS,
+    SEEDS_PER_SOURCE,
+    assistant_message,
+    complete_replies,
+    grpo_rows,
+    merge_sources,
+    provenance,
+    split_by_set,
+    supervised_rows,
+)
 from .prompt_baseline import DRAFT_INSTRUCTION, with_draft_instruction
 from .readout import by_depth, by_length, grade, is_right, paired_gap, verdict
 
@@ -573,3 +583,42 @@ def test_both_kinds_of_row_split_into_training_and_validation_alike():
     for bad in (4, 5, -1):
         with pytest.raises(ValueError, match="validation sets"):
             split_by_set(items, groups, bad)
+
+
+def test_replies_from_two_prompts_join_one_pool_and_keep_where_they_came_from():
+    item = DEV[0]
+    top = CAPS[-1]
+    plain = [answered(item, item["expected"], seed, completion_tokens=top // 2) for seed in (0, 1)]
+    draft = [
+        answered(item, item["expected"], 0, completion_tokens=top // 4),
+        answered(item, "0", 1, completion_tokens=9),
+    ]
+    with pytest.raises(ValueError, match="two replies"):
+        grpo_rows([item], plain + draft, "credit")
+    merged = merge_sources({"plain": plain, "draft": draft})
+    assert [reply["seed"] for reply in merged] == [0, 1, SEEDS_PER_SOURCE, SEEDS_PER_SOURCE + 1]
+    assert [(reply["source"], reply["source_seed"]) for reply in merged] == [
+        ("plain", 0),
+        ("plain", 1),
+        ("draft", 0),
+        ("draft", 1),
+    ]
+    assert plain[0]["seed"] == 0 and "source" not in plain[0], "the replies passed in are left alone"
+    (row,) = grpo_rows([item], merged, "credit")
+    assert row["rewards"] == [0.5, 0.5, 0.75, 0.0], "replies of one length earn alike until the other source joins"
+    assert grpo_rows([item], plain, "credit") == []
+    assert row["prompt"] == item["messages"], "every completion is trained under the item's own prompt"
+    (record,) = provenance([item], merged, "credit")
+    assert record == {
+        "item_id": item["item_id"],
+        "completions": [
+            {"source": "plain", "seed": 0, "completion_tokens": top // 2, "reward": 0.5},
+            {"source": "plain", "seed": 1, "completion_tokens": top // 2, "reward": 0.5},
+            {"source": "draft", "seed": 0, "completion_tokens": top // 4, "reward": 0.75},
+            {"source": "draft", "seed": 1, "completion_tokens": 9, "reward": 0.0},
+        ],
+    }
+    best = supervised_rows([item], merged, "credit")[0]["messages"][-1]
+    assert best == assistant_message(draft[0]), "the label may come from either source"
+    with pytest.raises(ValueError, match="outside 0"):
+        merge_sources({"plain": [answered(item, "0", SEEDS_PER_SOURCE)]})
