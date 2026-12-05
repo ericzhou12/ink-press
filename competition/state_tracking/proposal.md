@@ -26,6 +26,33 @@ The model is the hosted release on OpenRouter with the provider pinned to `prime
 - Only 52 of the 300 items drew both a right and a wrong direct answer, so offline RL on those direct answers
   has little to learn from. That design is dropped.
 
+## What the second probe found
+
+Three collections on December 5, 3,430 calls on the same hosted release, in `results/probe-st-2`. Its design
+and its rules were registered before it ran.
+
+| Steps in a chain where every step matters | 1 | 2 | 4 | 6 | 8 | 10 | 12 |
+|---|---|---|---|---|---|---|---|
+| Right, answering directly | 98.8% | 62.3% | 12.2% | 5.2% | 3.7% | 1.8% | 2.5% |
+| Items of 50 with both a right and a wrong answer | 1 | 25 | 18 | 15 | 10 | 7 | 10 |
+
+- The release tracks about two steps without writing. Its direct answers cross 50% at 2.3 steps.
+- A line that does not matter costs as much as one that does. One step that matters is right 98.8% of the time
+  alone and 19.0% inside a twelve-step list, and two steps fall from 62.3% to 4.0%.
+- With reasoning the release stays right as the task grows: 30 of 30 at 24 steps, 30 of 30 at 48 steps and 29 of
+  30 at 24 steps over 8 bins, at about 30 tokens a step at every size. No reply was cut off.
+- Right replies to one prompt differ in length. 31 of 60 items pass the registered rule, where 30 were needed,
+  with an interval over sets of 33% to 72%. The shortest of a prompt's eight replies averages 305 tokens against
+  a median of 364, and choosing it for every prompt would lift the efficiency score from 0.51 to 0.60.
+- One sentence asking for a minimal draft of each step changes nothing: 398 tokens with it and 383 without, a
+  difference in credit of -0.006 with an interval of -0.040 to 0.029, and 60 of 60 right.
+
+Three things follow. Length and bin count are the wrong knobs for an accuracy benchmark with reasoning, since
+the release is already at the ceiling out to 48 steps. The accuracy that has room is the direct answer, where
+the release stops at two steps. And the two benchmarks meet there: a model that tracks k steps without writing
+needs a written line only every k steps, so a longer direct horizon is what would let reasoning shrink by more
+than the 16% that choosing among the release's own replies offers.
+
 ## The published work this copies
 
 Each part of the design is taken from work that already did it. The last column says what we change.
@@ -75,9 +102,10 @@ It reports the share right at each size with an interval, the mean over sizes, a
 share right falls to 50%, read from a logistic fit on the logarithm of the length. The largest size is always
 shown on its own.
 
-The release has been measured at twelve steps only. If it stays near 100% out to 48 steps, length is the wrong
-knob, and the harder items will need new kinds of update, such as a step that depends on a comparison. The
-next probe settles that.
+The second probe measured it: 89 of 90 right across the three larger sizes. So this benchmark, as drawn, has
+no room for a trained model to gain, and it stays as a guard that an efficiency adapter must not fail. The
+accuracy score with room is the direct horizon: the chain length at which direct answers fall to 50%, 2.3
+steps for the release.
 
 ## One number for both
 

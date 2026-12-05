@@ -75,6 +75,10 @@
    "what": "reasoned replies to scale_items.jsonl at seed 0",
    "rows": 90,
    "sha256": "78203af074ea3dd49162509564ebdd3f2b12ff4db7166c203e4ad563389f3b4a"
+  },
+  "readout.json": {
+   "what": "the registered readouts from the repo's functions at 2b0b9905: budgets.by_budget, budgets.spread_of_right_replies, budgets.paired_credit_difference, readout.by_depth, readout.by_length",
+   "sha256": "6278ac81b028eacc782ad51d5ccbcd2c52e22a86b2c7972f0b5fcd295d0fb978"
   }
  },
  "ladder": {
