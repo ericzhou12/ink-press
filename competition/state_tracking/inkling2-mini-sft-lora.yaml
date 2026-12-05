@@ -1,0 +1,56 @@
+# LoRA SFT — Inkling-2-Mini on the best sampled reply to each bin prompt, LoRA r16 on the text tower's attention,
+# one GPU (EP1). The supervised comparison of inkling2-mini-offline-grpo-lora.yaml: the same prompts, model and
+# LoRA settings. Not run yet. The settings follow competition/role_conflict/inkling2-mini-sft-lora.yaml, which
+# has trained this model, with one difference: each reply is trained from its opener on, reasoning included,
+# so the labels of prepare_dataset.py are used as they are.
+#   python -m competition.state_tracking.pool --items train_items.jsonl --replies train_replies.jsonl \
+#     --out sft_rows.jsonl --supervised
+#   python scripts/before_training/prepare_dataset.py --input sft_rows.jsonl --output baked \
+#     --model_name_or_path "$snapshot" --max_length 2048 --test_size 0.05 \
+#     --conversation_field messages --reasoning_effort_field reasoning_effort \
+#     --assistant_message_template '<|message_model|>' --pad_token '<|endoftext|>'
+# Set dataset to the baked directory, then launch.
+#   CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+#     python scripts/training/sft.py <this config> --output_dir=<dir off the root FS>
+
+# --- Model ---
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+model_revision: fcd43a4241eb71e9f56f5f4d4bb125438cc613d9
+pad_token: "<|endoftext|>"  # the release's tokenizer names no pad token
+moe_balancing: none  # the experts are frozen, so there is no routing to balance
+
+# --- LoRA (r=16, alpha 32, on the text tower's attention) ---
+use_peft: true
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Dataset (baked by prepare_dataset.py; the fields must match the bake) ---
+dataset: path/to/state_tracking_sft_baked  # one path, not a list: Halo reads a list as raw rows
+conversation_field: messages
+reasoning_effort_field: reasoning_effort
+train_on_completions_only: true
+assistant_message_template: "<|message_model|>"
+
+# --- Sequence: a prompt of up to 330 tokens and a reply of up to 1,536 ---
+max_length: 2048
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+# --- Optimizer & LR ---
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 10
+num_train_epochs: 1.0
+seed: 0
+
+# --- Checkpointing & eval: one adapter an epoch ---
+output_dir: checkpoints/inkling2-mini-state-tracking-sft
+save_strategy: epoch
+save_total_limit: 3
+save_only_model: true
+eval_strategy: epoch
+logging_steps: 5
+report_to: none

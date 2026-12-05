@@ -1,0 +1,69 @@
+# Offline GRPO — Inkling-2-Mini on sampled replies to the bin items, LoRA r16 on the text tower's attention,
+# one GPU (EP1). The model and LoRA settings are those of competition/role_conflict/inkling2-mini-sft-lora.yaml,
+# the objective follows examples/grpo/offline/. Not run yet: the first launch is a smoke test
+# (--max_steps=10 --save_strategy=no) on groups known to hold two rewards.
+# Rows come from pool.py, which writes only groups whose replies earn at least two different rewards:
+#   python -m competition.state_tracking.pool --items train_items.jsonl --replies train_replies.jsonl \
+#     --out grpo_rows.jsonl [--reward correct]
+# Launch:
+#   CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+#     python scripts/training/grpo/offline.py <this config> --output_dir=<dir off the root FS> --report_to=none
+
+# --- Model ---
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+model_revision: fcd43a4241eb71e9f56f5f4d4bb125438cc613d9
+pad_token: "<|endoftext|>"  # the release's tokenizer names no pad token
+moe_balancing: none  # the experts are frozen, so there is no routing to balance
+
+# --- LoRA (r=16, alpha 32, on the text tower's attention) ---
+use_peft: true
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Dataset ---
+dataset:
+- path/to/grpo_rows.jsonl
+test_size: 0.05
+reasoning_effort_field: reasoning_effort  # the level the replies were sampled at
+
+# --- Offline GRPO ---
+loss_type: dapo
+drop_degenerate_groups: true
+initial_min_log_prob: -0.5
+kl_beta: 0.0
+
+# --- Sequence lengths: the replies were sampled under a 1,536-token limit, and a completion cut at its cap
+# would keep the reward of the whole reply while training on its opening ---
+max_prompt_length: 512
+max_completion_length: 1536
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 32
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 2.0e-05
+weight_decay: 0.0
+lr_scheduler_type: cosine
+warmup_steps: 10
+num_train_epochs: 1.0
+seed: 0
+
+# --- Output ---
+output_dir: checkpoints/inkling2-mini-state-tracking-offline-grpo
+save_strategy: epoch
+save_total_limit: 2
+save_only_model: true
+eval_strategy: epoch
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true

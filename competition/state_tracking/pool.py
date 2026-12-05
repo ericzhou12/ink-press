@@ -39,15 +39,16 @@ def assistant_message(reply: dict) -> dict:
 
 
 def grpo_rows(items: list[dict], replies: list[dict], reward: str) -> list[dict]:
-    """One group per item that has at least two complete replies: the prompt, each reply as a completion and its
-    reward under ``reward``, one of REWARDS. Raises on any other reward name."""
+    """One group per item whose complete replies earn at least two different rewards under ``reward``, one of
+    REWARDS: the prompt, each reply as a completion and its reward. A group whose replies all earn alike has no
+    advantage, and the trainer would drop it. Raises on any other reward name."""
     if reward not in REWARDS:
         raise ValueError(f"the reward is one of {REWARDS}, not {reward!r}")
     rows = []
     for item, whole in zip(items, complete_replies(items, replies).values(), strict=True):
-        if len(whole) < 2:
-            continue
         earned = [credit(item, reply) if reward == "credit" else float(is_right(item, reply)) for reply in whole]
+        if len(set(earned)) < 2:
+            continue
         rows.append(
             {
                 "prompt": item["messages"],
@@ -60,14 +61,15 @@ def grpo_rows(items: list[dict], replies: list[dict], reward: str) -> list[dict]
     return rows
 
 
-def supervised_rows(items: list[dict], replies: list[dict]) -> list[dict]:
-    """One conversation per item that has a right reply: the prompt and the right reply with the highest credit,
-    the earlier seed on a tie."""
+def supervised_rows(items: list[dict], replies: list[dict], reward: str) -> list[dict]:
+    """One conversation for each item ``grpo_rows`` makes a group of under ``reward``, so both ways of training
+    see the same prompts: the prompt and its right reply with the highest credit, the earlier seed on a tie."""
+    trained = {row["item_id"] for row in grpo_rows(items, replies, reward)}
     rows = []
     for item, whole in zip(items, complete_replies(items, replies).values(), strict=True):
-        right = [reply for reply in whole if is_right(item, reply)]
-        if not right:
+        if item["item_id"] not in trained:
             continue
+        right = [reply for reply in whole if is_right(item, reply)]
         best = max(right, key=lambda reply: (credit(item, reply), -reply["seed"]))
         rows.append(
             {
@@ -88,11 +90,10 @@ def main() -> None:
     ap.add_argument("--supervised", action="store_true", help="write the supervised comparison's rows")
     a = ap.parse_args()
     items, replies = load(a.items), load(a.replies)
-    rows = supervised_rows(items, replies) if a.supervised else grpo_rows(items, replies, a.reward)
+    rows = supervised_rows(items, replies, a.reward) if a.supervised else grpo_rows(items, replies, a.reward)
     with open(a.out, "w") as f:
         f.writelines(json.dumps(row) + "\n" for row in rows)
-    trainable = sum(len(set(row["rewards"])) >= 2 for row in rows) if not a.supervised else len(rows)
-    sys.stdout.write(f"{len(rows)} rows from {len(items)} items -> {a.out} ({trainable} that train)\n")
+    sys.stdout.write(f"{len(rows)} rows from {len(items)} items -> {a.out}\n")
 
 
 if __name__ == "__main__":

@@ -451,6 +451,12 @@ def test_runs_are_compared_only_on_one_roster_and_one_set_of_settings(tmp_path):
     for change in ({"seeds": [0]}, {"temperature": 0.0}, {"extra_body": {"reasoning_effort": "low"}}, {"model": "n"}):
         with pytest.raises(ValueError, match=next(iter(change))):
             require_comparable(report, report | change)
+    lower = report | {"extra_body": {"reasoning_effort": 0.05}}
+    require_comparable(report, lower, effort_screen=True)
+    with pytest.raises(ValueError, match="adapter"):
+        require_comparable(report, lower | {"adapter": "checkpoints/e"}, effort_screen=True)
+    with pytest.raises(ValueError, match="draft_sentence"):
+        require_comparable(report, drafted, effort_screen=True)
     other_roster = report | {"generated": report["generated"] | {"roster_sha256": "c" * 64}}
     with pytest.raises(ValueError, match="roster_sha256"):
         require_comparable(report, other_roster)
@@ -524,18 +530,24 @@ def test_training_rows_hold_whole_replies_with_their_rewards():
     assert "reasoning_content" not in assistant_message(replies[7])
 
     rows = grpo_rows(items, replies, "credit")
-    assert [row["item_id"] for row in rows] == [first["item_id"], third["item_id"]], "one whole reply is no group"
+    assert [row["item_id"] for row in rows] == [first["item_id"]], "replies that all earn alike make no group"
     assert rows[0]["prompt"] == first["messages"] and rows[0]["rewards"] == [0.5, 0.75, 0.0]
     assert rows[0]["completions"][1] == [assistant_message(replies[0])]
-    assert rows[0]["reasoning_effort"] == "minimal" and rows[1]["rewards"] == [0.5, 0.5]
+    assert rows[0]["reasoning_effort"] == "minimal"
     assert grpo_rows(items, replies, "correct")[0]["rewards"] == [1.0, 1.0, 0.0]
+    all_right = [reply for reply in replies if reply["response"] != "0"]
+    assert grpo_rows(items, all_right, "correct") == [], "plain correctness has nothing to learn where all are right"
+    assert [row["item_id"] for row in grpo_rows(items, all_right, "credit")] == [first["item_id"]]
     assert REWARDS == ("credit", "correct")
     with pytest.raises(ValueError, match="reward"):
         grpo_rows(items, replies, "length")
 
-    taught = supervised_rows(items, replies)
-    assert [row["item_id"] for row in taught] == [first["item_id"], third["item_id"]], "no right reply, no row"
+    taught = supervised_rows(items, replies, "credit")
+    assert [row["item_id"] for row in taught] == [row["item_id"] for row in rows], "the prompts the groups train on"
     assert taught[0]["messages"] == [*first["messages"], assistant_message(replies[0])], "the shortest right reply"
-    assert taught[1]["messages"][-1] == {"role": "assistant", "content": third["expected"]}, (
-        "the earlier seed on a tie"
-    )
+    tie = [said(third, third["expected"], 0, top // 2, reasoning=None), said(third, third["expected"], 1, top // 2)]
+    tie.append(said(third, "0", 2, 5))
+    assert supervised_rows([third], tie, "credit")[0]["messages"][-1] == {
+        "role": "assistant",
+        "content": third["expected"],
+    }, "the earlier seed on a tie"
