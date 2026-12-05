@@ -1,0 +1,59 @@
+{
+ "run": "PROBE-ST-2, request 1",
+ "what": "Eight reasoned replies to each of 60 development items, and one reasoned reply to each of the same items with one sentence added to the system message. Raw replies as collected, pushed before any was graded.",
+ "date": "2026-12-05",
+ "code": "2b0b9905",
+ "design": "design.md in this folder, registered before the run",
+ "authorization": "Eric, in chat on 2026-12-05: small requests and jobs to test the problem. Not jointly authorized by the second agent.",
+ "collector": "python -m competition.role_conflict.replies --retry-rate-limits-only --base-url https://openrouter.ai/api/v1 --model thinkingmachines/inkling-2-mini --temperature 0.7 --max-tokens 1536, one seed a call for the spread",
+ "serving": "OpenRouter, provider pinned to primeintellect/fp4 with fallbacks off, reasoning_effort minimal",
+ "spread": {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "calls": 480,
+  "failed_requests": 0
+ },
+ "prompt_baseline": {
+  "seeds": [
+   0
+  ],
+  "calls": 60,
+  "failed_requests": 0
+ },
+ "cost_usd": {
+  "usage_counter_before": 2.255105046,
+  "usage_counter_after": 2.301494586,
+  "most_it_could_bill": 0.21,
+  "note": "read a minute after the last call; the counter can lag"
+ },
+ "files": {
+  "spread_items.jsonl": {
+   "what": "the 60 items",
+   "rows": 60,
+   "sha256": "e401214ea6edffdd6125516d97ec06e3ce79cc5bf82401f7e796ae2ca41ed807"
+  },
+  "spread_items_drafted.jsonl": {
+   "what": "the same items with the added sentence",
+   "rows": 60,
+   "sha256": "82dcb036d25d15c4838294001f3ed06afd3871b480bdf55064380dff549c1c00"
+  },
+  "spread.jsonl": {
+   "what": "replies to spread_items.jsonl, one line per item and seed",
+   "rows": 480,
+   "sha256": "86c71ca748438c8df0a3357c5be8c67234f5b5476c01d2066c6aa9e4cb1654c0"
+  },
+  "drafted.jsonl": {
+   "what": "replies to spread_items_drafted.jsonl at seed 0",
+   "rows": 60,
+   "sha256": "e00aac91713acae770417e16535da858e9ef8b31b2a50018cec4b84e32e50ee5"
+  }
+ }
+}
