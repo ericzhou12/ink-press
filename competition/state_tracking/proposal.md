@@ -47,11 +47,14 @@ and its rules were registered before it ran.
 - One sentence asking for a minimal draft of each step changes nothing: 398 tokens with it and 383 without, a
   difference in credit of -0.006 with an interval of -0.040 to 0.029, and 60 of 60 right.
 
-Three things follow. Length and bin count are the wrong knobs for an accuracy benchmark with reasoning, since
-the release is already at the ceiling out to 48 steps. The accuracy that has room is the direct answer, where
-the release stops at two steps. And the two benchmarks meet there: a model that tracks k steps without writing
-needs a written line only every k steps, so a longer direct horizon is what would let reasoning shrink by more
-than the 16% that choosing among the release's own replies offers.
+Two things follow, and a third is a guess. Length and bin count give an accuracy benchmark with reasoning no
+room at these sizes, since the release is right on 89 of 90 items out to 48 steps. It stays as a guard, and
+harder kinds of update are not ruled out. The accuracy that has room is the direct answer, where only chains of
+two steps pass the screen registered for training on it: four-step chains are right 12% of the time, under
+its floor of 20%. The guess is that the two benchmarks meet there, because a model that tracks more steps
+without writing could write its state less often. The ladder does not show that. It asks for one bin after k
+steps, and writing less often would need the whole state carried between written lines, with errors adding up
+across them. That would have to be tested on its own.
 
 ## The published work this copies
 
