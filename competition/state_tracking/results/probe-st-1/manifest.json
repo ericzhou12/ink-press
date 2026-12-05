@@ -1,6 +1,6 @@
 {
  "run": "PROBE-ST-1",
- "what": "The first probe of the untrained release on the bin items: eight sampled direct answers an item, and one answer with minimal reasoning. Raw replies as collected, pushed before any was graded.",
+ "what": "The first probe of the untrained release on the bin items: eight sampled direct answers an item, and one answer with minimal reasoning. The raw replies were pushed in ed836962 before any was graded.",
  "date": "2026-12-05",
  "code": "64ed92d6",
  "items_command": "python -m competition.state_tracking.generator --split dev --n-sets 50 --seed 0 --out items.jsonl",
@@ -49,6 +49,10 @@
    "what": "answers with minimal reasoning, one line per item",
    "rows": 300,
    "sha256": "a137bc9b051b42524272d1db39b6372216fbbaf574e0db47c403660d2cb2ada1"
+  },
+  "readout.json": {
+   "what": "readout.py at 7e17062f on the three files: direct is seed 0 of direct.jsonl, sampled is all eight seeds",
+   "sha256": "1c4b983fcab0ef882d86edbdc6ce3e98887a2abd6173d902a05c955dc289067b"
   }
  }
 }

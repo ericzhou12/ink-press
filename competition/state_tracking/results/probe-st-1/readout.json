@@ -1,0 +1,243 @@
+{
+ "direct": {
+  "1": {
+   "items": 50,
+   "graded": 50,
+   "failed": 0,
+   "right": 0.16,
+   "mean_output_tokens": 5.62,
+   "sampled_items": 0,
+   "mixed_items": 0
+  },
+  "2": {
+   "items": 50,
+   "graded": 50,
+   "failed": 0,
+   "right": 0.06,
+   "mean_output_tokens": 5.56,
+   "sampled_items": 0,
+   "mixed_items": 0
+  },
+  "4": {
+   "items": 50,
+   "graded": 50,
+   "failed": 0,
+   "right": 0.02,
+   "mean_output_tokens": 5.2,
+   "sampled_items": 0,
+   "mixed_items": 0
+  },
+  "6": {
+   "items": 50,
+   "graded": 50,
+   "failed": 0,
+   "right": 0.02,
+   "mean_output_tokens": 4.34,
+   "sampled_items": 0,
+   "mixed_items": 0
+  },
+  "8": {
+   "items": 50,
+   "graded": 50,
+   "failed": 0,
+   "right": 0.02,
+   "mean_output_tokens": 12.98,
+   "sampled_items": 0,
+   "mixed_items": 0
+  },
+  "10": {
+   "items": 50,
+   "graded": 50,
+   "failed": 0,
+   "right": 0,
+   "mean_output_tokens": 4.9,
+   "sampled_items": 0,
+   "mixed_items": 0
+  }
+ },
+ "reasoned": {
+  "1": {
+   "items": 50,
+   "graded": 50,
+   "failed": 0,
+   "right": 1,
+   "mean_output_tokens": 356.12,
+   "sampled_items": 0,
+   "mixed_items": 0
+  },
+  "2": {
+   "items": 50,
+   "graded": 50,
+   "failed": 0,
+   "right": 1,
+   "mean_output_tokens": 395.42,
+   "sampled_items": 0,
+   "mixed_items": 0
+  },
+  "4": {
+   "items": 50,
+   "graded": 50,
+   "failed": 0,
+   "right": 1,
+   "mean_output_tokens": 357.48,
+   "sampled_items": 0,
+   "mixed_items": 0
+  },
+  "6": {
+   "items": 50,
+   "graded": 50,
+   "failed": 0,
+   "right": 1,
+   "mean_output_tokens": 377.02,
+   "sampled_items": 0,
+   "mixed_items": 0
+  },
+  "8": {
+   "items": 50,
+   "graded": 50,
+   "failed": 0,
+   "right": 0.98,
+   "mean_output_tokens": 390.86,
+   "sampled_items": 0,
+   "mixed_items": 0
+  },
+  "10": {
+   "items": 50,
+   "graded": 50,
+   "failed": 0,
+   "right": 1,
+   "mean_output_tokens": 354.88,
+   "sampled_items": 0,
+   "mixed_items": 0
+  }
+ },
+ "sampled": {
+  "1": {
+   "items": 50,
+   "graded": 400,
+   "failed": 0,
+   "right": 0.19,
+   "mean_output_tokens": 4.6675,
+   "sampled_items": 50,
+   "mixed_items": 17
+  },
+  "2": {
+   "items": 50,
+   "graded": 400,
+   "failed": 0,
+   "right": 0.04,
+   "mean_output_tokens": 5.7075,
+   "sampled_items": 50,
+   "mixed_items": 11
+  },
+  "4": {
+   "items": 50,
+   "graded": 400,
+   "failed": 0,
+   "right": 0.025,
+   "mean_output_tokens": 6.18,
+   "sampled_items": 50,
+   "mixed_items": 8
+  },
+  "6": {
+   "items": 50,
+   "graded": 400,
+   "failed": 0,
+   "right": 0.0325,
+   "mean_output_tokens": 5.3125,
+   "sampled_items": 50,
+   "mixed_items": 10
+  },
+  "8": {
+   "items": 50,
+   "graded": 400,
+   "failed": 0,
+   "right": 0.0075,
+   "mean_output_tokens": 7.3225,
+   "sampled_items": 50,
+   "mixed_items": 2
+  },
+  "10": {
+   "items": 50,
+   "graded": 400,
+   "failed": 0,
+   "right": 0.01,
+   "mean_output_tokens": 5.7425,
+   "sampled_items": 50,
+   "mixed_items": 4
+  }
+ },
+ "verdict": {
+  "paired_gap_by_depth": {
+   "1": {
+    "direct_graded": 50,
+    "reasoned_graded": 50,
+    "both_graded": 50,
+    "gap": 0.84,
+    "interval": [
+     0.72,
+     0.94
+    ]
+   },
+   "2": {
+    "direct_graded": 50,
+    "reasoned_graded": 50,
+    "both_graded": 50,
+    "gap": 0.94,
+    "interval": [
+     0.86,
+     1
+    ]
+   },
+   "4": {
+    "direct_graded": 50,
+    "reasoned_graded": 50,
+    "both_graded": 50,
+    "gap": 0.98,
+    "interval": [
+     0.94,
+     1
+    ]
+   },
+   "6": {
+    "direct_graded": 50,
+    "reasoned_graded": 50,
+    "both_graded": 50,
+    "gap": 0.98,
+    "interval": [
+     0.94,
+     1
+    ]
+   },
+   "8": {
+    "direct_graded": 50,
+    "reasoned_graded": 50,
+    "both_graded": 50,
+    "gap": 0.96,
+    "interval": [
+     0.9,
+     1
+    ]
+   },
+   "10": {
+    "direct_graded": 50,
+    "reasoned_graded": 50,
+    "both_graded": 50,
+    "gap": 1,
+    "interval": [
+     1,
+     1
+    ]
+   }
+  },
+  "gap_at_two_adjacent_depths": true,
+  "mixed_items": 52,
+  "unsampled_items": 0,
+  "mixed_share": 0.17333333333333334,
+  "mixed_share_interval": [
+   0.13666666666666666,
+   0.21333333333333335
+  ],
+  "enough_mixed": false
+ }
+}

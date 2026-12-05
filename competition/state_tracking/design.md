@@ -1,6 +1,8 @@
 # Tracking state without writing it down
 
-A study beside the source-selection project in `competition/role_conflict`. Nothing here has been run on a model.
+A study beside the source-selection project in `competition/role_conflict`. One probe of the untrained release
+has run, and nothing has been trained. [proposal.md](proposal.md) holds the probe's numbers, the benchmark built on
+them and the plan.
 
 ## The question
 
@@ -33,41 +35,32 @@ asked bin was right on 60% of depth-1 items. With it, on 1,800 development items
 The last two rows are from 900 items, with the commonest answer taken from another 900. At depth 1 the one step
 the answer depends on is the swap or copy itself, so following it back is the whole task there: depth 1 measures
 redirection with no arithmetic, and the other depths measure both. The six prompts of a set have the same number
-of words, since they differ only in bin names. Whether they have the same number of tokens has to be checked with
-the model's tokenizer.
+of words, since they differ only in bin names. Their token counts are close and not always equal: by the hosted
+endpoint's count, 37 of the probe's 50 sets had six prompts of one length, and the widest spread in a set was 9
+tokens of about 287.
 
 Train, development and held-out items share no bin name and no sentence. A test holds the table's bound, the set
 structure and the split separation.
 
-## The first experiment
+## The first probe
 
-One probe of the untrained release on 20 development sets (120 items), answering directly and with minimal
-reasoning. It reports, by depth:
-
-- the share right in each mode, and the output tokens;
-- with 8 sampled direct answers an item, the share of items whose samples hold both a right and a wrong answer.
-  An item whose samples all score alike gives offline GRPO nothing to learn from.
-
-The study goes on only if reasoning beats direct answers by 30 points at two adjacent depths, and 30% of items
-have mixed samples. `readout.py` grades the replies and applies that rule.
+The untrained release answered 50 development sets (300 items) directly, 8 samples an item, and once with minimal
+reasoning. `readout.py` grades the replies and applies a rule set before the run: the study of direct answers to
+these items goes on only if reasoning beats direct answers by 30 points at two adjacent depths, and 30% of items
+have samples holding both a right and a wrong answer. An item whose samples all score alike gives offline GRPO
+nothing to learn from.
 
 ```bash
-python -m competition.state_tracking.generator --split dev --n-sets 20 --out items.jsonl
+python -m competition.state_tracking.generator --split dev --n-sets 50 --out items.jsonl
 # three collections with competition.role_conflict.replies: direct at seed 0, minimal reasoning at seed 0,
 # and direct at seeds 0 to 7 for the samples
 python -m competition.state_tracking.readout --items items.jsonl \
     --replies direct=direct.jsonl reasoned=reasoned.jsonl sampled=sampled.jsonl
 ```
 
-## If it goes on
-
-- Two arms on the same sampled answers: offline GRPO with correctness as the reward, and supervised training on
-  the answers the machine accepts. Each is trained on the answer tokens only and must pass the thinking-opener
-  gate of the first project.
-- Scored on fresh items: share right by depth, and every generated token and second per right answer.
-- A charge per output token in the reward is a third arm, tested apart.
-- Passes: the publisher's variable-loop checkpoint at 1 to 5 passes on the same items, untrained. A statement that
-  training changes what the passes add needs one checkpoint measured before and after at each number of passes.
+The first half of the rule held at every depth, by 84 to 100 points. The second did not: 52 of 300 items were
+mixed, 17.3%, with an interval over sets of 13.7% to 21.3%. So offline GRPO on direct answers to twelve-step lists
+is dropped, and the proposal trains on shorter lists and on reasoned answers.
 
 ## Limits
 
