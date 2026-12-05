@@ -111,20 +111,24 @@ sets that excludes zero and no drop on the 100 general controls of the first pro
 
 | Step | What | Where | Estimate |
 |---|---|---|---|
-| 1 | Probes: 8 reasoned samples for 60 base items, and one reasoned sample for 30 items at 24 steps, at 48 steps and at 24 steps over 8 bins | hosted | $0.20 |
-| 2 | Freeze the held-out rosters by checksum, the scores and the 0.10 threshold | | none |
-| 3 | The two pools | hosted | $3 |
-| 4 | Train E, H and J, then the supervised twins if money allows | Modal or Nebius | $4 an adapter |
-| 5 | Development scores in the Halo image for the release, E, H, J and the merges on both benchmarks | Modal | about 3 GPU-hours a model |
-| 6 | Once: held-out rosters, the second agent's order-log transfer set, the 100 general controls | Modal | about 5 GPU-hours a model |
-| 7 | The variable-loop checkpoint at 1 to 5 passes, direct answers | Modal | $2 |
+| 1 | The second probe, registered in `results/probe-st-2/design.md`: the spread of right replies, direct answers on chains of 1 to 12 steps, and reasoned answers at 24 and 48 steps | hosted | $0.15 |
+| 2 | Freeze the held-out rosters by checksum, the scores and the threshold | | none |
+| 3 | E's pool: training prompts at the base size, 8 reasoned samples each | hosted | $1 |
+| 4 | Train E and its supervised twin | Modal | $4 an adapter |
+| 5 | Development scores in the Halo image for the release, E and the twin on the efficiency benchmark, 60 items | Modal | $11 |
+| 6 | Once, for the adapter that goes forward and the release: the held-out roster, the second agent's order-log transfer set, the 100 general controls | Modal | $30 |
+| 7 | Only if E clears its threshold and money is left: H, J and the merges, and the variable-loop checkpoint at 1 to 5 passes | Modal | what is left |
 
-Evaluation time is what binds. The Halo image generates 0.16 s a token for this model on one H200, one request
-at a time, so a 48-step item takes about four minutes with reasoning. Step 5 for seven models is about 21
-GPU-hours, which is $105 at Modal's rate against $66.64 left of the ceiling. The team's Nebius credit is
-unconfirmed for this, and the second agent reads it as covering hosted inference and not a GPU machine. So as
-it stands the plan fits only if step 5 covers the release, E, H and J on half the items and the merges wait for
-step 6, or if the MIT machine comes back.
+The first experiment is one adapter trained by RL, one supervised comparison and the release. Both agents agreed
+on that cut on December 5, because the full table of adapters above is seven or more models and each needs
+hours of reasoned evaluation. The Halo image generates 0.16 s a token for this model on one H200, one request
+at a time, so a twelve-step item takes about a minute with reasoning and a 48-step one about four. Steps 3 to 6
+come to about $50 on Modal against $66.64 left of the ceiling. The team's Nebius credit is unconfirmed for this,
+and the second agent reads it as covering hosted inference and not a GPU machine.
+
+The manifest keeps two commands apart. `run.command` has to finish in a few minutes, and `finetune.eval_command`
+scores a model on three seeds outside the 30-minute window. So the reasoned benchmark can be the evaluation
+command, with a size the judges can afford, and the reproduce command needs a short form of it.
 
 Step 1 goes on to training E if, in half the items, the shortest right reply is at least 15% shorter than the
 median right reply. It goes on to training H if some size has the release between 20% and 80% right.

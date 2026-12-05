@@ -277,6 +277,14 @@ def test_a_chain_item_depends_on_every_one_of_its_operations():
             assert f"{len(steps) + 1}. " not in item["messages"][1]["content"]
     with pytest.raises(ValueError):
         generate_chains("test", 1, seed=0)
+    members = chains[: len(CHAIN_LENGTHS)]
+    replies = [
+        answered(i, i["expected"] if seed == 0 or i["length"] == 1 else "0", seed) for i in members for seed in (0, 1)
+    ]
+    read = by_depth(members, replies)
+    assert tuple(read) == CHAIN_LENGTHS, "a depth outside DEPTHS is read too"
+    assert read[1]["right"] == 1 and read[1]["mixed_items"] == 0 and read[LENGTH] == read[2] | {"items": 1}
+    assert read[LENGTH]["right"] == 0.5 and read[LENGTH]["mixed_items"] == 1
 
 
 def test_a_right_reply_earns_the_share_of_budgets_it_fits_in():

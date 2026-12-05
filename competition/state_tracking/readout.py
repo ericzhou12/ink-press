@@ -15,8 +15,6 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean
 
-from .generator import DEPTHS
-
 GAP_NEEDED = 0.30  # reasoning must beat direct answers by this much, at two adjacent depths
 MIXED_NEEDED = 0.30  # the share of items whose samples hold both a right and a wrong answer
 DRAWS = 2000  # resamples of whole sets behind each interval
@@ -52,9 +50,9 @@ def grade(items: list[dict], replies: list[dict]) -> dict[tuple[str, int], bool 
 
 
 def by_depth(items: list[dict], replies: list[dict]) -> dict[int, dict]:
-    """Per depth: items, graded replies, failed requests, the share of graded replies that are right, the mean
-    output tokens of a graded reply, how many items have at least two graded replies, and how many of those hold
-    both a right and a wrong one. Raises as ``grade`` does."""
+    """Per depth among ``items``: items, graded replies, failed requests, the share of graded replies that are
+    right, the mean output tokens of a graded reply, how many items have at least two graded replies, and how many
+    of those hold both a right and a wrong one. Raises as ``grade`` does."""
     depth_of = {item["item_id"]: item["depth"] for item in items}
     per_item = defaultdict(list)
     failed = defaultdict(int)
@@ -68,7 +66,7 @@ def by_depth(items: list[dict], replies: list[dict]) -> dict[int, dict]:
         if not reply.get("error") and reply.get("completion_tokens") is not None:
             tokens[depth_of[reply["item_id"]]].append(reply["completion_tokens"])
     report = {}
-    for depth in DEPTHS:
+    for depth in sorted(set(depth_of.values())):
         ids = [item_id for item_id, at in depth_of.items() if at == depth]
         graded = [right for item_id in ids for right in per_item[item_id]]
         sampled = [per_item[item_id] for item_id in ids if len(per_item[item_id]) >= 2]
@@ -137,7 +135,7 @@ def paired_gap(items: list[dict], direct: list[dict], reasoned: list[dict]) -> d
     sets. ``gap`` is None where the collections share no graded pair."""
     without, with_reasoning = grade(items, direct), grade(items, reasoned)
     report = {}
-    for depth in DEPTHS:
+    for depth in sorted({item["depth"] for item in items}):
         set_of = {item["item_id"]: item["set_id"] for item in items if item["depth"] == depth}
         a = {key for key, right in without.items() if key[0] in set_of and right is not None}
         b = {key for key, right in with_reasoning.items() if key[0] in set_of and right is not None}
@@ -160,7 +158,7 @@ def verdict(items: list[dict], direct: list[dict], reasoned: list[dict], sampled
     at two adjacent depths, and at least MIXED_NEEDED of all the file's items are mixed in ``sampled``. An item
     with fewer than two graded samples is counted as not mixed and reported as unsampled."""
     gaps = paired_gap(items, direct, reasoned)
-    wide = [gaps[depth]["gap"] is not None and gaps[depth]["gap"] >= GAP_NEEDED for depth in DEPTHS]
+    wide = [gap["gap"] is not None and gap["gap"] >= GAP_NEEDED for gap in gaps.values()]
     known = {item["item_id"]: item for item in items}
     per_item = defaultdict(list)
     for (item_id, _), right in grade(items, sampled).items():
