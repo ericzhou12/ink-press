@@ -92,18 +92,18 @@ The rules are screens for what to try next. No rule here is evidence that traini
 Both agents agreed on these branches on December 5, before any output existed. Each later step is its own
 request with its own approval.
 
-- **The spread qualifies and the sentence adds under 0.10 credit.** The pool is sampled at minimal effort with
+- The spread qualifies and the sentence adds under 0.10 credit. Then the pool is sampled at minimal effort with
   the plain prompt, and the RL adapter and its supervised comparison train on it.
-- **The spread qualifies and the sentence adds 0.10 or more with the share right within two points.** The
+- The spread qualifies and the sentence adds 0.10 or more with the share right within two points. Then the
   release with the sentence is the untrained setup to beat. The pool holds replies sampled under the plain
   prompt and under the sentence, and every one is trained under the plain prompt, so the adapter has to write
   the short style without being asked. The sentence is a source of candidate replies: their sampling
   probabilities are not the plain prompt's. `pool.py` keeps each reply's source and seed.
-- **The spread fails.** If fewer than 48 items are eligible, the mistakes, failed requests and cut-off replies
+- The spread fails. If fewer than 48 items are eligible, the mistakes, failed requests and cut-off replies
   are read before anything is widened. Otherwise the same two-source pool is collected on the 60 items at one
   effort, and both gates are rerun on the mixture, with the share right and the spread of credit reported by
   source. Another effort setting is a separate development probe that needs its own reason.
-- **The mixture fails too.** No efficiency training. Nothing else starts by default: the ladder and any training
+- The mixture fails too. Then there is no efficiency training. Nothing else starts by default: the ladder and any training
   on direct answers are the team's decision.
 
 A result is the RL adapter beating both its supervised comparison and the strongest frozen untrained setup on
