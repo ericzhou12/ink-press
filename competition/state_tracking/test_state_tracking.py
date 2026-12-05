@@ -19,6 +19,7 @@ from .generator import (
     generate_chains,
 )
 from .machine import OPERATIONS, depends_on, run
+from .prompt_baseline import DRAFT_INSTRUCTION, with_draft_instruction
 from .readout import by_depth, by_length, grade, is_right, paired_gap, verdict
 
 DEV = generate("dev", 40, seed=0)
@@ -319,7 +320,9 @@ def test_the_budget_readout_and_the_spread_of_right_replies():
         answered(other, None, 2, error="timeout"),
     ]
     report = by_budget(items, replies)
-    assert report["graded"] == 6 and report["failed"] == 1 and report["right"] == 5 / 6
+    assert report["graded"] == 6 and report["failed"] == 1 and report["right"] == 5 / 6 and report["cut_off"] == 0
+    cut = by_budget(items, [right(item, 10, 0) | {"finish_reason": "length"}])
+    assert cut["cut_off"] == 1 and cut["right"] == 0
     assert report["right_within_cap"][CAPS[0]] == 1 / 6 and report["right_within_cap"][CAPS[2]] == 4 / 6
     assert report["right_within_cap"][top] == 4 / 6
     credits = [1 - CAPS[0] / top, 1 - 2 * CAPS[0] / top, 0, 0, 1 - 200 / top, 1 - 200 / top]
@@ -331,10 +334,17 @@ def test_the_budget_readout_and_the_spread_of_right_replies():
     spread = spread_of_right_replies(items, replies)
     gap_of_first = 1 - CAPS[0] / (2 * CAPS[0])  # the shortest of three right replies against their median
     assert gap_of_first >= SPREAD_NEEDED
-    assert spread["items_with_two_right"] == 2 and spread["items_without"] == 0
-    assert spread["median_gap"] == gap_of_first / 2 and spread["share_wide"] == 0.5
+    assert spread["items"] == 2 and spread["eligible_items"] == 2
+    assert spread["items_with_two_credits"] == 1, "two right replies of one length earn one credit"
+    assert spread["median_gap"] == gap_of_first / 2 and spread["wide_items"] == 1
+    assert spread["wide_share_of_all"] == 0.5
+    third = DEV[2 * len(DEPTHS)]
+    with_unanswered = spread_of_right_replies([*items, third], replies)
+    assert with_unanswered["items"] == 3 and with_unanswered["eligible_items"] == 2
+    assert with_unanswered["wide_share_of_all"] == 1 / 3, "an item with no right reply counts against the share"
     alone = spread_of_right_replies(items, replies[:1])
-    assert alone["items_with_two_right"] == 0 and alone["items_without"] == 2 and alone["share_wide"] is None
+    assert alone["eligible_items"] == 0 and alone["wide_items"] == 0 and alone["wide_share_of_all"] == 0
+    assert alone["median_gap"] is None
     with pytest.raises(ValueError, match="two replies"):
         by_budget(items, [replies[0], replies[0]])
 
@@ -355,3 +365,21 @@ def test_the_share_right_is_read_by_list_length():
     assert report[2 * LENGTH]["output_tokens_per_operation"] == 10
     low, high = report[2 * LENGTH]["right_interval"]
     assert low <= 0.5 <= high
+
+
+def test_the_prompt_baseline_changes_the_system_message_and_nothing_else():
+    items = DEV[:3]
+    drafted = with_draft_instruction(items)
+    for item, changed in zip(items, drafted, strict=True):
+        assert changed["messages"][0] == {
+            "role": "system",
+            "content": f"{item['messages'][0]['content']} {DRAFT_INSTRUCTION}",
+        }
+        assert changed["messages"][1:] == item["messages"][1:]
+        assert {key: value for key, value in changed.items() if key != "messages"} == {
+            key: value for key, value in item.items() if key != "messages"
+        }
+    assert items[0]["messages"][0]["content"].count(DRAFT_INSTRUCTION) == 0, "the items passed in are left alone"
+    assert is_right(items[0], answered(drafted[0], items[0]["expected"])), "a reply is graded against its item"
+    with pytest.raises(ValueError, match="system"):
+        with_draft_instruction([items[0] | {"messages": items[0]["messages"][1:]}])

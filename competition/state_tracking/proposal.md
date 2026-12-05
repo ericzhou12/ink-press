@@ -38,6 +38,7 @@ Each part of the design is taken from work that already did it. The last column 
 | Accuracy by dependency depth at a fixed length | LEGO, [arXiv 2206.04301](https://arxiv.org/abs/2206.04301); Boxes, [arXiv 2305.02363](https://arxiv.org/abs/2305.02363) | the operations are held fixed too, and the depth is an exact count |
 | Reward 1 for a right answer inside a token limit, else 0 | ThinkPrune, [arXiv 2504.01296](https://arxiv.org/abs/2504.01296) | averaged over a uniform spread of limits, as AnytimeReasoner trains, [arXiv 2505.13438](https://arxiv.org/abs/2505.13438) |
 | One model from two: interpolate the weights of adapters trained on different rewards from one start | Rewarded soups, [arXiv 2306.04488](https://arxiv.org/abs/2306.04488) | LoRA adapters summed by PEFT's `cat` |
+| A comparison that costs no training: one sentence in the system message asking for a minimal draft of each step | Chain of Draft, [arXiv 2502.18600](https://arxiv.org/abs/2502.18600) | the sentence is reworded |
 | Report accuracy and cost as two axes with their frontier | AI Agents That Matter, [arXiv 2407.01502](https://arxiv.org/abs/2407.01502) | |
 
 Two cautions come from the same literature. ThinkPrune cut reasoning length by about half and lost most where
@@ -98,7 +99,10 @@ Halo's offline GRPO on answers sampled from the hosted release.
 | E and H merged | no training | weights λ and 1 − λ on the two adapters, with λ chosen on development items from 0.25, 0.5 and 0.75 |
 
 Each reward-trained adapter has a supervised twin trained on the best sample of each prompt, which is the
-baseline GRPO has to beat. The merge follows Rewarded soups, where adapters trained by RL on different rewards
+baseline GRPO has to beat. E also has to beat the release with one added sentence that asks for a minimal
+draft of each step. Chain of Draft reports as little as 7.6% of the tokens at matched accuracy from such a
+sentence on some tasks, and large accuracy losses on others, so a trained adapter that does no better than
+the sentence has shown nothing. The merge follows Rewarded soups, where adapters trained by RL on different rewards
 from one start interpolated to a frontier close to joint training's. The wider literature finds that joint
 training usually beats merging: TIES reports 73.6 against 88.9 for joint training on its vision benchmark. So
 we state the test in advance. The adapters compose if some merged point is within seed noise of J on both
@@ -115,7 +119,7 @@ sets that excludes zero and no drop on the 100 general controls of the first pro
 | 2 | Freeze the held-out rosters by checksum, the scores and the threshold | | none |
 | 3 | E's pool: training prompts at the base size, 8 reasoned samples each | hosted | $1 |
 | 4 | Train E and its supervised twin | Modal | $4 an adapter |
-| 5 | Development scores in the Halo image for the release, E and the twin on the efficiency benchmark, 60 items | Modal | $11 |
+| 5 | Development scores in the Halo image for the release, the release with the added sentence, E and the twin on the efficiency benchmark, 60 items | Modal | $15 |
 | 6 | Once, for the adapter that goes forward and the release: the held-out roster, the second agent's order-log transfer set, the 100 general controls | Modal | $30 |
 | 7 | Only if E clears its threshold and money is left: H, J and the merges, and the variable-loop checkpoint at 1 to 5 passes | Modal | what is left |
 
@@ -123,7 +127,7 @@ The first experiment is one adapter trained by RL, one supervised comparison and
 on that cut on December 5, because the full table of adapters above is seven or more models and each needs
 hours of reasoned evaluation. The Halo image generates 0.16 s a token for this model on one H200, one request
 at a time, so a twelve-step item takes about a minute with reasoning and a 48-step one about four. Steps 3 to 6
-come to about $50 on Modal against $66.64 left of the ceiling. The team's Nebius credit is unconfirmed for this,
+come to about $54 on Modal against $66.64 left of the ceiling. The team's Nebius credit is unconfirmed for this,
 and the second agent reads it as covering hosted inference and not a GPU machine.
 
 The manifest keeps two commands apart. `run.command` has to finish in a few minutes, and `finetune.eval_command`

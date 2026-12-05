@@ -26,9 +26,14 @@ def caps_for(item: dict) -> tuple[int, ...]:
     return tuple(cap * item["length"] // LENGTH for cap in CAPS)
 
 
+def credit_for_tokens(item: dict, tokens: int) -> float:
+    """What a right reply of ``tokens`` generated tokens earns on ``item``: the share of the budgets from 0 to the
+    item's largest that it fits in, which is 1 less the tokens over that largest budget, floored at 0."""
+    return max(0.0, 1 - tokens / caps_for(item)[-1])
+
+
 def credit(item: dict, reply: dict) -> float | None:
-    """The share of the budgets from 0 to the item's largest that a right ``reply`` fits in: 1 less its generated
-    tokens over the largest budget, floored at 0, and 0 for a wrong or cut-off reply. None for a failed request.
+    """``credit_for_tokens`` for a right ``reply``, 0 for a wrong or cut-off one, None for a failed request.
     Raises on a right reply that carries no token count."""
     right = is_right(item, reply)
     if not right:
@@ -36,7 +41,7 @@ def credit(item: dict, reply: dict) -> float | None:
     tokens = reply.get("completion_tokens")
     if tokens is None:
         raise ValueError(f"the reply to {reply['item_id']!r} is right and carries no completion_tokens")
-    return max(0.0, 1 - tokens / caps_for(item)[-1])
+    return credit_for_tokens(item, tokens)
 
 
 def by_budget(items: list[dict], replies: list[dict]) -> dict:
@@ -62,6 +67,7 @@ def by_budget(items: list[dict], replies: list[dict]) -> dict:
     return {
         "graded": len(rights),
         "failed": len(replies) - len(rights),
+        "cut_off": sum(reply.get("finish_reason") == "length" for reply in replies),
         "right": mean(rights) if rights else None,
         "right_within_cap": {cap: mean(passed) if passed else None for cap, passed in within.items()},
         "mean_credit": mean(credits) if credits else None,
@@ -70,26 +76,34 @@ def by_budget(items: list[dict], replies: list[dict]) -> dict:
 
 
 def spread_of_right_replies(items: list[dict], replies: list[dict]) -> dict:
-    """How far the right replies to one item differ in length, over the items with at least two of them: how
-    many such items there are, the median over them of 1 less the shortest right reply's tokens over the median
-    right reply's, and the share of them where that is at least SPREAD_NEEDED, with its interval over sets."""
+    """How far the right replies to one item differ in length. An item is eligible with at least two right
+    replies, and wide when its shortest right reply is at least SPREAD_NEEDED under its median right reply.
+    Returns the counts of items, eligible items, items whose right replies earn two different credits and wide
+    items, the median gap over eligible items, and the wide share of all items with its interval over sets.
+    Raises as ``readout.grade`` does."""
     grade(items, replies)
     known = {item["item_id"]: item for item in items}
     lengths = defaultdict(list)
     for reply in replies:
         if is_right(known[reply["item_id"]], reply):
             lengths[reply["item_id"]].append(reply["completion_tokens"])
-    gaps = {item_id: 1 - min(tokens) / median(tokens) for item_id, tokens in lengths.items() if len(tokens) >= 2}
+    eligible = {item_id: tokens for item_id, tokens in lengths.items() if len(tokens) >= 2}
+    gaps = {item_id: 1 - min(tokens) / median(tokens) for item_id, tokens in eligible.items()}
     wide_by_set = defaultdict(list)
-    for item_id, gap in gaps.items():
-        wide_by_set[known[item_id]["set_id"]].append(gap >= SPREAD_NEEDED)
+    for item_id, item in known.items():
+        wide_by_set[item["set_id"]].append(gaps.get(item_id, 0) >= SPREAD_NEEDED)
     wide = [value for values in wide_by_set.values() for value in values]
     return {
-        "items_with_two_right": len(gaps),
-        "items_without": len(items) - len(gaps),
+        "items": len(items),
+        "eligible_items": len(eligible),
+        "items_with_two_credits": sum(
+            len({credit_for_tokens(known[item_id], count) for count in tokens}) >= 2
+            for item_id, tokens in eligible.items()
+        ),
         "median_gap": median(gaps.values()) if gaps else None,
-        "share_wide": mean(wide) if wide else None,
-        "share_wide_interval": interval_over_sets(wide_by_set),
+        "wide_items": sum(wide),
+        "wide_share_of_all": mean(wide) if wide else None,
+        "wide_share_interval": interval_over_sets(wide_by_set),
     }
 
 
