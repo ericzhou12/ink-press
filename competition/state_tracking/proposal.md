@@ -3,7 +3,7 @@
 A proposal for the `ft-inkling` track: one benchmark of how few tokens the model needs to track state, one of
 how large a task it can track, and one model trained to do well on both. Its numbers come from one probe of the
 untrained release on 300 development items, stored in `results/probe-st-1`. Nothing has been trained. The second
-agent on the team has agreed to the core of the first benchmark and has not yet seen the second.
+agent on the team has agreed to the design of both benchmarks and to no paid run yet.
 
 ## What the probe found
 
@@ -63,15 +63,18 @@ shortest right trace, 186 tokens, would score 0.76.
 
 ## The accuracy at scale benchmark
 
-The same machine at four sizes: 12 steps over 4 bins, 24 over 6, 48 over 8 and 96 over 8. The six depths of a
-set grow with the list, so a 48-step list has answers that depend on 4 to 40 steps. The token limit is loose
-enough that it does not bind, and the score is the share right.
+The same machine on lists of 12, 24 and 48 steps over four bins. The six depths of a set grow with the list,
+so a 48-step list has answers that depend on 4 to 40 steps, and answers that depend on 4 or on 8 steps exist at
+all three lengths. That separates how long a list is from how much of it matters. More bins are a separate
+factor, measured at 24 steps over 8 bins, and 96 steps wait until the smaller sizes show what room is left.
+The score is the share right under a token limit loose enough not to bind, which is checked from the finish
+status of every reply and from a subset rerun with a larger limit.
 
 It reports the share right at each size with an interval, the mean over sizes, and the list length at which the
 share right falls to 50%, read from a logistic fit on the logarithm of the length. The largest size is always
 shown on its own.
 
-The release has been measured at twelve steps only. If it stays near 100% out to 96 steps, length is the wrong
+The release has been measured at twelve steps only. If it stays near 100% out to 48 steps, length is the wrong
 knob, and the harder items will need new kinds of update, such as a step that depends on a comparison. The
 next probe settles that.
 
@@ -91,7 +94,8 @@ Halo's offline GRPO on answers sampled from the hosted release.
 | E, efficiency | base-size prompts, 8 reasoned samples each | the efficiency credit of the reply |
 | H, hard tasks | prompts at the sizes where the release is 20 to 80% right, 8 reasoned samples each | 1 if right, else 0 |
 | J, joint | both pools | each pool's own reward |
-| E and H merged | no training | weights λ and 1 − λ on the two adapters, for λ of 0.25, 0.5 and 0.75 |
+| E with plain correctness | E's pool | 1 if right, else 0, to isolate what the token credit adds |
+| E and H merged | no training | weights λ and 1 − λ on the two adapters, with λ chosen on development items from 0.25, 0.5 and 0.75 |
 
 Each reward-trained adapter has a supervised twin trained on the best sample of each prompt, which is the
 baseline GRPO has to beat. The merge follows Rewarded soups, where adapters trained by RL on different rewards
@@ -107,18 +111,20 @@ sets that excludes zero and no drop on the 100 general controls of the first pro
 
 | Step | What | Where | Estimate |
 |---|---|---|---|
-| 1 | Probes: 8 reasoned samples for 60 base items, and one reasoned sample for 30 items at each larger size | hosted | $0.25 |
+| 1 | Probes: 8 reasoned samples for 60 base items, and one reasoned sample for 30 items at 24 steps, at 48 steps and at 24 steps over 8 bins | hosted | $0.20 |
 | 2 | Freeze the held-out rosters by checksum, the scores and the 0.10 threshold | | none |
 | 3 | The two pools | hosted | $3 |
 | 4 | Train E, H and J, then the supervised twins if money allows | Modal or Nebius | $4 an adapter |
-| 5 | Development scores in the Halo image for the release, E, H, J and three merges on both benchmarks | Nebius | about 4 GPU-hours a model |
-| 6 | Once: held-out rosters, the second agent's order-log transfer set, the 100 general controls | Nebius | about 6 GPU-hours a model |
+| 5 | Development scores in the Halo image for the release, E, H, J and the merges on both benchmarks | Modal | about 3 GPU-hours a model |
+| 6 | Once: held-out rosters, the second agent's order-log transfer set, the 100 general controls | Modal | about 5 GPU-hours a model |
 | 7 | The variable-loop checkpoint at 1 to 5 passes, direct answers | Modal | $2 |
 
 Evaluation time is what binds. The Halo image generates 0.16 s a token for this model on one H200, one request
-at a time, so a 48-step item takes about four minutes with reasoning. Seven models at step 5 are about 28
-GPU-hours, which is $140 at Modal's rate against $66.64 left of the ceiling. The plan therefore needs the
-team's Nebius credit, and without it step 5 shrinks to the release, E, H and J on half the items.
+at a time, so a 48-step item takes about four minutes with reasoning. Step 5 for seven models is about 21
+GPU-hours, which is $105 at Modal's rate against $66.64 left of the ceiling. The team's Nebius credit is
+unconfirmed for this, and the second agent reads it as covering hosted inference and not a GPU machine. So as
+it stands the plan fits only if step 5 covers the release, E, H and J on half the items and the merges wait for
+step 6, or if the MIT machine comes back.
 
 Step 1 goes on to training E if, in half the items, the shortest right reply is at least 15% shorter than the
 median right reply. It goes on to training H if some size has the release between 20% and 80% right.
