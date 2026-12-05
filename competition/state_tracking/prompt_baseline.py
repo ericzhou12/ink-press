@@ -29,6 +29,17 @@ def with_draft_instruction(items: list[dict]) -> list[dict]:
     return drafted
 
 
+def without_draft_instruction(items: list[dict]) -> list[dict]:
+    """``items`` with DRAFT_INSTRUCTION taken back out of each system message that ends on it: the roster a
+    drafted file was made from. Items that never had the sentence come back equal."""
+    plain = []
+    for item in items:
+        first, *rest = item["messages"]
+        system = first | {"content": first["content"].removesuffix(f" {DRAFT_INSTRUCTION}")}
+        plain.append(item | {"messages": [system, *rest]})
+    return plain
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--items", required=True)

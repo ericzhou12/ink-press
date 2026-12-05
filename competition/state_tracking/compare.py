@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 from .budgets import paired_credit_difference
-from .prompt_baseline import DRAFT_INSTRUCTION
+from .prompt_baseline import without_draft_instruction
 from .readout import load
 
 # What two runs must share to be compared: the model, the roster before any added sentence, and the sampling.
@@ -37,11 +37,7 @@ def require_comparable(first: dict, second: dict, effort_screen: bool = False) -
 
 def roster_of(run: Path) -> list[dict]:
     """The items of ``run`` with the prompt baseline's sentence taken back out of each system message."""
-    items = load(str(run / "items.jsonl"))
-    for item in items:
-        system = item["messages"][0]
-        system["content"] = system["content"].removesuffix(f" {DRAFT_INSTRUCTION}")
-    return items
+    return without_draft_instruction(load(str(run / "items.jsonl")))
 
 
 def main() -> None:

@@ -3,7 +3,8 @@
 # LoRA settings. Not run yet. The settings follow competition/role_conflict/inkling2-mini-sft-lora.yaml, which
 # has trained this model, with one difference: each reply is trained from its opener on, reasoning included,
 # so the labels of prepare_dataset.py are used as they are.
-#   python -m competition.state_tracking.pool --items train_items.jsonl --replies plain=train_replies.jsonl \
+#   python -m competition.state_tracking.pool --items train_items.jsonl \
+#     --source plain train_items.jsonl train_replies.jsonl \
 #     --out sft_rows.jsonl --supervised --validation-sets 3
 # The two files become one dataset with its own split, the same sets as the GRPO recipe validates on:
 #   python -c "import datasets as d; d.DatasetDict(train=d.Dataset.from_json('sft_rows.jsonl'), \

@@ -40,10 +40,12 @@ from .pool import (
     grpo_rows,
     merge_sources,
     provenance,
+    require_roster,
+    source_counts,
     split_by_set,
     supervised_rows,
 )
-from .prompt_baseline import DRAFT_INSTRUCTION, with_draft_instruction
+from .prompt_baseline import DRAFT_INSTRUCTION, with_draft_instruction, without_draft_instruction
 from .readout import by_depth, by_length, grade, is_right, paired_gap, verdict
 
 DEV = generate("dev", 40, seed=0)
@@ -622,3 +624,45 @@ def test_replies_from_two_prompts_join_one_pool_and_keep_where_they_came_from():
     assert best == assistant_message(draft[0]), "the label may come from either source"
     with pytest.raises(ValueError, match="outside 0"):
         merge_sources({"plain": [answered(item, "0", SEEDS_PER_SOURCE)]})
+
+
+def test_a_source_is_checked_against_the_roster_and_counted_over_all_its_replies():
+    items = DEV[:2]
+    drafted = with_draft_instruction(items)
+    assert without_draft_instruction(drafted) == items == without_draft_instruction(items)
+    require_roster(items, "plain", items)
+    require_roster(items, "draft", drafted)
+    other_seed = generate("dev", 1, seed=1)[:2]
+    assert [item["item_id"] for item in other_seed] == [item["item_id"] for item in items], "ids repeat across seeds"
+    with pytest.raises(ValueError, match="not the roster"):
+        require_roster(items, "plain", other_seed)
+
+    first, second = items
+    top = CAPS[-1]
+    plain = [
+        answered(first, first["expected"], 0, completion_tokens=top // 2),
+        answered(first, first["expected"], 1, completion_tokens=2 * top),  # right, and too long to earn anything
+        answered(second, second["expected"], 0, completion_tokens=top // 2),
+        answered(second, None, 1, error="timeout"),
+    ]
+    draft = [
+        answered(first, first["expected"], 0, completion_tokens=top // 4),
+        answered(second, "0", 0, completion_tokens=9, finish_reason="length"),
+    ]
+    sources = {"plain": plain, "draft": draft}
+    rows = grpo_rows(items, merge_sources(sources), "credit")
+    assert [row["item_id"] for row in rows] == [first["item_id"]]
+    counts = source_counts(items, sources, rows)
+    assert counts["plain"] == {
+        "scheduled": 4,
+        "missing": 0,
+        "failed": 1,
+        "cut_off": 0,
+        "right": 3,
+        "mean_tokens_of_right": (top // 2 + 2 * top + top // 2) / 3,
+        "in_training_groups": 2,
+        "right_in_training_groups": 2,
+    }
+    assert counts["draft"]["scheduled"] == 2 and counts["draft"]["cut_off"] == 1 and counts["draft"]["right"] == 1
+    assert counts["draft"]["in_training_groups"] == 1
+    assert source_counts(items, {"plain": plain[:3]}, rows)["plain"]["missing"] == 1

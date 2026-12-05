@@ -3,7 +3,8 @@
 # the objective follows examples/grpo/offline/. Not run yet: the first launch is a smoke test
 # (--max_steps=10 --save_strategy=no) on groups known to hold two rewards.
 # Rows come from pool.py, which writes only groups whose replies earn at least two different rewards:
-#   python -m competition.state_tracking.pool --items train_items.jsonl --replies plain=train_replies.jsonl \
+#   python -m competition.state_tracking.pool --items train_items.jsonl \
+#     --source plain train_items.jsonl train_replies.jsonl \
 #     --out grpo_rows.jsonl --validation-sets 3 [--reward correct]
 # The two files become one dataset with its own split, the same sets as the supervised recipe validates on:
 #   python -c "import datasets as d; d.DatasetDict(train=d.Dataset.from_json('grpo_rows.jsonl'), \
