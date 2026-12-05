@@ -1,0 +1,54 @@
+{
+ "run": "PROBE-ST-1",
+ "what": "The first probe of the untrained release on the bin items: eight sampled direct answers an item, and one answer with minimal reasoning. Raw replies as collected, pushed before any was graded.",
+ "date": "2026-12-05",
+ "code": "64ed92d6",
+ "items_command": "python -m competition.state_tracking.generator --split dev --n-sets 50 --seed 0 --out items.jsonl",
+ "collector": "python -m competition.role_conflict.replies --base-url https://openrouter.ai/api/v1 --model thinkingmachines/inkling-2-mini --temperature 0.7",
+ "serving": "OpenRouter, provider pinned to primeintellect/fp4 with fallbacks off. A hosted endpoint, so not the submission's serving stack.",
+ "direct": {
+  "reasoning_effort": "none",
+  "max_tokens": 64,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "failed_requests": 0
+ },
+ "reasoned": {
+  "reasoning_effort": "minimal",
+  "max_tokens": 1536,
+  "seeds": [
+   0
+  ],
+  "failed_requests": 0
+ },
+ "cost_usd": {
+  "usage_counter_before": 2.178056406,
+  "usage_counter_after": 2.243149986,
+  "note": "read a minute after the last request; the counter can lag"
+ },
+ "files": {
+  "items.jsonl": {
+   "what": "300 development items, 50 sets of six depths",
+   "rows": 300,
+   "sha256": "6df0cdd1d1c267dbaededcd91878bfefa744d5f25a57833ec69f432022dbcae0"
+  },
+  "direct.jsonl": {
+   "what": "direct answers, one line per item and seed",
+   "rows": 2400,
+   "sha256": "d26887cc1bfc342969b95417addca12d08136f0813efe915b9bff56079b0e4b3"
+  },
+  "reasoned.jsonl": {
+   "what": "answers with minimal reasoning, one line per item",
+   "rows": 300,
+   "sha256": "a137bc9b051b42524272d1db39b6372216fbbaf574e0db47c403660d2cb2ada1"
+  }
+ }
+}
