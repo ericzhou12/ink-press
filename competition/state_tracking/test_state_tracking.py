@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from .budgets import CAPS, by_cap, caps_passed, reward_levels
-from .generator import DEPTHS, LENGTH, POOLS, ROUTING, SPLITS, TEMPLATES, generate
+from .budgets import CAPS, SPREAD_NEEDED, by_budget, caps_for, credit, spread_of_right_replies
+from .generator import DEPTHS, LENGTH, N_BINS, POOLS, ROUTING, SPLITS, TEMPLATES, depths_at, generate
 from .machine import OPERATIONS, depends_on, run
-from .readout import by_depth, grade, is_right, paired_gap, verdict
+from .readout import by_depth, by_length, grade, is_right, paired_gap, verdict
 
 DEV = generate("dev", 40, seed=0)
 
@@ -219,42 +219,95 @@ def test_the_gap_is_read_only_on_pairs_both_collections_graded():
     assert other_seed["both_graded"] == 0 and other_seed["gap"] is None and other_seed["interval"] is None
 
 
-def test_a_reply_is_rewarded_by_the_caps_it_passes_and_groups_are_read_for_spread():
-    assert tuple(sorted(CAPS)) == CAPS and len(set(CAPS)) == len(CAPS)
-    item, other = DEV[0], DEV[len(DEPTHS)]
-    right = lambda i, tokens, seed=0: answered(i, i["expected"], seed, completion_tokens=tokens)  # noqa: E731
-    assert caps_passed(item, right(item, CAPS[0])) == len(CAPS)
-    assert caps_passed(item, right(item, CAPS[0] + 1)) == len(CAPS) - 1
-    assert caps_passed(item, right(item, CAPS[-1])) == 1 and caps_passed(item, right(item, CAPS[-1] + 1)) == 0
-    assert caps_passed(item, answered(item, "0", completion_tokens=10)) == 0
-    assert caps_passed(item, right(item, 10) | {"finish_reason": "length"}) == 0
-    assert caps_passed(item, answered(item, None, error="HTTP 500")) is None
-    with pytest.raises(ValueError, match="completion_tokens"):
-        caps_passed(item, answered(item, item["expected"]))
+def test_larger_items_scale_the_list_the_bins_and_the_depths():
+    assert depths_at(LENGTH) == DEPTHS and depths_at(4 * LENGTH) == tuple(4 * depth for depth in DEPTHS)
+    for bad in (LENGTH - 1, LENGTH + 1, 0):
+        with pytest.raises(ValueError, match="multiple"):
+            depths_at(bad)
+    with pytest.raises(ValueError, match="bins"):
+        generate("dev", 1, seed=0, n_bins=2)
+    with pytest.raises(ValueError, match="bins"):
+        generate("dev", 1, seed=0, n_bins=len(POOLS["dev"]) + 1)
+    large = generate("dev", 6, seed=0, length=4 * LENGTH, n_bins=2 * N_BINS)
+    assert [item["depth"] for item in large[: len(DEPTHS)]] == list(depths_at(4 * LENGTH))
+    assert large[0]["item_id"] == f"dev-bins-{4 * LENGTH}x{2 * N_BINS}-0000::depth-{4 * DEPTHS[0]}"
+    assert not {item["item_id"] for item in large} & {item["item_id"] for item in DEV}
+    for item in large:
+        start, steps, query = item["program"]["start"], item["program"]["operations"], item["query"]
+        needed = depends_on(steps, query)
+        assert len(start) == 2 * N_BINS and len(steps) == 4 * LENGTH == item["length"]
+        assert len(needed) == item["depth"] and any(steps[i]["kind"] in ROUTING for i in needed)
+        assert str(run(start, steps)[query]) == item["expected"] and 10 <= int(item["expected"]) <= 99
+        assert run(start, [steps[i] for i in needed], allow_negative=True)[query] == int(item["expected"])
+    shapes = {tuple((o["kind"], o.get("amount")) for o in item["program"]["operations"]) for item in large[:6]}
+    assert len(shapes) == 1, "a set of the larger size keeps its operations too"
 
+
+def test_a_right_reply_earns_the_share_of_budgets_it_fits_in():
+    assert tuple(sorted(CAPS)) == CAPS and len(set(CAPS)) == len(CAPS)
+    item = DEV[0]
+    large = generate("dev", 1, seed=0, length=2 * LENGTH)[0]
+    assert caps_for(item) == CAPS and caps_for(large) == tuple(2 * cap for cap in CAPS)
+    right = lambda i, tokens, seed=0: answered(i, i["expected"], seed, completion_tokens=tokens)  # noqa: E731
+    top = CAPS[-1]
+    assert credit(item, right(item, 0)) == 1 and credit(item, right(item, top // 4)) == 0.75
+    assert credit(item, right(item, top)) == 0 and credit(item, right(item, top + 50)) == 0
+    assert credit(large, right(large, top)) == 0.5, "a list twice as long has twice the budget"
+    assert credit(item, answered(item, "0", completion_tokens=10)) == 0
+    assert credit(item, right(item, 10) | {"finish_reason": "length"}) == 0
+    assert credit(item, answered(item, None, error="HTTP 500")) is None
+    with pytest.raises(ValueError, match="completion_tokens"):
+        credit(item, answered(item, item["expected"]))
+
+
+def test_the_budget_readout_and_the_spread_of_right_replies():
+    item, other = DEV[0], DEV[len(DEPTHS)]
     items = [item, other]
+    right = lambda i, tokens, seed: answered(i, i["expected"], seed, completion_tokens=tokens)  # noqa: E731
+    top = CAPS[-1]
     replies = [
-        right(item, CAPS[0], 0),  # passes every cap
-        right(item, CAPS[-1], 1),  # passes the largest alone
-        answered(item, "0", 2, completion_tokens=5),
-        right(other, CAPS[1], 0),
-        right(other, CAPS[1], 1),
+        right(item, CAPS[0], 0),
+        right(item, 2 * CAPS[0], 1),
+        right(item, top + 1, 2),  # right, and past every budget
+        answered(item, "0", 3, completion_tokens=5),
+        right(other, 200, 0),
+        right(other, 200, 1),
         answered(other, None, 2, error="timeout"),
     ]
-    report = by_cap(items, replies)
-    n = len(CAPS)
-    assert report["graded"] == 5 and report["failed"] == 1
-    assert report["passes_cap"][CAPS[0]] == 1 / 5 and report["passes_cap"][CAPS[1]] == 3 / 5
-    assert report["passes_cap"][CAPS[-1]] == 4 / 5
-    assert report["mean_reward"] == pytest.approx((1 + 1 / n + 0 + 2 * (n - 1) / n) / 5)
-    low, high = report["mean_reward_interval"]
-    assert low <= report["mean_reward"] <= high
-    spread = reward_levels(items, replies)
-    assert spread["sampled_items"] == 2 and spread["unsampled_items"] == 0
-    assert spread["items_with_two_levels"] == 1 and spread["share_with_two_levels"] == 0.5
-    assert spread["items_by_levels"] == {1: 1, 3: 1}
-    alone = reward_levels(items, replies[:1])
-    assert alone["sampled_items"] == 0 and alone["unsampled_items"] == 2 and alone["share_with_two_levels"] is None
-    assert by_cap(items, [])["passes_cap"] == dict.fromkeys(CAPS) and by_cap(items, [])["mean_reward"] is None
+    report = by_budget(items, replies)
+    assert report["graded"] == 6 and report["failed"] == 1 and report["right"] == 5 / 6
+    assert report["right_within_cap"][CAPS[0]] == 1 / 6 and report["right_within_cap"][CAPS[2]] == 4 / 6
+    assert report["right_within_cap"][top] == 4 / 6
+    credits = [1 - CAPS[0] / top, 1 - 2 * CAPS[0] / top, 0, 0, 1 - 200 / top, 1 - 200 / top]
+    assert report["mean_credit"] == pytest.approx(sum(credits) / 6)
+    low, high = report["mean_credit_interval"]
+    assert low <= report["mean_credit"] <= high
+    assert by_budget(items, [])["right"] is None and by_budget(items, [])["mean_credit"] is None
+
+    spread = spread_of_right_replies(items, replies)
+    gap_of_first = 1 - CAPS[0] / (2 * CAPS[0])  # the shortest of three right replies against their median
+    assert gap_of_first >= SPREAD_NEEDED
+    assert spread["items_with_two_right"] == 2 and spread["items_without"] == 0
+    assert spread["median_gap"] == gap_of_first / 2 and spread["share_wide"] == 0.5
+    alone = spread_of_right_replies(items, replies[:1])
+    assert alone["items_with_two_right"] == 0 and alone["items_without"] == 2 and alone["share_wide"] is None
     with pytest.raises(ValueError, match="two replies"):
-        by_cap(items, [replies[0], replies[0]])
+        by_budget(items, [replies[0], replies[0]])
+
+
+def test_the_share_right_is_read_by_list_length():
+    large = generate("dev", 2, seed=0, length=2 * LENGTH)
+    items = DEV[: len(DEPTHS)] + large
+    replies = [answered(i, i["expected"], completion_tokens=LENGTH * 30) for i in DEV[: len(DEPTHS)]]
+    replies += [
+        answered(i, i["expected"] if n % 2 else "0", completion_tokens=2 * LENGTH * 10) for n, i in enumerate(large)
+    ]
+    replies[0] = replies[0] | {"response": None, "error": "timeout"}
+    report = by_length(items, replies)
+    assert list(report) == [LENGTH, 2 * LENGTH]
+    assert report[LENGTH]["items"] == len(DEPTHS) and report[LENGTH]["failed"] == 1 and report[LENGTH]["right"] == 1
+    assert report[LENGTH]["output_tokens_per_operation"] == 30
+    assert report[2 * LENGTH]["graded"] == 12 and report[2 * LENGTH]["right"] == 0.5
+    assert report[2 * LENGTH]["output_tokens_per_operation"] == 10
+    low, high = report[2 * LENGTH]["right_interval"]
+    assert low <= 0.5 <= high

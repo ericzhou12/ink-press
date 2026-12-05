@@ -100,6 +100,37 @@ def interval_over_sets(by_set: dict[str, list[float]]) -> list[float] | None:
     return [means[int(0.025 * DRAWS)], means[int(0.975 * DRAWS) - 1]]
 
 
+def by_length(items: list[dict], replies: list[dict]) -> dict[int, dict]:
+    """Per list length among ``items``: items, graded replies, failed requests, the share of graded replies that
+    are right with its interval over sets, and the mean output tokens of a graded reply for each operation of
+    the list. Raises as ``grade`` does."""
+    known = {item["item_id"]: item for item in items}
+    right_by_set = defaultdict(lambda: defaultdict(list))
+    failed = defaultdict(int)
+    for (item_id, _), right in grade(items, replies).items():
+        item = known[item_id]
+        if right is None:
+            failed[item["length"]] += 1
+        else:
+            right_by_set[item["length"]][item["set_id"]].append(right)
+    tokens = defaultdict(list)
+    for reply in replies:
+        if not reply.get("error") and reply.get("completion_tokens") is not None:
+            tokens[known[reply["item_id"]]["length"]].append(reply["completion_tokens"])
+    report = {}
+    for length in sorted({item["length"] for item in items}):
+        graded = [right for rights in right_by_set[length].values() for right in rights]
+        report[length] = {
+            "items": sum(item["length"] == length for item in items),
+            "graded": len(graded),
+            "failed": failed[length],
+            "right": mean(graded) if graded else None,
+            "right_interval": interval_over_sets(right_by_set[length]),
+            "output_tokens_per_operation": mean(tokens[length]) / length if tokens[length] else None,
+        }
+    return report
+
+
 def paired_gap(items: list[dict], direct: list[dict], reasoned: list[dict]) -> dict[int, dict]:
     """Per depth: how many replies each collection has graded, how many (item, seed) pairs both have graded, the
     share right with reasoning minus the share right without on those pairs, and that difference's interval over

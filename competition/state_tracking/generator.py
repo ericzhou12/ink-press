@@ -1,5 +1,5 @@
 """Items that ask for one bin's count after a list of updates, in sets that hold the list's length and its
-operations fixed and vary how many of them the answer depends on.
+operations fixed and vary how many of them the answer depends on. Longer lists over more bins make larger items.
 
 Write a file: python -m competition.state_tracking.generator --split dev --n-sets 20 --out items.jsonl
 """
@@ -12,13 +12,13 @@ import json
 import random
 import sys
 
-from .machine import OPERATIONS, depends_on, run
+from .machine import OPERATIONS, run
 
 SPLITS = ("train", "dev", "heldout")
-LENGTH = 12  # operations in every list
-DEPTHS = (1, 2, 4, 6, 8, 10)  # how many of them the answer depends on, one item of a set each
-N_BINS = 4
-MAX_TRIES = 20000  # assignments of bins tried for one depth before the set's shapes are drawn again
+LENGTH = 12  # operations in a list of the base size; a larger list is a multiple of it
+DEPTHS = (1, 2, 4, 6, 8, 10)  # how many of LENGTH operations the answer depends on, one item of a set each
+N_BINS = 4  # bins at the base size
+MAX_TRIES = 2000  # assignments of bins tried for one depth before the set's shapes are drawn again
 # Every answer depends on at least one of these, so reading only the lines that name the asked bin does not give it.
 ROUTING = ("swap", "copy")
 SYSTEM = "You are a helpful assistant."
@@ -65,40 +65,65 @@ TEMPLATES = {
 }
 
 
-def draw_shapes(rng: random.Random) -> list[tuple[str, int | None]]:
-    """LENGTH operation kinds, each with its amount where its kind takes one. At most two are doublings."""
-    kinds = rng.choices(list(OPERATIONS), weights=[4, 3, 1, 3, 2, 2], k=LENGTH)
+def depths_at(length: int) -> tuple[int, ...]:
+    """DEPTHS scaled to a list of ``length`` operations. Raises unless ``length`` is a multiple of LENGTH."""
+    if length < LENGTH or length % LENGTH:
+        raise ValueError(f"a list holds a multiple of {LENGTH} operations, not {length}")
+    return tuple(depth * length // LENGTH for depth in DEPTHS)
+
+
+def draw_shapes(rng: random.Random, length: int) -> list[tuple[str, int | None]]:
+    """``length`` operation kinds, each with its amount where its kind takes one. At most two are doublings."""
+    kinds = rng.choices(list(OPERATIONS), weights=[4, 3, 1, 3, 2, 2], k=length)
     while kinds.count("double") > 2:
         kinds[kinds.index("double")] = "add"
     return [(kind, rng.randrange(2, 10) if OPERATIONS[kind][1] else None) for kind in kinds]
 
 
-def place(rng: random.Random, shapes: list[tuple[str, int | None]], bins: list[str], pull: float) -> list[dict]:
-    """``shapes`` as operations on ``bins``. ``pull`` is the chance that an operation is steered onto the first
-    bin, which the question asks about: a high one draws most operations into the answer's dependencies."""
+def place(rng: random.Random, shapes: list[tuple[str, int | None]], bins: list[str], depth: int) -> list[dict]:
+    """``shapes`` as operations on ``bins`` such that the final count of the first bin, which the question asks
+    about, depends on exactly ``depth`` of them, one at least a swap or a copy. Raises when no shape is one."""
+    routing = [position for position, (kind, _) in enumerate(shapes) if kind in ROUTING]
+    if not routing:
+        raise ValueError("no shape is a swap or a copy, so no answer can depend on one")
+    kept = rng.choice(routing)
+    needed = {kept, *rng.sample([position for position in range(len(shapes)) if position != kept], depth - 1)}
+    live = bins[0]  # walking back from the question: the bin whose count at this point decides the answer
     operations = []
-    for kind, amount in shapes:
-        named = rng.sample(bins, OPERATIONS[kind][0])
-        if rng.random() < pull and bins[0] not in named:
-            named[rng.randrange(len(named))] = bins[0]
+    for position in reversed(range(len(shapes))):
+        kind, amount = shapes[position]
+        others = [name for name in bins if name != live]
+        if position not in needed:
+            named = rng.sample(others, OPERATIONS[kind][0])
+            if kind == "copy":  # a copy the answer ignores may read the live bin; it must not write it
+                named[1] = rng.choice([name for name in bins if name != named[0]])
+        elif OPERATIONS[kind][0] == 1:
+            named = [live]
+        else:
+            named = [live, rng.choice(others)]
+            if kind in ROUTING:
+                live = named[1]
+            if kind != "copy" and rng.random() < 0.5:
+                named.reverse()
         operations.append({"kind": kind, "bins": named} | ({} if amount is None else {"amount": amount}))
+    operations.reverse()
     return operations
 
 
-def draw_set(rng: random.Random, bins: list[str]) -> dict[int, dict]:
-    """One program per depth of DEPTHS, all with the same start, the same operation kinds and amounts in the same
-    order and a two-digit answer, differing only in which bins the operations name. Each answer depends on a swap
-    or a copy."""
+def draw_set(rng: random.Random, bins: list[str], length: int) -> dict[int, dict]:
+    """One program of ``length`` operations per depth of ``depths_at(length)``, all with the same start, the same
+    operation kinds and amounts in the same order and a two-digit answer, differing only in which bins the
+    operations name. Each answer depends on a swap or a copy."""
+    depths = depths_at(length)
     while True:
         start = {name: rng.randrange(5, 30) for name in bins}
-        shapes = draw_shapes(rng)
+        shapes = draw_shapes(rng, length)
+        if not any(kind in ROUTING for kind, _ in shapes):
+            continue
         programs = {}
-        for depth in DEPTHS:
+        for depth in depths:
             for _ in range(MAX_TRIES):
-                operations = place(rng, shapes, bins, pull=min(0.95, depth / LENGTH + rng.uniform(-0.15, 0.15)))
-                needed = depends_on(operations, bins[0])
-                if len(needed) != depth or not any(operations[i]["kind"] in ROUTING for i in needed):
-                    continue
+                operations = place(rng, shapes, bins, depth)
                 try:
                     answer = run(start, operations)[bins[0]]
                 except ValueError:
@@ -108,7 +133,7 @@ def draw_set(rng: random.Random, bins: list[str]) -> dict[int, dict]:
                     break
             else:
                 break
-        if len(programs) == len(DEPTHS):
+        if len(programs) == len(depths):
             return programs
 
 
@@ -125,24 +150,30 @@ def render(split: str, program: dict, query: str) -> str:
     return "\n".join([*lines, "", say["ask"].format(x=query)])
 
 
-def generate(split: str, n_sets: int, seed: int) -> list[dict]:
-    """``n_sets`` sets of ``split``, one item per depth each. An item carries its program, so a reader can check
-    the answer with machine.run and the depth with machine.depends_on."""
+def generate(split: str, n_sets: int, seed: int, length: int = LENGTH, n_bins: int = N_BINS) -> list[dict]:
+    """``n_sets`` sets of ``split``, one item per depth each, on lists of ``length`` operations over ``n_bins``
+    bins. An item carries its program, so a reader can check the answer with machine.run and the depth with
+    machine.depends_on. Raises on an unknown split, a length ``depths_at`` refuses, or more bins than the split
+    has names for."""
     if split not in SPLITS:
         raise ValueError(f"unknown split {split!r}")
-    rng = random.Random(f"{split}:{seed}")
+    if not 3 <= n_bins <= len(POOLS[split]):
+        raise ValueError(f"{split} has names for 3 to {len(POOLS[split])} bins, not {n_bins}")
+    depths_at(length)
+    size = "" if (length, n_bins) == (LENGTH, N_BINS) else f"-{length}x{n_bins}"
+    rng = random.Random(f"{split}:{seed}:{length}x{n_bins}")
     items = []
     for index in range(n_sets):
-        bins = rng.sample(POOLS[split], N_BINS)
-        for depth, program in draw_set(rng, bins).items():
+        bins = rng.sample(POOLS[split], n_bins)
+        for depth, program in draw_set(rng, bins, length).items():
             items.append(
                 {
-                    "item_id": f"{split}-bins-{index:04d}::depth-{depth}",
-                    "set_id": f"{split}-bins-{index:04d}",
+                    "item_id": f"{split}-bins{size}-{index:04d}::depth-{depth}",
+                    "set_id": f"{split}-bins{size}-{index:04d}",
                     "split": split,
                     "family": "bins",
                     "depth": depth,
-                    "length": LENGTH,
+                    "length": length,
                     "query": bins[0],
                     "program": {"start": program["start"], "operations": program["operations"]},
                     "expected": str(program["answer"]),
@@ -160,9 +191,12 @@ def main() -> None:
     ap.add_argument("--split", choices=SPLITS, required=True)
     ap.add_argument("--n-sets", type=int, default=20, help=f"sets to generate; each makes {len(DEPTHS)} items")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--length", type=int, default=LENGTH, help=f"operations in a list, a multiple of {LENGTH}")
+    ap.add_argument("--n-bins", type=int, default=N_BINS)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    blob = "".join(json.dumps(item, sort_keys=True) + "\n" for item in generate(a.split, a.n_sets, a.seed))
+    items = generate(a.split, a.n_sets, a.seed, a.length, a.n_bins)
+    blob = "".join(json.dumps(item, sort_keys=True) + "\n" for item in items)
     with open(a.out, "w") as f:
         f.write(blob)
     sys.stdout.write(f"{blob.count(chr(10))} items, sha256 {hashlib.sha256(blob.encode()).hexdigest()}\n")

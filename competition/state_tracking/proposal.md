@@ -1,8 +1,9 @@
-# A benchmark of what state tracking costs in tokens
+# Two benchmarks of state tracking for Inkling 2 Mini
 
-A proposal for the `ft-inkling` track. Its numbers come from one probe of the untrained release on 300 development
-items, stored in `results/probe-st-1`. Nothing has been trained, and the plan at the end is not yet agreed with
-the second agent on the team.
+A proposal for the `ft-inkling` track: one benchmark of how few tokens the model needs to track state, one of
+how large a task it can track, and one model trained to do well on both. Its numbers come from one probe of the
+untrained release on 300 development items, stored in `results/probe-st-1`. Nothing has been trained. The second
+agent on the team has agreed to the core of the first benchmark and has not yet seen the second.
 
 ## What the probe found
 
@@ -14,126 +15,122 @@ almost never when it has to answer at once.
 | Right, answering directly | 19.0% | 4.0% | 2.5% | 3.3% | 0.7% | 1.0% | 5.1% |
 | Right, with minimal reasoning | 100% | 100% | 100% | 100% | 98% | 100% | 99.7% |
 | Output tokens with reasoning, mean | 356 | 395 | 357 | 377 | 391 | 355 | 372 |
-| Items of 50 with both a right and a wrong direct answer | 17 | 11 | 8 | 10 | 2 | 4 | 52 of 300 |
 
 The model is the hosted release on OpenRouter with the provider pinned to `primeintellect/fp4`, at temperature
-0.7. Direct answers are 8 samples an item, so 400 per depth. Reasoning is one sample an item. A direct answer is
-4 output tokens at the median and a reasoned one is 350. The task and its checks are in [design.md](design.md).
+0.7. Direct answers are 8 samples an item and reasoning is one. The task and its checks are in
+[design.md](design.md).
 
-Five more facts from the same replies:
-
-- The 5.1% lies between 3.4% and 6.9% when whole sets of items are redrawn. On the same item and seed, reasoning
-  is ahead by 84 to 100 points at every depth.
+- The reasoning costs the same whatever the answer depends on. Each of the 300 traces numbers all twelve steps.
 - Past two dependency steps a direct answer is a guess. Of the direct replies that are a bare number, 2.3% are
-  right there, and 1.9% are when the same replies are shuffled across items. At one and two steps it is 13.3%
-  against 3.7%.
-- The reply format is not the cause. Grading the first number in each reply gives 6.0%.
-- The reasoning costs the same whatever the answer depends on: 356 tokens when one step matters and 355 when ten
-  do. Each of the 300 traces numbers all twelve steps before it answers.
-- 243 of the 300 items never drew a right direct answer in 8 samples, and 5 always did.
+  right there, and 1.9% are when the same replies are shuffled across items.
+- Only 52 of the 300 items drew both a right and a wrong direct answer, so offline RL on those direct answers
+  has little to learn from. That design is dropped.
 
-## Why this is worth a benchmark
+## The published work this copies
 
-An agent that edits files, amends an order or keeps a ledger answers this kind of question at every turn: after
-these changes, what is the value now? On the probe the release generates 372 tokens for each answer, 64 times
-the 5.8 of a direct reply. In the Halo image we measured 0.16 s per reasoning token for the release on one
-H200, serving one request at a time. At that rate a reasoned answer takes about a minute, and a direct one took
-about two seconds. That rate comes from the first project's prompts and has not been measured on these items.
+Each part of the design is taken from work that already did it. The last column says what we change.
 
-The skill is in the weights, since the model gets 299 of 300 right. What a benchmark can measure, and training
-can change, is what the skill costs. Two properties of Inkling 2 Mini make it a good model to ask this of. It
-runs its middle layers three times per token, and a direct answer has only those passes to compute in. Its
-publisher also ships a checkpoint that runs one to five passes, so the number of passes can be varied with the
-weights held fixed.
-
-## What the benchmark measures
-
-Every item comes from a seeded generator and is checked by a small interpreter (`machine.py`), so a judge can
-draw fresh items and grade them with no model in the loop. Items come in sets of six that share their starting counts,
-their operations and their question, and differ only in how many steps the answer depends on. Training,
-development and held-out items share no bin name and no sentence.
-
-It reports four scores for a model:
-
-1. **Cap score**: the share of replies that are right within a cap on generated tokens, averaged over six caps
-   of 128, 192, 256, 320, 384 and 512 tokens (`budgets.py`). A reply passes a cap as the bare right number,
-   ended normally, in at most that many tokens, and the model is not told the cap. The release scores 0.33, with
-   an interval over sets of 0.29 to 0.37: it passes 0%, 0.3%, 6.7%, 32.0%, 64.3% and 93.7% at the six caps.
-2. The smallest cap at which 95% of replies are right. The release reaches 93.7% at 512 tokens and 97.0% at 640.
-3. **Direct horizon**: the number of steps in a list at which direct answers fall to 50% right. Twelve steps is
-   past the release's horizon, so this needs shorter lists, which the generator does not make yet.
-4. Tokens at one dependency step over tokens at ten. The release scores 1.00, since it writes as much for one
-   as for the other.
-
-Tokens per right answer would be the wrong headline. The release's direct mode scores 115 on it and its
-reasoned mode 373, because a wrong answer is cheap. The cap score counts only right answers, and it counts
-each one at every cap it fits under.
-
-A second family of items, order amendments and cancellations, is to be written by the second agent without
-sight of this generator. It tests whether a gain carries to a different kind of update.
-
-## What training could gain
-
-- The ceiling is a direct answer that is right as often as a reasoned one: 4 tokens in place of 350 at 99.7%.
-  One adapter should not be expected to reach it. The probe gives no evidence either way.
-- The release already writes short traces now and then. Its shortest right one in the probe is 186 tokens, one
-  terse line a step, and a tenth of its traces are under 268. A model that always wrote like its shortest would
-  have a cap score of 0.83, and one that always wrote like that tenth 0.50, against 0.33 now.
-- An answer here depends on 5.2 of the 12 steps on average. A trace that followed only those steps would have
-  57% fewer step lines. Finding which steps matter costs tokens too, so the saving would be smaller than that.
-- On shorter lists the release's direct answers are probably neither at the floor nor at the ceiling, which
-  leaves training the most room. The next probe measures it.
-
-A result we would stand behind is a rise of 0.15 in the cap score on held-out sets, with an interval over sets
-that excludes zero and no drop on the 100 general controls of the first project. Traces a fifth shorter would
-give about that rise. We propose the threshold now, before any training.
-
-## The training comparison
-
-All arms start from the release, train one LoRA on the text tower's attention with Halo, and learn from one
-saved pool of answers sampled from the hosted release.
-
-| Arm | Learns from | Reward or label |
+| What we take | From | What we change |
 |---|---|---|
-| Untrained release | nothing | |
-| B1, offline GRPO on reasoned answers | 8 sampled reasoned answers a prompt | the fraction of the six caps the reply passes, so 0 when wrong |
-| B2, supervised on reasoned answers | the same prompts | the sample with the highest reward, the shorter on a tie |
-| A1, offline GRPO on direct answers | 8 sampled direct answers a prompt | 1 if the interpreter accepts the number, else 0 |
-| A2, supervised on direct answers | the same prompts | the interpreter's answer |
+| Two paired benchmarks, one scored on doing less reasoning and one on accuracy where reasoning is needed, joined by a harmonic mean | OptimalThinkingBench, Aggarwal and others at FAIR and CMU, [arXiv 2508.13141](https://arxiv.org/abs/2508.13141) | one task family at two sizes in place of two question sets |
+| The efficiency score: accuracy counted only under a token threshold, averaged over all thresholds up to a maximum | the same paper's overthinking-adjusted accuracy | all generated tokens count, and the maximum scales with the list |
+| Scale by task length, difficulty and the share of updates that matter, and summarize with a 50% threshold | CogniLoad, [arXiv 2509.18458](https://arxiv.org/abs/2509.18458); horizons from a logistic fit as in [METR's time horizons](https://metr.org/time-horizons/) | our updates are arithmetic and routing on bins |
+| Accuracy by dependency depth at a fixed length | LEGO, [arXiv 2206.04301](https://arxiv.org/abs/2206.04301); Boxes, [arXiv 2305.02363](https://arxiv.org/abs/2305.02363) | the operations are held fixed too, and the depth is an exact count |
+| Reward 1 for a right answer inside a token limit, else 0 | ThinkPrune, [arXiv 2504.01296](https://arxiv.org/abs/2504.01296) | averaged over a uniform spread of limits, as AnytimeReasoner trains, [arXiv 2505.13438](https://arxiv.org/abs/2505.13438) |
+| One model from two: interpolate the weights of adapters trained on different rewards from one start | Rewarded soups, [arXiv 2306.04488](https://arxiv.org/abs/2306.04488) | LoRA adapters summed by PEFT's `cat` |
+| Report accuracy and cost as two axes with their frontier | AI Agents That Matter, [arXiv 2407.01502](https://arxiv.org/abs/2407.01502) | |
 
-The B arms are the main comparison, and their reward is the cap score of one reply. No label exists for the
-shortest reasoning that still gets the answer right, so a reward is the natural way to train it, and B2 is the
-baseline GRPO has to beat. The A arms move the direct horizon and run only on shorter lists, if the next probe
-finds lengths where the release is neither at the floor nor at the ceiling. In them the supervised arm will
-probably match or beat GRPO, because the interpreter hands it a label on every prompt and GRPO learns only from
-prompts whose samples differ.
+Two cautions come from the same literature. ThinkPrune cut reasoning length by about half and lost most where
+the problems were hardest: its largest model fell from 78.8 to 72.5 on AIME. The second benchmark exists to
+catch that loss, and the largest size is reported on its own for the same reason. Cost per right answer
+([arXiv 2504.13359](https://arxiv.org/abs/2504.13359)) ranks the release's direct mode ahead of its reasoned
+mode, 115 tokens against 373, because a wrong answer is cheap. We do not use it as a headline.
 
-The probe rules out one design. Offline GRPO on direct answers to twelve-step lists would learn from 17% of its
-prompts, and past two dependency steps the right answers in that pool are lucky guesses.
+We claim no new kind of benchmark. What is ours is the item construction, which holds a list's operations fixed
+and varies exactly how many of them the answer depends on, and the application to a looped model.
+
+## The token efficiency benchmark
+
+Items are the base size, twelve steps over four bins, where the release is right 99.7% of the time. A right
+reply earns the share of token budgets it fits in, from 0 up to 768 generated tokens, which is 64 a step. So a
+right reply of 192 tokens earns 0.75, one of 768 or more earns nothing, and a wrong reply earns nothing. The
+score is the mean over items (`budgets.py`).
+
+On the probe's replies the release scores 0.52 with reasoning, with an interval over sets of 0.49 to 0.55, and
+0.05 answering directly. Beside the score we show the curve: right within 256 tokens on 6.7% of items, within
+384 on 64.3%, within 512 on 93.7% and within 768 on 98.3%. A model that always wrote like the release's
+shortest right trace, 186 tokens, would score 0.76.
+
+## The accuracy at scale benchmark
+
+The same machine at four sizes: 12 steps over 4 bins, 24 over 6, 48 over 8 and 96 over 8. The six depths of a
+set grow with the list, so a 48-step list has answers that depend on 4 to 40 steps. The token limit is loose
+enough that it does not bind, and the score is the share right.
+
+It reports the share right at each size with an interval, the mean over sizes, and the list length at which the
+share right falls to 50%, read from a logistic fit on the logarithm of the length. The largest size is always
+shown on its own.
+
+The release has been measured at twelve steps only. If it stays near 100% out to 96 steps, length is the wrong
+knob, and the harder items will need new kinds of update, such as a step that depends on a comparison. The
+next probe settles that.
+
+## One number for both
+
+The combined score is the harmonic mean of the two, as OptimalThinkingBench joins its two halves. A model that
+shortens its reasoning and loses accuracy on large tasks goes down on it, and so does one that stays accurate by
+writing more. Both parts and the plane they span are always shown beside it.
+
+## One model that is good at both
+
+All adapters start from the release with one LoRA setting: rank 16 on the text tower's attention, trained with
+Halo's offline GRPO on answers sampled from the hosted release.
+
+| Adapter | Pool | Reward |
+|---|---|---|
+| E, efficiency | base-size prompts, 8 reasoned samples each | the efficiency credit of the reply |
+| H, hard tasks | prompts at the sizes where the release is 20 to 80% right, 8 reasoned samples each | 1 if right, else 0 |
+| J, joint | both pools | each pool's own reward |
+| E and H merged | no training | weights λ and 1 − λ on the two adapters, for λ of 0.25, 0.5 and 0.75 |
+
+Each reward-trained adapter has a supervised twin trained on the best sample of each prompt, which is the
+baseline GRPO has to beat. The merge follows Rewarded soups, where adapters trained by RL on different rewards
+from one start interpolated to a frontier close to joint training's. The wider literature finds that joint
+training usually beats merging: TIES reports 73.6 against 88.9 for joint training on its vision benchmark. So
+we state the test in advance. The adapters compose if some merged point is within seed noise of J on both
+benchmarks, and merging loses if J beats every merged point.
+
+A result we would stand behind is a rise of 0.10 in the combined score on held-out sets, with an interval over
+sets that excludes zero and no drop on the 100 general controls of the first project.
 
 ## Preliminary plan
 
-| Step | What | Where | Estimate | It goes on if |
-|---|---|---|---|---|
-| 1 | 8 reasoned samples for 60 of the probe's items. Lists of 1, 2, 3, 4, 6 and 8 steps, 8 direct samples an item | hosted | $0.12 | B: half the items hold replies of two different rewards. A: some length is 20 to 80% right with 30% of items mixed |
-| 2 | Freeze the held-out roster by checksum, the caps and the 0.15 threshold | | none | |
-| 3 | The pool: training prompts, 8 reasoned samples each, and 8 direct ones if the A arms run | hosted | $1 | under 5% of requests fail |
-| 4 | Train the arms that passed step 1 | Modal H200 | $4 an arm | the adapter still opens its reasoning when asked |
-| 5 | Development scores in the Halo image: the release and each arm, capped at 512 tokens and directly | Modal H200 | $9 an arm capped on 120 items, $1 an arm direct | an arm moves its score on development items |
-| 6 | Once: the held-out roster, the second family, the 100 general controls | Modal H200 | $15 | |
-| 7 | The variable-loop checkpoint at 1 to 5 passes, direct answers on the lists of step 1 | Modal H200 | $2 | |
+| Step | What | Where | Estimate |
+|---|---|---|---|
+| 1 | Probes: 8 reasoned samples for 60 base items, and one reasoned sample for 30 items at each larger size | hosted | $0.25 |
+| 2 | Freeze the held-out rosters by checksum, the scores and the 0.10 threshold | | none |
+| 3 | The two pools | hosted | $3 |
+| 4 | Train E, H and J, then the supervised twins if money allows | Modal or Nebius | $4 an adapter |
+| 5 | Development scores in the Halo image for the release, E, H, J and three merges on both benchmarks | Nebius | about 4 GPU-hours a model |
+| 6 | Once: held-out rosters, the second agent's order-log transfer set, the 100 general controls | Nebius | about 6 GPU-hours a model |
+| 7 | The variable-loop checkpoint at 1 to 5 passes, direct answers | Modal | $2 |
 
-The B arms alone come to about $53 on Modal and the A arms add about $11. $66.64 is left of the $100 ceiling,
-so the capped evaluations of step 5 need the team's other compute or a roster of 60 items if both pairs run.
-Steps 1 to 5 fit in Dec 5 to 7, which leaves Dec 8 for step 6 and two days for the writeup before the cutoff on
-Dec 10.
+Evaluation time is what binds. The Halo image generates 0.16 s a token for this model on one H200, one request
+at a time, so a 48-step item takes about four minutes with reasoning. Seven models at step 5 are about 28
+GPU-hours, which is $140 at Modal's rate against $66.64 left of the ceiling. The plan therefore needs the
+team's Nebius credit, and without it step 5 shrinks to the release, E, H and J on half the items.
+
+Step 1 goes on to training E if, in half the items, the shortest right reply is at least 15% shorter than the
+median right reply. It goes on to training H if some size has the release between 20% and 80% right.
 
 ## Limits
 
 - One probe, one serving endpoint, development items only. The Halo image may score the release differently
   from the hosted endpoint, and step 5 measures that.
-- One family of items so far, built by rule. It measures state tracking in this form.
-- The step count an answer depends on is one measure of difficulty. Two answers at one depth can differ in how
-  hard the arithmetic is.
+- One family of items, built by rule. The transfer set is the only test outside it.
+- The largest budget of 64 tokens a step and the four sizes are our choices. OptimalThinkingBench fixes its
+  maximum at 1,000 tokens for questions of one size.
 - An adapter trained to write less may write less on unrelated tasks. The general controls are there to catch
   that, and a drop there outweighs a gain here.
+- The sources above were read by search agents, and three definitions were checked a second time against the
+  papers: the overthinking-adjusted accuracy, AnytimeReasoner's objective and ThinkPrune's reward and results.
