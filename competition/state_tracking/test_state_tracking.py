@@ -6,7 +6,7 @@ import pytest
 
 from .generator import DEPTHS, LENGTH, POOLS, ROUTING, SPLITS, TEMPLATES, generate
 from .machine import OPERATIONS, depends_on, run
-from .readout import by_depth, is_right, verdict
+from .readout import by_depth, grade, is_right, paired_gap, verdict
 
 DEV = generate("dev", 40, seed=0)
 
@@ -149,6 +149,7 @@ def test_a_reply_is_right_only_as_the_bare_number_and_a_failed_request_is_not_gr
     assert is_right(item, answered(item, str(int(item["expected"]) + 1))) is False
     assert is_right(item, answered(item, None)) is False
     assert is_right(item, answered(item, item["expected"], finish_reason="length")) is False
+    assert is_right(item, answered(item, item["expected"], finish_reason=None)) is False, "an unknown ending"
     assert is_right(item, answered(item, None, error="HTTP 500")) is None
 
 
@@ -179,13 +180,39 @@ def test_the_readout_counts_by_depth_and_applies_the_rule_for_going_on():
     assert s[1]["failed"] == 1 and s[1]["graded"] == 15 and s[1]["sampled_items"] == 4 and s[1]["mixed_items"] == 0
     assert [s[depth]["mixed_items"] for depth in DEPTHS] == [0, 0, 4, 4, 0, 0]
 
-    rule = verdict(d, r, s)
-    assert rule["gap_by_depth"] == {1: 0, 2: 0, 4: 1, 6: 1, 8: 1, 10: 0}
-    assert rule["gap_at_two_adjacent_depths"] and rule["mixed_share"] == 8 / 24 and rule["enough_mixed"]
-    one_depth_only = by_depth(
-        items, [answered(i, i["expected"] if i["depth"] in (1, 2, 6) else wrong(i)) for i in items]
-    )
-    assert not verdict(d, one_depth_only, s)["gap_at_two_adjacent_depths"], "a gap at one depth alone is not enough"
-    assert verdict(d, r, d)["mixed_share"] is None and not verdict(d, r, d)["enough_mixed"]
+    rule = verdict(items, direct, reasoned, sampled)
+    gaps = rule["paired_gap_by_depth"]
+    assert {depth: gaps[depth]["gap"] for depth in DEPTHS} == {1: 0, 2: 0, 4: 1, 6: 1, 8: 1, 10: 0}
+    assert gaps[4] == {"direct_graded": 4, "reasoned_graded": 4, "both_graded": 4, "gap": 1, "interval": [1, 1]}
+    assert rule["gap_at_two_adjacent_depths"] and rule["mixed_items"] == 8 and rule["mixed_share"] == 8 / 24
+    assert rule["unsampled_items"] == 0 and rule["enough_mixed"]
+    low, high = rule["mixed_share_interval"]
+    assert 0 <= low <= 8 / 24 <= high <= 1
+    one_depth_only = [answered(i, i["expected"] if i["depth"] in (1, 2, 6) else wrong(i)) for i in items]
+    lone = verdict(items, direct, one_depth_only, sampled)
+    assert not lone["gap_at_two_adjacent_depths"], "a gap at one depth alone is not enough"
+    unsampled = verdict(items, direct, reasoned, direct)
+    assert unsampled["unsampled_items"] == len(items) and unsampled["mixed_share"] == 0
+    assert not unsampled["enough_mixed"], "an item with one sample is not mixed"
     with pytest.raises(ValueError, match="does not hold"):
         by_depth(items, [answered(DEV[-1], "10")])
+    with pytest.raises(ValueError, match="two replies"):
+        grade(items, [answered(items[0], "10"), answered(items[0], "11")])
+
+
+def test_the_gap_is_read_only_on_pairs_both_collections_graded():
+    """Two collections that answer alike show no gap, even when one of them lost its requests on exactly the
+    items it would have got right."""
+    items = [item for item in DEV[: 4 * len(DEPTHS)] if item["depth"] == 4]
+    right_on = {items[0]["item_id"], items[1]["item_id"]}
+    alike = lambda i, seed: answered(i, i["expected"] if i["item_id"] in right_on else "0", seed)  # noqa: E731
+    reasoned = [alike(i, 0) for i in items]
+    direct = [
+        alike(i, 0) | ({"response": None, "error": "HTTP 500"} if i["item_id"] in right_on else {}) for i in items
+    ]
+    unpaired = by_depth(items, reasoned)[4]["right"] - by_depth(items, direct)[4]["right"]
+    paired = paired_gap(items, direct, reasoned)[4]
+    assert unpaired == 0.5 and paired["gap"] == 0
+    assert (paired["direct_graded"], paired["reasoned_graded"], paired["both_graded"]) == (2, 4, 2)
+    other_seed = paired_gap(items, [alike(i, 1) for i in items], reasoned)[4]
+    assert other_seed["both_graded"] == 0 and other_seed["gap"] is None and other_seed["interval"] is None
