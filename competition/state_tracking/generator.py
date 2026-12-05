@@ -18,6 +18,8 @@ SPLITS = ("train", "dev", "heldout")
 LENGTH = 12  # operations in a list of the base size; a larger list is a multiple of it
 DEPTHS = (1, 2, 4, 6, 8, 10)  # how many of LENGTH operations the answer depends on, one item of a set each
 N_BINS = 4  # bins at the base size
+# Lists in which every operation matters, one item of a chain set each: a depth with no other line to read.
+CHAIN_LENGTHS = (*DEPTHS, LENGTH)
 MAX_TRIES = 2000  # assignments of bins tried for one depth before the set's shapes are drawn again
 # Every answer depends on at least one of these, so reading only the lines that name the asked bin does not give it.
 ROUTING = ("swap", "copy")
@@ -137,6 +139,32 @@ def draw_set(rng: random.Random, bins: list[str], length: int) -> dict[int, dict
             return programs
 
 
+def draw_chain_set(rng: random.Random, bins: list[str]) -> dict[int, dict]:
+    """One program per length of CHAIN_LENGTHS, each the first operations of one list of LENGTH, placed so that
+    the answer depends on every one of them. The list opens on a swap or a copy, so its shortest program holds
+    one. All share their start and have a two-digit answer."""
+    while True:
+        start = {name: rng.randrange(5, 30) for name in bins}
+        shapes = draw_shapes(rng, LENGTH)
+        if shapes[0][0] not in ROUTING:
+            shapes[0] = (rng.choice(ROUTING), None)
+        programs = {}
+        for length in CHAIN_LENGTHS:
+            for _ in range(MAX_TRIES):
+                operations = place(rng, shapes[:length], bins, depth=length)
+                try:
+                    answer = run(start, operations)[bins[0]]
+                except ValueError:
+                    continue
+                if 10 <= answer <= 99:
+                    programs[length] = {"start": start, "operations": operations, "answer": answer}
+                    break
+            else:
+                break
+        if len(programs) == len(CHAIN_LENGTHS):
+            return programs
+
+
 def render(split: str, program: dict, query: str) -> str:
     """The user's message for ``program``: the starting counts, the numbered steps and the question."""
     say = TEMPLATES[split]
@@ -186,6 +214,36 @@ def generate(split: str, n_sets: int, seed: int, length: int = LENGTH, n_bins: i
     return items
 
 
+def generate_chains(split: str, n_sets: int, seed: int) -> list[dict]:
+    """``n_sets`` chain sets of ``split`` over N_BINS bins, one item per length of CHAIN_LENGTHS, in the fields
+    ``generate`` writes. An item's depth equals its length. Raises on an unknown split."""
+    if split not in SPLITS:
+        raise ValueError(f"unknown split {split!r}")
+    rng = random.Random(f"{split}:{seed}:chains")
+    items = []
+    for index in range(n_sets):
+        bins = rng.sample(POOLS[split], N_BINS)
+        for length, program in draw_chain_set(rng, bins).items():
+            items.append(
+                {
+                    "item_id": f"{split}-chain-{index:04d}::length-{length}",
+                    "set_id": f"{split}-chain-{index:04d}",
+                    "split": split,
+                    "family": "bins",
+                    "depth": length,
+                    "length": length,
+                    "query": bins[0],
+                    "program": {"start": program["start"], "operations": program["operations"]},
+                    "expected": str(program["answer"]),
+                    "messages": [
+                        {"role": "system", "content": SYSTEM},
+                        {"role": "user", "content": render(split, program, bins[0])},
+                    ],
+                }
+            )
+    return items
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--split", choices=SPLITS, required=True)
@@ -193,9 +251,16 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--length", type=int, default=LENGTH, help=f"operations in a list, a multiple of {LENGTH}")
     ap.add_argument("--n-bins", type=int, default=N_BINS)
+    ap.add_argument("--chains", action="store_true", help="lists of 1 to LENGTH operations that all matter")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    items = generate(a.split, a.n_sets, a.seed, a.length, a.n_bins)
+    if a.chains and (a.length, a.n_bins) != (LENGTH, N_BINS):
+        ap.error("--chains takes neither --length nor --n-bins")
+    items = (
+        generate_chains(a.split, a.n_sets, a.seed)
+        if a.chains
+        else generate(a.split, a.n_sets, a.seed, a.length, a.n_bins)
+    )
     blob = "".join(json.dumps(item, sort_keys=True) + "\n" for item in items)
     with open(a.out, "w") as f:
         f.write(blob)

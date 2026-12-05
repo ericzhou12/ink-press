@@ -5,7 +5,19 @@ from __future__ import annotations
 import pytest
 
 from .budgets import CAPS, SPREAD_NEEDED, by_budget, caps_for, credit, spread_of_right_replies
-from .generator import DEPTHS, LENGTH, N_BINS, POOLS, ROUTING, SPLITS, TEMPLATES, depths_at, generate
+from .generator import (
+    CHAIN_LENGTHS,
+    DEPTHS,
+    LENGTH,
+    N_BINS,
+    POOLS,
+    ROUTING,
+    SPLITS,
+    TEMPLATES,
+    depths_at,
+    generate,
+    generate_chains,
+)
 from .machine import OPERATIONS, depends_on, run
 from .readout import by_depth, by_length, grade, is_right, paired_gap, verdict
 
@@ -241,6 +253,30 @@ def test_larger_items_scale_the_list_the_bins_and_the_depths():
         assert run(start, [steps[i] for i in needed], allow_negative=True)[query] == int(item["expected"])
     shapes = {tuple((o["kind"], o.get("amount")) for o in item["program"]["operations"]) for item in large[:6]}
     assert len(shapes) == 1, "a set of the larger size keeps its operations too"
+
+
+def test_a_chain_item_depends_on_every_one_of_its_operations():
+    assert (*DEPTHS, LENGTH) == CHAIN_LENGTHS
+    chains = generate_chains("dev", 20, seed=0)
+    assert chains == generate_chains("dev", 20, seed=0) != generate_chains("dev", 20, seed=1)
+    assert len({item["item_id"] for item in chains} | {item["item_id"] for item in DEV}) == len(chains) + len(DEV)
+    assert chains[0]["item_id"] == "dev-chain-0000::length-1"
+    for first in range(0, len(chains), len(CHAIN_LENGTHS)):
+        members = chains[first : first + len(CHAIN_LENGTHS)]
+        assert tuple(item["length"] for item in members) == CHAIN_LENGTHS and len({i["set_id"] for i in members}) == 1
+        assert len({tuple(item["program"]["start"].items()) for item in members}) == 1
+        longest = [(o["kind"], o.get("amount")) for o in members[-1]["program"]["operations"]]
+        for item in members:
+            start, steps, query = item["program"]["start"], item["program"]["operations"], item["query"]
+            assert len(steps) == item["length"] == item["depth"] and len(start) == N_BINS
+            assert depends_on(steps, query) == list(range(len(steps))), item["item_id"]
+            assert steps[0]["kind"] in ROUTING, "the shortest chain already holds a swap or a copy"
+            assert [(o["kind"], o.get("amount")) for o in steps] == longest[: len(steps)]
+            assert str(run(start, steps)[query]) == item["expected"] and 10 <= int(item["expected"]) <= 99
+            assert f"{len(steps)}. " in item["messages"][1]["content"]
+            assert f"{len(steps) + 1}. " not in item["messages"][1]["content"]
+    with pytest.raises(ValueError):
+        generate_chains("test", 1, seed=0)
 
 
 def test_a_right_reply_earns_the_share_of_budgets_it_fits_in():
