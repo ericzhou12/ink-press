@@ -1,0 +1,106 @@
+"""Score one model on the token efficiency benchmark, inside the Halo image on one GPU.
+
+Generates base-size items of --split for --item-seed, collects one reasoned reply to each at every sampling seed
+under the largest budget, and prints the report it also writes to OUT/report.json.
+Run: python -m competition.state_tracking.evaluate --split heldout --out DIR [--adapter DIR] [--item-seed N]
+To score a registered item file and no other, add --expect-sha256 with its checksum.
+A few minutes instead of hours: add --n-sets 1 --seeds 0
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+from statistics import mean
+
+from competition.role_conflict.replies import collect_replies
+
+from .budgets import CAPS, by_budget
+from .generator import DEPTHS, SPLITS, generate
+from .prompt_baseline import with_draft_instruction
+from .readout import load
+
+REASONING_EFFORT = "minimal"  # the lowest named effort at which the release still writes its reasoning
+
+
+def build_report(items: list[dict], replies: list[dict], seeds: list[int]) -> dict:
+    """What a finished run reports: ``budgets.by_budget`` over every reply, whose interval redraws whole sets with
+    all their seeds, then the mean credit of each sampling seed and the mean generated tokens and seconds of an
+    answered request. Raises as ``readout.grade`` does."""
+    answered = [reply for reply in replies if not reply.get("error")]
+    return by_budget(items, replies) | {
+        "mean_credit_by_seed": {
+            seed: by_budget(items, [reply for reply in replies if reply["seed"] == seed])["mean_credit"]
+            for seed in seeds
+        },
+        "mean_completion_tokens": mean(reply["completion_tokens"] for reply in answered) if answered else None,
+        "mean_seconds": mean(reply["seconds"] for reply in answered) if answered else None,
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--split", choices=[split for split in SPLITS if split != "train"], required=True)
+    ap.add_argument("--out", required=True, help="a directory outside the checkout")
+    ap.add_argument("--model", default="thinkingmachines/Inkling-2-Mini")
+    ap.add_argument("--adapter", help="a saved LoRA adapter directory to load onto the model")
+    ap.add_argument("--item-seed", type=int, default=0, help="the generator seed")
+    ap.add_argument("--n-sets", type=int, default=10, help=f"sets to generate; each makes {len(DEPTHS)} items")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2], help="sampling seeds")
+    ap.add_argument("--temperature", type=float, default=0.7)
+    ap.add_argument(
+        "--draft-sentence",
+        action="store_true",
+        help="add the prompt baseline's sentence to every system message (prompt_baseline.py)",
+    )
+    ap.add_argument(
+        "--expect-sha256",
+        help="the checksum a registered item file had: stop before any model loads if this code generates another",
+    )
+    a = ap.parse_args()
+
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    items = generate(a.split, a.n_sets, a.item_seed)
+    if a.draft_sentence:
+        items = with_draft_instruction(items)
+    blob = "".join(json.dumps(item, sort_keys=True) + "\n" for item in items)
+    (out / "items.jsonl").write_text(blob)
+    generated = {"split": a.split, "n_sets": a.n_sets, "item_seed": a.item_seed, "draft_sentence": a.draft_sentence}
+    generated["sha256"] = hashlib.sha256(blob.encode()).hexdigest()
+    if a.expect_sha256 and generated["sha256"] != a.expect_sha256:
+        sys.exit(
+            f"The items generated for {generated} have sha256 {generated['sha256']}, not the registered "
+            f"{a.expect_sha256}: the generator or its arguments changed since the file was registered."
+        )
+    from competition.role_conflict.local_model import (  # noqa: PLC0415  torch and halo exist only in the Halo image
+        EFFORT_FIELD,
+        build_local_responder,
+    )
+
+    extra = {EFFORT_FIELD: REASONING_EFFORT}
+    settings = {"model": a.model, "adapter": a.adapter, "temperature": a.temperature, "max_tokens": CAPS[-1]}
+    settings |= {"extra_body": extra, "generated": generated, "seeds": a.seeds}
+    respond = build_local_responder(a.model, a.adapter, temperature=a.temperature, max_tokens=CAPS[-1], extra=extra)
+    collect_replies(respond, items, a.seeds, out / "replies.jsonl", concurrency=1)
+
+    report = settings | build_report(items, load(str(out / "replies.jsonl")), a.seeds)
+    (out / "report.json").write_text(json.dumps(report, indent=1) + "\n")
+    sys.stdout.write("\n===== report\n")
+    low, high = report["mean_credit_interval"] or (None, None)
+    sys.stdout.write(f"  mean credit              {report['mean_credit']}  (interval over sets {low} to {high})\n")
+    sys.stdout.write(f"  share right              {report['right']}\n")
+    for cap, share in report["right_within_cap"].items():
+        sys.stdout.write(f"  right within {cap:>4} tokens {share}\n")
+    sys.stdout.write(f"  generated tokens, mean   {report['mean_completion_tokens']}\n")
+    sys.stdout.write(
+        f"  cut off, failed          {report['cut_off']}, {report['failed']} of {len(items) * len(a.seeds)}\n"
+    )
+    sys.stdout.write(f"  report: {out / 'report.json'}\n")
+
+
+if __name__ == "__main__":
+    main()

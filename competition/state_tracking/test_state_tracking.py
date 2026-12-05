@@ -2,9 +2,21 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
-from .budgets import CAPS, SPREAD_NEEDED, by_budget, caps_for, credit, spread_of_right_replies
+from .budgets import (
+    CAPS,
+    SPREAD_NEEDED,
+    by_budget,
+    caps_for,
+    credit,
+    paired_credit_difference,
+    spread_of_right_replies,
+)
+from .evaluate import build_report
+from .evaluate import main as evaluate_main
 from .generator import (
     CHAIN_LENGTHS,
     DEPTHS,
@@ -337,13 +349,17 @@ def test_the_budget_readout_and_the_spread_of_right_replies():
     assert spread["items"] == 2 and spread["eligible_items"] == 2
     assert spread["items_with_two_credits"] == 1, "two right replies of one length earn one credit"
     assert spread["median_gap"] == gap_of_first / 2 and spread["wide_items"] == 1
-    assert spread["wide_share_of_all"] == 0.5
+    assert spread["qualifying_items"] == 1 and spread["qualifying_share_of_all"] == 0.5
     third = DEV[2 * len(DEPTHS)]
     with_unanswered = spread_of_right_replies([*items, third], replies)
     assert with_unanswered["items"] == 3 and with_unanswered["eligible_items"] == 2
-    assert with_unanswered["wide_share_of_all"] == 1 / 3, "an item with no right reply counts against the share"
+    assert with_unanswered["qualifying_share_of_all"] == 1 / 3, "an item with no right reply counts against it"
+    past_every_budget = [right(third, 11 * top // 10, 0), right(third, 17 * top // 10, 1)]
+    unpaid = spread_of_right_replies([third], past_every_budget)
+    assert unpaid["wide_items"] == 1 and unpaid["items_with_two_credits"] == 0
+    assert unpaid["qualifying_items"] == 0, "two right replies that both earn nothing give RL no signal"
     alone = spread_of_right_replies(items, replies[:1])
-    assert alone["eligible_items"] == 0 and alone["wide_items"] == 0 and alone["wide_share_of_all"] == 0
+    assert alone["eligible_items"] == 0 and alone["qualifying_items"] == 0 and alone["qualifying_share_of_all"] == 0
     assert alone["median_gap"] is None
     with pytest.raises(ValueError, match="two replies"):
         by_budget(items, [replies[0], replies[0]])
@@ -383,3 +399,59 @@ def test_the_prompt_baseline_changes_the_system_message_and_nothing_else():
     assert is_right(items[0], answered(drafted[0], items[0]["expected"])), "a reply is graded against its item"
     with pytest.raises(ValueError, match="system"):
         with_draft_instruction([items[0] | {"messages": items[0]["messages"][1:]}])
+
+
+def test_two_models_are_compared_on_the_pairs_both_answered():
+    items = DEV[: 2 * len(DEPTHS)]
+    top = CAPS[-1]
+    reply = lambda i, tokens, seed: answered(i, i["expected"], seed, completion_tokens=tokens)  # noqa: E731
+    long = [reply(i, top // 2, seed) for i in items for seed in (0, 1)]
+    short = [reply(i, top // 4, seed) for i in items for seed in (0, 1)]
+    paired = paired_credit_difference(items, long, short)
+    assert paired == {
+        "first_graded": 24,
+        "second_graded": 24,
+        "both_graded": 24,
+        "difference": 0.25,
+        "interval": [0.25, 0.25],
+    }
+    assert paired_credit_difference(items, short, long)["difference"] == -0.25
+    lost = [r | {"response": None, "error": "HTTP 500"} if r["seed"] == 1 else r for r in short]
+    partly = paired_credit_difference(items, long, lost)
+    assert (partly["first_graded"], partly["second_graded"], partly["both_graded"]) == (24, 12, 12)
+    assert partly["difference"] == 0.25, "a lost request is no answer and does not move the difference"
+    other_seed = paired_credit_difference(items, long, [reply(i, 10, 5) for i in items])
+    assert other_seed["both_graded"] == 0 and other_seed["difference"] is None and other_seed["interval"] is None
+
+
+def test_the_evaluation_report_and_its_refusal_of_unregistered_items(tmp_path, monkeypatch):
+    items = DEV[: len(DEPTHS)]
+    top = CAPS[-1]
+    replies = [
+        answered(i, i["expected"], seed, completion_tokens=top // (2 + 2 * seed), seconds=1.0 + seed)
+        for i in items
+        for seed in (0, 1)
+    ]
+    replies[0] = replies[0] | {"response": None, "error": "timeout", "completion_tokens": None, "seconds": None}
+    report = build_report(items, replies, [0, 1])
+    assert report["graded"] == 11 and report["failed"] == 1 and report["right"] == 1
+    assert report["mean_credit_by_seed"] == {0: 0.5, 1: 0.75}
+    assert report["mean_completion_tokens"] == pytest.approx((5 * top // 2 + 6 * top // 4) / 11)
+    assert report["mean_seconds"] == pytest.approx((5 * 1.0 + 6 * 2.0) / 11)
+
+    argv = ["evaluate", "--split", "dev", "--n-sets", "1", "--out", str(tmp_path), "--expect-sha256", "0" * 64]
+    monkeypatch.setattr("sys.argv", argv)
+    with pytest.raises(SystemExit, match="not the registered"):
+        evaluate_main()
+    written = (tmp_path / "items.jsonl").read_text().splitlines()
+    assert [json.loads(line)["item_id"] for line in written] == [
+        item["item_id"] for item in generate("dev", 1, seed=0)
+    ]
+    assert not (tmp_path / "replies.jsonl").exists(), "it stopped before any model was loaded"
+    monkeypatch.setattr("sys.argv", [*argv[:-2], "--draft-sentence", "--expect-sha256", "0" * 64])
+    with pytest.raises(SystemExit, match="not the registered"):
+        evaluate_main()
+    assert (
+        DRAFT_INSTRUCTION
+        in json.loads((tmp_path / "items.jsonl").read_text().splitlines()[0])["messages"][0]["content"]
+    )

@@ -75,12 +75,37 @@ def by_budget(items: list[dict], replies: list[dict]) -> dict:
     }
 
 
+def paired_credit_difference(items: list[dict], first: list[dict], second: list[dict]) -> dict:
+    """The mean credit of ``second`` less that of ``first`` over the (item, seed) pairs both have graded, with how
+    many replies each has graded, how many pairs both have, and the difference's interval over sets, whose
+    seeds stay together. The difference is None where they share no pair. Raises as ``readout.grade`` does."""
+    known = {item["item_id"]: item for item in items}
+    credits = []
+    for replies in (first, second):
+        grade(items, replies)
+        credits.append(
+            {(reply["item_id"], reply["seed"]): credit(known[reply["item_id"]], reply) for reply in replies}
+        )
+    a, b = ({key for key, value in side.items() if value is not None} for side in credits)
+    by_set = defaultdict(list)
+    for key in a & b:
+        by_set[known[key[0]]["set_id"]].append(credits[1][key] - credits[0][key])
+    differences = [value for values in by_set.values() for value in values]
+    return {
+        "first_graded": len(a),
+        "second_graded": len(b),
+        "both_graded": len(a & b),
+        "difference": mean(differences) if differences else None,
+        "interval": interval_over_sets(by_set),
+    }
+
+
 def spread_of_right_replies(items: list[dict], replies: list[dict]) -> dict:
     """How far the right replies to one item differ in length. An item is eligible with at least two right
-    replies, and wide when its shortest right reply is at least SPREAD_NEEDED under its median right reply.
-    Returns the counts of items, eligible items, items whose right replies earn two different credits and wide
-    items, the median gap over eligible items, and the wide share of all items with its interval over sets.
-    Raises as ``readout.grade`` does."""
+    replies, wide when its shortest right reply is at least SPREAD_NEEDED under its median right reply, and
+    qualifying when it is wide and its right replies earn at least two different credits, which two replies past
+    the largest budget do not. Returns those counts over all of ``items``, the median gap over eligible items, and
+    the qualifying share of all items with its interval over sets. Raises as ``readout.grade`` does."""
     grade(items, replies)
     known = {item["item_id"]: item for item in items}
     lengths = defaultdict(list)
@@ -89,21 +114,24 @@ def spread_of_right_replies(items: list[dict], replies: list[dict]) -> dict:
             lengths[reply["item_id"]].append(reply["completion_tokens"])
     eligible = {item_id: tokens for item_id, tokens in lengths.items() if len(tokens) >= 2}
     gaps = {item_id: 1 - min(tokens) / median(tokens) for item_id, tokens in eligible.items()}
-    wide_by_set = defaultdict(list)
+    wide = {item_id for item_id, gap in gaps.items() if gap >= SPREAD_NEEDED}
+    two_credits = {
+        item_id
+        for item_id, tokens in eligible.items()
+        if len({credit_for_tokens(known[item_id], count) for count in tokens}) >= 2
+    }
+    qualifying_by_set = defaultdict(list)
     for item_id, item in known.items():
-        wide_by_set[item["set_id"]].append(gaps.get(item_id, 0) >= SPREAD_NEEDED)
-    wide = [value for values in wide_by_set.values() for value in values]
+        qualifying_by_set[item["set_id"]].append(item_id in wide & two_credits)
     return {
         "items": len(items),
         "eligible_items": len(eligible),
-        "items_with_two_credits": sum(
-            len({credit_for_tokens(known[item_id], count) for count in tokens}) >= 2
-            for item_id, tokens in eligible.items()
-        ),
+        "wide_items": len(wide),
+        "items_with_two_credits": len(two_credits),
+        "qualifying_items": len(wide & two_credits),
         "median_gap": median(gaps.values()) if gaps else None,
-        "wide_items": sum(wide),
-        "wide_share_of_all": mean(wide) if wide else None,
-        "wide_share_interval": interval_over_sets(wide_by_set),
+        "qualifying_share_of_all": len(wide & two_credits) / len(items) if items else None,
+        "qualifying_share_interval": interval_over_sets(qualifying_by_set),
     }
 
 

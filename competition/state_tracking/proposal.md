@@ -102,7 +102,10 @@ Each reward-trained adapter has a supervised twin trained on the best sample of 
 baseline GRPO has to beat. E also has to beat the release with one added sentence that asks for a minimal
 draft of each step. Chain of Draft reports as little as 7.6% of the tokens at matched accuracy from such a
 sentence on some tasks, and large accuracy losses on others, so a trained adapter that does no better than
-the sentence has shown nothing. The merge follows Rewarded soups, where adapters trained by RL on different rewards
+the sentence has shown nothing. The release's own effort setting is a second comparison that costs no
+training. Its chat template takes a number, where minimal is 0.1 and 0.05 is allowed, so the release at
+0.05 is measured in the image as well, and the best untrained setup on development items is the one E is
+held against. The merge follows Rewarded soups, where adapters trained by RL on different rewards
 from one start interpolated to a frontier close to joint training's. The wider literature finds that joint
 training usually beats merging: TIES reports 73.6 against 88.9 for joint training on its vision benchmark. So
 we state the test in advance. The adapters compose if some merged point is within seed noise of J on both
@@ -140,7 +143,8 @@ median right reply. It goes on to training H if some size has the release betwee
 ## Limits
 
 - One probe, one serving endpoint, development items only. The Halo image may score the release differently
-  from the hosted endpoint, and step 5 measures that.
+  from the hosted endpoint, and step 5 measures that. We could not verify that the hosted endpoint turns
+  minimal effort into the template's 0.1.
 - One family of items, built by rule. The transfer set is the only test outside it.
 - The largest budget of 64 tokens a step and the four sizes are our choices. OptimalThinkingBench fixes its
   maximum at 1,000 tokens for questions of one size.

@@ -60,21 +60,23 @@ fourth request.
 Length is read only on replies that are the bare right number with a normal stop. Cut-off, wrong and failed
 replies stay in every denominator they belong to and are counted in the report.
 
-**Request 1**, by `budgets.spread_of_right_replies` and `budgets.by_budget`:
+**Request 1**, by `budgets.spread_of_right_replies` and `budgets.by_budget`, with every count taken over all
+60 scheduled items:
 
-- how many of the 60 items are eligible, with at least two right replies;
-- over eligible items, the median of how far the shortest right reply is under the median right reply;
-- how many items are wide, with that gap at least 15%, and the wide share of all 60 with its interval over sets;
-- how many items have right replies that earn two different credits;
-- for the prompt baseline, the share right, the mean credit and the tokens against seed 0 of the spread on the
-  same items.
+- eligible items, with at least two right replies;
+- wide items, whose shortest right reply is at least 15% under their median right reply, and the median of that
+  gap over eligible items;
+- items whose right replies earn two different credits;
+- qualifying items, which are wide and have two credits, as a share of all 60 with its interval over sets;
+- for the prompt baseline against seed 0 of the spread on the same items: the paired difference in the share
+  right and in generated tokens, the mean credit, and the prompt tokens the sentence adds.
 
-Training on the token credit goes on if at least 30 of the 60 items are wide. A wide item has right replies at
-two credits, so this is stricter than the two-level rule agreed earlier. If fewer than 48 items are eligible,
-the report says that the release's reasoning was too unreliable for the screen and no training is proposed from
-it. If the added sentence alone lifts the mean credit by 0.10 or more with the share right within two points,
-the training pool is sampled with that sentence and the release with that sentence becomes the comparison to
-beat.
+Training on the token credit goes on if at least 30 of the 60 items qualify. Wide alone is not enough: two
+right replies that both run past the largest budget can differ by 15% and still earn nothing. If fewer than 48
+items are eligible, the report says that the release's reasoning was too unreliable for the screen and no
+training is proposed from it. If the added sentence alone lifts the mean credit by 0.10 or more with the share
+right within two points, the release with that sentence becomes the comparison to beat, and the pool is sampled
+with it only after the spread has been confirmed under it.
 
 **Request 2**, by `readout.by_depth`: the share right and the mixed items at each length. Training on direct
 answers is worth proposing if some length is 20% to 80% right with at least 30% of its items mixed.
