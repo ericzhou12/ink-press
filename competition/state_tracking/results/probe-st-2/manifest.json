@@ -1,6 +1,6 @@
 {
- "run": "PROBE-ST-2, request 1",
- "what": "Eight reasoned replies to each of 60 development items, and one reasoned reply to each of the same items with one sentence added to the system message. Raw replies as collected, pushed before any was graded.",
+ "run": "PROBE-ST-2, requests 1 to 3",
+ "what": "Request 1: eight reasoned replies to each of 60 development items, and one reasoned reply to each with one sentence added to the system message. Request 2: eight direct answers to each of 350 chain items. Request 3: one reasoned reply to each of 90 larger items. Raw replies as collected, each pushed before it was graded.",
  "date": "2026-12-05",
  "code": "2b0b9905",
  "design": "design.md in this folder, registered before the run",
@@ -30,9 +30,10 @@
  },
  "cost_usd": {
   "usage_counter_before": 2.255105046,
-  "usage_counter_after": 2.301494586,
-  "most_it_could_bill": 0.21,
-  "note": "read a minute after the last call; the counter can lag"
+  "usage_counter_after_request_1": 2.301494586,
+  "usage_counter_after_request_3": 2.368837506,
+  "most_the_three_could_bill": 0.45,
+  "note": "each read a minute after the last call; the counter can lag"
  },
  "files": {
   "spread_items.jsonl": {
@@ -54,6 +55,51 @@
    "what": "replies to spread_items_drafted.jsonl at seed 0",
    "rows": 60,
    "sha256": "e00aac91713acae770417e16535da858e9ef8b31b2a50018cec4b84e32e50ee5"
+  },
+  "ladder_items.jsonl": {
+   "what": "350 chain items",
+   "rows": 350,
+   "sha256": "c6fee97c2d5b5d3b22b6a2fb602a739e2c3f6f9108258d19a6581f991ca3415e"
+  },
+  "ladder.jsonl": {
+   "what": "direct answers to ladder_items.jsonl, one line per item and seed",
+   "rows": 2800,
+   "sha256": "d4676876cf56cc683372e8f13ce33e74930b070654e8d02b47e5703b4a1a837e"
+  },
+  "scale_items.jsonl": {
+   "what": "90 larger items",
+   "rows": 90,
+   "sha256": "90c075e6ba88a8de09b32c319bc1ae213bf70e988477ca0864053a074bc1027d"
+  },
+  "scale.jsonl": {
+   "what": "reasoned replies to scale_items.jsonl at seed 0",
+   "rows": 90,
+   "sha256": "78203af074ea3dd49162509564ebdd3f2b12ff4db7166c203e4ad563389f3b4a"
   }
+ },
+ "ladder": {
+  "reasoning_effort": "none",
+  "max_tokens": 64,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "calls": 2800,
+  "failed_requests": 0
+ },
+ "scale": {
+  "reasoning_effort": "minimal",
+  "max_tokens": 6144,
+  "seeds": [
+   0
+  ],
+  "calls": 90,
+  "failed_requests": 0
  }
 }
