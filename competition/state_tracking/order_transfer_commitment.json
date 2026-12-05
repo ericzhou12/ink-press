@@ -34,6 +34,22 @@
     }
   },
   "development_seed": 8705,
-  "tokenizer_length_check": "pending pinned tokenizer",
+  "tokenizer_length_check": {
+    "base_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+    "tokenizers_version": "0.23.1",
+    "reasoning_effort": "minimal",
+    "count_excludes_supplied_assistant_opening": true,
+    "calibration": "Reproduced all 16 prompt token counts from the release MIT site-and-date run",
+    "dev": {
+      "min_tokens": 270,
+      "max_tokens": 275,
+      "equal_length_triplets": 16
+    },
+    "reserved": {
+      "min_tokens": 269,
+      "max_tokens": 275,
+      "equal_length_triplets": 32
+    }
+  },
   "model_outputs": 0
 }
