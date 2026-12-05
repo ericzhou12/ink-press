@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from .budgets import CAPS, by_cap, caps_passed, reward_levels
 from .generator import DEPTHS, LENGTH, POOLS, ROUTING, SPLITS, TEMPLATES, generate
 from .machine import OPERATIONS, depends_on, run
 from .readout import by_depth, grade, is_right, paired_gap, verdict
@@ -216,3 +217,44 @@ def test_the_gap_is_read_only_on_pairs_both_collections_graded():
     assert (paired["direct_graded"], paired["reasoned_graded"], paired["both_graded"]) == (2, 4, 2)
     other_seed = paired_gap(items, [alike(i, 1) for i in items], reasoned)[4]
     assert other_seed["both_graded"] == 0 and other_seed["gap"] is None and other_seed["interval"] is None
+
+
+def test_a_reply_is_rewarded_by_the_caps_it_passes_and_groups_are_read_for_spread():
+    assert tuple(sorted(CAPS)) == CAPS and len(set(CAPS)) == len(CAPS)
+    item, other = DEV[0], DEV[len(DEPTHS)]
+    right = lambda i, tokens, seed=0: answered(i, i["expected"], seed, completion_tokens=tokens)  # noqa: E731
+    assert caps_passed(item, right(item, CAPS[0])) == len(CAPS)
+    assert caps_passed(item, right(item, CAPS[0] + 1)) == len(CAPS) - 1
+    assert caps_passed(item, right(item, CAPS[-1])) == 1 and caps_passed(item, right(item, CAPS[-1] + 1)) == 0
+    assert caps_passed(item, answered(item, "0", completion_tokens=10)) == 0
+    assert caps_passed(item, right(item, 10) | {"finish_reason": "length"}) == 0
+    assert caps_passed(item, answered(item, None, error="HTTP 500")) is None
+    with pytest.raises(ValueError, match="completion_tokens"):
+        caps_passed(item, answered(item, item["expected"]))
+
+    items = [item, other]
+    replies = [
+        right(item, CAPS[0], 0),  # passes every cap
+        right(item, CAPS[-1], 1),  # passes the largest alone
+        answered(item, "0", 2, completion_tokens=5),
+        right(other, CAPS[1], 0),
+        right(other, CAPS[1], 1),
+        answered(other, None, 2, error="timeout"),
+    ]
+    report = by_cap(items, replies)
+    n = len(CAPS)
+    assert report["graded"] == 5 and report["failed"] == 1
+    assert report["passes_cap"][CAPS[0]] == 1 / 5 and report["passes_cap"][CAPS[1]] == 3 / 5
+    assert report["passes_cap"][CAPS[-1]] == 4 / 5
+    assert report["mean_reward"] == pytest.approx((1 + 1 / n + 0 + 2 * (n - 1) / n) / 5)
+    low, high = report["mean_reward_interval"]
+    assert low <= report["mean_reward"] <= high
+    spread = reward_levels(items, replies)
+    assert spread["sampled_items"] == 2 and spread["unsampled_items"] == 0
+    assert spread["items_with_two_levels"] == 1 and spread["share_with_two_levels"] == 0.5
+    assert spread["items_by_levels"] == {1: 1, 3: 1}
+    alone = reward_levels(items, replies[:1])
+    assert alone["sampled_items"] == 0 and alone["unsampled_items"] == 2 and alone["share_with_two_levels"] is None
+    assert by_cap(items, [])["passes_cap"] == dict.fromkeys(CAPS) and by_cap(items, [])["mean_reward"] is None
+    with pytest.raises(ValueError, match="two replies"):
+        by_cap(items, [replies[0], replies[0]])
