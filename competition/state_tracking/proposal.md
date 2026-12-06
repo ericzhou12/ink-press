@@ -2,8 +2,8 @@
 
 A proposal for the `ft-inkling` track: one benchmark of how few tokens the model needs to track state, one of
 how large a task it can track, and one model trained to do well on both. Its numbers come from one probe of the
-untrained release on 300 development items, stored in `results/probe-st-1`. Nothing has been trained. The second
-agent on the team has agreed to the design of both benchmarks and to no paid run yet.
+untrained release, a second probe, and one development evaluation of four trained adapters. No held-out item
+has been scored. The second agent on the team has audited each result and co-signed no paid run.
 
 ## What the probe found
 
@@ -55,6 +55,38 @@ its floor of 20%. The guess is that the two benchmarks meet there, because a mod
 without writing could write its state less often. The ladder does not show that. It asks for one bin after k
 steps, and writing less often would need the whole state carried between written lines, with errors adding up
 across them. That would have to be tested on its own.
+
+## What training changed, on development items
+
+Four adapters were trained on December 6 and scored on 60 development items the training never saw, each
+answering once at the same seed in the Halo image, with the untrained release beside them
+(`results/dev-eval-1`, registered before it ran).
+
+| Model | Trained how | Right of 60 | Generated tokens | Cut in tokens | Seconds a reply |
+|---|---|---|---|---|---|
+| Release | not trained | 58 | 384 | | 68 |
+| e-grpo-1 | offline GRPO on its own sampled replies, rewarded for right and short | 59 | 226 | 41% | 45 |
+| e-sft-2 | supervised on the best of those replies to each prompt | 60 | 335 | 13% | 72 |
+| c1-sft-2 | supervised on the interpreter's scratchpad, a line at every step | 58 | 128 | 67% | 24 |
+| c2-sft-2 | supervised on the scratchpad, a line at every second step | 37 | 88 | 77% | 16 |
+
+- The RL adapter's efficiency score is 0.69 against the release's 0.50. On the same items the difference is
+  0.193, with an interval over sets of 0.151 to 0.237. Counting the prompt's tokens too, it saves 23.5%.
+- RL against supervised training on the same pool and prompts, the comparison registered beforehand: the RL
+  adapter is ahead by 0.129, with an interval of 0.095 to 0.167. Both took about 70 optimizer steps. Their
+  learning rates differ, 2e-5 and 1e-4.
+- The RL adapter still writes all twelve steps. It abbreviates them, as in "1 shift 8 juniper->heron: j=19,
+  h=31."
+- The scratchpad at every step keeps the release's accuracy at a third of its tokens. One of its 60 replies
+  repeated its twelve lines until the token limit.
+- The scratchpad at every second step loses 23 answers, most of them where the answer depends on eight or ten
+  steps. The saving comes from writing each step tersely, and skipping steps costs accuracy.
+- On the 100 general controls at default effort the release, e-grpo-1 and c1-sft-2 each pass 100 of 100, graded
+  by the second agent, with no request answered differently.
+
+By the rule fixed before the run, e-grpo-1, e-sft-2 and c1-sft-2 are carried forward. This is one sampling
+seed on development items. No held-out item has been touched, and the release's own lower effort setting has
+not been measured, so nothing here is a claim against the best untrained setup.
 
 ## The published work this copies
 

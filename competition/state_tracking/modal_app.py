@@ -164,6 +164,7 @@ def evaluate(
     seeds: str = "0 1 2",
     draft_sentence: bool = False,
     expect_sha256: str = "",
+    effort: str = "",
 ) -> None:
     """Run evaluate.py as the one eval command runs it, on the release or the release with ``adapter`` (a
     directory under state_tracking/checkpoints); its items, replies and report land under
@@ -175,6 +176,7 @@ def evaluate(
     command += ["--adapter", str(PROJECT / "checkpoints" / adapter)] if adapter else []
     command += ["--draft-sentence"] if draft_sentence else []
     command += ["--expect-sha256", expect_sha256] if expect_sha256 else []
+    command += ["--effort", effort] if effort else []
     started = time.monotonic()
     try:
         subprocess.run(command, check=True)

@@ -38,6 +38,7 @@ EXTRA_FIELDS = (EFFORT_FIELD,)
 # At this effort the turn is opened on a text message before the model generates, as hosted servers answer a request
 # for no reasoning: left to itself the release opens a thinking message even at effort 0.
 DIRECT_ANSWER_EFFORT = "none"
+MAX_NUMERIC_EFFORT = 0.99  # the largest number the release's chat template takes as an effort
 
 # The release's chat template: each message opens on _MESSAGE, names its content kind, ends on _END_MESSAGE, and the
 # turn ends on _END_TURN. A tool call carries the tool's name between _MESSAGE and its kind.
@@ -204,9 +205,14 @@ def build_local_responder(
     ignored = sorted(set(extra) - set(EXTRA_FIELDS))
     if ignored:
         raise ValueError(f"--extra-body keys {ignored} mean nothing to a local model; it takes {EXTRA_FIELDS} only.")
+    effort = extra.get(EFFORT_FIELD)
+    # The release's template also takes the effort as a number, which Halo's row reader refuses: it reads level names.
+    numeric_effort = isinstance(effort, (int, float)) and not isinstance(effort, bool)
+    if numeric_effort and not 0 <= effort <= MAX_NUMERIC_EFFORT:
+        raise ValueError(f"a numeric reasoning effort is between 0 and {MAX_NUMERIC_EFFORT}, not {effort}")
     loaded, tokenizer = load_local_model(model, adapter)
     tokens = _turn_tokens(tokenizer)
-    opening = direct_answer_opening(tokenizer, extra.get(EFFORT_FIELD))
+    opening = direct_answer_opening(tokenizer, effort)
     device = torch.device("cuda", torch.cuda.current_device())
     sampling = {"max_new_tokens": max_tokens, "eos_token_id": tokens.end_turn, "pad_token_id": tokens.pad}
     # Sampling keeps the release's generation_config top_p/top_k, as vLLM's default --generation-config auto does.
@@ -215,8 +221,10 @@ def build_local_responder(
     lock = threading.Lock()
 
     def respond(item: dict, seed: int) -> dict:
-        row = {TOOLS_FIELD: item.get("tools"), EFFORT_FIELD: extra.get(EFFORT_FIELD)}
+        row = {TOOLS_FIELD: item.get("tools"), EFFORT_FIELD: None if numeric_effort else effort}
         template_kwargs = chat_template_kwargs(row, False, TOOLS_FIELD, EFFORT_FIELD)
+        if numeric_effort:
+            template_kwargs[EFFORT_FIELD] = effort
         with lock:
             started = time.monotonic()
             text = render_generation_prompt(tokenizer, item["messages"], **template_kwargs)

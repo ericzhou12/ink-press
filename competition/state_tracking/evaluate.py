@@ -26,6 +26,14 @@ from .readout import load
 REASONING_EFFORT = "minimal"  # the lowest named effort at which the release still writes its reasoning
 
 
+def parse_effort(text: str) -> str | float:
+    """``text`` as a reasoning effort: a number where it reads as one, else the level name it is."""
+    try:
+        return float(text)
+    except ValueError:
+        return text
+
+
 def dump(items: list[dict]) -> str:
     """``items`` as the JSON lines this command writes and checksums."""
     return "".join(json.dumps(item, sort_keys=True) + "\n" for item in items)
@@ -57,6 +65,12 @@ def main() -> None:
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2], help="sampling seeds")
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument(
+        "--effort",
+        type=parse_effort,
+        default=REASONING_EFFORT,
+        help="the reasoning effort of every request: a level name, or a number the release's template takes",
+    )
+    ap.add_argument(
         "--draft-sentence",
         action="store_true",
         help="add the prompt baseline's sentence to every system message (prompt_baseline.py)",
@@ -87,7 +101,7 @@ def main() -> None:
         build_local_responder,
     )
 
-    extra = {EFFORT_FIELD: REASONING_EFFORT}
+    extra = {EFFORT_FIELD: a.effort}
     settings = {"model": a.model, "adapter": a.adapter, "temperature": a.temperature, "max_tokens": CAPS[-1]}
     settings |= {"extra_body": extra, "generated": generated, "seeds": a.seeds}
     respond = build_local_responder(a.model, a.adapter, temperature=a.temperature, max_tokens=CAPS[-1], extra=extra)

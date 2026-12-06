@@ -16,7 +16,7 @@ from .budgets import (
     spread_of_right_replies,
 )
 from .compare import require_comparable, roster_of
-from .evaluate import build_report, dump
+from .evaluate import build_report, dump, parse_effort
 from .evaluate import main as evaluate_main
 from .generator import (
     CHAIN_LENGTHS,
@@ -735,3 +735,8 @@ def test_a_row_trains_its_reasoning_and_its_answer_and_not_the_first_opener():
         whole_reply_labels([*prompt, message, text, 12, end, eos], message, thinking)
     with pytest.raises(ValueError, match="thinking"):
         whole_reply_labels([*prompt, message], message, thinking)
+
+
+def test_an_effort_is_read_as_a_number_or_a_level_name():
+    assert parse_effort("0.05") == 0.05 and isinstance(parse_effort("0"), float)
+    assert parse_effort("minimal") == "minimal" and parse_effort("none") == "none"
