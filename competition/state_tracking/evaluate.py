@@ -1,7 +1,8 @@
 """Score one model on the token efficiency benchmark, inside the Halo image on one GPU.
 
-Generates base-size items of --split for --item-seed, collects one reasoned reply to each at every sampling seed
-under the largest budget, and prints the report it also writes to OUT/report.json.
+Generates items of --split for --item-seed, at the base size unless --length and --n-bins say otherwise, collects
+one reasoned reply to each at every sampling seed under the largest budget of that size, and prints the report it
+also writes to OUT/report.json.
 Run: python -m competition.state_tracking.evaluate --split heldout --out DIR [--adapter DIR] [--item-seed N]
 To score a registered item file and no other, add --expect-sha256 with its checksum.
 A few minutes instead of hours: add --n-sets 1 --seeds 0
@@ -18,8 +19,8 @@ from statistics import mean
 
 from competition.role_conflict.replies import collect_replies
 
-from .budgets import CAPS, by_budget
-from .generator import DEPTHS, SPLITS, generate
+from .budgets import by_budget, caps_for
+from .generator import DEPTHS, LENGTH, N_BINS, SPLITS, generate
 from .prompt_baseline import with_draft_instruction
 from .readout import load
 
@@ -62,6 +63,8 @@ def main() -> None:
     ap.add_argument("--adapter", help="a saved LoRA adapter directory to load onto the model")
     ap.add_argument("--item-seed", type=int, default=0, help="the generator seed")
     ap.add_argument("--n-sets", type=int, default=10, help=f"sets to generate; each makes {len(DEPTHS)} items")
+    ap.add_argument("--length", type=int, default=LENGTH, help=f"operations in a list, a multiple of {LENGTH}")
+    ap.add_argument("--n-bins", type=int, default=N_BINS)
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2], help="sampling seeds")
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument(
@@ -83,11 +86,12 @@ def main() -> None:
 
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    roster = generate(a.split, a.n_sets, a.item_seed)
+    roster = generate(a.split, a.n_sets, a.item_seed, a.length, a.n_bins)
     items = with_draft_instruction(roster) if a.draft_sentence else roster
     blob = dump(items)
     (out / "items.jsonl").write_text(blob)
     generated = {"split": a.split, "n_sets": a.n_sets, "item_seed": a.item_seed, "draft_sentence": a.draft_sentence}
+    generated |= {"length": a.length, "n_bins": a.n_bins}
     # Two runs are comparable when their rosters match; the items differ when one of them adds the sentence.
     generated["roster_sha256"] = hashlib.sha256(dump(roster).encode()).hexdigest()
     generated["sha256"] = hashlib.sha256(blob.encode()).hexdigest()
@@ -102,9 +106,10 @@ def main() -> None:
     )
 
     extra = {EFFORT_FIELD: a.effort}
-    settings = {"model": a.model, "adapter": a.adapter, "temperature": a.temperature, "max_tokens": CAPS[-1]}
+    max_tokens = caps_for(roster[0])[-1]  # the largest budget, which grows with the list
+    settings = {"model": a.model, "adapter": a.adapter, "temperature": a.temperature, "max_tokens": max_tokens}
     settings |= {"extra_body": extra, "generated": generated, "seeds": a.seeds}
-    respond = build_local_responder(a.model, a.adapter, temperature=a.temperature, max_tokens=CAPS[-1], extra=extra)
+    respond = build_local_responder(a.model, a.adapter, temperature=a.temperature, max_tokens=max_tokens, extra=extra)
     collect_replies(respond, items, a.seeds, out / "replies.jsonl", concurrency=1)
 
     report = settings | build_report(items, load(str(out / "replies.jsonl")), a.seeds)

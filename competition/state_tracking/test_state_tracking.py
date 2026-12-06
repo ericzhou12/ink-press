@@ -514,6 +514,11 @@ def test_the_evaluation_report_and_its_refusal_of_unregistered_items(tmp_path, m
         item["item_id"] for item in generate("dev", 1, seed=0)
     ]
     assert not (tmp_path / "replies.jsonl").exists(), "it stopped before any model was loaded"
+    monkeypatch.setattr("sys.argv", [*argv[:-2], "--length", str(2 * LENGTH), "--expect-sha256", "0" * 64])
+    with pytest.raises(SystemExit, match="not the registered"):
+        evaluate_main()
+    longer = [json.loads(line) for line in (tmp_path / "items.jsonl").read_text().splitlines()]
+    assert {item["length"] for item in longer} == {2 * LENGTH}, "a larger size is generated when asked for"
     monkeypatch.setattr("sys.argv", [*argv[:-2], "--draft-sentence", "--expect-sha256", "0" * 64])
     with pytest.raises(SystemExit, match="not the registered"):
         evaluate_main()

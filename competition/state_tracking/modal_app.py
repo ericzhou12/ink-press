@@ -165,6 +165,8 @@ def evaluate(
     draft_sentence: bool = False,
     expect_sha256: str = "",
     effort: str = "",
+    length: int = 0,
+    n_bins: int = 0,
 ) -> None:
     """Run evaluate.py as the one eval command runs it, on the release or the release with ``adapter`` (a
     directory under state_tracking/checkpoints); its items, replies and report land under
@@ -177,6 +179,8 @@ def evaluate(
     command += ["--draft-sentence"] if draft_sentence else []
     command += ["--expect-sha256", expect_sha256] if expect_sha256 else []
     command += ["--effort", effort] if effort else []
+    command += ["--length", str(length)] if length else []
+    command += ["--n-bins", str(n_bins)] if n_bins else []
     started = time.monotonic()
     try:
         subprocess.run(command, check=True)
