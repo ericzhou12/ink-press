@@ -471,6 +471,14 @@ def test_runs_are_compared_only_on_one_roster_and_one_set_of_settings(tmp_path):
         require_comparable(report, lower | {"adapter": "checkpoints/e"}, effort_screen=True)
     with pytest.raises(ValueError, match="draft_sentence"):
         require_comparable(report, drafted, effort_screen=True)
+    trained = report | {"adapter": "checkpoints/e"}
+    with pytest.raises(ValueError, match="extra_body"):
+        require_comparable(lower, trained)
+    require_comparable(lower, trained, untrained_first=True)
+    with pytest.raises(ValueError, match="has to be the release"):
+        require_comparable(trained, lower, untrained_first=True)
+    with pytest.raises(ValueError, match="seeds"):
+        require_comparable(lower, trained | {"seeds": [0]}, untrained_first=True)
     other_roster = report | {"generated": report["generated"] | {"roster_sha256": "c" * 64}}
     with pytest.raises(ValueError, match="roster_sha256"):
         require_comparable(report, other_roster)

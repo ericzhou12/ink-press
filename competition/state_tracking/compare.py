@@ -1,6 +1,7 @@
 """Compare two finished runs of evaluate.py on the item and seed pairs both answered: the second run's mean
 credit less the first's. Refuses runs that differ in anything but the adapter and the prompt baseline's sentence,
-or with --effort-screen in anything but the reasoning effort.
+or with --effort-screen in anything but the reasoning effort. --untrained-first compares an adapter with the
+release at the effort selected for it.
 
 Run: python -m competition.state_tracking.compare --first DIR --second DIR
 """
@@ -20,13 +21,17 @@ from .readout import load
 SHARED = ("model", "temperature", "max_tokens", "extra_body", "seeds")
 
 
-def require_comparable(first: dict, second: dict, effort_screen: bool = False) -> None:
+def require_comparable(first: dict, second: dict, effort_screen: bool = False, untrained_first: bool = False) -> None:
     """Raises unless the two reports name the same roster and the same settings in SHARED. With ``effort_screen``
-    the reasoning effort may differ and nothing else may: the adapter and the added sentence have to match."""
-    held = [name for name in SHARED if not (effort_screen and name == "extra_body")]
+    the reasoning effort may differ and nothing else may: the adapter and the added sentence have to match. With
+    ``untrained_first`` the first run is the release at whatever effort was selected for it, so the effort and
+    the adapter may both differ, and the first run has to carry no adapter."""
+    held = [name for name in SHARED if not ((effort_screen or untrained_first) and name == "extra_body")]
     differing = [name for name in held if first[name] != second[name]]
     if first["generated"]["roster_sha256"] != second["generated"]["roster_sha256"]:
         differing.append("generated.roster_sha256")
+    if untrained_first and first["adapter"]:
+        differing.append("adapter of the first run, which has to be the release")
     if effort_screen:
         differing += [name for name in ("adapter",) if first[name] != second[name]]
         if first["generated"]["draft_sentence"] != second["generated"]["draft_sentence"]:
@@ -44,13 +49,19 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--first", required=True, help="the output directory of the run compared against")
     ap.add_argument("--second", required=True)
-    ap.add_argument(
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument(
         "--effort-screen", action="store_true", help="the runs differ in reasoning effort and in nothing else"
+    )
+    mode.add_argument(
+        "--untrained-first",
+        action="store_true",
+        help="the first run is the release at its selected effort; the second may add an adapter at another effort",
     )
     a = ap.parse_args()
     first, second = Path(a.first), Path(a.second)
     reports = [json.loads((run / "report.json").read_text()) for run in (first, second)]
-    require_comparable(*reports, effort_screen=a.effort_screen)
+    require_comparable(*reports, effort_screen=a.effort_screen, untrained_first=a.untrained_first)
     items = roster_of(first)
     if items != roster_of(second):
         raise ValueError("the two runs wrote different items for one roster checksum")
