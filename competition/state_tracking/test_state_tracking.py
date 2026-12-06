@@ -766,4 +766,9 @@ def test_the_evaluation_refuses_an_adapter_that_is_not_the_frozen_one(tmp_path, 
     monkeypatch.setattr("sys.argv", [*base, "--expect-adapter-sha256", "0" * 64])
     with pytest.raises(SystemExit, match="no --adapter"):
         evaluate_main()
+    (adapter / "adapter_config.json").write_text("{}")
+    weights = "f9c4a5b6fb0d6f7a8a4a9d1e4c7c0f6e5a6f2a2f1d7b4e3a9c8b7a6d5e4f3c2b"
+    monkeypatch.setattr("sys.argv", [*base, "--adapter", str(adapter), "--expect-adapter-config-sha256", weights])
+    with pytest.raises(SystemExit, match="adapter_config.json has sha256"):
+        evaluate_main()
     assert not (tmp_path / "out" / "replies.jsonl").exists(), "both stopped before any model was loaded"

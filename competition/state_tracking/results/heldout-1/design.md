@@ -16,9 +16,10 @@ read by either agent: only its checksum was computed. The run is made once. It w
 | Hardware | one H200 each on Modal, `public.ecr.aws/whitecircle/halo:hopper-1.3.0` |
 | Code | the commit that adds `--expect-adapter-sha256` |
 
-Each job enforces the freeze itself: `--expect-sha256` stops it before any model loads if the generated roster
-differs, and `--expect-adapter-sha256` does the same if the adapter's weights differ. Each run's report records
-both checksums.
+Each job enforces the freeze itself, before any model loads: `--expect-sha256` stops it if the generated roster
+differs, `--expect-adapter-sha256` if the adapter's weights differ, and `--expect-adapter-config-sha256` if its
+settings do, since the LoRA scaling and targets change what the same weights compute. Each run's report records
+the checksums it found.
 
 The held-out split shares no bin name and no sentence with the training or development splits, and none of
 its 60 prompts equals a training or development prompt. Both adapters were chosen on development items before
@@ -49,7 +50,8 @@ second agent's order-log transfer set stays sealed until this run is pushed.
 ## Money
 
 On Eric's Modal. From the development run's 68, 45 and 72 seconds a reply: about $6 for the release, $4 for
-the RL adapter and $6 for the supervised one. The three timeouts are 4,800 s, 3,200 s and 5,100 s, so the three
-jobs together cannot bill past about $18.20, which is what was left under his $100 ceiling when this was
-written, with $81.70 metered. A job that hits its timeout leaves an incomplete run, which is reported as
-incomplete and not repeated.
+the RL adapter and $6 for the supervised one. The three timeouts are 4,800 s, 3,200 s and 5,100 s, which is
+$18.16 of H200 time at Modal's rate. That is no reliable bound: CPU and memory are billed beside the GPU, and a
+timeout covers one execution and not the container's start. With $81.70 metered, the run needs a few dollars
+more than his $100 ceiling leaves, so it waits for the ceiling he names as well as for his word. Retries stay
+off. A job that hits its timeout leaves an incomplete run, which is reported as incomplete and not repeated.

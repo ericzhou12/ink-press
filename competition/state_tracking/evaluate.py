@@ -26,6 +26,7 @@ from .readout import load
 
 REASONING_EFFORT = "minimal"  # the lowest named effort at which the release still writes its reasoning
 ADAPTER_WEIGHTS = "adapter_model.safetensors"  # the file of a saved LoRA adapter that holds its weights
+ADAPTER_CONFIG = "adapter_config.json"  # the file that holds its rank, scaling and target modules
 
 
 def parse_effort(text: str) -> str | float:
@@ -87,6 +88,10 @@ def main() -> None:
         "--expect-adapter-sha256",
         help=f"the checksum a frozen adapter's {ADAPTER_WEIGHTS} had: stop before any model loads if --adapter differs",
     )
+    ap.add_argument(
+        "--expect-adapter-config-sha256",
+        help=f"the same for its {ADAPTER_CONFIG}, which holds the LoRA scaling and targets",
+    )
     a = ap.parse_args()
 
     out = Path(a.out)
@@ -105,14 +110,20 @@ def main() -> None:
             f"The items generated for {generated} have sha256 {generated['sha256']}, not the registered "
             f"{a.expect_sha256}: the generator or its arguments changed since the file was registered."
         )
-    if a.expect_adapter_sha256:
+    for name, expected in (
+        (ADAPTER_WEIGHTS, a.expect_adapter_sha256),
+        (ADAPTER_CONFIG, a.expect_adapter_config_sha256),
+    ):
+        if not expected:
+            continue
         if not a.adapter:
-            sys.exit("--expect-adapter-sha256 names a checksum and no --adapter was given.")
-        generated["adapter_sha256"] = hashlib.sha256((Path(a.adapter) / ADAPTER_WEIGHTS).read_bytes()).hexdigest()
-        if generated["adapter_sha256"] != a.expect_adapter_sha256:
+            sys.exit(f"A checksum was given for {name} and no --adapter was given.")
+        found = hashlib.sha256((Path(a.adapter) / name).read_bytes()).hexdigest()
+        generated[f"sha256 of {name}"] = found
+        if found != expected:
             sys.exit(
-                f"{a.adapter}/{ADAPTER_WEIGHTS} has sha256 {generated['adapter_sha256']}, not the registered "
-                f"{a.expect_adapter_sha256}: this is not the adapter that was frozen."
+                f"{a.adapter}/{name} has sha256 {found}, not the registered {expected}: this is not the adapter "
+                "that was frozen."
             )
     from competition.role_conflict.local_model import (  # noqa: PLC0415  torch and halo exist only in the Halo image
         EFFORT_FIELD,
