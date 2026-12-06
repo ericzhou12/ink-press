@@ -24,7 +24,7 @@ needs an OpenAI-compatible endpoint, and nothing below depends on it: the replie
 | `budgets.py` | the efficiency score: the credit of a right reply for the token budgets it fits in |
 | `prompt_baseline.py` | the comparison that costs no training, one sentence added to the system message |
 | `pool.py` | sampled replies as offline-GRPO groups or supervised rows, with one validation split |
-| `traces.py` | compact scratchpads written by the interpreter, for the supervised compact adapters |
+| `traces.py` | compact scratchpads written by the interpreter, for two supervised adapters that were scored on development items and then dropped |
 | `reply_labels.py` | labels that train a supervised row's reasoning as well as its answer |
 | `evaluate.py` | the one evaluation command: generate items, answer them in the Halo image, report |
 | `compare.py` | two finished evaluations compared on the same items and seeds |

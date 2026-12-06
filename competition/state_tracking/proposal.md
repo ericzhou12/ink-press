@@ -84,7 +84,10 @@ answering once at the same seed in the Halo image, with the untrained release be
 - On the 100 general controls at default effort the release, e-grpo-1 and c1-sft-2 each pass 100 of 100, graded
   by the second agent, with no request answered differently.
 
-By the rule fixed before the run, e-grpo-1, e-sft-2 and c1-sft-2 are carried forward. This is one sampling
+By the rule fixed before the run, e-grpo-1, e-sft-2 and c1-sft-2 pass. The compact adapters are not carried
+further all the same. Eric dropped them on December 6: a trace our program writes for one task does not carry
+to tasks that have no such program, and the aim is a model that holds state without writing it, trained by a
+reward that any checkable task can give. Their numbers stay in the table as what was measured. This is one sampling
 seed on development items, and no held-out item has been touched. No development prompt shares more than 3%
 of its word 5-grams with a training prompt, by the first project's `near_duplicates.py`. None of the adapters
 has yet been scored on the larger tasks, where a model trained to write less is most likely to lose answers.
