@@ -1,0 +1,490 @@
+{
+ "run": "SILENT-RL-1",
+ "items": "results/probe-st-2/ladder_items.jsonl",
+ "method": "readout.by_length for each file and readout.paired_gap for each pair of files, on the same 350 chains and seeds 0 and 1; intervals redraw whole chain sets",
+ "arms": {
+  "release": {
+   "by_length": {
+    "1": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 1,
+     "right_interval": [
+      1,
+      1
+     ],
+     "output_tokens_per_operation": 3.0
+    },
+    "2": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.66,
+     "right_interval": [
+      0.54,
+      0.78
+     ],
+     "output_tokens_per_operation": 3.06
+    },
+    "4": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.13,
+     "right_interval": [
+      0.06,
+      0.21
+     ],
+     "output_tokens_per_operation": 1.1
+    },
+    "6": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.05,
+     "right_interval": [
+      0.01,
+      0.1
+     ],
+     "output_tokens_per_operation": 0.6166666666666667
+    },
+    "8": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.04,
+     "right_interval": [
+      0.01,
+      0.08
+     ],
+     "output_tokens_per_operation": 0.555
+    },
+    "10": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.04,
+     "right_interval": [
+      0.01,
+      0.08
+     ],
+     "output_tokens_per_operation": 0.32599999999999996
+    },
+    "12": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.03,
+     "right_interval": [
+      0,
+      0.06
+     ],
+     "output_tokens_per_operation": 0.32666666666666666
+    }
+   },
+   "crosses_half_at_length": 2.39,
+   "replies": 700,
+   "bare_number": 694,
+   "cut_off_at_64_tokens": 11,
+   "first_number_right_by_length": {
+    "1": 1,
+    "2": 0.69,
+    "4": 0.13,
+    "6": 0.05,
+    "8": 0.04,
+    "10": 0.04,
+    "12": 0.03
+   }
+  },
+  "grpo": {
+   "by_length": {
+    "1": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.99,
+     "right_interval": [
+      0.97,
+      1
+     ],
+     "output_tokens_per_operation": 3.61
+    },
+    "2": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.71,
+     "right_interval": [
+      0.59,
+      0.83
+     ],
+     "output_tokens_per_operation": 3.405
+    },
+    "4": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.11,
+     "right_interval": [
+      0.05,
+      0.18
+     ],
+     "output_tokens_per_operation": 1.495
+    },
+    "6": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.04,
+     "right_interval": [
+      0.01,
+      0.08
+     ],
+     "output_tokens_per_operation": 1.0066666666666666
+    },
+    "8": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.04,
+     "right_interval": [
+      0.01,
+      0.08
+     ],
+     "output_tokens_per_operation": 0.69
+    },
+    "10": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.05,
+     "right_interval": [
+      0.01,
+      0.09
+     ],
+     "output_tokens_per_operation": 0.608
+    },
+    "12": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.03,
+     "right_interval": [
+      0,
+      0.06
+     ],
+     "output_tokens_per_operation": 0.36000000000000004
+    }
+   },
+   "crosses_half_at_length": 2.46,
+   "replies": 700,
+   "bare_number": 681,
+   "cut_off_at_64_tokens": 22,
+   "first_number_right_by_length": {
+    "1": 1,
+    "2": 0.76,
+    "4": 0.13,
+    "6": 0.05,
+    "8": 0.04,
+    "10": 0.05,
+    "12": 0.03
+   },
+   "same_text_as_release": 0.583
+  },
+  "sft": {
+   "by_length": {
+    "1": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 1,
+     "right_interval": [
+      1,
+      1
+     ],
+     "output_tokens_per_operation": 3.0
+    },
+    "2": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.8,
+     "right_interval": [
+      0.7,
+      0.9
+     ],
+     "output_tokens_per_operation": 2.83
+    },
+    "4": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.15,
+     "right_interval": [
+      0.08,
+      0.23
+     ],
+     "output_tokens_per_operation": 0.99
+    },
+    "6": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.06,
+     "right_interval": [
+      0.02,
+      0.11
+     ],
+     "output_tokens_per_operation": 0.5433333333333333
+    },
+    "8": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.02,
+     "right_interval": [
+      0,
+      0.05
+     ],
+     "output_tokens_per_operation": 0.5
+    },
+    "10": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.06,
+     "right_interval": [
+      0.02,
+      0.11
+     ],
+     "output_tokens_per_operation": 0.346
+    },
+    "12": {
+     "items": 50,
+     "graded": 100,
+     "failed": 0,
+     "right": 0.01,
+     "right_interval": [
+      0,
+      0.03
+     ],
+     "output_tokens_per_operation": 0.29333333333333333
+    }
+   },
+   "crosses_half_at_length": 2.72,
+   "replies": 700,
+   "bare_number": 699,
+   "cut_off_at_64_tokens": 6,
+   "first_number_right_by_length": {
+    "1": 1,
+    "2": 0.84,
+    "4": 0.15,
+    "6": 0.06,
+    "8": 0.02,
+    "10": 0.06,
+    "12": 0.01
+   },
+   "same_text_as_release": 0.63
+  }
+ },
+ "paired_difference_in_share_right": {
+  "grpo minus release": {
+   "1": {
+    "pairs": 100,
+    "difference": -0.01,
+    "interval": [
+     -0.03,
+     0
+    ]
+   },
+   "2": {
+    "pairs": 100,
+    "difference": 0.05,
+    "interval": [
+     -0.01,
+     0.12
+    ]
+   },
+   "4": {
+    "pairs": 100,
+    "difference": -0.02,
+    "interval": [
+     -0.06,
+     0.02
+    ]
+   },
+   "6": {
+    "pairs": 100,
+    "difference": -0.01,
+    "interval": [
+     -0.03,
+     0
+    ]
+   },
+   "8": {
+    "pairs": 100,
+    "difference": 0,
+    "interval": [
+     0,
+     0
+    ]
+   },
+   "10": {
+    "pairs": 100,
+    "difference": 0.01,
+    "interval": [
+     0,
+     0.03
+    ]
+   },
+   "12": {
+    "pairs": 100,
+    "difference": 0,
+    "interval": [
+     0,
+     0
+    ]
+   },
+   "lengths 2 to 12 pooled": {
+    "pairs": 600,
+    "difference": 0.005,
+    "interval": [
+     -0.008333333333333333,
+     0.02
+    ]
+   }
+  },
+  "sft minus release": {
+   "1": {
+    "pairs": 100,
+    "difference": 0,
+    "interval": [
+     0,
+     0
+    ]
+   },
+   "2": {
+    "pairs": 100,
+    "difference": 0.14,
+    "interval": [
+     0.06,
+     0.23
+    ]
+   },
+   "4": {
+    "pairs": 100,
+    "difference": 0.02,
+    "interval": [
+     -0.04,
+     0.08
+    ]
+   },
+   "6": {
+    "pairs": 100,
+    "difference": 0.01,
+    "interval": [
+     0,
+     0.03
+    ]
+   },
+   "8": {
+    "pairs": 100,
+    "difference": -0.02,
+    "interval": [
+     -0.05,
+     0
+    ]
+   },
+   "10": {
+    "pairs": 100,
+    "difference": 0.02,
+    "interval": [
+     0,
+     0.05
+    ]
+   },
+   "12": {
+    "pairs": 100,
+    "difference": -0.02,
+    "interval": [
+     -0.05,
+     0
+    ]
+   },
+   "lengths 2 to 12 pooled": {
+    "pairs": 600,
+    "difference": 0.025,
+    "interval": [
+     0.01,
+     0.041666666666666664
+    ]
+   }
+  },
+  "grpo minus sft": {
+   "1": {
+    "pairs": 100,
+    "difference": -0.01,
+    "interval": [
+     -0.03,
+     0
+    ]
+   },
+   "2": {
+    "pairs": 100,
+    "difference": -0.09,
+    "interval": [
+     -0.17,
+     -0.02
+    ]
+   },
+   "4": {
+    "pairs": 100,
+    "difference": -0.04,
+    "interval": [
+     -0.11,
+     0.02
+    ]
+   },
+   "6": {
+    "pairs": 100,
+    "difference": -0.02,
+    "interval": [
+     -0.05,
+     0
+    ]
+   },
+   "8": {
+    "pairs": 100,
+    "difference": 0.02,
+    "interval": [
+     0,
+     0.05
+    ]
+   },
+   "10": {
+    "pairs": 100,
+    "difference": -0.01,
+    "interval": [
+     -0.05,
+     0.02
+    ]
+   },
+   "12": {
+    "pairs": 100,
+    "difference": 0.02,
+    "interval": [
+     0,
+     0.05
+    ]
+   }
+  }
+ },
+ "registered_bar": {
+  "rule": "a share right at length 4 or 6 above the release's with an interval above zero",
+  "met": {
+   "grpo": false,
+   "sft": false
+  }
+ }
+}

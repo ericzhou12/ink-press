@@ -97,6 +97,7 @@ graded, a manifest with checksums, and a readout.
 | `e-grpo-1`, `e-sft-2`, `compact-st-1` | the training runs |
 | `dev-eval-1` | five models on one development roster, and the release at a lower effort |
 | `heldout-1` | the frozen design of the held-out comparison, not yet run |
+| `silent-rl-1` | RL and supervised training on direct answers, scored on development chains with no reasoning |
 
 The 100 general controls for these adapters are in `competition/role_conflict/results/general-controls-1`.
 

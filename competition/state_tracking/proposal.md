@@ -99,6 +99,35 @@ development roster, 2% fewer, with 59 of 60 right and a difference in credit of 
 from -0.010 to 0.040. So minimal effort stays the untrained setup the adapters are compared with. Against the release at 0.05 the RL adapter is still ahead by
 0.182, with an interval of 0.135 to 0.225.
 
+## Training on direct answers, on development items
+
+The second probe left one accuracy with room: the direct answer, which the release gets right about two steps
+deep. `results/silent-rl-1` asked whether a reward that checks only the answer moves that depth. Its design was
+registered before the first reply. The pool is eight hosted direct answers to each of 700 training chains, and
+147 of those prompts drew both a right and a wrong answer. The RL adapter trained on 140 of them with offline
+GRPO, 1 for the right number and 0 otherwise, for 35 optimizer steps. The supervised adapter trained on the
+right answer to the same prompts for 36. All three models then answered the 350 development chains with no
+reasoning in the Halo image, at two seeds each.
+
+| Steps in the chain | 1 | 2 | 4 | 6 | 8 | 10 | 12 |
+|---|---|---|---|---|---|---|---|
+| Release | 100% | 66% | 13% | 5% | 4% | 4% | 3% |
+| RL on direct answers | 99% | 71% | 11% | 4% | 4% | 5% | 3% |
+| Supervised on the same prompts | 100% | 80% | 15% | 6% | 2% | 6% | 1% |
+
+- Neither adapter passes the registered rule, a share right at four or six steps above the release's with an
+  interval above zero. At four steps the RL adapter differs from the release by -0.02, with an interval over
+  sets of -0.06 to 0.02, and the supervised one by 0.02, with -0.04 to 0.08.
+- The supervised adapter gained at two steps, 0.14 with an interval of 0.06 to 0.23. The RL adapter's 0.05 there
+  has an interval of -0.01 to 0.12, and it is behind the supervised adapter by 0.09, with -0.17 to -0.02.
+- The RL adapter wrote something other than a bare number in 19 of 700 replies, against 6 for the release.
+  Grading the first number of every reply instead changes no conclusion.
+
+So 140 prompts and an answer-only reward did not lengthen what the release tracks without writing. The run
+does not say whether more data, more steps or more loop passes would. The learning rates differ as in the
+efficiency experiment, 2e-5 for RL and 1e-4 for supervised training, so the gap between the two arms is one of
+recipes as well as of methods. `readout.json` in that folder has every number.
+
 ## The published work this copies
 
 Each part of the design is taken from work that already did it. The last column says what we change.
