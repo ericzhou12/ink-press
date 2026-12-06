@@ -85,8 +85,14 @@ answering once at the same seed in the Halo image, with the untrained release be
   by the second agent, with no request answered differently.
 
 By the rule fixed before the run, e-grpo-1, e-sft-2 and c1-sft-2 are carried forward. This is one sampling
-seed on development items. No held-out item has been touched, and the release's own lower effort setting has
-not been measured, so nothing here is a claim against the best untrained setup.
+seed on development items, and no held-out item has been touched.
+
+Two untrained setups were tried against the release at minimal effort, and neither shortens it. One sentence
+asking for a minimal draft of each step left the hosted release at 398 tokens against 383. The release's own
+lower effort, 0.05 where minimal is 0.1, gave 375 tokens against 384 on the development roster with 59 of 60
+right, a difference in credit of 0.012 with an interval of -0.010 to 0.040. So minimal effort stays the
+untrained setup the adapters are compared with. Against the release at 0.05 the RL adapter is still ahead by
+0.182, with an interval of 0.135 to 0.225.
 
 ## The published work this copies
 

@@ -213,5 +213,79 @@
   "e-sft-2": true,
   "c1-sft-2": true,
   "c2-sft-2": false
+ },
+ "effort_screen": {
+  "code": "e117c839",
+  "release_at_0.05": {
+   "graded": 60,
+   "failed": 0,
+   "cut_off": 1,
+   "right": 0.9833333333333333,
+   "right_within_cap": {
+    "128": 0,
+    "192": 0,
+    "256": 0.13333333333333333,
+    "320": 0.2833333333333333,
+    "384": 0.5833333333333334,
+    "512": 0.9,
+    "640": 0.9833333333333333,
+    "768": 0.9833333333333333
+   },
+   "mean_credit": 0.5120659722222223,
+   "mean_credit_interval": [
+    0.46336805555555555,
+    0.5663194444444445
+   ],
+   "mean_generated_tokens": 374.73333333333335,
+   "mean_seconds": 73.23487422874997
+  },
+  "paired_credit": {
+   "release at 0.05 less release at minimal": {
+    "scheduled_pairs": 60,
+    "first_missing": 0,
+    "second_missing": 0,
+    "both_graded": 60,
+    "difference": 0.01165364583333334,
+    "interval": [
+     -0.010286458333333314,
+     0.039670138888888894
+    ],
+    "bounds_with_missing": [
+     0.01165364583333334,
+     0.01165364583333334
+    ]
+   },
+   "e-grpo-1 less release at 0.05": {
+    "scheduled_pairs": 60,
+    "first_missing": 0,
+    "second_missing": 0,
+    "both_graded": 60,
+    "difference": 0.18172743055555554,
+    "interval": [
+     0.13511284722222222,
+     0.22480468750000002
+    ],
+    "bounds_with_missing": [
+     0.18172743055555554,
+     0.18172743055555554
+    ]
+   },
+   "c1-sft-2 less release at 0.05": {
+    "scheduled_pairs": 60,
+    "first_missing": 0,
+    "second_missing": 0,
+    "both_graded": 60,
+    "difference": 0.3072265625,
+    "interval": [
+     0.2445529513888889,
+     0.36746961805555556
+    ],
+    "bounds_with_missing": [
+     0.3072265625,
+     0.3072265625
+    ]
+   }
+  },
+  "selected_untrained_setup_by_the_registered_rule": "minimal: the paired interval of 0.05 against minimal includes zero"
  }
 }
