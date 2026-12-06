@@ -3,16 +3,16 @@
 A Halo Competition post-training study on `thinkingmachines/Inkling-2-Mini` (track `ft-inkling`), beside the
 source-selection project in `competition/role_conflict`.
 
-The release tracks twelve updates to four bins almost without error when it writes each step out, at about 380
-generated tokens an answer. We trained it with Halo to write less and stay right. On 60 development items an
-adapter trained by offline GRPO on the model's own sampled replies answers in 226 tokens with 59 right, against
-384 tokens and 58 right for the release, and ahead of supervised training on the same replies. No held-out item
-has been scored yet. [proposal.md](proposal.md) has the findings, the published work the design follows and
-what is still open; [design.md](design.md) defines the task.
+The task is to follow a list of updates to a few bins and say what one bin holds at the end. We trained the
+release with Halo to answer in fewer generated tokens and stay right. On the same 60 development items at one
+sampling seed, the offline GRPO adapter answered 59 correctly and averaged 226 generated tokens. The release
+answered 58 at 384 tokens, and supervised training on the same prompts answered 60 at 335. Held-out results are
+pending. [proposal.md](proposal.md) has the findings, the published work the design follows and what is still
+open; [design.md](design.md) defines the task.
 
 Run every command from the root of the checkout. The generator, the scorers and the tests need only the Python
-standard library. Collecting replies needs an OpenAI-compatible endpoint, and training and `evaluate.py` need
-the Halo image on one GPU.
+standard library and pytest. Training and `evaluate.py` need the Halo image on one GPU. Collecting new replies
+needs an OpenAI-compatible endpoint, and nothing below depends on it: the replies we trained on are saved.
 
 ## What each file owns
 
@@ -33,32 +33,56 @@ the Halo image on one GPU.
 
 ## Reproduce
 
+The training pool is saved with its checksums in `results/pool-st-1`, so the comparison of the two training
+methods starts from files in the checkout and makes no hosted request.
+
 ```bash
-# items: 50 training sets of six depths each
-python -m competition.state_tracking.generator --split train --n-sets 50 --out train_items.jsonl
+# rows for both arms from the saved pool, the last three sets held out for validation
+POOL=competition/state_tracking/results/pool-st-1
+python -m competition.state_tracking.pool --items $POOL/train_items.jsonl \
+    --source plain $POOL/train_items.jsonl $POOL/replies.jsonl --out grpo_rows.jsonl --validation-sets 3
+python -m competition.state_tracking.pool --items $POOL/train_items.jsonl \
+    --source plain $POOL/train_items.jsonl $POOL/replies.jsonl --out sft_rows.jsonl --validation-sets 3 --supervised
+```
 
-# eight reasoned replies to each from the release (results/pool-st-1/design.md has the settings)
-python -m competition.role_conflict.replies --items train_items.jsonl --out replies.jsonl \
-    --seeds 0 1 2 3 4 5 6 7 --retry-rate-limits-only --base-url https://openrouter.ai/api/v1 \
-    --model thinkingmachines/inkling-2-mini --max-tokens 1536 --temperature 0.7 \
-    --extra-body '{"reasoning_effort": "minimal", "provider": {"order": ["primeintellect/fp4"], "allow_fallbacks": false}}'
+Training and scoring run in the Halo image. The header of each YAML file gives the direct Halo commands:
+`inkling2-mini-offline-grpo-lora.yaml` for the RL adapter, one epoch, and `inkling2-mini-sft-lora.yaml` for the
+supervised one, which we ran with `--num_train_epochs=4` and with its labels rewritten by `reply_labels.py`, so
+that it takes about as many optimizer steps and trains the reasoning as well as the answer. Both arms are
+needed to reproduce the comparison. On Modal, with the row files first copied to the volume:
 
-# rows for both arms, the last three sets held out for validation
-python -m competition.state_tracking.pool --items train_items.jsonl \
-    --source plain train_items.jsonl replies.jsonl --out grpo_rows.jsonl --validation-sets 3
-python -m competition.state_tracking.pool --items train_items.jsonl \
-    --source plain train_items.jsonl replies.jsonl --out sft_rows.jsonl --validation-sets 3 --supervised
-
-# train (the two YAML files hold the direct Halo commands), then score and compare
+```bash
+for f in grpo_rows.jsonl grpo_rows.jsonl.validation sft_rows.jsonl sft_rows.jsonl.validation; do
+    modal volume put halo-runs $f /state_tracking/data/$f
+done
 modal run -m competition.state_tracking.modal_app::dataset --rows grpo_rows.jsonl --name pool1_grpo
+modal run -m competition.state_tracking.modal_app::dataset --rows sft_rows.jsonl --name pool1_sft --kind sft
 modal run -m competition.state_tracking.modal_app::train --dataset pool1_grpo --run e-grpo-1
-python -m competition.state_tracking.evaluate --split dev --out OUT/release --seeds 0
-python -m competition.state_tracking.evaluate --split dev --out OUT/e-grpo-1 --seeds 0 --adapter ADAPTER_DIR
+modal run -m competition.state_tracking.modal_app::train --dataset pool1_sft --run e-sft-2 --kind sft \
+    --overrides "--num_train_epochs=4"
+```
+
+Scoring takes the release at its pinned revision, `fcd43a4241eb71e9f56f5f4d4bb125438cc613d9`, as `--model`:
+
+```bash
+python -m competition.state_tracking.evaluate --split dev --model SNAPSHOT --out OUT/release --seeds 0
+python -m competition.state_tracking.evaluate --split dev --model SNAPSHOT --out OUT/e-grpo-1 --seeds 0 \
+    --adapter ADAPTER_DIR
 python -m competition.state_tracking.compare --first OUT/release --second OUT/e-grpo-1
 ```
 
 `evaluate.py` takes about a minute a reply for the release on one H200, so its default of 60 items and three
 seeds is about three and a half hours. `--n-sets 1 --seeds 0` is six items.
+
+To collect a pool again from a hosted endpoint, `results/pool-st-1/design.md` has the settings:
+
+```bash
+python -m competition.state_tracking.generator --split train --n-sets 50 --out train_items.jsonl
+python -m competition.role_conflict.replies --items train_items.jsonl --out replies.jsonl \
+    --seeds 0 1 2 3 4 5 6 7 --retry-rate-limits-only --base-url https://openrouter.ai/api/v1 \
+    --model thinkingmachines/inkling-2-mini --max-tokens 1536 --temperature 0.7 \
+    --extra-body '{"reasoning_effort": "minimal", "provider": {"order": ["primeintellect/fp4"], "allow_fallbacks": false}}'
+```
 
 ## Results
 
