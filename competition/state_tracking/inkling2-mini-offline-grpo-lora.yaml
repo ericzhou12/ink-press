@@ -1,7 +1,7 @@
 # Offline GRPO — Inkling-2-Mini on sampled replies to the bin items, LoRA r16 on the text tower's attention,
 # one GPU (EP1). The model and LoRA settings are those of competition/role_conflict/inkling2-mini-sft-lora.yaml,
-# the objective follows examples/grpo/offline/. Not run yet: the first launch is a smoke test
-# (--max_steps=10 --save_strategy=no) on groups known to hold two rewards.
+# the objective follows examples/grpo/offline/. Run once, as a 10-step smoke test on groups known to hold two
+# rewards (results/smoke-st-1). No full run has been made.
 # Rows come from pool.py, which writes only groups whose replies earn at least two different rewards:
 #   python -m competition.state_tracking.pool --items train_items.jsonl \
 #     --source plain train_items.jsonl train_replies.jsonl \
@@ -65,6 +65,7 @@ eval_strategy: epoch
 logging_steps: 1
 logging_first_step: true
 report_to: none
+generate_eval_examples: false  # the smoke test spent 73 s on each sampled example, 7 minutes of a 14-minute job
 
 # --- Data ---
 dataloader_num_workers: 2
