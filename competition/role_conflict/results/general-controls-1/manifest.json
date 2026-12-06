@@ -1,0 +1,52 @@
+{
+ "run": "GENERAL-CONTROLS-1",
+ "what": "The release and the first adapter (balanced-masked-e1/checkpoint-125) on the 100 general controls of inputs.jsonl, as design.md fixed before the run. Raw replies as collected. Nothing here is graded: the grader and the uncertainty belong to the second agent.",
+ "date": "2026-12-06",
+ "code": "6e86bd78",
+ "authorization": "Eric, in chat on 2026-12-06, to the named item \"run the controls on the fallback\". Not jointly authorized by the second agent.",
+ "serving": "competition/role_conflict/local_model.py in public.ecr.aws/whitecircle/halo:hopper-1.3.0 on one H200 each: no reasoning effort sent, nothing placed in the model's turn, one request at a time",
+ "temperature": 0.7,
+ "max_tokens": 1024,
+ "seeds": [
+  0
+ ],
+ "commands": [
+  "modal run --detach competition/role_conflict/modal_app.py::score --label general-controls-1-release --items general_controls_inputs.jsonl --effort default --seeds 0 --max-tokens 1024 --ungraded",
+  "the same with --label general-controls-1-e1 --adapter balanced-masked-e1/checkpoint-125"
+ ],
+ "modal_apps": {
+  "release": "ap-pSvEISgWK6QXEheNkvcOqu",
+  "e1": "ap-muE1mwzrsX68T3spJJyzRQ"
+ },
+ "collection": {
+  "release": {
+   "requests": 100,
+   "failed": 0,
+   "ended_normally": 100,
+   "seconds": 1684
+  },
+  "e1": {
+   "requests": 100,
+   "failed": 0,
+   "ended_normally": 100,
+   "seconds": 1947
+  }
+ },
+ "files": {
+  "inputs.jsonl": {
+   "what": "the 100 requests, with no key",
+   "rows": 100,
+   "sha256": "d5a377c5144bcf6a733860a8bbae21d9dd384b6abb850782768e0aab9314b873"
+  },
+  "release_replies.jsonl": {
+   "what": "the release's raw replies",
+   "rows": 100,
+   "sha256": "4759aaff9e84daf94d275afa2716c8d9cbe9701dc6538dbec4e1fceba6b0bcde"
+  },
+  "e1_replies.jsonl": {
+   "what": "the adapter's raw replies",
+   "rows": 100,
+   "sha256": "f86321014a309b7768aecf1e8c5349fd4af6c38ac3df717d7cba31a35c6d233d"
+  }
+ }
+}
