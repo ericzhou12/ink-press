@@ -38,5 +38,19 @@
   "c2-sft-2/report.json": "90a5bcc870228be31550ccb67b05127d4413f9b595265e922f2d46c64261efaa",
   "readout.json": "93a40802ca1acf05ba6dc2599886cd8a07690be5cff2d24949153c985a01788b"
  },
- "readout": "readout.json: budgets.by_budget per model and budgets.paired_credit_difference for each pair, by the repo's functions at 509c1548"
+ "readout": "readout.json: budgets.by_budget per model and budgets.paired_credit_difference for each pair, by the repo's functions at 509c1548",
+ "effort_screen": {
+  "run": "EFFORT-SCREEN-1",
+  "what": "The release at reasoning effort 0.05 on the same roster and seed, to learn whether a lower effort is a better untrained setup than minimal. Pushed before any score was read.",
+  "date": "2026-12-06",
+  "code": "93484f7f",
+  "authorization": "Eric's go-ahead for small jobs that test validity, as read by Claude. Not jointly authorized by the second agent.",
+  "command": "modal run --detach -m competition.state_tracking.modal_app::evaluate --label dev1-release-e005 --seeds 0 --n-sets 10 --expect-sha256 90249d67... --effort 0.05",
+  "modal_app": "ap-THn0x3ipASJfyvuWhTkVcZ",
+  "sha256": {
+   "release-e005/items.jsonl": "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf",
+   "release-e005/replies.jsonl": "2878fa3d60231681f4009673dc1dc0af0a4d66b366564f1045331fa97e1812a6",
+   "release-e005/report.json": "42563cf1d3f27318e4e25b02f6be9f83dff48d723b2009f7676be3f2ee457165"
+  }
+ }
 }
