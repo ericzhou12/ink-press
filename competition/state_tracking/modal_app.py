@@ -50,6 +50,8 @@ RECIPES = {
         ("--max-prompt-length", "2048", "--max-completion-length", "1536"),
     ),
 }
+# Supervised rows whose reply is an answer with no reasoning: the same script and recipe, other labels.
+RECIPES["sft_direct"] = RECIPES["sft"]
 
 app = modal.App("state-tracking")
 image = halo_image.add_local_dir(PACKAGE, f"/workspace/{PACKAGE}")
@@ -83,14 +85,16 @@ def dataset(rows: str, name: str, kind: str = "grpo") -> None:
     """Check the rows of ``rows`` and of ``rows``.validation (files under state_tracking/data, written by pool.py)
     as training would render them, refuse any the recipe's caps would cut, and save both as one dataset with its
     own split at state_tracking/data/``name``. With ``kind`` sft the dataset is then tokenized by Halo's
-    prepare_dataset.py and relabeled by reply_labels.py, so that a row trains its reasoning as well as its answer."""
+    prepare_dataset.py and relabeled by reply_labels.py, so that a row trains its reasoning as well as its answer.
+    With ``kind`` sft_direct the rows hold answers with no reasoning, and the first project's
+    mask_reply_openers.py leaves each row training its answer's text alone."""
     _prepare()
     _, _, _, caps = RECIPES[kind]
     train_file, validation_file = DATA / rows, DATA / f"{rows}.validation"
     for path in (train_file, validation_file):
         check = ["python", "competition/role_conflict/preflight.py", "--dataset", str(path)]
         subprocess.run([*check, "--model", str(RELEASE_SNAPSHOT), *caps], check=True)
-    split = PROJECT / "tmp" / f"{name}-split" if kind == "sft" else DATA / name
+    split = DATA / name if kind == "grpo" else PROJECT / "tmp" / f"{name}-split"
     baked = PROJECT / "tmp" / f"{name}-baked"
     for stale in (split, baked, DATA / name):
         shutil.rmtree(stale, ignore_errors=True)
@@ -101,15 +105,23 @@ def dataset(rows: str, name: str, kind: str = "grpo") -> None:
     )
     try:
         subprocess.run(["python", "-c", build, str(train_file), str(validation_file), str(split)], check=True)
-        if kind == "sft":
+        if kind != "grpo":
             prepare = ["python", "scripts/before_training/prepare_dataset.py", "--input", str(split)]
             prepare += ["--output", str(baked), "--model_name_or_path", str(RELEASE_SNAPSHOT)]
             prepare += ["--max_length", "2048", "--conversation_field", "messages"]
             prepare += ["--reasoning_effort_field", "reasoning_effort"]
             prepare += ["--assistant_message_template", "<|message_model|>", "--pad_token", "<|endoftext|>"]
             subprocess.run(prepare, check=True)
+        if kind == "sft":
             relabel = ["python", "-m", "competition.state_tracking.reply_labels", "--dataset", str(baked)]
             subprocess.run([*relabel, "--out", str(DATA / name), "--model", str(RELEASE_SNAPSHOT)], check=True)
+        if kind == "sft_direct":
+            # An answer with no reasoning trains its text alone, so the opener the rollout forced stays untrained.
+            every_row = PROJECT / "tmp" / f"{name}-rows.jsonl"
+            every_row.write_text(train_file.read_text() + validation_file.read_text())
+            mask = ["python", "-m", "competition.role_conflict.mask_reply_openers", "--dataset", str(baked)]
+            mask += ["--rows", str(every_row), "--out", str(DATA / name), "--model", str(RELEASE_SNAPSHOT)]
+            subprocess.run(mask, check=True)
     finally:
         volume.commit()
 

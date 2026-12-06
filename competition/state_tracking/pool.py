@@ -63,7 +63,7 @@ def assistant_message(reply: dict) -> dict:
     return message
 
 
-def grpo_rows(items: list[dict], replies: list[dict], reward: str) -> list[dict]:
+def grpo_rows(items: list[dict], replies: list[dict], reward: str, effort: str = REASONING_EFFORT) -> list[dict]:
     """One group per item whose complete replies earn at least two different rewards under ``reward``, one of
     REWARDS: the prompt, each reply as a completion and its reward. A group whose replies all earn alike has no
     advantage, and the trainer would drop it. Raises on any other reward name."""
@@ -79,17 +79,17 @@ def grpo_rows(items: list[dict], replies: list[dict], reward: str) -> list[dict]
                 "prompt": item["messages"],
                 "completions": [[assistant_message(reply)] for reply in whole],
                 "rewards": earned,
-                "reasoning_effort": REASONING_EFFORT,
+                "reasoning_effort": effort,
                 "item_id": item["item_id"],
             }
         )
     return rows
 
 
-def supervised_rows(items: list[dict], replies: list[dict], reward: str) -> list[dict]:
+def supervised_rows(items: list[dict], replies: list[dict], reward: str, effort: str = REASONING_EFFORT) -> list[dict]:
     """One conversation for each item ``grpo_rows`` makes a group of under ``reward``, so both ways of training
     see the same prompts: the prompt and its right reply with the highest credit, the earlier seed on a tie."""
-    trained = {row["item_id"] for row in grpo_rows(items, replies, reward)}
+    trained = {row["item_id"] for row in grpo_rows(items, replies, reward, effort)}
     rows = []
     for item, whole in zip(items, complete_replies(items, replies).values(), strict=True):
         if item["item_id"] not in trained:
@@ -99,7 +99,7 @@ def supervised_rows(items: list[dict], replies: list[dict], reward: str) -> list
         rows.append(
             {
                 "messages": [*item["messages"], assistant_message(best)],
-                "reasoning_effort": REASONING_EFFORT,
+                "reasoning_effort": effort,
                 "item_id": item["item_id"],
             }
         )
@@ -178,6 +178,11 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--reward", choices=REWARDS, default="credit")
     ap.add_argument("--supervised", action="store_true", help="write the supervised comparison's rows")
+    ap.add_argument(
+        "--effort",
+        default=REASONING_EFFORT,
+        help="the reasoning effort the replies were sampled at, which training renders the prompt with",
+    )
     ap.add_argument("--validation-sets", type=int, default=0, help="how many of the last sets go to OUT.validation")
     a = ap.parse_args()
     items = load(a.items)
@@ -190,7 +195,8 @@ def main() -> None:
             path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in (source_items, source_replies)
         }
     replies = merge_sources(sources)
-    rows = supervised_rows(items, replies, a.reward) if a.supervised else grpo_rows(items, replies, a.reward)
+    build = supervised_rows if a.supervised else grpo_rows
+    rows = build(items, replies, a.reward, a.effort)
     train, validation = split_by_set(items, rows, a.validation_sets)
     files = {a.out: train} | ({f"{a.out}.validation": validation} if a.validation_sets else {})
     if not a.supervised:

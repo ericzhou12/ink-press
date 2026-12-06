@@ -772,3 +772,14 @@ def test_the_evaluation_refuses_an_adapter_that_is_not_the_frozen_one(tmp_path, 
     with pytest.raises(SystemExit, match="adapter_config.json has sha256"):
         evaluate_main()
     assert not (tmp_path / "out" / "replies.jsonl").exists(), "both stopped before any model was loaded"
+
+
+def test_rows_of_direct_answers_carry_the_effort_they_were_sampled_at():
+    item = generate_chains("dev", 1, seed=0)[1]
+    replies = [answered(item, item["expected"], 0, completion_tokens=3), answered(item, "0", 1, completion_tokens=3)]
+    (group,) = grpo_rows([item], replies, "correct", effort="none")
+    assert group["reasoning_effort"] == "none" and group["rewards"] == [1.0, 0.0]
+    assert group["completions"][0] == [{"role": "assistant", "content": item["expected"]}], "no reasoning to carry"
+    (row,) = supervised_rows([item], replies, "correct", effort="none")
+    assert row["reasoning_effort"] == "none" and row["messages"][-1]["content"] == item["expected"]
+    assert grpo_rows([item], replies, "correct")[0]["reasoning_effort"] == "minimal"
