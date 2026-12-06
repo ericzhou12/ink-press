@@ -13,6 +13,7 @@ Row files are read from state_tracking/data on the volume and every result lands
 """
 
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -82,7 +83,7 @@ def dataset(rows: str, name: str, kind: str = "grpo") -> None:
     """Check the rows of ``rows`` and of ``rows``.validation (files under state_tracking/data, written by pool.py)
     as training would render them, refuse any the recipe's caps would cut, and save both as one dataset with its
     own split at state_tracking/data/``name``. With ``kind`` sft the dataset is then tokenized by Halo's
-    prepare_dataset.py, whose labels train each reply from its opener on."""
+    prepare_dataset.py and relabeled by reply_labels.py, so that a row trains its reasoning as well as its answer."""
     _prepare()
     _, _, _, caps = RECIPES[kind]
     train_file, validation_file = DATA / rows, DATA / f"{rows}.validation"
@@ -90,6 +91,9 @@ def dataset(rows: str, name: str, kind: str = "grpo") -> None:
         check = ["python", "competition/role_conflict/preflight.py", "--dataset", str(path)]
         subprocess.run([*check, "--model", str(RELEASE_SNAPSHOT), *caps], check=True)
     split = PROJECT / "tmp" / f"{name}-split" if kind == "sft" else DATA / name
+    baked = PROJECT / "tmp" / f"{name}-baked"
+    for stale in (split, baked, DATA / name):
+        shutil.rmtree(stale, ignore_errors=True)
     build = (
         "import datasets as d, sys; "
         "d.DatasetDict(train=d.Dataset.from_json(sys.argv[1]), test=d.Dataset.from_json(sys.argv[2]))"
@@ -99,11 +103,13 @@ def dataset(rows: str, name: str, kind: str = "grpo") -> None:
         subprocess.run(["python", "-c", build, str(train_file), str(validation_file), str(split)], check=True)
         if kind == "sft":
             prepare = ["python", "scripts/before_training/prepare_dataset.py", "--input", str(split)]
-            prepare += ["--output", str(DATA / name), "--model_name_or_path", str(RELEASE_SNAPSHOT)]
+            prepare += ["--output", str(baked), "--model_name_or_path", str(RELEASE_SNAPSHOT)]
             prepare += ["--max_length", "2048", "--conversation_field", "messages"]
             prepare += ["--reasoning_effort_field", "reasoning_effort"]
             prepare += ["--assistant_message_template", "<|message_model|>", "--pad_token", "<|endoftext|>"]
             subprocess.run(prepare, check=True)
+            relabel = ["python", "-m", "competition.state_tracking.reply_labels", "--dataset", str(baked)]
+            subprocess.run([*relabel, "--out", str(DATA / name), "--model", str(RELEASE_SNAPSHOT)], check=True)
     finally:
         volume.commit()
 

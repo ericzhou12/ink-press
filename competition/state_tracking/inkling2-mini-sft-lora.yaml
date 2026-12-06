@@ -1,19 +1,18 @@
-# LoRA SFT — Inkling-2-Mini on the best sampled reply to each bin prompt, LoRA r16 on the text tower's attention,
-# one GPU (EP1). The supervised comparison of inkling2-mini-offline-grpo-lora.yaml: the same prompts, model and
-# LoRA settings. Not run yet. The settings follow competition/role_conflict/inkling2-mini-sft-lora.yaml, which
-# has trained this model, with one difference: each reply is trained from its opener on, reasoning included,
-# so the labels of prepare_dataset.py are used as they are.
+# LoRA SFT — Inkling-2-Mini on one reply to each bin prompt, reasoning included, LoRA r16 on the text tower's
+# attention, one GPU (EP1). The supervised comparison of inkling2-mini-offline-grpo-lora.yaml: the same prompts,
+# model and LoRA settings. The settings follow competition/role_conflict/inkling2-mini-sft-lora.yaml, which has
+# trained this model. The dataset is pre-tokenized and its labels are baked by reply_labels.py: Halo's own
+# completion mask starts at a row's last message opener, which in a reply with reasoning is the answer's, so its
+# labels would train about five tokens a row. modal_app.py::dataset runs the three steps:
 #   python -m competition.state_tracking.pool --items train_items.jsonl \
 #     --source plain train_items.jsonl train_replies.jsonl \
 #     --out sft_rows.jsonl --supervised --validation-sets 3
-# The two files become one dataset with its own split, the same sets as the GRPO recipe validates on:
-#   python -c "import datasets as d; d.DatasetDict(train=d.Dataset.from_json('sft_rows.jsonl'), \
-#     test=d.Dataset.from_json('sft_rows.jsonl.validation')).save_to_disk('sft_rows')"
 #   python scripts/before_training/prepare_dataset.py --input ./sft_rows --output baked \
 #     --model_name_or_path "$snapshot" --max_length 2048 \
 #     --conversation_field messages --reasoning_effort_field reasoning_effort \
 #     --assistant_message_template '<|message_model|>' --pad_token '<|endoftext|>'
-# Set dataset to the baked directory, then launch.
+#   python -m competition.state_tracking.reply_labels --dataset baked --out relabeled --model "$snapshot"
+# Set dataset to the relabeled directory, then launch.
 #   CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
 #     python scripts/training/sft.py <this config> --output_dir=<dir off the root FS>
 
@@ -28,7 +27,7 @@ use_peft: true
 lora_dropout: 0.0
 lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
 
-# --- Dataset (baked by prepare_dataset.py; the fields must match the bake) ---
+# --- Dataset (baked by prepare_dataset.py, labels rewritten by reply_labels.py; the fields must match the bake) ---
 dataset: path/to/state_tracking_sft_baked  # one path, not a list: Halo reads a list as raw rows
 conversation_field: messages
 reasoning_effort_field: reasoning_effort

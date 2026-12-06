@@ -47,6 +47,7 @@ from .pool import (
 )
 from .prompt_baseline import DRAFT_INSTRUCTION, with_draft_instruction, without_draft_instruction
 from .readout import by_depth, by_length, grade, is_right, paired_gap, verdict
+from .reply_labels import IGNORED, whole_reply_labels
 from .traces import scripted_rows, scripted_trace
 
 DEV = generate("dev", 40, seed=0)
@@ -719,3 +720,18 @@ def test_a_scripted_trace_writes_the_true_state_at_its_spacing():
         "reasoning_content": scripted_trace(DEV[0], first["every"]),
         "content": DEV[0]["expected"],
     }
+
+
+def test_a_row_trains_its_reasoning_and_its_answer_and_not_the_first_opener():
+    message, thinking, text, end, eos = 90, 91, 92, 93, 94
+    prompt = [1, 2, 3]
+    reply = [message, thinking, 10, 11, end, message, text, 12, end, eos]
+    labels = whole_reply_labels(prompt + reply, message, thinking)
+    assert labels == [IGNORED] * (len(prompt) + 2) + reply[2:]
+    assert sum(label != IGNORED for label in labels) == 8, "the reasoning, the second opener, the answer, the end"
+    with pytest.raises(ValueError, match="no model message"):
+        whole_reply_labels(prompt, message, thinking)
+    with pytest.raises(ValueError, match="thinking"):
+        whole_reply_labels([*prompt, message, text, 12, end, eos], message, thinking)
+    with pytest.raises(ValueError, match="thinking"):
+        whole_reply_labels([*prompt, message], message, thinking)
