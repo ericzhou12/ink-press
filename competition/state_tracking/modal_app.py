@@ -134,7 +134,7 @@ def train(dataset: str, run: str, kind: str = "grpo", max_steps: int = 0) -> Non
         sys.stdout.write(f"training took {time.monotonic() - started:.0f} s, model load included\n")
         stop.set()
         sampler.join()
-        sys.stdout.write(f"peak GPU memory over {len(readings)} readings: {max(readings, default=0)} MiB\n")
+        sys.stdout.write(f"largest of {len(readings)} GPU memory readings 5 s apart: {max(readings, default=0)} MiB\n")
         if max_steps > 0:
             moved, total = _moved_adapter_tensors(out / f"checkpoint-{max_steps}")
             sys.stdout.write(f"{moved} of {total} LoRA B matrices moved from zero\n")
