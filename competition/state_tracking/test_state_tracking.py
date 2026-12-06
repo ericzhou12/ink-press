@@ -47,6 +47,7 @@ from .pool import (
 )
 from .prompt_baseline import DRAFT_INSTRUCTION, with_draft_instruction, without_draft_instruction
 from .readout import by_depth, by_length, grade, is_right, paired_gap, verdict
+from .traces import scripted_rows, scripted_trace
 
 DEV = generate("dev", 40, seed=0)
 
@@ -666,3 +667,55 @@ def test_a_source_is_checked_against_the_roster_and_counted_over_all_its_replies
     assert counts["draft"]["scheduled"] == 2 and counts["draft"]["cut_off"] == 1 and counts["draft"]["right"] == 1
     assert counts["draft"]["in_training_groups"] == 1
     assert source_counts(items, {"plain": plain[:3]}, rows)["plain"]["missing"] == 1
+
+
+def test_a_scripted_trace_writes_the_true_state_at_its_spacing():
+    item = {
+        "item_id": "x::depth-2",
+        "set_id": "x",
+        "query": "a",
+        "expected": "14",
+        "messages": [{"role": "system", "content": "s"}, {"role": "user", "content": "u"}],
+        "program": {
+            "start": {"a": 10, "b": 3, "c": 7},
+            "operations": [
+                op("add", "a", amount=5),  # a 15
+                op("swap", "b", "c"),  # b 7, c 3
+                op("copy", "c", "b"),  # c 7
+                op("swap", "a", "b"),  # a 7, b 15
+                op("double", "a"),  # a 14
+            ],
+        },
+    }
+    assert scripted_trace(item, 1) == "1: a 15\n2: b 7, c 3\n3: c 7\n4: a 7, b 15\n5: a 14\na 14."
+    assert scripted_trace(item, 2) == "2: a 15, b 7, c 3\n4: a 7, b 15, c 7\n5: a 14\na 14."
+    assert scripted_trace(item, 5) == "5: a 14, b 15\na 14.", "c is back at its last written count"
+    assert scripted_trace(item, 9) == scripted_trace(item, 5), "the last step is always written"
+    still = item | {"program": {"start": {"a": 4, "b": 4}, "operations": [op("swap", "a", "b")]}}
+    assert scripted_trace(still, 1) == "1: same\na 4."
+    with pytest.raises(ValueError, match="every"):
+        scripted_trace(item, 0)
+
+    for real in DEV[: len(DEPTHS)]:
+        for every in (1, 2, 3):
+            lines = scripted_trace(real, every).split("\n")
+            assert lines[-1] == f"{real['query']} {real['expected']}."
+            steps = [int(line.split(":")[0]) for line in lines[:-1]]
+            assert steps == sorted({*range(every, LENGTH + 1, every), LENGTH})
+            state = dict(real["program"]["start"])
+            for line, step in zip(lines[:-1], steps, strict=True):
+                truth = run(real["program"]["start"], real["program"]["operations"][:step])
+                for part in [] if line.endswith("same") else line.split(": ", 1)[1].split(", "):
+                    name, count = part.rsplit(" ", 1)
+                    state[name] = int(count)
+                assert state == truth, (real["item_id"], every, step)
+
+    rows = scripted_rows(DEV[:12], [1, 2], seed=0)
+    assert rows == scripted_rows(DEV[:12], [1, 2], seed=0) and {row["every"] for row in rows} == {1, 2}
+    first = rows[0]
+    assert first["messages"][:-1] == DEV[0]["messages"] and first["reasoning_effort"] == "minimal"
+    assert first["messages"][-1] == {
+        "role": "assistant",
+        "reasoning_content": scripted_trace(DEV[0], first["every"]),
+        "content": DEV[0]["expected"],
+    }
