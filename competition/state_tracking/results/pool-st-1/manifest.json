@@ -36,5 +36,86 @@
    "rows": 2400,
    "sha256": "49ed9c1ad1630ab17a65cae80298a7c24e291b53b2007e8d51a878fa1f0642b2"
   }
+ },
+ "rows_built": {
+  "code": "6e86bd78",
+  "command": "python -m competition.state_tracking.pool --items train_items.jsonl --source plain train_items.jsonl replies.jsonl --out OUT --validation-sets 3 [--supervised]",
+  "sources": {
+   "plain": {
+    "scheduled": 2400,
+    "missing": 0,
+    "failed": 0,
+    "cut_off": 0,
+    "right": 2397,
+    "mean_tokens_of_right": 330.81393408427203,
+    "in_training_groups": 2400,
+    "right_in_training_groups": 2397
+   }
+  },
+  "grpo": {
+   "training_groups": 282,
+   "training_completions": 2256,
+   "validation_groups": 18,
+   "validation_completions": 144,
+   "sha256": {
+    "grpo_rows.jsonl": "bf18cab3cec101ec25eef99ec37c53a83da62a15511662488da0af9bb49fc7e0",
+    "grpo_rows.jsonl.validation": "5553a48959df43e98a7ad7546d22d840de676df183285c70798b4a3774cf646d"
+   }
+  },
+  "supervised": {
+   "training_rows": 282,
+   "validation_rows": 18,
+   "same_item_ids_as_grpo": true,
+   "sha256": {
+    "sft_rows.jsonl": "ef35495cdc6fbd7b9de49183675ca547868031093759b9da1bc6f11afe83986b",
+    "sft_rows.jsonl.validation": "77399cdd705b806dccb5a878b6e92e639c20fcc0e2ce4b652e14c026cf13e999"
+   }
+  },
+  "rendered_length_check": {
+   "grpo_training": {
+    "rows": 282,
+    "longest_prompt_tokens": 291,
+    "longest_completion_tokens": 978
+   },
+   "grpo_validation": {
+    "rows": 18,
+    "longest_prompt_tokens": 287,
+    "longest_completion_tokens": 625
+   },
+   "supervised_training_whole_row": {
+    "rows": 282,
+    "longest_tokens": 715
+   },
+   "supervised_validation_whole_row": {
+    "rows": 18,
+    "longest_tokens": 665
+   },
+   "caps": "512 prompt and 1,536 completion tokens for GRPO, 2,048 for a supervised row"
+  },
+  "note": "The row files are on the Modal volume under state_tracking/data with the prefix pool1_ and are not committed; pool.py rebuilds them from replies.jsonl."
+ },
+ "readout_on_the_pool": {
+  "share_right": 0.99875,
+  "mean_credit": 0.5686821831597222,
+  "mean_credit_interval": [
+   0.5510584852430556,
+   0.586572265625
+  ],
+  "mean_tokens_of_right_replies": 330.81393408427203,
+  "mean_tokens_of_the_supervised_label": 281.8,
+  "spread": {
+   "items": 300,
+   "eligible_items": 300,
+   "wide_items": 105,
+   "items_with_two_credits": 300,
+   "qualifying_items": 105,
+   "median_gap": 0.12013745704467355,
+   "qualifying_share_of_all": 0.35,
+   "qualifying_share_interval": [
+    0.2833333333333333,
+    0.4166666666666667
+   ]
+  },
+  "note": "The design said this check decides nothing. It is lower than the development probe's 31 of 60."
  }
 }

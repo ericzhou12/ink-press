@@ -109,10 +109,11 @@ def dataset(rows: str, name: str, kind: str = "grpo") -> None:
 
 
 @app.function(image=image, volumes=volumes, gpu=TRAIN_GPU, timeout=TRAIN_TIMEOUT_S)
-def train(dataset: str, run: str, kind: str = "grpo", max_steps: int = 0) -> None:
+def train(dataset: str, run: str, kind: str = "grpo", max_steps: int = 0, overrides: str = "") -> None:
     """Train one LoRA adapter on ``dataset`` (written by ``dataset``) with the recipe of ``kind``, grpo or sft;
     it lands under state_tracking/checkpoints/``run``. ``max_steps`` above 0 makes it a smoke test: the run stops
-    there, saves that step, and fails unless some LoRA B matrix has left zero."""
+    there, saves that step, and fails unless some LoRA B matrix has left zero. ``overrides`` are further
+    --key=value flags for the Halo script, space-separated, each printed with the command."""
     _prepare()
     script, recipe_name, placeholder, _ = RECIPES[kind]
     recipe = Path(f"{PACKAGE}/{recipe_name}").read_text()
@@ -124,6 +125,8 @@ def train(dataset: str, run: str, kind: str = "grpo", max_steps: int = 0) -> Non
     command = ["python", script, str(config), f"--output_dir={out}", "--report_to=none"]
     if max_steps > 0:
         command += [f"--max_steps={max_steps}", "--save_strategy=steps", f"--save_steps={max_steps}"]
+    command += overrides.split()
+    sys.stdout.write(f"command: {' '.join(command)}\n")
     subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,memory.used", "--format=csv"], check=True)
     started = time.monotonic()
     stop, readings = threading.Event(), []
