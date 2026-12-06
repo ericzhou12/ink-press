@@ -1,5 +1,5 @@
 {
- "run": "SILENT-RL-1, the pool",
+ "run": "SILENT-RL-1",
  "what": "Eight direct answers to each of 700 training chain items from the hosted release, as design.md in this folder registered. Raw replies as collected, pushed before any row was built.",
  "date": "2026-12-06",
  "code": "bcfd7e76",
@@ -33,6 +33,52 @@
    "what": "replies, one line per item and seed",
    "rows": 5600,
    "sha256": "297844adcc993d0f2c2ffaed84f5c73163b9ad74edb7bddd1b974968502b8c22"
+  }
+ },
+ "training": {
+  "code": "c19c3b00",
+  "rows": "pool.py --reward correct --effort none --validation-sets 5: 140 training groups with 1,108 completions and 7 validation groups for the RL arm, and the right answer on the same 147 prompts for the supervised arm, trained on the answer's text alone (3.2 tokens a row)",
+  "groups_by_chain_length": {
+   "1": 1,
+   "2": 26,
+   "4": 36,
+   "6": 29,
+   "8": 22,
+   "10": 12,
+   "12": 14
+  },
+  "silent-grpo-1": {
+   "recipe": "inkling2-mini-offline-grpo-lora.yaml",
+   "optimizer_steps": 35,
+   "train_loss": 0.004324,
+   "eval_loss": -0.03391,
+   "seconds_with_model_load": 1214,
+   "checkpoint": "state_tracking/checkpoints/silent-grpo-1/checkpoint-35",
+   "modal_app": "ap-4WMAeKcbekUQfjmcuAyfuR"
+  },
+  "silent-sft-1": {
+   "recipe": "inkling2-mini-sft-lora.yaml with --num_train_epochs=4 and answer-only labels",
+   "optimizer_steps": 36,
+   "train_loss": 0.7963,
+   "eval_loss": 0.7238,
+   "seconds_with_model_load": 626,
+   "checkpoint": "state_tracking/checkpoints/silent-sft-1/checkpoint-36",
+   "modal_app": "ap-p3RU373x1fL8JgO5jWOf98"
+  }
+ },
+ "dev_eval": {
+  "items": "results/probe-st-2/ladder_items.jsonl, 350 development chains, c6fee97c",
+  "command": "modal run --detach competition/role_conflict/modal_app.py::score --label silent1-dev-LABEL --items dev_chain_items.jsonl [--adapter ../../state_tracking/checkpoints/RUN/CHECKPOINT] --effort none --seeds '0 1' --max-tokens 64 --ungraded",
+  "serving": "local_model.py in the Halo image on one H200, effort none with the text opener forced, temperature 0.7",
+  "modal_apps": {
+   "release": "ap-tFwgxBaxaLnUvjnoLS7cPj",
+   "grpo": "ap-tDuQD8dfmC4B8aFknaEvWX",
+   "sft": "ap-XDe5peNRArKEGkFvhJLa7H"
+  },
+  "sha256": {
+   "dev-eval/release.jsonl": "7683756d3e3f65c8786f737dcda412712ee50244354f278e0934c2359b39e08c",
+   "dev-eval/grpo.jsonl": "05fdf5fb7b07214caa0602405745a7151dde58f6f1f5b93607b43dd910432969",
+   "dev-eval/sft.jsonl": "d7bdae8991691c3956441844af5831c7a902ec1b34c6b04f538d10f60a59404b"
   }
  }
 }
