@@ -3,7 +3,7 @@
  "what": "Ten optimizer steps of the offline GRPO recipe on Inkling 2 Mini, to learn whether it runs on this model at all. The adapter is from development items and is discarded.",
  "date": "2026-12-05",
  "code": "89e72567",
- "authorization": "Eric, in chat on 2026-12-05: small requests and jobs. Not jointly authorized by the second agent.",
+ "authorization": "Eric, in chat on 2026-12-05: \"you can start running small requests and jobs for now for validity of problem\". Reading that as covering this job was Claude's interpretation. The second agent proposed a smoke as the first GPU step if approved and gave no assent to this launch.",
  "rows": {
   "source": "pool.py on results/probe-st-2/spread.jsonl with the credit reward, the last set held out",
   "training_groups": 54,
@@ -42,11 +42,16 @@
   "seconds_whole_job_with_model_load": 824,
   "seconds_spent_generating_6_examples_after_training": 438,
   "lora_b_matrices_moved": "120 of 120",
-  "peak_gpu_memory": "not captured: the reading was taken after the process ended"
+  "gpu_memory": "nvidia-smi was read before and after the process, 4 MiB both times, so peak memory was not measured"
  },
  "cost_usd": {
   "estimate_from_wall_time": 1.26,
-  "note": "about 15 minutes of one H200 at Modal's rate; the function timeout was 1,800 s"
+  "note": "907 s from launch to the app's stop on one H200 at about $0.00139 a second; the CPU step adds a few cents. Not read from Modal's billing page."
  },
- "what_it_does_not_show": "Ten steps at a warming learning rate say nothing about whether training shortens replies. No model from this run was scored."
+ "what_it_does_not_show": "Ten steps at a warming learning rate say nothing about whether training shortens replies. No model from this run was scored.",
+ "modal_apps": {
+  "dataset_step": "ap-UJsuGb9DrSr5LM3xR7CGZo",
+  "training_step": "ap-nI99gjVccOAoA7ZYE6AjJT"
+ },
+ "checkpoint": "state_tracking/checkpoints/smoke-grpo-1 on the volume: a smoke artifact from development items, never a candidate"
 }
