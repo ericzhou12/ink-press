@@ -1,5 +1,5 @@
 """Modal entry points for the state-tracking study: check and build a training dataset, train, score a model.
-None of them has been run yet.
+``dataset`` and ``train`` have run once, as a smoke test; ``evaluate`` has not run.
 
 From the root of the checkout, after `modal setup` and role_conflict's `download`:
 
@@ -15,6 +15,7 @@ Row files are read from state_tracking/data on the volume and every result lands
 import os
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -57,6 +58,13 @@ def _prepare() -> None:
     for directory in (DATA, PROJECT / "checkpoints", PROJECT / "evals", PROJECT / "tmp"):
         directory.mkdir(parents=True, exist_ok=True)
     os.chdir("/workspace")
+
+
+def _peak_gpu_memory_mib(stop: threading.Event, readings: list[int]) -> None:
+    """Append the GPU's used memory to ``readings`` every five seconds until ``stop`` is set."""
+    query = ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"]
+    while not stop.wait(5):
+        readings.append(int(subprocess.run(query, check=True, capture_output=True, text=True).stdout.split()[0]))
 
 
 def _moved_adapter_tensors(checkpoint: Path) -> tuple[int, int]:
@@ -118,16 +126,22 @@ def train(dataset: str, run: str, kind: str = "grpo", max_steps: int = 0) -> Non
         command += [f"--max_steps={max_steps}", "--save_strategy=steps", f"--save_steps={max_steps}"]
     subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,memory.used", "--format=csv"], check=True)
     started = time.monotonic()
+    stop, readings = threading.Event(), []
+    sampler = threading.Thread(target=_peak_gpu_memory_mib, args=(stop, readings), daemon=True)
+    sampler.start()
     try:
         subprocess.run(command, check=True)
         sys.stdout.write(f"training took {time.monotonic() - started:.0f} s, model load included\n")
-        subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv"], check=True)
+        stop.set()
+        sampler.join()
+        sys.stdout.write(f"peak GPU memory over {len(readings)} readings: {max(readings, default=0)} MiB\n")
         if max_steps > 0:
             moved, total = _moved_adapter_tensors(out / f"checkpoint-{max_steps}")
             sys.stdout.write(f"{moved} of {total} LoRA B matrices moved from zero\n")
             if not moved:
                 raise RuntimeError("no LoRA B matrix moved: the optimizer did not reach the adapter")
     finally:
+        stop.set()
         volume.commit()
 
 

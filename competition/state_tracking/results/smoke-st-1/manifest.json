@@ -8,8 +8,13 @@
   "source": "pool.py on results/probe-st-2/spread.jsonl with the credit reward, the last set held out",
   "training_groups": 54,
   "validation_groups": 6,
-  "completions": 432,
-  "preflight": "passed under caps of 512 prompt and 1,536 completion tokens; the validation file's longest prompt was 271 tokens and longest completion 339"
+  "preflight": "passed under caps of 512 prompt and 1,536 completion tokens; the validation file's longest prompt was 271 tokens and longest completion 339",
+  "training_completions": 432,
+  "validation_completions": 48,
+  "longest_hosted_completion_tokens": {
+   "training": 1250,
+   "validation": 339
+  }
  },
  "commands": [
   "modal run -m competition.state_tracking.modal_app::dataset --rows smoke_grpo_rows.jsonl --name smoke_grpo",
@@ -42,7 +47,8 @@
   "seconds_whole_job_with_model_load": 824,
   "seconds_spent_generating_6_examples_after_training": 438,
   "lora_b_matrices_moved": "120 of 120",
-  "gpu_memory": "nvidia-smi was read before and after the process, 4 MiB both times, so peak memory was not measured"
+  "gpu_memory": "nvidia-smi was read before and after the process, 4 MiB both times, so peak memory was not measured",
+  "output_tokens_trained_on_in_10_steps": 124482
  },
  "cost_usd": {
   "estimate_from_wall_time": 1.26,
