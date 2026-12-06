@@ -1,0 +1,44 @@
+{
+ "run": "COMPACT-ST-1",
+ "what": "Two supervised adapters on scratchpads the interpreter wrote for the pool's 300 training prompts, as design.md in this folder registered. An earlier launch of both trained on the answer alone and was stopped.",
+ "authorization": "Claude's reading of Eric's stated aim on 2026-12-06, a cut of half or more in tokens by writing the state changes more efficiently. He named no such run. Not jointly authorized by the second agent.",
+ "date": "2026-12-06",
+ "code": "7c11da21",
+ "recipe": "competition/state_tracking/inkling2-mini-sft-lora.yaml with --num_train_epochs=4, release at fcd43a42, labels rewritten by reply_labels.py",
+ "hardware": "one H200 on Modal, public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+ "optimizer_steps": 72,
+ "rows_per_step": 16,
+ "learning_rate": 0.0001,
+ "rows": "python -m competition.state_tracking.traces --items results/pool-st-1/train_items.jsonl --every K --validation-sets 3: 282 training rows and 18 validation rows for each K",
+ "c1-sft-2": {
+  "every": 1,
+  "trained_tokens_a_row": 114.5,
+  "modal_app": "ap-IT1Yt6sePo7Sy5jhJP57kw",
+  "observed": {
+   "train_loss": 0.1266,
+   "eval_loss_by_epoch_last_two": [
+    0.006988,
+    0.005044
+   ],
+   "seconds_whole_job_with_model_load": 1184,
+   "largest_gpu_memory_reading_mib": 53342
+  },
+  "checkpoint": "state_tracking/checkpoints/c1-sft-2/checkpoint-72"
+ },
+ "c2-sft-2": {
+  "every": 2,
+  "trained_tokens_a_row": 85.9,
+  "modal_app": "ap-00yWdc9dKJCQmSSvcvlup1",
+  "observed": {
+   "train_loss": 0.3445,
+   "eval_loss_by_epoch_last_two": [
+    0.06819,
+    0.06325
+   ],
+   "seconds_whole_job_with_model_load": 1246,
+   "largest_gpu_memory_reading_mib": 53596
+  },
+  "checkpoint": "state_tracking/checkpoints/c2-sft-2/checkpoint-72"
+ },
+ "note": "Neither adapter is scored here. A low validation loss says the model reproduces the script on unseen training-split prompts and says nothing yet about development items."
+}
