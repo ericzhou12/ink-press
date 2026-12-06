@@ -8,12 +8,17 @@ read by either agent: only its checksum was computed. The run is made once. It w
 | What | Identity |
 |---|---|
 | Release | `thinkingmachines/Inkling-2-Mini` at `fcd43a4241eb71e9f56f5f4d4bb125438cc613d9` |
-| RL adapter | `e-grpo-1/checkpoint-71`, `adapter_model.safetensors` SHA-256 `452cac05…d95677ee` |
-| Supervised adapter | `e-sft-2/checkpoint-72`, SHA-256 `0290ba7a…12329db5` |
-| Roster | `evaluate.py --split heldout --item-seed 0 --n-sets 10`: 60 items, SHA-256 `40d9c788…f9629433`, passed as `--expect-sha256` |
+| RL adapter | `e-grpo-1/checkpoint-71`, `adapter_model.safetensors` SHA-256 `452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee` |
+| Supervised adapter | `e-sft-2/checkpoint-72`, SHA-256 `0290ba7a71564ea1aa896efe51dec4cf966f6b44ec10e8cd1b0151c712329db5` |
+| Adapter settings | one `adapter_config.json` for both, SHA-256 `878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0` |
+| Roster | `evaluate.py --split heldout --item-seed 0 --n-sets 10`: 60 items, SHA-256 `40d9c78867e71568f1ed0cbcaa015e6deb07cb993c577c14ac1d966ff9629433` |
 | Settings | minimal effort, a limit of 768 generated tokens, temperature 0.7, sampling seed 0, one request at a time |
 | Hardware | one H200 each on Modal, `public.ecr.aws/whitecircle/halo:hopper-1.3.0` |
-| Code | the commit that adds this file |
+| Code | the commit that adds `--expect-adapter-sha256` |
+
+Each job enforces the freeze itself: `--expect-sha256` stops it before any model loads if the generated roster
+differs, and `--expect-adapter-sha256` does the same if the adapter's weights differ. Each run's report records
+both checksums.
 
 The held-out split shares no bin name and no sentence with the training or development splits, and none of
 its 60 prompts equals a training or development prompt. Both adapters were chosen on development items before
@@ -26,9 +31,12 @@ this file was written, and neither is trained further.
 - Primary: `compare.py` for the RL adapter against the supervised adapter, the difference in credit on the same
   items and seed with its interval over sets, and the items each gets right that the other does not.
 - Beside it, each adapter against the release in the same way.
-- The result of the development evaluation is confirmed if the RL adapter's share right is no more than two
-  points under the release's and its credit is above the supervised adapter's with an interval above zero. If
-  the interval includes zero the comparison is reported as inconclusive on held-out items, with both numbers.
+- The development result is replicated in full if three things hold: the RL adapter's share right is no more
+  than two points under the release's, its credit is above the supervised adapter's with an interval over sets
+  above zero, and its credit is above the release's with an interval above zero. If only one of the two
+  contrasts holds, that narrower result is what is reported. An interval that includes zero, and any pair
+  missing from either side, is reported as such.
+- Generated tokens and total tokens, with the prompt counted, are both reported for each model.
 - Whatever comes out is reported. The run is not repeated, no setting is changed after it, and no other
   checkpoint is substituted.
 
@@ -40,5 +48,8 @@ second agent's order-log transfer set stays sealed until this run is pushed.
 
 ## Money
 
-On Eric's Modal: about $6 for the release, $4 for the RL adapter and $6 for the supervised one, from the
-development run's 68, 45 and 72 seconds a reply. Timeout 5,400 s each.
+On Eric's Modal. From the development run's 68, 45 and 72 seconds a reply: about $6 for the release, $4 for
+the RL adapter and $6 for the supervised one. The three timeouts are 4,800 s, 3,200 s and 5,100 s, so the three
+jobs together cannot bill past about $18.20, which is what was left under his $100 ceiling when this was
+written, with $81.70 metered. A job that hits its timeout leaves an incomplete run, which is reported as
+incomplete and not repeated.

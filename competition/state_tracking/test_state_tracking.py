@@ -753,3 +753,17 @@ def test_a_row_trains_its_reasoning_and_its_answer_and_not_the_first_opener():
 def test_an_effort_is_read_as_a_number_or_a_level_name():
     assert parse_effort("0.05") == 0.05 and isinstance(parse_effort("0"), float)
     assert parse_effort("minimal") == "minimal" and parse_effort("none") == "none"
+
+
+def test_the_evaluation_refuses_an_adapter_that_is_not_the_frozen_one(tmp_path, monkeypatch):
+    adapter = tmp_path / "adapter"
+    adapter.mkdir()
+    (adapter / "adapter_model.safetensors").write_bytes(b"weights")
+    base = ["evaluate", "--split", "dev", "--n-sets", "1", "--out", str(tmp_path / "out")]
+    monkeypatch.setattr("sys.argv", [*base, "--adapter", str(adapter), "--expect-adapter-sha256", "0" * 64])
+    with pytest.raises(SystemExit, match="not the adapter that was frozen"):
+        evaluate_main()
+    monkeypatch.setattr("sys.argv", [*base, "--expect-adapter-sha256", "0" * 64])
+    with pytest.raises(SystemExit, match="no --adapter"):
+        evaluate_main()
+    assert not (tmp_path / "out" / "replies.jsonl").exists(), "both stopped before any model was loaded"

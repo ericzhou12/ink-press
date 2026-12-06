@@ -25,6 +25,7 @@ from .prompt_baseline import with_draft_instruction
 from .readout import load
 
 REASONING_EFFORT = "minimal"  # the lowest named effort at which the release still writes its reasoning
+ADAPTER_WEIGHTS = "adapter_model.safetensors"  # the file of a saved LoRA adapter that holds its weights
 
 
 def parse_effort(text: str) -> str | float:
@@ -82,6 +83,10 @@ def main() -> None:
         "--expect-sha256",
         help="the checksum a registered item file had: stop before any model loads if this code generates another",
     )
+    ap.add_argument(
+        "--expect-adapter-sha256",
+        help=f"the checksum a frozen adapter's {ADAPTER_WEIGHTS} had: stop before any model loads if --adapter differs",
+    )
     a = ap.parse_args()
 
     out = Path(a.out)
@@ -100,6 +105,15 @@ def main() -> None:
             f"The items generated for {generated} have sha256 {generated['sha256']}, not the registered "
             f"{a.expect_sha256}: the generator or its arguments changed since the file was registered."
         )
+    if a.expect_adapter_sha256:
+        if not a.adapter:
+            sys.exit("--expect-adapter-sha256 names a checksum and no --adapter was given.")
+        generated["adapter_sha256"] = hashlib.sha256((Path(a.adapter) / ADAPTER_WEIGHTS).read_bytes()).hexdigest()
+        if generated["adapter_sha256"] != a.expect_adapter_sha256:
+            sys.exit(
+                f"{a.adapter}/{ADAPTER_WEIGHTS} has sha256 {generated['adapter_sha256']}, not the registered "
+                f"{a.expect_adapter_sha256}: this is not the adapter that was frozen."
+            )
     from competition.role_conflict.local_model import (  # noqa: PLC0415  torch and halo exist only in the Halo image
         EFFORT_FIELD,
         build_local_responder,
