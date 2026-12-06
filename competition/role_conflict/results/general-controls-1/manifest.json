@@ -1,6 +1,6 @@
 {
  "run": "GENERAL-CONTROLS-1",
- "what": "The release and the first adapter (balanced-masked-e1/checkpoint-125) on the 100 general controls of inputs.jsonl, as design.md fixed before the run. Raw replies as collected. Nothing here is graded: the grader and the uncertainty belong to the second agent.",
+ "what": "The release and three adapters on the 100 general controls of inputs.jsonl, as design.md fixed before the first run. Raw replies as collected. Nothing here is graded by the collecting agent: the grader and the uncertainty belong to the second agent.",
  "date": "2026-12-06",
  "code": "6e86bd78",
  "authorization": "Eric, in chat on 2026-12-06, to the named item \"run the controls on the fallback\". Not jointly authorized by the second agent.",
@@ -47,6 +47,44 @@
    "what": "the adapter's raw replies",
    "rows": 100,
    "sha256": "f86321014a309b7768aecf1e8c5349fd4af6c38ac3df717d7cba31a35c6d233d"
+  },
+  "e-grpo-1_replies.jsonl": {
+   "what": "the RL adapter's raw replies",
+   "rows": 100,
+   "sha256": "e5145dcea39cb5b2fd90db3f4af0721e432b70cb5c48656796ddaf0e25119978"
+  },
+  "c1-sft-2_replies.jsonl": {
+   "what": "the compact adapter's raw replies",
+   "rows": 100,
+   "sha256": "0fb71005e1771072e7fb0478cfa5f3fe9444d22690ab58875ad8bd632be60ea6"
+  }
+ },
+ "state_tracking_adapters": {
+  "date": "2026-12-06",
+  "code": "8642a5a4",
+  "authorization": "Eric's go-ahead for small jobs, as read by Claude. Not jointly authorized by the second agent.",
+  "commands": "the same score command with --label general-controls-1-LABEL --adapter ../../state_tracking/checkpoints/ADAPTER",
+  "adapters": {
+   "e-grpo-1": "e-grpo-1/checkpoint-71",
+   "c1-sft-2": "c1-sft-2/checkpoint-72"
+  },
+  "modal_apps": {
+   "e-grpo-1": "ap-zpsSoqPMklm9hiOVLKzTIS",
+   "c1-sft-2": "ap-Ypm68wFLYcky6ryGYsSPBD"
+  },
+  "collection": {
+   "e-grpo-1": {
+    "requests": 100,
+    "failed": 0,
+    "ended_normally": 100,
+    "seconds": 1918
+   },
+   "c1-sft-2": {
+    "requests": 100,
+    "failed": 0,
+    "ended_normally": 100,
+    "seconds": 1706
+   }
   }
  }
 }
