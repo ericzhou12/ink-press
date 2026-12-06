@@ -35,6 +35,8 @@
   "c1-sft-2/report.json": "2584285b4241a5412ce53f05ab0a88bd389a266274cf9fdffdb02dd3f15a7509",
   "c2-sft-2/items.jsonl": "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf",
   "c2-sft-2/replies.jsonl": "a785229961298eb5568d72c949c6689b6d74dfeae9b494cade968dfe5d88a10f",
-  "c2-sft-2/report.json": "90a5bcc870228be31550ccb67b05127d4413f9b595265e922f2d46c64261efaa"
- }
+  "c2-sft-2/report.json": "90a5bcc870228be31550ccb67b05127d4413f9b595265e922f2d46c64261efaa",
+  "readout.json": "93a40802ca1acf05ba6dc2599886cd8a07690be5cff2d24949153c985a01788b"
+ },
+ "readout": "readout.json: budgets.by_budget per model and budgets.paired_credit_difference for each pair, by the repo's functions at 509c1548"
 }
