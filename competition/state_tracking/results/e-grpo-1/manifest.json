@@ -1,0 +1,25 @@
+{
+ "run": "E-GRPO-1",
+ "what": "The RL adapter of the efficiency experiment: one epoch of offline GRPO on the training pool's 282 groups, rewarded by the token credit. It has not been scored on anything.",
+ "date": "2026-12-06",
+ "code": "c2053306",
+ "authorization": "Eric, in chat on 2026-12-06, to the named item \"train the two adapters\". Not jointly authorized by the second agent.",
+ "data": "results/pool-st-1: grpo_rows.jsonl (282 groups, 2,256 completions) and its validation file (18 groups, 144 completions), built by pool.py with the credit reward",
+ "recipe": "competition/state_tracking/inkling2-mini-offline-grpo-lora.yaml, release at fcd43a42",
+ "command": "ROLE_CONFLICT_TRAIN_TIMEOUT_S=4500 modal run --detach -m competition.state_tracking.modal_app::train --dataset pool1_grpo --run e-grpo-1",
+ "modal_app": "ap-OwL1k7xk3x2s8De2503c8Y",
+ "hardware": "one H200 on Modal, public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+ "observed": {
+  "optimizer_steps": 71,
+  "rows_per_step": 32,
+  "learning_rate": 2e-05,
+  "train_loss": 0.08087,
+  "eval_loss": -0.01395,
+  "train_runtime_seconds": 1900,
+  "seconds_whole_job_with_model_load": 1965,
+  "largest_gpu_memory_reading_mib": 57408,
+  "gpu_memory_note": "the largest of 390 readings five seconds apart, which can miss a short spike"
+ },
+ "checkpoint": "state_tracking/checkpoints/e-grpo-1/checkpoint-71 on the Modal volume",
+ "supervised_comparison": "E-SFT-1 was stopped after it showed a loss of 0: its labels covered the answer alone. The labels are fixed (reply_labels.py) and the comparison has not been retrained."
+}
