@@ -1,0 +1,61 @@
+---
+base_model: thinkingmachines/Inkling-2-Mini
+library_name: peft
+license: apache-2.0
+tags:
+- lora
+- halo
+- offline-grpo
+- reasoning-efficiency
+---
+
+# Inkling 2 Mini, state tracking in fewer tokens
+
+A LoRA adapter for `thinkingmachines/Inkling-2-Mini`, made for the White Circle Halo Competition, track
+`ft-inkling`. Team lead: @ericzhou12, with @rexziywbang.
+
+With the adapter, the model follows a list of updates to a few quantities in fewer generated tokens and with
+the same accuracy. It was trained with Halo's offline GRPO on replies the release sampled itself, rewarded by
+how few tokens a right answer took.
+
+## Results
+
+| | Release | With this adapter |
+|---|---|---|
+| Held-out questions, unseen wording, one sampling seed, the 54 both answered | 49 right, 453 generated tokens | 54 right, 250 tokens |
+| Development questions, three sampling seeds, 180 replies each | 177 right, 387 tokens | 179 right, 227 tokens |
+| 50 public math problems at default effort (MATH-500 and GSM8K, integer answers), one seed | 45 right, 665 tokens | 46 right, 537 tokens |
+
+Every miss by the release on the held-out questions was a reply cut off at the 768-token limit. On the 180
+development pairs the adapter was right on three questions where the release was cut off and wrong on one the
+release had right. Each model was scored in its own job on one H200.
+
+## How it was trained
+
+- Base: `thinkingmachines/Inkling-2-Mini` at revision `fcd43a4241eb71e9f56f5f4d4bb125438cc613d9`.
+- Data: 2,256 replies of the release to 282 questions, eight a question, sampled at minimal reasoning effort
+  and temperature 0.7. A right reply's reward is 1 minus its generated tokens over 768, and a wrong or cut-off
+  reply's is 0.
+- Method: Halo 1.3.0, `scripts/training/grpo/offline.py`, DAPO loss, LoRA of rank 16 and alpha 32 on the text
+  tower's attention, learning rate 2e-5, one epoch, 71 optimizer steps, seed 0, 33 minutes on one H200.
+- Recipe: `competition/state_tracking/inkling2-mini-offline-grpo-lora.yaml` in the competition repository.
+
+## How to use it
+
+The adapter was trained and scored at minimal reasoning effort in the public Halo image
+`public.ecr.aws/whitecircle/halo:hopper-1.3.0`. From the competition repository, with the adapter's files in
+`ADAPTER_DIR`:
+
+```bash
+python -m competition.state_tracking.evaluate --split dev --model thinkingmachines/Inkling-2-Mini \
+    --adapter ADAPTER_DIR --out OUT
+```
+
+## Limits
+
+- One training run at one seed.
+- The saving is shorter writing of each step. The adapter still writes the updated numbers at nearly every
+  step, and it does not track more steps without writing than the release does.
+- Outside the training task the saving is measured on 50 math problems and 100 easy controls, and not on code.
+- The held-out comparison is one sampling seed, with 10 of 180 replies missing after two jobs hit their time
+  limits.

@@ -13,7 +13,8 @@ On the [54 held-out questions all three answered](results/heldout-1/README.md), 
 generated tokens on average, supervised training got 51 at 398, and the release got 49 at 453. Two jobs
 timed out, leaving ten replies missing across the three runs. [proposal.md](proposal.md) records the
 earlier development work, [design.md](design.md) defines the task, and
-[writeup-draft.md](writeup-draft.md) gathers the facts for the public writeup.
+[writeup-draft.md](writeup-draft.md) gathers the facts for the public writeup. `cards/` holds the drafts of
+the model and dataset cards.
 
 Run every command from the root of the checkout. The generator, the scorers and the tests need only the Python
 standard library and pytest. Training and `evaluate.py` need the Halo image on one GPU. Collecting new replies
