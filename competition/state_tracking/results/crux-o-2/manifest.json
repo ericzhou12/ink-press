@@ -1,0 +1,36 @@
+{
+ "run": "CRUX-O-2",
+ "what": "The release and e-grpo-1 on the 64 pinned CRUXEval-O requests, as design.md registered and as amended there before any reply was read: the supervised arm was dropped on Eric's word. The reply files are as replies.py saved them, cutoffs included, pushed before any reply is graded. The collecting agent does not hold the answer key.",
+ "date": "2026-12-07",
+ "launch_revision": "ce885923",
+ "authorization": "Eric, in chat on 2026-12-07 UTC: \"checlk codex msgs, if they have no plans to run cruxeval again we can\", and later \"i think sueprvised arm is unnecessary\". The second agent agreed the design and grades with its key.",
+ "inputs_sha256": "3d088f317dce1f6a717ba91361340a80b1cec043c4bfcc500fb8b926b7c48f16",
+ "settings": "competition/role_conflict/modal_app.py::score --items crux_o2_inputs.jsonl --effort minimal --seeds 0 --max-tokens 768 --ungraded, temperature 0.7, one request at a time, one H200 an arm, public.ecr.aws/whitecircle/halo:hopper-1.3.0, release at fcd43a42, timeout 10,800 s",
+ "arms": {
+  "release": {
+   "label": "crux-o-2-release",
+   "modal_app": "ap-vIgSnh29eYcfIyR56CN32A",
+   "adapter": null,
+   "status": "completed",
+   "replies": 64,
+   "failed_requests": 0,
+   "cut_off_at_the_limit": 4,
+   "seconds_scoring_with_model_load": 4337
+  },
+  "grpo": {
+   "label": "crux-o-2-grpo",
+   "modal_app": "ap-5DmpPLgi8n0A3KTOA9S3NP",
+   "adapter": "e-grpo-1/checkpoint-71, weights 452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee",
+   "status": "completed",
+   "replies": 64,
+   "failed_requests": 0,
+   "cut_off_at_the_limit": 2,
+   "seconds_scoring_with_model_load": 4118
+  }
+ },
+ "billing": "Eric's Modal read $129.95 metered before launch and $142.76 after both arms ended, with $0.00 billed at both readings",
+ "sha256": {
+  "release/replies.jsonl": "8da522fa810c9b9ffb7d89fa09f85d96bb5918e3e4d17f53c8f897986d4af132",
+  "grpo/replies.jsonl": "a17c35a8973bb9fe20c695e0b64de2052e2f96d17308fc9b9ec1d9683f083d10"
+ }
+}
