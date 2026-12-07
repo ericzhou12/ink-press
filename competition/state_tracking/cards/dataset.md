@@ -24,7 +24,7 @@ offline GRPO trains on.
 |---|---|
 | `prompt` | the system message and the question |
 | `completions` | eight replies, each with its reasoning and its answer |
-| `rewards` | one number a reply: 1 minus its generated tokens over 768 if its answer is right, else 0 |
+| `rewards` | one number a reply: max(0, 1 − generated tokens / 768) if its answer is right, else 0. Replies were sampled with up to 1,536 tokens, so a right reply over 768 earns 0 |
 | `reasoning_effort` | `minimal`, the effort the replies were sampled at |
 | `item_id` | the question's id in the generator |
 

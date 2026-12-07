@@ -18,11 +18,12 @@ update this file in the same commit as the manifest, and state no number here th
 We post-trained Inkling 2 Mini with Halo's offline GRPO so that it follows a list of updates to a few
 quantities in fewer generated tokens and stays right. The training data is 2,256 replies the release sampled
 itself to 282 questions, and the reward is a published efficiency score: a right answer earns more the fewer
-tokens it took. Everything added is under `competition/state_tracking`: a task generator whose train,
-development and held-out splits share no wording, the reward and scorers, the recipe, the eval command and
-every raw result. Nothing in `halo/` is changed. On held-out questions the adapter writes 45% fewer generated
-tokens than the release and loses no answer the release had right, where supervised training on the same
-prompts saves 12%.
+tokens it took. The study is under `competition/state_tracking`. It holds a task generator whose train, development and
+held-out splits share no bin name and no sentence template. It also holds the reward and scorers, the recipe,
+the eval command and every raw result. It uses the model loader and reply collector of `competition/role_conflict`, an
+earlier project of ours in the same repository. Nothing in `halo/` is changed. Take the 54 held-out
+questions that the release, the adapter and a supervised adapter all answered. The adapter is right on 54 at
+250 generated tokens, the release on 49 at 453, and supervised training on the same prompts on 51 at 398.
 
 ## Result
 
@@ -36,11 +37,13 @@ and into `result` of the manifest when it ends. The training seed is 0.
 
 ```bash
 python -m competition.state_tracking.evaluate --split dev --model thinkingmachines/Inkling-2-Mini --out OUT \
-    [--adapter ADAPTER_DIR]
+    --adapter ADAPTER_DIR
 ```
 
-One GPU. On an H200 the three seeds take about 3.5 hours for the release and 2.3 for the adapter, and
-`--n-sets 1 --seeds 0` is six questions. `run.command` in the manifest is not set yet.
+`ADAPTER_DIR` holds the adapter's files, and leaving out `--adapter ADAPTER_DIR` scores the base model. One GPU. On an H200 the three seeds take about 3.5 hours for the release and 2.3 for the adapter, and
+`--n-sets 1 --seeds 0` is six questions. `run.command` and `finetune.command` in the manifest are not set yet.
+The adapter was trained through `modal_app.py`, and a single retraining command for a clean checkout is not
+yet written and tested.
 
 ## What it builds on
 

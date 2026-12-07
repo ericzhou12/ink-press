@@ -12,7 +12,9 @@ solving code, and checked on hand-worked cases. It was run against the library's
 `gym_tasks.build_items` draws them (150 training, 40 development, 40 held-out) and on 3,000 training seeds for
 rates. The library's checker was called on padded, blank, wrong-but-containing and right-in-substance replies
 for 20 questions a task. The spread of answers and the share of trivial questions were counted on 200 training
-questions. A delegated agent did this work; its solvers are not yet in the repository. Five of its findings
+questions. A delegated agent did this work. Its solvers, run scripts and reports are kept as it wrote them in
+`keys-evidence.tar.gz` beside this page, SHA-256 `22d6bf7d4a890407249a2f60714776847c886df6b99cf23767975ca670890a03`; the items they ran on are the ones
+`gym_tasks.build_items` drew at the task list of `b7791a69`. Five of its findings
 were then checked directly against the library and all five held: the wrong arithmetic key, both calendar
 defects, the blank base-conversion question and the share of string insertions that change nothing.
 
