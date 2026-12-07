@@ -1,0 +1,38 @@
+{
+  "run": "CRUX-O-1",
+  "code": "54f578034364ab6aa2606efe6ccedb899157d704",
+  "inputs_sha256": "e22c379f05f8e31c792888977cb10a80a4ada843323f645a410e88c956341919",
+  "key_sha256": "850e40cfc7ea11d19a184b27a846e0052bb028ba1fc371f8beb5d2e5dce18404",
+  "arms": {
+    "release": {
+      "app": "ap-dtGP0SIjhh4MFcIoVKnSP4",
+      "began": "2026-12-06 21:13:00-05:00",
+      "stopped": "2026-12-06 21:23:14-05:00",
+      "saved": 6,
+      "failed": 0,
+      "absent": 26,
+      "replies_sha256": "4cd70e6c90a7b588714a95aee02c9df81cc6bf99c9de80f1e601ceacfe9d1fef"
+    },
+    "grpo": {
+      "app": "ap-XeTDAu6yWSJHwP0uGGhOdx",
+      "began": "2026-12-06 21:17:15-05:00",
+      "stopped": "2026-12-06 21:23:12-05:00",
+      "saved": 6,
+      "failed": 0,
+      "absent": 26,
+      "replies_sha256": "9cdf6d9378390c8b4790125b2e9b506b8360d34de2c3328d4d8b2c7172b3a226"
+    },
+    "sft": {
+      "app": "ap-Ho6IvXFSh8uSUsPqBoOkp1",
+      "began": "2026-12-06 21:17:15-05:00",
+      "stopped": "2026-12-06 21:23:12-05:00",
+      "saved": 5,
+      "failed": 0,
+      "absent": 27,
+      "replies_sha256": "040846caebebbddcf7191ee3a95b447ce5b045e6b0d4733cfe5897c16a38d79d"
+    }
+  },
+  "status": "Cancelled before the time limits. All three workers received cancellation signals. The initiator is unknown. No retries or replacement observations.",
+  "funding": "Rex's separate Modal credits. The 25 USD planning ceiling was sent to the peer before launch. No charge authorized to a card.",
+  "scheduled_per_arm": 32
+}
