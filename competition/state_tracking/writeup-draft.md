@@ -21,8 +21,8 @@ training data is 2,256 replies the release sampled itself.
 The adapter writes 45% fewer generated tokens on the held-out questions and 41% fewer on the development
 ones. On the 54 held-out pairs it lost no answer the release had right. On the 180 development pairs it was
 right on three questions where the release's reply was cut off at the 768-token limit, and wrong on one the
-release had right. So the claim is fewer tokens at the same accuracy, and not that the adapter is more
-accurate.
+release had right. So the claim is fewer tokens with about as many answers right inside the budget, and
+not that the adapter is more accurate or that it never loses an answer.
 
 What these numbers rest on: one training run at one seed; three sampling seeds on the same 60 development
 questions; one sampling seed on held-out. The development questions were scored twice, each model in its own
@@ -131,8 +131,12 @@ Outside the task it was trained on:
 - 100 questions from ten Reasoning Gym tasks the adapter never saw, ten a task at one seed
   (`gym-transfer-1`), collected by the second agent without the answers and graded with the library's own
   checkers: both models are right on 95, and the adapter writes 354 generated tokens against 471, 25% fewer.
+  The 95 are not the same 95. The adapter is right on three questions where the release ran out of its 1,536
+  tokens, and wrong on three the release got right, each time with a shorter reply. So the result is lower
+  token use at this budget with the count right unchanged, and not unchanged accuracy question by question.
   The paired difference is 117 tokens, with an interval of 65 to 175. It stays below zero with any one task
-  left out, and the adapter is shorter on 87 of the 100. It is not shorter everywhere: on `basic_arithmetic`
+  left out, and the adapter is shorter on 87 of the 100. One task, `string_splitting`, holds 47% of the tokens
+  saved; without it the other 90 questions still save 18%. It is not shorter everywhere: on `basic_arithmetic`
   it writes as much as the release, and on `spell_backward` more, with one answer lost on each. On 20 more
   questions from two tasks where one constant answer is often right, kept apart, it is right on 20 against 17,
   at 491 tokens against 630. The tasks were chosen where the release already answers well.

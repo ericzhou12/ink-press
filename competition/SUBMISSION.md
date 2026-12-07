@@ -48,7 +48,8 @@ python -m competition.state_tracking.evaluate --split dev --model thinkingmachin
     --adapter ADAPTER_DIR
 ```
 
-`ADAPTER_DIR` holds the adapter's files, and leaving out `--adapter ADAPTER_DIR` scores the base model. One GPU. On an H200 the three seeds take about 3.5 hours for the release and 2.3 for the adapter, and
+`ADAPTER_DIR` holds the adapter's files, and leaving out `--adapter ADAPTER_DIR` scores the base model. Each
+call needs a fresh `OUT` directory. One GPU. On an H200 the three seeds take about 3.5 hours for the release and 2.3 for the adapter, and
 `--n-sets 1 --seeds 0` is six questions.
 
 ```bash
