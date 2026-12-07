@@ -1,0 +1,9 @@
+{
+  "arm": "ordinary",
+  "revision": "571ae517d81e7e6bf70cd7079192422e4c97d5ec",
+  "label": "rank-direction-1-ordinary",
+  "hardware": "H200",
+  "timeout": 10000,
+  "elapsed_seconds": 4824.529893669,
+  "replies": 60
+}

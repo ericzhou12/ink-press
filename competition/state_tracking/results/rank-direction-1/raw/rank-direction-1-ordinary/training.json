@@ -1,0 +1,48 @@
+{
+  "arm": "ordinary",
+  "training_seed": 2,
+  "recipe_sha256": "003b08ccea0be58520073e747dee6ac59428aca1800887b42c179673c58409e8",
+  "data_sha256": {
+    "ordinary.jsonl": "bf18cab3cec101ec25eef99ec37c53a83da62a15511662488da0af9bb49fc7e0",
+    "permuted.jsonl": "b3cf624c3ab04a1ac52edfd18baaae0e60c4be1943f60996338d363d92a6a0b7",
+    "reversed.jsonl": "447a8ba5d02e818ad00f6464f98204536c69719a3c5c3daf82de6917af8c0299",
+    "validation.jsonl": "5553a48959df43e98a7ad7546d22d840de676df183285c70798b4a3774cf646d",
+    "donors.jsonl": "d5d9e2949e3d0cf8935f1e74b5789bac110bba15c5528ccfc1d9337dc2e78733"
+  },
+  "rows_sha256": "bf18cab3cec101ec25eef99ec37c53a83da62a15511662488da0af9bb49fc7e0",
+  "validation_sha256": "5553a48959df43e98a7ad7546d22d840de676df183285c70798b4a3774cf646d",
+  "revision": "571ae517d81e7e6bf70cd7079192422e4c97d5ec",
+  "checkpoint_sha256": {
+    "adapter_model.safetensors": "c932956ada56b8846b71e7f40f3faa07af621944fc5a84d9c30497d17e21100e",
+    "adapter_config.json": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+    "trainer_state.json": "2e0a5b32948f1526045c1fda20f52b5fd1d2709bed0a61237321ad8d054ada75"
+  },
+  "steps": 71,
+  "seconds_through_training": 2226.293054543,
+  "collection": [
+    "python",
+    "-u",
+    "-m",
+    "competition.role_conflict.replies",
+    "--local-model",
+    "/mnt/halo/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+    "--adapter",
+    "/mnt/halo/state_tracking/checkpoints/rank-direction-1-ordinary/checkpoint-71",
+    "--items",
+    "/mnt/halo/state_tracking/evals/rank-direction-1-ordinary/inputs.jsonl",
+    "--out",
+    "/mnt/halo/state_tracking/evals/rank-direction-1-ordinary/replies.jsonl",
+    "--seeds",
+    "0",
+    "--temperature",
+    "0.7",
+    "--max-tokens",
+    "768",
+    "--concurrency",
+    "1",
+    "--retries",
+    "1",
+    "--extra-body",
+    "{\"reasoning_effort\":\"minimal\"}"
+  ]
+}

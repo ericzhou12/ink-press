@@ -1,0 +1,20 @@
+{
+  "model": "/mnt/halo/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "adapter": "/mnt/halo/state_tracking/checkpoints/rank-direction-1-permuted/checkpoint-71",
+  "temperature": 0.7,
+  "seeds": [
+    0
+  ],
+  "extra_body": {
+    "reasoning_effort": "minimal"
+  },
+  "max_tokens": 768,
+  "generated": {
+    "split": "dev",
+    "item_seed": 0,
+    "n_sets": 10,
+    "draft_sentence": false,
+    "sha256": "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf",
+    "roster_sha256": "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf"
+  }
+}

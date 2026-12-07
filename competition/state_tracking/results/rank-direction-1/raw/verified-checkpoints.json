@@ -1,0 +1,17 @@
+{
+  "ordinary": {
+    "adapter_config.json": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+    "adapter_model.safetensors": "c932956ada56b8846b71e7f40f3faa07af621944fc5a84d9c30497d17e21100e",
+    "trainer_state.json": "2e0a5b32948f1526045c1fda20f52b5fd1d2709bed0a61237321ad8d054ada75"
+  },
+  "permuted": {
+    "adapter_config.json": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+    "adapter_model.safetensors": "d8483a9da4a4074a5c91d8b32bfa2686c4df4cda9f7a2da891a2d0ee8a4c5612",
+    "trainer_state.json": "45b73164324c974e301a2d3e8725f84980f2707c8552e53738e59f72b0cbfb8c"
+  },
+  "reversed": {
+    "adapter_config.json": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+    "adapter_model.safetensors": "9b37179d02c69a0e76147bdb25a58a0e565724f75a4625f01852f45534579c55",
+    "trainer_state.json": "6e530a7789278d14e760fa33edc0577e26590739e3576ffced6d654f831b7000"
+  }
+}

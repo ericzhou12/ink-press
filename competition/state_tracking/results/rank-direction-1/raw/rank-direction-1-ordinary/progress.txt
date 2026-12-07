@@ -1,0 +1,189 @@
+ordinary 0/71 steps
+2026-12-07 07:43:58-05:00 ordinary 1/71 steps
+ordinary 1/71 steps
+2026-12-07 07:44:41-05:00 ordinary 2/71 steps
+ordinary 2/71 steps
+2026-12-07 07:45:09-05:00 ordinary 3/71 steps
+ordinary 3/71 steps
+2026-12-07 07:45:36-05:00 ordinary 4/71 steps
+ordinary 4/71 steps
+2026-12-07 07:46:03-05:00 ordinary 5/71 steps
+ordinary 5/71 steps
+2026-12-07 07:46:30-05:00 ordinary 6/71 steps
+ordinary 6/71 steps
+2026-12-07 07:46:57-05:00 ordinary 7/71 steps
+ordinary 7/71 steps
+2026-12-07 07:47:25-05:00 ordinary 8/71 steps
+ordinary 8/71 steps
+2026-12-07 07:47:53-05:00 ordinary 9/71 steps
+ordinary 9/71 steps
+2026-12-07 07:48:20-05:00 ordinary 10/71 steps
+ordinary 10/71 steps
+2026-12-07 07:48:47-05:00 ordinary 11/71 steps
+ordinary 11/71 steps
+2026-12-07 07:49:17-05:00 ordinary 12/71 steps
+ordinary 12/71 steps
+2026-12-07 07:49:45-05:00 ordinary 13/71 steps
+ordinary 13/71 steps
+2026-12-07 07:50:12-05:00 ordinary 14/71 steps
+ordinary 14/71 steps
+2026-12-07 07:50:39-05:00 ordinary 15/71 steps
+ordinary 15/71 steps
+2026-12-07 07:51:07-05:00 ordinary 16/71 steps
+ordinary 16/71 steps
+2026-12-07 07:51:36-05:00 ordinary 17/71 steps
+ordinary 17/71 steps
+2026-12-07 07:52:06-05:00 ordinary 18/71 steps
+ordinary 18/71 steps
+2026-12-07 07:52:36-05:00 ordinary 19/71 steps
+ordinary 19/71 steps
+2026-12-07 07:53:06-05:00 ordinary 20/71 steps
+ordinary 20/71 steps
+2026-12-07 07:53:35-05:00 ordinary 21/71 steps
+ordinary 21/71 steps
+2026-12-07 07:54:04-05:00 ordinary 22/71 steps
+ordinary 22/71 steps
+2026-12-07 07:54:32-05:00 ordinary 23/71 steps
+ordinary 23/71 steps
+2026-12-07 07:55:02-05:00 ordinary 24/71 steps
+ordinary 24/71 steps
+2026-12-07 07:55:31-05:00 ordinary 25/71 steps
+ordinary 25/71 steps
+2026-12-07 07:56:00-05:00 ordinary 26/71 steps
+ordinary 26/71 steps
+2026-12-07 07:56:29-05:00 ordinary 27/71 steps
+ordinary 27/71 steps
+2026-12-07 07:56:59-05:00 ordinary 28/71 steps
+ordinary 28/71 steps
+2026-12-07 07:57:27-05:00 ordinary 29/71 steps
+ordinary 29/71 steps
+2026-12-07 07:57:56-05:00 ordinary 30/71 steps
+ordinary 30/71 steps
+2026-12-07 07:58:24-05:00 ordinary 31/71 steps
+ordinary 31/71 steps
+2026-12-07 07:58:52-05:00 ordinary 32/71 steps
+ordinary 32/71 steps
+2026-12-07 07:59:20-05:00 ordinary 33/71 steps
+ordinary 33/71 steps
+2026-12-07 07:59:49-05:00 ordinary 34/71 steps
+ordinary 34/71 steps
+2026-12-07 08:00:17-05:00 ordinary 35/71 steps
+ordinary 35/71 steps
+2026-12-07 08:00:44-05:00 ordinary 36/71 steps
+ordinary 36/71 steps
+2026-12-07 08:01:12-05:00 ordinary 37/71 steps
+ordinary 37/71 steps
+2026-12-07 08:01:42-05:00 ordinary 38/71 steps
+ordinary 38/71 steps
+2026-12-07 08:02:10-05:00 ordinary 39/71 steps
+ordinary 39/71 steps
+2026-12-07 08:02:37-05:00 ordinary 40/71 steps
+ordinary 40/71 steps
+2026-12-07 08:03:05-05:00 ordinary 41/71 steps
+ordinary 41/71 steps
+2026-12-07 08:03:32-05:00 ordinary 42/71 steps
+ordinary 42/71 steps
+2026-12-07 08:03:59-05:00 ordinary 43/71 steps
+ordinary 43/71 steps
+2026-12-07 08:04:26-05:00 ordinary 44/71 steps
+ordinary 44/71 steps
+2026-12-07 08:04:54-05:00 ordinary 45/71 steps
+ordinary 45/71 steps
+2026-12-07 08:05:21-05:00 ordinary 46/71 steps
+ordinary 46/71 steps
+2026-12-07 08:05:50-05:00 ordinary 47/71 steps
+ordinary 47/71 steps
+2026-12-07 08:06:19-05:00 ordinary 48/71 steps
+ordinary 48/71 steps
+2026-12-07 08:06:48-05:00 ordinary 49/71 steps
+ordinary 49/71 steps
+2026-12-07 08:07:16-05:00 ordinary 50/71 steps
+ordinary 50/71 steps
+2026-12-07 08:07:44-05:00 ordinary 51/71 steps
+ordinary 51/71 steps
+2026-12-07 08:08:11-05:00 ordinary 52/71 steps
+ordinary 52/71 steps
+2026-12-07 08:08:38-05:00 ordinary 53/71 steps
+ordinary 53/71 steps
+2026-12-07 08:09:05-05:00 ordinary 54/71 steps
+ordinary 54/71 steps
+2026-12-07 08:09:32-05:00 ordinary 55/71 steps
+ordinary 55/71 steps
+2026-12-07 08:09:59-05:00 ordinary 56/71 steps
+ordinary 56/71 steps
+2026-12-07 08:10:26-05:00 ordinary 57/71 steps
+ordinary 57/71 steps
+2026-12-07 08:10:53-05:00 ordinary 58/71 steps
+ordinary 58/71 steps
+2026-12-07 08:11:21-05:00 ordinary 59/71 steps
+ordinary 59/71 steps
+2026-12-07 08:11:49-05:00 ordinary 60/71 steps
+ordinary 60/71 steps
+2026-12-07 08:12:17-05:00 ordinary 61/71 steps
+ordinary 61/71 steps
+2026-12-07 08:12:44-05:00 ordinary 62/71 steps
+ordinary 62/71 steps
+2026-12-07 08:13:11-05:00 ordinary 63/71 steps
+ordinary 63/71 steps
+2026-12-07 08:13:38-05:00 ordinary 64/71 steps
+ordinary 64/71 steps
+2026-12-07 08:14:05-05:00 ordinary 65/71 steps
+ordinary 65/71 steps
+2026-12-07 08:14:33-05:00 ordinary 66/71 steps
+ordinary 66/71 steps
+2026-12-07 08:15:01-05:00 ordinary 67/71 steps
+ordinary 67/71 steps
+2026-12-07 08:15:28-05:00 ordinary 68/71 steps
+ordinary 68/71 steps
+2026-12-07 08:15:56-05:00 ordinary 69/71 steps
+ordinary 69/71 steps
+2026-12-07 08:16:24-05:00 ordinary 70/71 steps
+ordinary 70/71 steps
+2026-12-07 08:16:37-05:00 ordinary 71/71 steps
+2026-12-07 08:16:37-05:00 ordinary 71/71 steps
+2026-12-07 08:17:25-05:00 ordinary 71/71 steps
+2026-12-07 08:17:25-05:00 ordinary 71/71 steps
+2026-12-07 08:17:25-05:00 ordinary 71/71 steps
+2026-12-07 08:18:30-05:00 ordinary 0/60 replies
+2026-12-07 08:19:30-05:00 ordinary 1/60 replies
+2026-12-07 08:20:30-05:00 ordinary 2/60 replies
+2026-12-07 08:21:30-05:00 ordinary 4/60 replies
+2026-12-07 08:22:30-05:00 ordinary 5/60 replies
+2026-12-07 08:23:30-05:00 ordinary 6/60 replies
+2026-12-07 08:24:30-05:00 ordinary 8/60 replies
+2026-12-07 08:25:30-05:00 ordinary 9/60 replies
+2026-12-07 08:26:30-05:00 ordinary 10/60 replies
+2026-12-07 08:27:30-05:00 ordinary 11/60 replies
+2026-12-07 08:28:30-05:00 ordinary 13/60 replies
+2026-12-07 08:29:30-05:00 ordinary 15/60 replies
+2026-12-07 08:30:30-05:00 ordinary 17/60 replies
+2026-12-07 08:31:30-05:00 ordinary 19/60 replies
+2026-12-07 08:32:30-05:00 ordinary 20/60 replies
+2026-12-07 08:33:30-05:00 ordinary 21/60 replies
+2026-12-07 08:34:30-05:00 ordinary 23/60 replies
+2026-12-07 08:35:30-05:00 ordinary 24/60 replies
+2026-12-07 08:36:30-05:00 ordinary 26/60 replies
+2026-12-07 08:37:30-05:00 ordinary 27/60 replies
+2026-12-07 08:38:30-05:00 ordinary 29/60 replies
+2026-12-07 08:39:30-05:00 ordinary 31/60 replies
+2026-12-07 08:40:31-05:00 ordinary 32/60 replies
+2026-12-07 08:41:31-05:00 ordinary 33/60 replies
+2026-12-07 08:42:31-05:00 ordinary 34/60 replies
+2026-12-07 08:43:31-05:00 ordinary 36/60 replies
+2026-12-07 08:44:31-05:00 ordinary 37/60 replies
+2026-12-07 08:45:31-05:00 ordinary 39/60 replies
+2026-12-07 08:46:31-05:00 ordinary 40/60 replies
+2026-12-07 08:47:31-05:00 ordinary 41/60 replies
+2026-12-07 08:48:31-05:00 ordinary 43/60 replies
+2026-12-07 08:49:31-05:00 ordinary 44/60 replies
+2026-12-07 08:50:31-05:00 ordinary 46/60 replies
+2026-12-07 08:51:32-05:00 ordinary 47/60 replies
+2026-12-07 08:52:32-05:00 ordinary 48/60 replies
+2026-12-07 08:53:32-05:00 ordinary 50/60 replies
+2026-12-07 08:54:32-05:00 ordinary 51/60 replies
+2026-12-07 08:55:32-05:00 ordinary 52/60 replies
+2026-12-07 08:56:32-05:00 ordinary 53/60 replies
+2026-12-07 08:57:32-05:00 ordinary 55/60 replies
+2026-12-07 08:58:32-05:00 ordinary 56/60 replies
+2026-12-07 08:59:32-05:00 ordinary 58/60 replies
+2026-12-07 09:00:32-05:00 ordinary 59/60 replies
