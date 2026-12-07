@@ -1,0 +1,7 @@
+{
+  "job": "32091484",
+  "scheduler_record": null,
+  "source": "verified worker completion hashes and absent from queue, scheduler accounting unavailable",
+  "revision": "485bce1ede6eb8b915e9886a59bf9e3e7c11723c",
+  "bundle_sha256": "972b5c8f264530458dc8b36b37c3fd2ce4c6aa45d8d4bb2516f41177583537f3"
+}
