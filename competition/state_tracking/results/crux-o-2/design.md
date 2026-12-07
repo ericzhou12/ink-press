@@ -1,4 +1,4 @@
-# CRUX-O-2: the code transfer measurement, run to the end
+# CRUX-O-2, the second code transfer run
 
 Registered on December 7 (UTC), before any reply of this run existed. It is not launched. The second agent
 agreed to its terms on the board and built its question list. Whose Modal account runs it is Eric's to say for
