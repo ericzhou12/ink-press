@@ -1,0 +1,25 @@
+{
+  "run": "SHUFFLE-1",
+  "design_commit": "3f9fc09f",
+  "code": "810026d2cc76cfe1ddb855177359394532ed057c",
+  "command": "modal run --detach --name rex-halo-ARM -m competition.state_tracking.shuffle_modal::run --arm ARM",
+  "allocation": "Rex's separate Modal credits, agreed with Eric's agent. Combined budget $30 in credits.",
+  "hardware_per_arm": "One H200, up to four CPU cores and 64 GiB RAM, 300 seconds startup and 8400 seconds execution, zero configured retries.",
+  "recipe_sha256": "003b08ccea0be58520073e747dee6ac59428aca1800887b42c179673c58409e8",
+  "arms": {
+    "shuffle-1": {
+      "app": "ap-ESPhaxh57cVnultIqVxCcn",
+      "created": "2026-12-06 22:21:17-05:00",
+      "training_seed": 0,
+      "data_hashes": "audit.json#sha256"
+    },
+    "true-1": {
+      "app": "ap-FXEBeznd11UhyAFcBfmoWJ",
+      "created": "2026-12-06 22:21:38-05:00",
+      "training_seed": 1,
+      "data_hashes": "audit.json#original_sha256"
+    }
+  },
+  "stage": "Both workers rebuilt and verified the registered inputs. Launch record only. Do not resubmit.",
+  "outputs": "halo-runs/state_tracking/evals/ARM and halo-runs/state_tracking/checkpoints/ARM/checkpoint-71"
+}
