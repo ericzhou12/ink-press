@@ -1,0 +1,82 @@
+"""Items from Reasoning Gym: which seeds a split draws, what an item keeps, and what counts as right."""
+
+from __future__ import annotations
+
+import pytest
+
+from . import gym_tasks
+from .gym_tasks import ANSWER_ONLY, SPLIT_SEEDS, SPLITS, TASKS, build_items, grade
+
+SAMPLE = {name: TASKS[name] for name in ("chain_sum", "color_cube_rotation", "string_splitting", "ab")}
+
+
+def reply(item: dict, text: str, finish: str = "stop", error: str | None = None, seed: int = 0) -> dict:
+    return {"item_id": item["item_id"], "seed": seed, "response": text, "finish_reason": finish, "error": error}
+
+
+def test_a_bad_split_and_a_bad_size_are_refused_before_the_library_is_needed():
+    with pytest.raises(ValueError, match="no split named"):
+        build_items("test", 3)
+    with pytest.raises(ValueError, match="1 to 10,000"):
+        build_items("train", 0)
+    assert len(set(SPLIT_SEEDS.values())) == len(SPLITS) and set(SPLIT_SEEDS) == set(SPLITS)
+    gaps = sorted(SPLIT_SEEDS.values())
+    assert all(b - a >= 60_000 for a, b in zip(gaps, gaps[1:], strict=False)), "a split's seeds end before the next"
+
+
+def test_an_item_names_where_it_came_from_and_a_build_repeats():
+    pytest.importorskip("reasoning_gym")
+    items = build_items("train", 3, SAMPLE)
+    assert items == build_items("train", 3, SAMPLE) and items[:3] == build_items("train", 3, {"chain_sum": {}})
+    assert [item["item_id"] for item in items[:3]] == [f"train-gym-chain_sum-000{i}" for i in range(3)]
+    assert len({item["item_id"] for item in items}) == len(items) == 3 * len(SAMPLE)
+    for item in items:
+        assert set(item) == {"item_id", "set_id", "family", "task", "split", "expected", "source", "messages"}
+        assert item["messages"][1]["content"].endswith(f"\n\n{ANSWER_ONLY}")
+        assert item["source"]["config"] == TASKS[item["task"]] and item["source"]["seed"] >= SPLIT_SEEDS["train"]
+    cube = next(item for item in items if item["task"] == "color_cube_rotation")
+    assert cube["messages"][1]["content"].count("\n\n") >= 5, "the raised setting gives at least four rotations"
+
+
+def test_the_splits_ask_different_questions():
+    pytest.importorskip("reasoning_gym")
+    asked = {split: {item["messages"][1]["content"] for item in build_items(split, 5, SAMPLE)} for split in SPLITS}
+    assert all(len(questions) == 5 * len(SAMPLE) for questions in asked.values())
+    assert (
+        not asked["train"] & asked["dev"]
+        and not asked["train"] & asked["heldout"]
+        and not asked["dev"] & asked["heldout"]
+    )
+
+
+def test_only_a_finished_reply_with_full_marks_is_right():
+    pytest.importorskip("reasoning_gym")
+    items = build_items("dev", 2, SAMPLE)
+    item = items[0]
+    wrong = str(int(item["expected"]) + 1)
+    replies = [
+        reply(item, item["expected"]),
+        reply(item, f"  {item['expected']}\n", seed=1),
+        reply(item, wrong, seed=2),
+        reply(item, f"The total is {item['expected']}.", seed=3),
+        reply(item, item["expected"], finish="length", seed=4),
+        reply(item, "", error="timeout", seed=5),
+    ]
+    assert [g["right"] for g in grade(items, replies)] == [True, True, False, False, False, None]
+    assert all(g["right"] for g in grade(items, [reply(i, i["expected"]) for i in items])), (
+        "each oracle answer is right"
+    )
+    with pytest.raises(ValueError, match="two replies"):
+        grade(items, [replies[0], replies[0]])
+    with pytest.raises(ValueError, match="does not hold"):
+        grade(items, [{**replies[0], "item_id": "dev-gym-chain_sum-9999"}])
+    moved = [{**item, "source": {**item["source"], "seed": item["source"]["seed"] + 1}}]
+    with pytest.raises(ValueError, match="not the question that was asked"):
+        grade(moved, [replies[0]])
+
+
+def test_another_version_of_the_library_is_refused(monkeypatch):
+    pytest.importorskip("reasoning_gym")
+    monkeypatch.setattr(gym_tasks, "VERSION", "0.0.1")
+    with pytest.raises(RuntimeError, match="pinned to 0.0.1"):
+        build_items("train", 1, SAMPLE)
