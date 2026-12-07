@@ -9,6 +9,7 @@ import pytest
 
 pytest.importorskip("modal")
 from . import gym_transfer_modal as worker  # noqa: E402
+from .gym_transfer_preflight import RESULTS, SUFFIX, inspect  # noqa: E402
 
 
 def inputs():
@@ -115,3 +116,24 @@ def test_two_arms_and_serial_replay_guard(tmp_path, monkeypatch, incomplete):
     with pytest.raises(FileExistsError):
         worker.measure("c" * 40, data)
     assert called == ["release", "grpo"]
+
+
+def test_offline_overlap_and_projection():
+    rows = inputs()
+    data = encode(rows)
+    result = inspect(data, sha(data))
+    assert [v["distinct_questions"] for v in result["references"].values()] == [174, 90, 300]
+    rows[0]["messages"][1]["content"] = "Question   1" + SUFFIX
+    data = encode(rows)
+    with pytest.raises(ValueError, match="normalizing"):
+        inspect(data, sha(data))
+    for name in ("gym-probe-1", "gym-probe-2", "pool-st-1"):
+        path = RESULTS / name / ("train_items.jsonl" if name == "pool-st-1" else "items.jsonl")
+        # The ID is still synthetic. Overlap must be detected by prompt content.
+        prompt = json.loads(path.read_text().splitlines()[0])["messages"][1]["content"]
+        rows[0]["messages"][1]["content"] = "  " + prompt.removesuffix(SUFFIX) + SUFFIX
+        data = encode(rows)
+        with pytest.raises(ValueError, match=name):
+            inspect(data, sha(data))
+    with pytest.raises(ValueError, match="mismatched"):
+        inspect(data, "0" * 64)
