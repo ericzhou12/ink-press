@@ -19,14 +19,21 @@ training data is 2,256 replies the release sampled itself.
 | Efficiency score on those 180, the eval command's number | 0.496 | 0.701 |
 
 The adapter writes 45% fewer generated tokens on the held-out questions and 41% fewer on the development
-ones. Every miss by the release was a reply cut off at the 768-token limit, so the claim is fewer tokens with
-no answer lost, and not that the adapter is more accurate. Two held-out jobs hit their time limits: 6 release
-replies and 4 adapter replies of 60 are missing, and they were not rerun.
+ones. On the 54 held-out pairs it lost no answer the release had right. On the 180 development pairs it was
+right on three questions where the release's reply was cut off at the 768-token limit, and wrong on one the
+release had right. So the claim is fewer tokens at the same accuracy, and not that the adapter is more
+accurate.
+
+What these numbers rest on: one training run at one seed; three sampling seeds on the same 60 development
+questions; one sampling seed on held-out. Each model was scored in its own H200 job, so the seconds a reply
+are descriptive. Two held-out jobs hit their time limits and were not rerun: ten replies are missing across
+the two models, which leaves six questions out of the common 54.
 
 ## Why this task
 
-- The release needs its reasoning here. On 300 questions it answers 5.1% right when it must answer at once
-  and 99.7% with minimal reasoning, at 372 tokens a reply (`probe-st-1`).
+- The release needs its reasoning here. On 300 questions it is right in 122 of 2,400 direct answers, eight a
+  question, which is 5.1%, and in 299 of 300 replies with minimal reasoning, one a question, at 372 tokens a
+  reply (`probe-st-1`).
 - It tracks about two steps without writing: direct answers to chains of 1, 2, 4 and 6 steps are right 99%,
   62%, 12% and 5% of the time (`probe-st-2`).
 - Right replies to one prompt differ in length. The shortest of eight averages 305 tokens against a median
@@ -61,29 +68,31 @@ RL against supervised training on the same prompts:
 | | Right | Generated tokens | Difference in score, RL less supervised |
 |---|---|---|---|
 | Development, seed 0, 60 questions | 59 against 60 | 226 against 335 | 0.129, interval 0.095 to 0.167 |
-| Held-out, 56 questions both answered | 56 of 56 against 57 of 60 | 250 against 398 on the 54 shared | 0.189, interval 0.140 to 0.247 |
+| Held-out, the 56 questions both answered | 56 against 53 | 250 against 395 | 0.189, interval 0.139 to 0.247 |
 
 The two recipes differ in learning rate, so this compares recipes as well as methods.
 
-No setting does the same. The release at reasoning effort 0.1, 0.05 and 0.02 writes 384, 375 and 368 tokens
-on the development questions, and the adapter is ahead of the lowest by 0.173 in score, interval 0.134 to
-0.213 (`effort-screen-2`). One sentence asking for a minimal draft, tested on the hosted release, left it at
+None of the three effort settings we tested does the same. The release at reasoning effort 0.1, 0.05 and
+0.02 writes 384, 375 and 368 tokens on the development questions at seed 0, with 58, 59 and 60 of 60 right.
+The adapter, 59 right, is ahead of the lowest by 0.173 in score, interval 0.134 to 0.213 (`effort-screen-2`). One sentence asking for a minimal draft, tested on the hosted release, left it at
 398 tokens against 383 (`probe-st-2`).
 
 Outside the task it was trained on:
 
 - 50 public math problems at default effort, 30 from MATH-500 and 20 from GSM8K, integer answers, one seed
   (`math-guard-1`): the adapter 46 right at 537 tokens, the release 45 at 665. No problem the release got
-  right was lost. The 19% fewer tokens has an interval of 61 to 221 tokens a reply. Every miss in both models
-  was a cut-off, so this set is near its ceiling and shows a sign of transfer, not equal accuracy.
+  right was lost. The adapter wrote 128 fewer tokens a reply, 19%, with an interval of 61 to 221. Every miss
+  in both models was a cut-off, so this set is near its ceiling: it is a sign of transfer and does not show
+  equal accuracy. No supervised adapter was run on it, so it does not show the transfer is RL's.
 - 100 general controls at default effort, 25 each of instruction following, knowledge, arithmetic and tool
   calls (`role_conflict/results/general-controls-1`): both 100 of 100, the adapter at 85 tokens against 104.
 - Predicting what Python code prints, CRUXEval-O: one pilot was cancelled with 17 of 96 replies and supports
   no claim (`crux-o-1`). A second run of 64 questions is registered and not yet run (`crux-o-2`).
 
-What the adapter changed is how it writes, and it still writes every step. A typical line is "1 shift 8
-juniper->heron: j=19, h=31." On the held-out questions it writes the updated number at 98% of steps
-(`written-updates`).
+What changed is how the adapter writes. A typical line is "1 shift 8 juniper->heron: j=19, h=31." On the 54
+common held-out replies, the first numbered segment for 635 of 648 steps holds every updated number, 98.0%
+(`written-updates`). A number being present does not show that it is tied to the right bin, that the text is
+what the model computed with, or that nothing is computed without being written.
 
 ## What did not work
 
@@ -91,7 +100,7 @@ juniper->heron: j=19, h=31." On the held-out questions it writes the updated num
   four and six steps where the release has it. Supervised training on the same prompts gained 14 points at
   two steps and nothing past them (`silent-rl-1`).
 - Scratchpads written by a program. At every step they reach 128 tokens with 58 of 60 right, and at every
-  second step they lose 23 answers of 60 (`dev-eval-1`). We dropped them because a program writes them for
+  second step 23 of 60 answers are wrong (`dev-eval-1`). We dropped them because a program writes them for
   one task, and kept their numbers.
 
 ## How to reproduce
@@ -122,21 +131,25 @@ H200. `--n-sets 1 --seeds 0` is six questions. Training from the saved pool is i
 
 - Modal. All training and all scoring of local models, on H200 with the public Halo image. Eric's workspace:
   $130 metered through December 7 across this project and an earlier one of ours, about $96 of it here, all
-  on competition credits. Rex's workspace: the held-out comparison and the interrupted runs; amount to add.
+  on competition credits. Rex's workspace: the held-out comparison, the interrupted runs and a disconnect
+  test, $23.18 metered through December 7, all on credits.
 - OpenRouter. Sampling the hosted release for the probes and the training pools: $2.65 in all, of which the
   training pool was $0.20.
 - Hugging Face. The model's weights, and the adapter, dataset and this page once published.
+- MIT's ORCD cluster ran earlier work of ours on another question. No number on this page comes from it.
 
 ## Limits
 
 - One training run at one seed. A retrain from the recipe has not been scored.
 - The held-out comparison is one sampling seed with 10 of 180 replies missing.
-- The saving is shorter writing of every step. The model does not skip steps and does not track silently.
+- The saving comes with the updated numbers still written at nearly every step. We have no evidence that the
+  adapter skips steps or tracks anything without writing it.
 - Transfer is shown on 50 integer-answer math problems at one seed and on easy controls. The code benchmark
   is not yet measured.
 - Lists of 24 and 48 steps were measured for the release alone, not for the adapter.
 
 ## Open before publishing
 
-CRUX-O-2; the supervised adapter on the math problems; the retrain and the shuffled-reward control on Rex's
-side; Rex's Modal amount; the Hugging Face addresses of the adapter and the dataset.
+CRUX-O-2; the supervised adapter on the math problems; both models scored in one job, as the manifest asks
+of a reported number; the retrain and the reward-ranking controls on Rex's side; the Hugging Face addresses of
+the adapter and the dataset.

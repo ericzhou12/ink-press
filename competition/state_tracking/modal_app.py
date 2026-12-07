@@ -1,5 +1,4 @@
 """Modal entry points for the state-tracking study: check and build a training dataset, train, score a model.
-``dataset`` and ``train`` have run once, as a smoke test; ``evaluate`` has not run.
 
 From the root of the checkout, after `modal setup` and role_conflict's `download`:
 
@@ -8,6 +7,7 @@ From the root of the checkout, after `modal setup` and role_conflict's `download
   modal run competition/state_tracking/modal_app.py::dataset --rows grpo_rows.jsonl --name grpo
   modal run competition/state_tracking/modal_app.py::train --dataset grpo --run smoke --max-steps 10
   modal run competition/state_tracking/modal_app.py::evaluate --label release-dev
+  modal run competition/state_tracking/modal_app.py::evaluate_pair --label pair-dev --adapter RUN/CHECKPOINT
 
 Row files are read from state_tracking/data on the volume and every result lands under state_tracking/ there.
 """
@@ -166,6 +166,29 @@ def train(dataset: str, run: str, kind: str = "grpo", max_steps: int = 0, overri
         volume.commit()
 
 
+def _evaluate_command(
+    out: Path,
+    split: str,
+    item_seed: int,
+    n_sets: int,
+    seeds: str,
+    adapter: str = "",
+    expect_sha256: str = "",
+    expect_adapter_sha256: str = "",
+    expect_adapter_config_sha256: str = "",
+) -> list[str]:
+    """The eval command for the release, or the release with ``adapter`` (a directory under
+    state_tracking/checkpoints), writing into ``out``."""
+    command = ["python", "-m", "competition.state_tracking.evaluate", "--split", split]
+    command += ["--model", str(RELEASE_SNAPSHOT), "--out", str(out)]
+    command += ["--item-seed", str(item_seed), "--n-sets", str(n_sets), "--seeds", *seeds.split()]
+    command += ["--adapter", str(PROJECT / "checkpoints" / adapter)] if adapter else []
+    command += ["--expect-sha256", expect_sha256] if expect_sha256 else []
+    command += ["--expect-adapter-sha256", expect_adapter_sha256] if expect_adapter_sha256 else []
+    command += ["--expect-adapter-config-sha256", expect_adapter_config_sha256] if expect_adapter_config_sha256 else []
+    return command
+
+
 @app.function(image=image, volumes=volumes, gpu=TRAIN_GPU, timeout=TRAIN_TIMEOUT_S)
 def evaluate(
     label: str,
@@ -186,20 +209,62 @@ def evaluate(
     directory under state_tracking/checkpoints); its items, replies and report land under
     state_tracking/evals/``label``."""
     _prepare()
-    command = ["python", "-m", "competition.state_tracking.evaluate", "--split", split]
-    command += ["--model", str(RELEASE_SNAPSHOT), "--out", str(PROJECT / "evals" / label)]
-    command += ["--item-seed", str(item_seed), "--n-sets", str(n_sets), "--seeds", *seeds.split()]
-    command += ["--adapter", str(PROJECT / "checkpoints" / adapter)] if adapter else []
+    command = _evaluate_command(
+        PROJECT / "evals" / label,
+        split,
+        item_seed,
+        n_sets,
+        seeds,
+        adapter,
+        expect_sha256,
+        expect_adapter_sha256,
+        expect_adapter_config_sha256,
+    )
     command += ["--draft-sentence"] if draft_sentence else []
-    command += ["--expect-sha256", expect_sha256] if expect_sha256 else []
     command += ["--effort", effort] if effort else []
     command += ["--length", str(length)] if length else []
     command += ["--n-bins", str(n_bins)] if n_bins else []
-    command += ["--expect-adapter-sha256", expect_adapter_sha256] if expect_adapter_sha256 else []
-    command += ["--expect-adapter-config-sha256", expect_adapter_config_sha256] if expect_adapter_config_sha256 else []
     started = time.monotonic()
     try:
         subprocess.run(command, check=True)
     finally:
         sys.stdout.write(f"the whole job, model load included, took {time.monotonic() - started:.0f} s\n")
+        volume.commit()
+
+
+@app.function(image=image, volumes=volumes, gpu=TRAIN_GPU, timeout=TRAIN_TIMEOUT_S)
+def evaluate_pair(
+    label: str,
+    adapter: str,
+    split: str = "dev",
+    item_seed: int = 0,
+    n_sets: int = 10,
+    seeds: str = "0 1 2",
+    expect_sha256: str = "",
+    expect_adapter_sha256: str = "",
+    expect_adapter_config_sha256: str = "",
+) -> None:
+    """Score the release and then the release with ``adapter`` in one job on one GPU, as the manifest asks of a
+    reported result, and compare them. The two runs of evaluate.py land under
+    state_tracking/evals/``label``/release and /adapter, with compare.py's report beside them as compare.json.
+    The volume is committed after each step, so a job that stops early keeps what it finished."""
+    _prepare()
+    out = PROJECT / "evals" / label
+    shared = (split, item_seed, n_sets, seeds)
+    started = time.monotonic()
+    try:
+        subprocess.run(_evaluate_command(out / "release", *shared, expect_sha256=expect_sha256), check=True)
+        volume.commit()
+        subprocess.run(
+            _evaluate_command(
+                out / "adapter", *shared, adapter, expect_sha256, expect_adapter_sha256, expect_adapter_config_sha256
+            ),
+            check=True,
+        )
+        volume.commit()
+        compare = ["python", "-m", "competition.state_tracking.compare"]
+        compare += ["--first", str(out / "release"), "--second", str(out / "adapter")]
+        (out / "compare.json").write_text(subprocess.run(compare, check=True, capture_output=True, text=True).stdout)
+    finally:
+        sys.stdout.write(f"the whole job, both models and their loads, took {time.monotonic() - started:.0f} s\n")
         volume.commit()
