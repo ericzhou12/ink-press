@@ -1,0 +1,200 @@
+{
+  "pooled": {
+    "pairs": 18,
+    "release": {
+      "right": 18,
+      "cutoffs": 0,
+      "malformed": 0,
+      "mean_tokens": 668.4444444444445,
+      "mean_credit": 0.5648148148148149,
+      "mean_tokens_both_correct": 662.0588235294117
+    },
+    "adapter": {
+      "right": 17,
+      "cutoffs": 0,
+      "malformed": 0,
+      "mean_tokens": 351.27777777777777,
+      "mean_credit": 0.7282262731481481,
+      "mean_tokens_both_correct": 351.6470588235294
+    },
+    "both_correct": 17,
+    "both_wrong": 0,
+    "gains": 0,
+    "losses": 1,
+    "new_cutoffs": 0,
+    "removed_cutoffs": 0,
+    "token_savings": 0.4744847074468085,
+    "token_savings_both_correct": 0.4688582852065748,
+    "credit_difference": 0.16341145833333326
+  },
+  "by_depth": {
+    "2": {
+      "pairs": 3,
+      "release": {
+        "right": 3,
+        "cutoffs": 0,
+        "malformed": 0,
+        "mean_tokens": 584.6666666666666,
+        "mean_credit": 0.619357638888889,
+        "mean_tokens_both_correct": 584.6666666666666
+      },
+      "adapter": {
+        "right": 3,
+        "cutoffs": 0,
+        "malformed": 0,
+        "mean_tokens": 321.3333333333333,
+        "mean_credit": 0.790798611111111,
+        "mean_tokens_both_correct": 321.3333333333333
+      },
+      "both_correct": 3,
+      "both_wrong": 0,
+      "gains": 0,
+      "losses": 0,
+      "new_cutoffs": 0,
+      "removed_cutoffs": 0,
+      "token_savings": 0.4503990877993158,
+      "token_savings_both_correct": 0.4503990877993158,
+      "credit_difference": 0.1714409722222221
+    },
+    "4": {
+      "pairs": 3,
+      "release": {
+        "right": 3,
+        "cutoffs": 0,
+        "malformed": 0,
+        "mean_tokens": 699.6666666666666,
+        "mean_credit": 0.5444878472222222,
+        "mean_tokens_both_correct": 699.6666666666666
+      },
+      "adapter": {
+        "right": 3,
+        "cutoffs": 0,
+        "malformed": 0,
+        "mean_tokens": 356,
+        "mean_credit": 0.7682291666666666,
+        "mean_tokens_both_correct": 356
+      },
+      "both_correct": 3,
+      "both_wrong": 0,
+      "gains": 0,
+      "losses": 0,
+      "new_cutoffs": 0,
+      "removed_cutoffs": 0,
+      "token_savings": 0.4911862791805621,
+      "token_savings_both_correct": 0.4911862791805621,
+      "credit_difference": 0.22374131944444442
+    },
+    "8": {
+      "pairs": 3,
+      "release": {
+        "right": 3,
+        "cutoffs": 0,
+        "malformed": 0,
+        "mean_tokens": 660.3333333333334,
+        "mean_credit": 0.570095486111111,
+        "mean_tokens_both_correct": 602
+      },
+      "adapter": {
+        "right": 2,
+        "cutoffs": 0,
+        "malformed": 0,
+        "mean_tokens": 341,
+        "mean_credit": 0.51953125,
+        "mean_tokens_both_correct": 339
+      },
+      "both_correct": 2,
+      "both_wrong": 0,
+      "gains": 0,
+      "losses": 1,
+      "new_cutoffs": 0,
+      "removed_cutoffs": 0,
+      "token_savings": 0.4835941443715296,
+      "token_savings_both_correct": 0.43687707641196016,
+      "credit_difference": -0.05056423611111105
+    },
+    "12": {
+      "pairs": 3,
+      "release": {
+        "right": 3,
+        "cutoffs": 0,
+        "malformed": 0,
+        "mean_tokens": 647.3333333333334,
+        "mean_credit": 0.5785590277777778,
+        "mean_tokens_both_correct": 647.3333333333334
+      },
+      "adapter": {
+        "right": 3,
+        "cutoffs": 0,
+        "malformed": 0,
+        "mean_tokens": 351.6666666666667,
+        "mean_credit": 0.7710503472222222,
+        "mean_tokens_both_correct": 351.6666666666667
+      },
+      "both_correct": 3,
+      "both_wrong": 0,
+      "gains": 0,
+      "losses": 0,
+      "new_cutoffs": 0,
+      "removed_cutoffs": 0,
+      "token_savings": 0.456745623069001,
+      "token_savings_both_correct": 0.456745623069001,
+      "credit_difference": 0.19249131944444442
+    },
+    "16": {
+      "pairs": 3,
+      "release": {
+        "right": 3,
+        "cutoffs": 0,
+        "malformed": 0,
+        "mean_tokens": 681.3333333333334,
+        "mean_credit": 0.5564236111111112,
+        "mean_tokens_both_correct": 681.3333333333334
+      },
+      "adapter": {
+        "right": 3,
+        "cutoffs": 0,
+        "malformed": 0,
+        "mean_tokens": 379,
+        "mean_credit": 0.7532552083333333,
+        "mean_tokens_both_correct": 379
+      },
+      "both_correct": 3,
+      "both_wrong": 0,
+      "gains": 0,
+      "losses": 0,
+      "new_cutoffs": 0,
+      "removed_cutoffs": 0,
+      "token_savings": 0.4437377690802349,
+      "token_savings_both_correct": 0.4437377690802349,
+      "credit_difference": 0.1968315972222221
+    },
+    "20": {
+      "pairs": 3,
+      "release": {
+        "right": 3,
+        "cutoffs": 0,
+        "malformed": 0,
+        "mean_tokens": 737.3333333333334,
+        "mean_credit": 0.5199652777777778,
+        "mean_tokens_both_correct": 737.3333333333334
+      },
+      "adapter": {
+        "right": 3,
+        "cutoffs": 0,
+        "malformed": 0,
+        "mean_tokens": 358.6666666666667,
+        "mean_credit": 0.7664930555555556,
+        "mean_tokens_both_correct": 358.6666666666667
+      },
+      "both_correct": 3,
+      "both_wrong": 0,
+      "gains": 0,
+      "losses": 0,
+      "new_cutoffs": 0,
+      "removed_cutoffs": 0,
+      "token_savings": 0.5135623869801085,
+      "token_savings_both_correct": 0.5135623869801085,
+      "credit_difference": 0.2465277777777778
+    }
+  }
+}
