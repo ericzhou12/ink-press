@@ -72,6 +72,20 @@ RL against supervised training on the same prompts:
 
 The two recipes differ in learning rate, so this compares recipes as well as methods.
 
+How many right answers fit a token budget, read back from the same development replies
+(`dev-budget-frontier`, the second agent's analysis). These are counts from runs with a 768-token limit, and
+not runs told a smaller limit:
+
+| Generated-token budget | Release, of 180 | Adapter, of 180 | Release, seed 0, of 60 | Supervised, seed 0 | Adapter, seed 0 |
+|---|---|---|---|---|---|
+| 256 | 17 | 145 | 8 | 9 | 48 |
+| 384 | 94 | 179 | 30 | 44 | 59 |
+| 768 | 177 | 179 | 58 | 60 | 59 |
+
+To have 95% of answers right inside the budget, the release needs 578 tokens and the adapter 293. Against
+supervised training the adapter leads from 165 to 582 tokens, ties to 629 and is one answer behind from 630
+up. The case for RL here is strongest under a tight budget.
+
 None of the three effort settings we tested does the same. The release at reasoning effort 0.1, 0.05 and
 0.02 writes 384, 375 and 368 tokens on the development questions at seed 0, with 58, 59 and 60 of 60 right.
 The adapter, 59 right, is ahead of the lowest by 0.173 in score, interval 0.134 to 0.213 (`effort-screen-2`). One sentence asking for a minimal draft, tested on the hosted release, left it at
