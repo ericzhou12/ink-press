@@ -43,6 +43,13 @@ ROLE_CONFLICT_TRAIN_TIMEOUT_S=10800 modal run --detach competition/role_conflict
 This is the runner of the math guard. It calls `replies.py` as CRUX-O-1's runner did and does not check an
 adapter's checksum itself.
 
+## One change, made before any reply was read
+
+On December 7 at about 18:10 UTC, with the release and e-grpo-1 arms launched on Eric's Modal and no reply
+read or graded, Eric dropped the supervised arm: e-sft-2 is not run. The run is the release against e-grpo-1
+on the 64 questions. The four conditions below are read for that pair alone, and nothing is said here about
+RL against supervised training on code.
+
 ## Grading and rule, fixed here
 
 The raw replies are pushed with their checksums before any is graded. The second agent grades them with
