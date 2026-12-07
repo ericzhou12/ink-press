@@ -34,6 +34,7 @@ needs an OpenAI-compatible endpoint, and nothing below depends on it: the replie
 | `reply_labels.py` | labels that train a supervised row's reasoning as well as its answer |
 | `evaluate.py` | the one evaluation command: generate items, answer them in the Halo image, report |
 | `compare.py` | two finished evaluations compared on the same items and seeds |
+| `train.sh` | one command that retrains the adapter from the saved pool in a clean checkout; not yet run on a GPU |
 | `modal_app.py` | Modal entry points for the dataset check, training and evaluation |
 | `public_math.py` | a guard set drawn from MATH-500 and GSM8K, graded by a reply's final number |
 | `gym_tasks.py` | items from 12 audited Reasoning Gym tasks, 7 to train on and 5 to score on, drawn by seed and graded by the library's own checkers |

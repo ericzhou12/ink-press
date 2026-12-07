@@ -8,6 +8,7 @@ From the root of the checkout, after `modal setup` and role_conflict's `download
   modal run competition/state_tracking/modal_app.py::train --dataset grpo --run smoke --max-steps 10
   modal run competition/state_tracking/modal_app.py::evaluate --label release-dev
   modal run competition/state_tracking/modal_app.py::evaluate_pair --label pair-dev --adapter RUN/CHECKPOINT
+  modal run competition/state_tracking/modal_app.py::retrain --run smoke --overrides "--max_steps=10"
 
 Row files are read from state_tracking/data on the volume and every result lands under state_tracking/ there.
 """
@@ -163,6 +164,20 @@ def train(dataset: str, run: str, kind: str = "grpo", max_steps: int = 0, overri
                 raise RuntimeError("no LoRA B matrix moved: the optimizer did not reach the adapter")
     finally:
         stop.set()
+        volume.commit()
+
+
+@app.function(image=image, volumes=volumes, gpu=TRAIN_GPU, timeout=TRAIN_TIMEOUT_S)
+def retrain(run: str, overrides: str = "") -> None:
+    """Run train.sh as a clean checkout would, from the pool saved in the repository and with the model fetched
+    by its name; the rows, dataset and adapter land under state_tracking/retrain/``run``. ``overrides`` are
+    --key=value flags for the Halo script, space-separated."""
+    _prepare()
+    started = time.monotonic()
+    try:
+        subprocess.run(["bash", f"{PACKAGE}/train.sh", str(PROJECT / "retrain" / run), *overrides.split()], check=True)
+    finally:
+        sys.stdout.write(f"the whole job, model fetch included, took {time.monotonic() - started:.0f} s\n")
         volume.commit()
 
 
