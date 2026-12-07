@@ -1,0 +1,179 @@
+{
+  "pooled": {
+    "release": {
+      "right_count": 177,
+      "cut_off": 3,
+      "malformed": 0,
+      "mean_credit": 0.49592013888888886,
+      "mean_generated_tokens": 387.1333333333333,
+      "mean_total_tokens": 675.8833333333333,
+      "mean_seconds": 69.7494926382444
+    },
+    "adapter": {
+      "right_count": 179,
+      "cut_off": 0,
+      "malformed": 0,
+      "mean_credit": 0.7009114583333333,
+      "mean_generated_tokens": 226.61666666666667,
+      "mean_total_tokens": 515.3666666666667,
+      "mean_seconds": 47.73170685558875
+    },
+    "paired": {
+      "scheduled_pairs": 180,
+      "first_missing": 0,
+      "second_missing": 0,
+      "both_graded": 180,
+      "difference": 0.20499131944444446,
+      "interval": [
+        0.1696976273148148,
+        0.23628472222222222
+      ],
+      "bounds_with_missing": [
+        0.20499131944444446,
+        0.20499131944444446
+      ]
+    },
+    "gains": 3,
+    "losses": 1,
+    "shorter": 180,
+    "generated_token_reduction": 0.41462889615980714
+  },
+  "by_seed": {
+    "0": {
+      "release": {
+        "right_count": 58,
+        "cut_off": 2,
+        "malformed": 0,
+        "mean_credit": 0.5004123263888889,
+        "mean_generated_tokens": 383.68333333333334,
+        "mean_total_tokens": 672.4333333333333,
+        "mean_seconds": 69.00051162495004
+      },
+      "adapter": {
+        "right_count": 59,
+        "cut_off": 0,
+        "malformed": 0,
+        "mean_credit": 0.6937934027777778,
+        "mean_generated_tokens": 225.91666666666666,
+        "mean_total_tokens": 514.6666666666666,
+        "mean_seconds": 46.58696755491662
+      },
+      "paired": {
+        "scheduled_pairs": 60,
+        "first_missing": 0,
+        "second_missing": 0,
+        "both_graded": 60,
+        "difference": 0.19338107638888888,
+        "interval": [
+          0.15052083333333333,
+          0.2369140625
+        ],
+        "bounds_with_missing": [
+          0.19338107638888888,
+          0.19338107638888888
+        ]
+      },
+      "gains": 2,
+      "losses": 1,
+      "shorter": 60,
+      "generated_token_reduction": 0.41118978324138833
+    },
+    "1": {
+      "release": {
+        "right_count": 59,
+        "cut_off": 1,
+        "malformed": 0,
+        "mean_credit": 0.4954861111111111,
+        "mean_generated_tokens": 387.46666666666664,
+        "mean_total_tokens": 676.2166666666667,
+        "mean_seconds": 69.77630754393331
+      },
+      "adapter": {
+        "right_count": 60,
+        "cut_off": 0,
+        "malformed": 0,
+        "mean_credit": 0.7028862847222223,
+        "mean_generated_tokens": 228.18333333333334,
+        "mean_total_tokens": 516.9333333333333,
+        "mean_seconds": 47.99764361021656
+      },
+      "paired": {
+        "scheduled_pairs": 60,
+        "first_missing": 0,
+        "second_missing": 0,
+        "both_graded": 60,
+        "difference": 0.20740017361111113,
+        "interval": [
+          0.16822916666666668,
+          0.24303385416666667
+        ],
+        "bounds_with_missing": [
+          0.20740017361111113,
+          0.20740017361111113
+        ]
+      },
+      "gains": 1,
+      "losses": 0,
+      "shorter": 60,
+      "generated_token_reduction": 0.41108912594631797
+    },
+    "2": {
+      "release": {
+        "right_count": 60,
+        "cut_off": 0,
+        "malformed": 0,
+        "mean_credit": 0.4918619791666667,
+        "mean_generated_tokens": 390.25,
+        "mean_total_tokens": 679,
+        "mean_seconds": 70.4716587458499
+      },
+      "adapter": {
+        "right_count": 60,
+        "cut_off": 0,
+        "malformed": 0,
+        "mean_credit": 0.7060546875,
+        "mean_generated_tokens": 225.75,
+        "mean_total_tokens": 514.5,
+        "mean_seconds": 48.610509401633074
+      },
+      "paired": {
+        "scheduled_pairs": 60,
+        "first_missing": 0,
+        "second_missing": 0,
+        "both_graded": 60,
+        "difference": 0.21419270833333331,
+        "interval": [
+          0.17669270833333334,
+          0.25078125
+        ],
+        "bounds_with_missing": [
+          0.21419270833333331,
+          0.21419270833333331
+        ]
+      },
+      "gains": 0,
+      "losses": 0,
+      "shorter": 60,
+      "generated_token_reduction": 0.42152466367713004
+    }
+  },
+  "matches_prior_by_field": {
+    "release": {
+      "response": 180,
+      "reasoning": 180,
+      "finish_reason": 180,
+      "prompt_tokens": 180,
+      "completion_tokens": 180,
+      "all_fields": 180
+    },
+    "adapter": {
+      "response": 180,
+      "reasoning": 180,
+      "finish_reason": 180,
+      "prompt_tokens": 180,
+      "completion_tokens": 180,
+      "all_fields": 180
+    }
+  },
+  "elapsed_seconds": 21255.005813731
+}
