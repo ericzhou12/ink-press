@@ -26,8 +26,8 @@ accurate.
 
 What these numbers rest on: one training run at one seed; three sampling seeds on the same 60 development
 questions; one sampling seed on held-out. The development questions were scored twice, each model in its own
-H200 job and then both in one job, and all 360 replies came out the same, token for token. A reply repeats
-from its seed. Two held-out jobs hit their time limits and were not rerun: ten replies are missing across
+H200 job and then both in one job, and all 360 replies came out the same, token for token, across the two
+runs. Two held-out jobs hit their time limits and were not rerun: ten replies are missing across
 the two models, which leaves six questions out of the common 54.
 
 ## Why this task
@@ -153,8 +153,8 @@ H200. `--n-sets 1 --seeds 0` is six questions. Training from the saved pool is i
 
 - Modal. All training and all scoring of local models, on H200 with the public Halo image. Eric's workspace:
   $130 metered through December 7 across this project and an earlier one of ours, about $96 of it here, all
-  on competition credits. Rex's workspace: the held-out comparison, the interrupted runs and a disconnect
-  test, $23.18 metered through December 7, all on credits.
+  on competition credits. Rex's workspace, also on credits: the held-out comparison, the one-job development
+  run ($31.36), the reward controls and the interrupted runs; the total is to add when they end.
 - OpenRouter. Sampling the hosted release for the probes and the training pools: $2.65 in all, of which the
   training pool was $0.20.
 - Hugging Face. The model's weights, and the adapter, dataset and this page once published.
