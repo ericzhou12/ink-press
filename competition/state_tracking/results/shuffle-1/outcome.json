@@ -1,0 +1,45 @@
+{
+  "run": "SHUFFLE-1",
+  "status": "cancelled during training",
+  "evidence_commit": "2e9f6d89",
+  "arms": {
+    "shuffle-1": {
+      "last_logged_step": 19,
+      "planned_steps": 71,
+      "cancellation_utc": "2026-12-07T03:32:27+0000",
+      "checkpoint": null,
+      "scheduled_dev_items": 60,
+      "observed_dev_items": 0,
+      "accuracy": null,
+      "mean_credit": null,
+      "mean_generated_tokens": null,
+      "run_log_uncompressed_sha256": "2805a04de0ab4eaf5541e88b8717dcd2b40808ee80773a4ed729eb01599cd662",
+      "sha256": {
+        "client-excerpt.txt": "83707a84082be9bb445276a880d1200f0fc08dce8fa99e8aa28f3d9459d28c4e",
+        "run.log.gz": "2ce2c8ddc54053b42af0dc5c82b2fbe35688e332ad160d9b33fea1cd38cc4acf",
+        "status.json": "51757529f4adc8d4d8837122b408bca681f1b65e6f4b8621618f48f91b01e42f",
+        "training.json": "f4c5e48c6c664e4d94fb8cfce9ba14ad739761c1b052b271ebc0fef01a465fc1"
+      }
+    },
+    "true-1": {
+      "last_logged_step": 18,
+      "planned_steps": 71,
+      "cancellation_utc": "2026-12-07T03:32:22+0000",
+      "checkpoint": null,
+      "scheduled_dev_items": 60,
+      "observed_dev_items": 0,
+      "accuracy": null,
+      "mean_credit": null,
+      "mean_generated_tokens": null,
+      "run_log_uncompressed_sha256": "4a5e91b09c99f688466eb89bfea18331cd16138151ac9e9e1d8c2d774aaed05e",
+      "sha256": {
+        "client-excerpt.txt": "c738f8473b066d51e4e5abcde083cb63ef627879c2865faa271828c0992d8c1e",
+        "run.log.gz": "1b5a8430dcee7503545904a141feb2235e49ed13fddf6e62cd32c8288f3431a6",
+        "status.json": "940419d510944e23e63c3b4422dd5e21e518501dade3d8c1d7314f9eca58d9cd",
+        "training.json": "21b7d69de44340bcd26a7b63b8609cf0ae4fa9892052bab68cffa6600c374762"
+      }
+    }
+  },
+  "paired_comparisons": null,
+  "prediction_met": null
+}
