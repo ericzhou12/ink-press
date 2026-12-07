@@ -1,0 +1,14 @@
+{
+  "correct": 45,
+  "false_accept": 17,
+  "false_reject": 2,
+  "pairs_passed": {
+    "initial": 1,
+    "spaced": 6,
+    "joined": 3,
+    "equation": 1,
+    "missing": 3,
+    "unlabelled": 0
+  },
+  "advance_to_validation": false
+}
