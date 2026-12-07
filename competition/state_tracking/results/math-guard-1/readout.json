@@ -1,0 +1,186 @@
+{
+ "run": "MATH-GUARD-1",
+ "method": "python -m competition.state_tracking.public_math readout --items items.jsonl --first release_replies.jsonl --second e-grpo-1_replies.jsonl, the release first, with a count of reply shapes added",
+ "release": {
+  "math500": {
+   "items": 30,
+   "graded": 30,
+   "failed": 0,
+   "right": 0.9,
+   "cut_off": 3,
+   "mean_generated_tokens": 736.7333333333333
+  },
+  "gsm8k": {
+   "items": 20,
+   "graded": 20,
+   "failed": 0,
+   "right": 0.9,
+   "cut_off": 2,
+   "mean_generated_tokens": 557.2
+  },
+  "all": {
+   "items": 50,
+   "graded": 50,
+   "failed": 0,
+   "right": 0.9,
+   "cut_off": 5,
+   "mean_generated_tokens": 664.92
+  }
+ },
+ "e-grpo-1": {
+  "math500": {
+   "items": 30,
+   "graded": 30,
+   "failed": 0,
+   "right": 0.9,
+   "cut_off": 3,
+   "mean_generated_tokens": 614.0333333333333
+  },
+  "gsm8k": {
+   "items": 20,
+   "graded": 20,
+   "failed": 0,
+   "right": 0.95,
+   "cut_off": 1,
+   "mean_generated_tokens": 422.35
+  },
+  "all": {
+   "items": 50,
+   "graded": 50,
+   "failed": 0,
+   "right": 0.92,
+   "cut_off": 4,
+   "mean_generated_tokens": 537.36
+  }
+ },
+ "e-grpo-1 minus release": {
+  "math500": {
+   "items": 30,
+   "pairs": 30,
+   "right": {
+    "difference": 0,
+    "interval": [
+     0,
+     0
+    ]
+   },
+   "generated_tokens": {
+    "difference": -122.7,
+    "interval": [
+     -201.8,
+     -53.36666666666667
+    ]
+   },
+   "only_first_right": 0,
+   "only_second_right": 0,
+   "pairs_both_finished": 27,
+   "right_both_finished": {
+    "difference": 0,
+    "interval": [
+     0,
+     0
+    ]
+   },
+   "generated_tokens_both_finished": {
+    "difference": -136.33333333333334,
+    "interval": [
+     -223.1851851851852,
+     -62.55555555555556
+    ]
+   }
+  },
+  "gsm8k": {
+   "items": 20,
+   "pairs": 20,
+   "right": {
+    "difference": 0.05,
+    "interval": [
+     0,
+     0.15
+    ]
+   },
+   "generated_tokens": {
+    "difference": -134.85,
+    "interval": [
+     -322.05,
+     -23.65
+    ]
+   },
+   "only_first_right": 0,
+   "only_second_right": 1,
+   "pairs_both_finished": 18,
+   "right_both_finished": {
+    "difference": 0,
+    "interval": [
+     0,
+     0
+    ]
+   },
+   "generated_tokens_both_finished": {
+    "difference": -54.611111111111114,
+    "interval": [
+     -93.83333333333333,
+     -12.722222222222221
+    ]
+   }
+  },
+  "all": {
+   "items": 50,
+   "pairs": 50,
+   "right": {
+    "difference": 0.02,
+    "interval": [
+     0,
+     0.06
+    ]
+   },
+   "generated_tokens": {
+    "difference": -127.56,
+    "interval": [
+     -221.18,
+     -60.94
+    ]
+   },
+   "only_first_right": 0,
+   "only_second_right": 1,
+   "pairs_both_finished": 45,
+   "right_both_finished": {
+    "difference": 0,
+    "interval": [
+     0,
+     0
+    ]
+   },
+   "generated_tokens_both_finished": {
+    "difference": -103.64444444444445,
+    "interval": [
+     -158.17777777777778,
+     -56.644444444444446
+    ]
+   }
+  }
+ },
+ "verdict": "no loss seen",
+ "reply_shapes": {
+  "release": {
+   "wrong": 5,
+   "cut_off": 5,
+   "wrong_and_finished": 0,
+   "finished": 45,
+   "finished_whose_text_is_a_bare_number": 4,
+   "finished_whose_text_ends_on_a_number": 45,
+   "replies_opening_on_reasoning": 50,
+   "mean_seconds": 122.36849941874003
+  },
+  "e-grpo-1": {
+   "wrong": 4,
+   "cut_off": 4,
+   "wrong_and_finished": 0,
+   "finished": 46,
+   "finished_whose_text_is_a_bare_number": 2,
+   "finished_whose_text_ends_on_a_number": 46,
+   "replies_opening_on_reasoning": 50,
+   "mean_seconds": 103.40602967004006
+  }
+ }
+}

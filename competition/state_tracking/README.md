@@ -103,7 +103,7 @@ graded, a manifest with checksums, and a readout.
 | `heldout-1` | [held-out comparison](results/heldout-1/README.md), including missing replies and a local scoring script |
 | `silent-rl-1` | RL and supervised training on direct answers, scored on development chains with no reasoning |
 | `effort-screen-2` | the release at effort 0.02 on the development roster |
-| `math-guard-1` | a design registered on December 7: the adapter against the release on public math at default effort |
+| `math-guard-1` | the adapter against the release on 50 public math problems at default effort |
 
 The 100 general controls for these adapters are in `competition/role_conflict/results/general-controls-1`.
 

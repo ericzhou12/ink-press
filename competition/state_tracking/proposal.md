@@ -136,6 +136,28 @@ does not say whether more data, more steps or more loop passes would. The learni
 efficiency experiment, 2e-5 for RL and 1e-4 for supervised training, so the gap between the two arms is one of
 recipes as well as of methods. `readout.json` in that folder has every number.
 
+## A guard on harder general questions
+
+The 100 general controls are short and every model scores 100 of 100 on them, so they cannot show what an
+adapter trained to write less loses on questions that need long reasoning. `results/math-guard-1` asks that on
+30 MATH-500 and 20 GSM8K problems with integer answers, chosen by the hash of their ids, at default effort
+with a limit of 2,048 generated tokens and one sampling seed. The design and its rule were registered before
+the first reply.
+
+| | Right of 50 | MATH-500, of 30 | GSM8K, of 20 | Cut off | Mean generated tokens |
+|---|---|---|---|---|---|
+| Release | 45 | 27 | 18 | 5 | 665 |
+| e-grpo-1 | 46 | 27 | 19 | 4 | 537 |
+
+- The adapter lost no problem the release got right. The paired difference in the share right is 0.02, with an
+  interval over items of 0.00 to 0.06, which the registered rule reads as no loss seen at this size.
+- Every miss in both models is a reply cut off at the limit, and four of them are the same four problems.
+  Every reply that finished is right, so the slice is near its ceiling and could not show a small loss.
+- The adapter wrote 128 fewer tokens a reply, with an interval of 61 to 221: 19% fewer over all 50, 17% on
+  MATH-500 and 24% on GSM8K. It was trained on bin puzzles at minimal effort and never on math.
+
+This is 50 problems at one seed, and the second agent has not yet graded the files on its own.
+
 ## The published work this copies
 
 Each part of the design is taken from work that already did it. The last column says what we change.
