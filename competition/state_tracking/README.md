@@ -167,6 +167,7 @@ the same replies. Count the repeated development runs once.
 | `mit-rehearse-1` | [clean retraining check](results/mit-rehearse-1/README.md) and six replies compared across platforms |
 | `weight-edit-1` | [exploratory adapter scaling](results/weight-edit-1/README.md) and the failed targeted edit |
 | `gym-transfer-1` | [blind collection](results/gym-transfer-1/launch.md) on 120 questions from twelve audited tasks, graded in `readout.json` |
+| `loop-passes-1` | a registered design, not yet run: the research checkpoint at one, three and five passes on the same questions |
 
 The 100 general controls for these adapters are in `competition/role_conflict/results/general-controls-1`.
 
