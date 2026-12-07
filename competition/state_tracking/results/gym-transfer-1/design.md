@@ -27,6 +27,10 @@ The release at `fcd43a42` and e-grpo-1 at `checkpoint-71`, both in one job on on
 image: minimal effort, a limit of 1,536 generated tokens, temperature 0.7, seed 0, one request at a time. These
 are the probes' settings. `gym_transfer_modal.py` is the collector, and it never loads Reasoning Gym.
 
+One change before launch, agreed on December 7 while no reply existed: if Rex's Modal grant cannot be checked,
+the same collector runs on his MIT allocation, on one H200 with the same image, model, adapter, inputs and
+settings, both models in one job. The readout says which it was.
+
 ## Grading and readouts, fixed here
 
 The raw replies are pushed with their checksums before any is graded. `gym_tasks.py grade` then marks a reply

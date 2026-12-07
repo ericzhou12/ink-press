@@ -89,6 +89,11 @@ to 0.263, with the same number right. That row is also a second training run of 
 right, against 226 and 59 for the adapter we submit, a difference in score of 0.005 with an interval of -0.003
 to 0.013. This is one shuffle and one training seed, on development questions.
 
+A diagnostic on the adapter we submit (`weight-edit-1`, the second agent's run): scaling the whole adapter up
+or down moves the length with it. On 36 fresh development questions at seed 0, half strength writes 279 tokens,
+full strength 228 and one and a half times 202, with 36 of 36 right at each. An edit aimed at six late output
+matrices changed nothing. We submit the adapter as trained, at full strength.
+
 How many right answers fit a token budget, read back from the same development replies
 (`dev-budget-frontier`, the second agent's analysis). These are counts from runs with a 768-token limit, and
 not runs told a smaller limit:
