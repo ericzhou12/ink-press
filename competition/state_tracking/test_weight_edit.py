@@ -4,10 +4,11 @@ import hashlib
 import json
 from pathlib import Path
 
-import numpy as np
 import pytest
 
-from . import weight_edit as edit
+np = pytest.importorskip("numpy")
+
+from . import weight_edit as edit  # noqa: E402
 
 
 @pytest.fixture

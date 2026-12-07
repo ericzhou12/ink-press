@@ -9,9 +9,12 @@ from unittest.mock import Mock
 
 import pytest
 
-from . import weight_modal as worker
-from .weight_audit import FILES, audit
-from .weight_roster import check, program_key, project, roster
+pytest.importorskip("modal")
+pytest.importorskip("numpy")
+
+from . import weight_modal as worker  # noqa: E402
+from .weight_audit import FILES, audit  # noqa: E402
+from .weight_roster import check, program_key, project, roster  # noqa: E402
 
 
 def test_distinct_questions():
