@@ -107,6 +107,21 @@ credit from minimal is 0.021 with an interval of -0.004 to 0.057, so it does not
 RL adapter is ahead of it by 0.173, with an interval of 0.134 to 0.213. Across 0.1, 0.05 and 0.02 the release
 writes 384, 375 and 368 tokens: the setting has almost no pull at its low end.
 
+## The same roster at three sampling seeds
+
+The manifest asks for three repeats of each side, so on December 7 the release and e-grpo-1 answered the
+roster at sampling seeds 1 and 2 as well (`results/dev-eval-1/seeds-1-2.md`, registered before those replies).
+
+| | Right of 180 | Mean generated tokens | Mean credit | Cut off | Seconds a reply |
+|---|---|---|---|---|---|
+| Release | 177 | 387 | 0.496 | 3 | 70.6 |
+| e-grpo-1 | 179 | 227 | 0.701 | 0 | 46.7 |
+
+The paired difference in credit over the 180 pairs is 0.205, with an interval over sets of 0.170 to 0.236, and
+0.193, 0.207 and 0.214 at seeds 0, 1 and 2. The adapter writes 41% fewer generated tokens, 24% fewer counting
+the prompt, and a reply takes a third less time on the same H200. This shows the result repeats on the roster
+the adapter was carried forward on. The confirmation on items nothing was chosen on is HELDOUT-1.
+
 ## Training on direct answers, on development items
 
 The second probe left one accuracy with room: the direct answer, which the release gets right about two steps

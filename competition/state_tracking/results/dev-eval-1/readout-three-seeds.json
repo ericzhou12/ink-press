@@ -1,0 +1,120 @@
+{
+ "run": "DEV-EVAL-1, sampling seeds 0, 1 and 2",
+ "roster": "60 development items, 90249d67",
+ "method": "budgets.by_budget over each model's 180 replies and budgets.paired_credit_difference over the 180 pairs, then each seed alone; seed 0 is the earlier run's files",
+ "models": {
+  "release": {
+   "graded": 180,
+   "failed": 0,
+   "right": 0.9833333333333333,
+   "right_count": 177,
+   "cut_off": 3,
+   "mean_credit": 0.4959201388888889,
+   "mean_credit_interval": [
+    0.4480034722222222,
+    0.5538628472222222
+   ],
+   "mean_generated_tokens": 387.1333333333333,
+   "mean_tokens_with_prompt": 675.8833333333333,
+   "mean_seconds": 70.57808771419447,
+   "by_seed": {
+    "0": {
+     "right": 58,
+     "mean_credit": 0.5004123263888889,
+     "mean_generated_tokens": 383.68333333333334,
+     "cut_off": 2,
+     "mean_seconds": 68.31233111713334
+    },
+    "1": {
+     "right": 59,
+     "mean_credit": 0.4954861111111111,
+     "mean_generated_tokens": 387.46666666666664,
+     "cut_off": 1,
+     "mean_seconds": 71.07799361961668
+    },
+    "2": {
+     "right": 60,
+     "mean_credit": 0.4918619791666667,
+     "mean_generated_tokens": 390.25,
+     "cut_off": 0,
+     "mean_seconds": 72.34393840583337
+    }
+   }
+  },
+  "e-grpo-1": {
+   "graded": 180,
+   "failed": 0,
+   "right": 0.9944444444444445,
+   "right_count": 179,
+   "cut_off": 0,
+   "mean_credit": 0.7009114583333333,
+   "mean_credit_interval": [
+    0.6775318287037037,
+    0.7258174189814814
+   ],
+   "mean_generated_tokens": 226.61666666666667,
+   "mean_tokens_with_prompt": 515.3666666666667,
+   "mean_seconds": 46.694263117194446,
+   "by_seed": {
+    "0": {
+     "right": 59,
+     "mean_credit": 0.6937934027777778,
+     "mean_generated_tokens": 225.91666666666666,
+     "cut_off": 0,
+     "mean_seconds": 44.517336819133334
+    },
+    "1": {
+     "right": 60,
+     "mean_credit": 0.7028862847222223,
+     "mean_generated_tokens": 228.18333333333334,
+     "cut_off": 0,
+     "mean_seconds": 48.169328295283336
+    },
+    "2": {
+     "right": 60,
+     "mean_credit": 0.7060546875,
+     "mean_generated_tokens": 225.75,
+     "cut_off": 0,
+     "mean_seconds": 47.39612423716667
+    }
+   }
+  }
+ },
+ "e-grpo-1 minus release, paired credit": {
+  "all seeds": {
+   "pairs": 180,
+   "difference": 0.20499131944444446,
+   "interval": [
+    0.1696976273148148,
+    0.23628472222222222
+   ]
+  },
+  "seed 0": {
+   "pairs": 60,
+   "difference": 0.19338107638888888,
+   "interval": [
+    0.15052083333333333,
+    0.2369140625
+   ]
+  },
+  "seed 1": {
+   "pairs": 60,
+   "difference": 0.20740017361111113,
+   "interval": [
+    0.16822916666666668,
+    0.24303385416666667
+   ]
+  },
+  "seed 2": {
+   "pairs": 60,
+   "difference": 0.21419270833333331,
+   "interval": [
+    0.17669270833333334,
+    0.25078125
+   ]
+  }
+ },
+ "token_cut": 0.41462889615980714,
+ "token_cut_with_prompt": 0.2374916775577639,
+ "seconds_cut": 0.33840282969577506
+}
