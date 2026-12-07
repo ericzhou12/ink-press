@@ -107,8 +107,10 @@ not runs told a smaller limit:
 To have 95% of answers right inside the budget, the release needs 578 tokens and the adapter 293. Against
 supervised training on the best sampled reply the adapter leads from 165 to 582 tokens, ties to 629 and is one
 answer behind from 630 up. Supervised training on scratchpads a program wrote is ahead of it at 256 tokens, 58
-to 48; that adapter needs the program, which is the reason it is not the one we submit. The case for RL here
-is strongest under a tight budget and where no program can write the trace.
+to 48. The program writes that adapter's training targets and is not used when it answers, but a task needs
+such a program before the adapter can be trained, which is the reason it is not the one we submit. What we
+claim is the gain over the release and over supervised training on the model's own replies, and that the
+reward's direction sets the length. We do not claim RL beats targets written by a program.
 
 None of the three effort settings we tested does the same. The release at reasoning effort 0.1, 0.05 and
 0.02 writes 384, 375 and 368 tokens on the development questions at seed 0, with 58, 59 and 60 of 60 right.
@@ -135,7 +137,7 @@ What changed is how the adapter writes. A typical line is "1 shift 8 juniper->he
 common held-out replies, the first numbered segment for 635 of 648 steps holds every updated number, 98.0%
 (`written-updates`). Between the two adapters of the reward comparison that differ only in the reward's
 direction, the text after the step numbers is shorter in all 56 comparable replies and holds 77% of the tokens
-saved (`rank-direction-1`). A number being present does not show that it is tied to the right bin, that the text is
+saved, on steps the answer depends on and on steps it does not alike (`rank-direction-1`). A number being present does not show that it is tied to the right bin, that the text is
 what the model computed with, or that nothing is computed without being written.
 
 ## What else we tried
@@ -145,9 +147,9 @@ what the model computed with, or that nothing is computed without being written.
   two steps and nothing past them (`silent-rl-1`).
 - Scratchpads written by a program, which do better than RL on this task. Supervised training on a line
   written at every step reaches 128 tokens with 58 of 60 right at seed 0, and within a 256-token budget it is
-  right on 58 of 60 where the RL adapter is right on 48 (`dev-eval-1`, `dev-budget-frontier`). It needs a
-  program that writes the right trace, which we have for a task we generate and not for tasks in general, so
-  we did not carry it forward. RL needs only an answer that can be checked. A line at every second step gets
+  right on 58 of 60 where the RL adapter is right on 48 (`dev-eval-1`, `dev-budget-frontier`). Its training
+  targets come from a program that writes the right trace, which we have for a task we generate and not for
+  tasks in general, so we did not carry it forward. RL needs only an answer that can be checked. A line at every second step gets
   23 of 60 wrong.
 
 ## How to reproduce
