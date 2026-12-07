@@ -88,8 +88,10 @@ By the rule fixed before the run, e-grpo-1, e-sft-2 and c1-sft-2 pass. The compa
 further all the same. Eric dropped them on December 6: a trace our program writes for one task does not carry
 to tasks that have no such program, and the aim is a model that holds state without writing it, trained by a
 reward that any checkable task can give. Their numbers stay in the table as what was measured. This is one sampling
-seed on development items, and no held-out item has been touched. No development prompt shares more than 3%
-of its word 5-grams with a training prompt, by the first project's `near_duplicates.py`. None of the adapters
+seed on development items. No held-out item had been touched when it was scored, and the held-out comparison
+that followed is in [results/heldout-1](results/heldout-1/README.md). No development prompt shares more than 3%
+of its word 5-grams with a training prompt, and no held-out prompt more than 0.8%, by the first project's
+`near_duplicates.py`. Neither roster holds a training prompt word for word. None of the adapters
 has yet been scored on the larger tasks, where a model trained to write less is most likely to lose answers.
 
 Two untrained setups were tried against the release at minimal effort, and neither passed the rule for
@@ -98,6 +100,12 @@ against 383. The release's own lower effort, 0.05 where minimal is 0.1, gave 375
 development roster, 2% fewer, with 59 of 60 right and a difference in credit of 0.012 whose interval runs
 from -0.010 to 0.040. So minimal effort stays the untrained setup the adapters are compared with. Against the release at 0.05 the RL adapter is still ahead by
 0.182, with an interval of 0.135 to 0.225.
+
+A second screen on December 7 went lower, to 0.02 (`results/effort-screen-2`). The release answered all 60
+right at 368 tokens, 4% fewer than at minimal, with every reply still opening on reasoning. Its difference in
+credit from minimal is 0.021 with an interval of -0.004 to 0.057, so it does not replace minimal either, and the
+RL adapter is ahead of it by 0.173, with an interval of 0.134 to 0.213. Across 0.1, 0.05 and 0.02 the release
+writes 384, 375 and 368 tokens: the setting has almost no pull at its low end.
 
 ## Training on direct answers, on development items
 

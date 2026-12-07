@@ -1,0 +1,89 @@
+{
+ "run": "EFFORT-SCREEN-2",
+ "roster": "DEV-EVAL-1, 60 items, sampling seed 0",
+ "method": "budgets.by_budget per run and budgets.paired_credit_difference per pair, as compare.py --effort-screen and --untrained-first report them",
+ "runs": {
+  "release at 0.02": {
+   "replies": "competition/state_tracking/results/effort-screen-2/release-e002/replies.jsonl",
+   "graded": 60,
+   "right": 1,
+   "cut_off": 0,
+   "mean_credit": 0.5211154513888889,
+   "mean_credit_interval": [
+    0.46653645833333335,
+    0.5796657986111111
+   ],
+   "mean_generated_tokens": 367.78333333333336,
+   "replies_opening_on_reasoning": 60
+  },
+  "release at 0.05": {
+   "replies": "competition/state_tracking/results/dev-eval-1/release-e005/replies.jsonl",
+   "graded": 60,
+   "right": 0.9833333333333333,
+   "cut_off": 1,
+   "mean_credit": 0.5120659722222223,
+   "mean_credit_interval": [
+    0.46336805555555555,
+    0.5663194444444445
+   ],
+   "mean_generated_tokens": 374.73333333333335,
+   "replies_opening_on_reasoning": 60
+  },
+  "release at minimal": {
+   "replies": "competition/state_tracking/results/dev-eval-1/release/replies.jsonl",
+   "graded": 60,
+   "right": 0.9666666666666667,
+   "cut_off": 2,
+   "mean_credit": 0.5004123263888889,
+   "mean_credit_interval": [
+    0.44793836805555554,
+    0.5582248263888889
+   ],
+   "mean_generated_tokens": 383.68333333333334,
+   "replies_opening_on_reasoning": 60
+  },
+  "e-grpo-1 at minimal": {
+   "replies": "competition/state_tracking/results/dev-eval-1/e-grpo-1/replies.jsonl",
+   "graded": 60,
+   "right": 0.9833333333333333,
+   "cut_off": 0,
+   "mean_credit": 0.6937934027777778,
+   "mean_credit_interval": [
+    0.6567708333333333,
+    0.7263020833333333
+   ],
+   "mean_generated_tokens": 225.91666666666666,
+   "replies_opening_on_reasoning": 60
+  }
+ },
+ "paired_difference_in_credit": {
+  "release at 0.02 minus release at minimal": {
+   "pairs": 60,
+   "difference": 0.020703125000000003,
+   "interval": [
+    -0.0039496527777777846,
+    0.057204861111111095
+   ]
+  },
+  "release at 0.02 minus release at 0.05": {
+   "pairs": 60,
+   "difference": 0.009049479166666662,
+   "interval": [
+    -0.013932291666666683,
+    0.02918836805555555
+   ]
+  },
+  "e-grpo-1 at minimal minus release at 0.02": {
+   "pairs": 60,
+   "difference": 0.1726779513888889,
+   "interval": [
+    0.13376736111111112,
+    0.21276041666666667
+   ]
+  }
+ },
+ "rules": {
+  "0.02 replaces minimal as the untrained setup": false,
+  "e-grpo-1 beats the release at 0.02": true
+ }
+}
