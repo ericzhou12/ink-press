@@ -56,6 +56,8 @@ python -m competition.state_tracking.evaluate --split dev --model thinkingmachin
 ## Limits
 
 - One training run at one seed.
+- On 18 lists of 24 steps, twice the trained length, it wrote 47% fewer tokens and was right on 17 where the
+  release was right on 18.
 - The saving is shorter writing of each step. The adapter still writes the updated numbers at nearly every
   step, and it does not track more steps without writing than the release does.
 - Outside the training task the saving is measured on 50 math problems and 100 easy controls, and not on code.

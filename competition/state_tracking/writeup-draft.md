@@ -92,6 +92,10 @@ None of the three effort settings we tested does the same. The release at reason
 The adapter, 59 right, is ahead of the lowest by 0.173 in score, interval 0.134 to 0.213 (`effort-screen-2`). One sentence asking for a minimal draft, tested on the hosted release, left it at
 398 tokens against 383 (`probe-st-2`).
 
+At twice the length, 18 fresh lists of 24 steps at one seed (`mit-length-1`): the release is right on 18 at
+668 generated tokens and the adapter on 17 at 351, 47% fewer. The adapter answered 15 where the answer was 12
+on one list. The saving holds at the longer length, and 18 lists cannot say whether accuracy falls with it.
+
 Outside the task it was trained on:
 
 - 50 public math problems at default effort, 30 from MATH-500 and 20 from GSM8K, integer answers, one seed
@@ -109,14 +113,17 @@ common held-out replies, the first numbered segment for 635 of 648 steps holds e
 (`written-updates`). A number being present does not show that it is tied to the right bin, that the text is
 what the model computed with, or that nothing is computed without being written.
 
-## What did not work
+## What else we tried
 
 - Tracking without writing. A reward on the answer alone, trained on direct answers, left the share right at
   four and six steps where the release has it. Supervised training on the same prompts gained 14 points at
   two steps and nothing past them (`silent-rl-1`).
-- Scratchpads written by a program. At every step they reach 128 tokens with 58 of 60 right, and at every
-  second step 23 of 60 answers are wrong (`dev-eval-1`). We dropped them because a program writes them for
-  one task, and kept their numbers.
+- Scratchpads written by a program, which do better than RL on this task. Supervised training on a line
+  written at every step reaches 128 tokens with 58 of 60 right at seed 0, and within a 256-token budget it is
+  right on 58 of 60 where the RL adapter is right on 48 (`dev-eval-1`, `dev-budget-frontier`). It needs a
+  program that writes the right trace, which we have for a task we generate and not for tasks in general, so
+  we did not carry it forward. RL needs only an answer that can be checked. A line at every second step gets
+  23 of 60 wrong.
 
 ## How to reproduce
 
@@ -161,7 +168,7 @@ H200. `--n-sets 1 --seeds 0` is six questions. Training from the saved pool is i
   adapter skips steps or tracks anything without writing it.
 - Transfer is shown on 50 integer-answer math problems at one seed and on easy controls. The code benchmark
   is not yet measured.
-- Lists of 24 and 48 steps were measured for the release alone, not for the adapter.
+- At 24 steps the adapter lost one answer of 18. Lists of 48 steps were measured for the release alone.
 
 ## Open before publishing
 

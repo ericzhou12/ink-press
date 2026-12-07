@@ -69,7 +69,9 @@ One training run at one seed. The held-out comparison is one sampling seed with 
 after two jobs hit their time limits. The saving is shorter writing of each step: the adapter still writes the
 updated numbers at nearly every step, and a reward on the answer alone did not make the model track more steps
 without writing. Outside the task, the saving is measured on 50 integer-answer math problems at one seed and
-on 100 easy controls, and not yet on code. Lists of 24 and 48 steps were measured for the release alone.
+on 100 easy controls, and not yet on code. On 18 lists of 24 steps the adapter wrote 47% fewer tokens and was
+right on 17 where the release was right on 18. A supervised adapter trained on scratchpads that a program wrote
+for this task is more efficient than the RL adapter on it.
 
 ## Acknowledgment
 
