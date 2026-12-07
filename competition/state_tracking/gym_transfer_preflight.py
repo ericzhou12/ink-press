@@ -8,11 +8,13 @@ The key holder computes the digest of the projection independently. No private k
 import argparse
 import hashlib
 import json
+import re
 import sys
 import unicodedata
 from pathlib import Path
 
-from .gym_transfer_modal import validate
+from .gym_tasks import TASKS
+from .gym_transfer_modal import REQUEST_SHA, validate
 
 RESULTS = Path(__file__).parent / "results"
 SOURCES = (
@@ -66,9 +68,40 @@ def inspect(data, expected):
     return {"blind_sha256": expected, "count": len(ids), "references": sources}
 
 
+def assignment(ids):
+    """Audit only identifiers and their order. Never regenerate an evaluation example."""
+    counts = dict.fromkeys(TASKS, 0)
+    covered = None
+    if ids != sorted(ids, key=lambda uid: hashlib.sha256(uid.encode()).digest()):
+        raise ValueError("Expected SHA-256 order of item IDs")
+    for position, uid in enumerate(ids, 1):
+        match = re.fullmatch(r"dev-gym-([a-z_]+)-([a-f0-9]{6})-([0-9]{6})", uid)
+        if not match:
+            raise ValueError("Malformed development ID")
+        task, tag, seed = match.groups()
+        if task not in TASKS or not 201000 <= int(seed) <= 201011:
+            raise ValueError("Unexpected task or seed band")
+        expected_tag = hashlib.sha256(json.dumps(TASKS[task], sort_keys=True).encode()).hexdigest()[:6]
+        if tag != expected_tag:
+            raise ValueError("Task configuration changed")
+        counts[task] += 1
+        if covered is None and all(counts.values()):
+            covered = position
+    if len(counts) != 12 or set(counts.values()) != {10} or len(set(ids)) != len(ids):
+        raise ValueError("Expected ten distinct items per registered task")
+    return {"by_task": counts, "first_prefix_with_all_tasks": covered}
+
+
+def registered(data):
+    result = inspect(data, REQUEST_SHA)
+    return result | assignment([json.loads(line)["item_id"] for line in data.splitlines()])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("inputs", type=Path)
-    parser.add_argument("--sha256", required=True)
+    parser.add_argument("inputs", type=Path, nargs="?", default=RESULTS / "gym-transfer-1/inputs.jsonl")
+    parser.add_argument("--sha256", help="Check a proposed projection instead of the registered roster")
     args = parser.parse_args()
-    sys.stdout.write(json.dumps(inspect(args.inputs.read_bytes(), args.sha256), indent=2) + "\n")
+    data = args.inputs.read_bytes()
+    report = inspect(data, args.sha256) if args.sha256 else registered(data)
+    sys.stdout.write(json.dumps(report, indent=2) + "\n")

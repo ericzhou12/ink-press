@@ -9,7 +9,7 @@ import pytest
 
 pytest.importorskip("modal")
 from . import gym_transfer_modal as worker  # noqa: E402
-from .gym_transfer_preflight import RESULTS, SUFFIX, inspect  # noqa: E402
+from .gym_transfer_preflight import RESULTS, SUFFIX, assignment, inspect, registered  # noqa: E402
 
 
 def inputs():
@@ -106,15 +106,15 @@ def test_two_arms_and_serial_replay_guard(tmp_path, monkeypatch, incomplete):
     monkeypatch.setattr(worker, "run_arm", collect)
     if incomplete:
         with pytest.raises(ValueError, match="Incomplete"):
-            worker.measure("c" * 40, data)
+            worker.measure("c" * 40, data, worker.time.monotonic())
     else:
-        worker.measure("c" * 40, data)
+        worker.measure("c" * 40, data, worker.time.monotonic())
     out = tmp_path / "evals" / worker.LABEL
     assert (out / "finished.json").exists() == (not incomplete)
     assert (out / "grpo/replies.jsonl").exists()
     assert worker.volume.commit.call_count >= 3
     with pytest.raises(FileExistsError):
-        worker.measure("c" * 40, data)
+        worker.measure("c" * 40, data, worker.time.monotonic())
     assert called == ["release", "grpo"]
 
 
@@ -137,3 +137,26 @@ def test_offline_overlap_and_projection():
             inspect(data, sha(data))
     with pytest.raises(ValueError, match="mismatched"):
         inspect(data, "0" * 64)
+
+
+def test_pinned_roster_has_balanced_settings_and_no_prompt_overlap():
+    data = (RESULTS / worker.LABEL / "inputs.jsonl").read_bytes()
+    report = registered(data)
+    assert report["first_prefix_with_all_tasks"] == 31
+    assert len(report["by_task"]) == 12 and set(report["by_task"].values()) == {10}
+    assert report["blind_sha256"] in (RESULTS / worker.LABEL / "design.md").read_text()
+    ids = worker.validate(data, worker.REQUEST_SHA)
+    with pytest.raises(ValueError, match="order"):
+        assignment(ids[::-1])
+    with pytest.raises(ValueError, match="ten distinct"):
+        assignment(ids[:-1])
+    with pytest.raises(ValueError, match="mismatched"):
+        registered(data + b"\n")
+
+
+def test_timeout_reserve_applies_before_starting_an_arm(tmp_path, monkeypatch):
+    process = Mock()
+    monkeypatch.setattr(worker.subprocess, "Popen", process)
+    with pytest.raises(TimeoutError, match="No collection time"):
+        worker.run_arm(["fixture"], tmp_path / "replies.jsonl", worker.time.monotonic() - worker.TIMEOUT + 119)
+    process.assert_not_called()

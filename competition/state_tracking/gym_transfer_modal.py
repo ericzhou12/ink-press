@@ -1,6 +1,6 @@
-"""Blind two-model collection for the proposed regular GYM-TRANSFER-1 roster.
+"""Blind two-model collection for the registered GYM-TRANSFER-1 roster.
 
-No grading code or Reasoning Gym dependency. The roster must be pinned before launch.
+No grading code or Reasoning Gym dependency. The collector receives only the frozen prompts.
 """
 
 import hashlib
@@ -21,11 +21,12 @@ from .crux_modal import ADAPTERS, CONFIG_HASH, verify_host
 LABEL = "gym-transfer-1"
 COUNT = 120
 TIMEOUT = 29000
-REQUEST_SHA = None  # Set in a separate registration commit after receiving only the blind prompts.
+REQUEST_SHA = "993a4fecfb4c37402c41406dc389ddb68f84821e6f0ba8860c30ae1920cc4d48"
+INPUT = f"competition/state_tracking/results/{LABEL}/inputs.jsonl"
 PROJECT = ROOT / "state_tracking"
 app = modal.App("halo-gym-transfer-1")
 # Only the worker and its host checks are needed from this package, never the answer-key machinery.
-image = halo_image
+image = halo_image.add_local_file(INPUT, f"/workspace/{INPUT}")
 for source in ("__init__.py", "crux_modal.py", "gym_transfer_modal.py"):
     rel = f"competition/state_tracking/{source}"
     image = image.add_local_file(rel, f"/workspace/{rel}")
@@ -124,8 +125,7 @@ def run_arm(args, path, started):
             raise subprocess.CalledProcessError(process.returncode, args)
 
 
-def measure(revision: str, data: bytes):
-    started = time.monotonic()
+def measure(revision: str, data: bytes, started: float):
     ids = validate(data, REQUEST_SHA)
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("Full committed revision required")
@@ -180,7 +180,6 @@ def measure(revision: str, data: bytes):
     scaledown_window=2,
 )
 def collect(revision: str) -> None:
-    if not REQUEST_SHA:
-        raise ValueError("Blind roster not yet registered")
+    started = time.monotonic()
     volume.reload()
-    measure(revision, (PROJECT / "data" / LABEL / f"{REQUEST_SHA}.jsonl").read_bytes())
+    measure(revision, (Path("/workspace") / INPUT).read_bytes(), started)

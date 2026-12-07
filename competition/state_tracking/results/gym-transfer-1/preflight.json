@@ -1,0 +1,36 @@
+{
+  "blind_sha256": "993a4fecfb4c37402c41406dc389ddb68f84821e6f0ba8860c30ae1920cc4d48",
+  "count": 120,
+  "references": {
+    "gym-probe-1": {
+      "sha256": "b28054cd0864926e0577a1105419521df7bee17890385d9240e00362e1b82528",
+      "distinct_questions": 174,
+      "normalized_matches": 0
+    },
+    "gym-probe-2": {
+      "sha256": "82eb0d7af93e4e82229a030541eb5a5aa8fc2d2d7502bc69f67397d4b0c40da9",
+      "distinct_questions": 90,
+      "normalized_matches": 0
+    },
+    "pool-st-1": {
+      "sha256": "a2d2df2f1391c22510c40e0828a8263b1466d8573c7b00afb0354dda3bc3d7f5",
+      "distinct_questions": 300,
+      "normalized_matches": 0
+    }
+  },
+  "by_task": {
+    "ab": 10,
+    "basic_arithmetic": 10,
+    "chain_sum": 10,
+    "count_bits": 10,
+    "decimal_chain_sum": 10,
+    "largest_island": 10,
+    "string_splitting": 10,
+    "spell_backward": 10,
+    "base_conversion": 10,
+    "binary_alternation": 10,
+    "rotten_oranges": 10,
+    "course_schedule": 10
+  },
+  "first_prefix_with_all_tasks": 31
+}
