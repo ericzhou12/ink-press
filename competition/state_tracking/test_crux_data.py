@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
@@ -64,3 +65,35 @@ def test_checksum_precedes_parsing_and_existing_roster_is_protected(records, tmp
     with pytest.raises(FileExistsError):
         crux_data.prepare(source, out)
     assert not (out / "inputs.jsonl").exists()
+
+
+def test_second_run_uses_next_64_ids_without_changing_the_first(records):
+    first = crux_data.build_roster(records)
+    assert first == crux_data.build_roster(records, run="crux-o-1")
+    second = crux_data.build_roster(records[::-1], run="crux-o-2")
+    ordered = sorted(
+        (r["id"] for r in records), key=lambda uid: hashlib.sha256(f"crux-o-1/{uid}".encode()).hexdigest()
+    )
+    assert ordered[32] == "sample_96" and ordered[95] == "sample_699"
+    for original, followup in zip(first, second, strict=True):
+        assert [r["item_id"] for r in original] == ordered[:32]
+        assert [r["item_id"] for r in followup] == ordered[32:96]
+    with pytest.raises(ValueError, match="Unknown CRUXEval run"):
+        crux_data.build_roster(records, run="another-window")
+
+
+def test_committed_selections_are_disjoint_and_pinned():
+    root = Path(__file__).parent / "results"
+    seen_ids, seen_prompts = set(), set()
+    for name, size, digest in (
+        ("crux-o-1", 32, "b3cea95738a092c60c243077f780f73a60aaf7b56f8d89015a32f0ca9d5149ca"),
+        ("crux-o-2", 64, "339f211200c1e92fcbb1ea8227aac8be7ba4f0b8918f5963fce40aeb574474a3"),
+    ):
+        data = (root / name / "selection.jsonl").read_bytes()
+        assert hashlib.sha256(data).hexdigest() == digest
+        rows = list(map(json.loads, data.splitlines()))
+        assert len(rows) == size
+        for row in rows:
+            assert row["item_id"] not in seen_ids and row["request_sha256"] not in seen_prompts
+            seen_ids.add(row["item_id"])
+            seen_prompts.add(row["request_sha256"])

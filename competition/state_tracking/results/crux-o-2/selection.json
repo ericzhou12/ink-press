@@ -1,0 +1,10 @@
+{
+  "run": "CRUX-O-2",
+  "selection": "Ranks 33 to 96 inclusive of the original CRUX-O-1 ordering. The first pilot was cancelled and its partial scores were known before this selection. The two samples are reported separately.",
+  "size": 64,
+  "sha256": {
+    "inputs.jsonl": "3d088f317dce1f6a717ba91361340a80b1cec043c4bfcc500fb8b926b7c48f16",
+    "key.jsonl": "076920de642b98802a1b0c198b941fcbf07912d3d98d3fd06d18394979768337",
+    "selection.jsonl": "339f211200c1e92fcbb1ea8227aac8be7ba4f0b8918f5963fce40aeb574474a3"
+  }
+}
