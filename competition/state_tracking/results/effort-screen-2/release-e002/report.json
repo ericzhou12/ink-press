@@ -1,0 +1,46 @@
+{
+ "model": "/mnt/halo/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": null,
+ "temperature": 0.7,
+ "max_tokens": 768,
+ "extra_body": {
+  "reasoning_effort": 0.02
+ },
+ "generated": {
+  "split": "dev",
+  "n_sets": 10,
+  "item_seed": 0,
+  "draft_sentence": false,
+  "length": 12,
+  "n_bins": 4,
+  "roster_sha256": "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf",
+  "sha256": "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf"
+ },
+ "seeds": [
+  0
+ ],
+ "graded": 60,
+ "failed": 0,
+ "cut_off": 0,
+ "right": 1,
+ "right_within_cap": {
+  "128": 0,
+  "192": 0,
+  "256": 0.15,
+  "320": 0.2833333333333333,
+  "384": 0.6,
+  "512": 0.95,
+  "640": 1,
+  "768": 1
+ },
+ "mean_credit": 0.5211154513888889,
+ "mean_credit_interval": [
+  0.46653645833333335,
+  0.5796657986111111
+ ],
+ "mean_credit_by_seed": {
+  "0": 0.5211154513888889
+ },
+ "mean_completion_tokens": 367.78333333333336,
+ "mean_seconds": 60.447786439983325
+}
