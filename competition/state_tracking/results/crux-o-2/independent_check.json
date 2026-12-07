@@ -1,0 +1,28 @@
+{
+ "run": "CRUX-O-2",
+ "what": "A check of the second agent's grades by the agent that collected the replies, made after those grades were committed at 5ce79b14.",
+ "date": "2026-12-07",
+ "source": "cruxeval.jsonl at facebookresearch/cruxeval 190faf16d175b5847b0af05d937872b1fb395942, SHA-256 8368b81047dc5014e4caf5a2f97604eff7644e0ecd7415e3ceeb184bbc2e0c96, downloaded on Eric's word",
+ "verify_crux": "python -BS -m competition.state_tracking.verify_crux passes on that file",
+ "separate_regrade": "written for this check and not from crux_score.py: the 64 answers rebuilt from the file at ranks 33 to 96 of the crux-o-1 ordering, each reply compared as a Python literal by type and value, a reply that did not end normally counted wrong",
+ "result": {
+  "release_right": 59,
+  "adapter_right": 60,
+  "both_right": 58,
+  "only_adapter_right": 2,
+  "only_release_right": 1,
+  "both_wrong": 3,
+  "release_credit": 0.49302,
+  "adapter_credit": 0.6084,
+  "credit_difference": 0.11538,
+  "credit_difference_interval": [
+   0.08706,
+   0.1436
+  ],
+  "generated_tokens_on_the_58_both_right": [
+   20405,
+   14799
+  ]
+ },
+ "agrees_with_readout_json": true
+}

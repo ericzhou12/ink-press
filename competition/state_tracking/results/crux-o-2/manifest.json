@@ -32,6 +32,5 @@
  "sha256": {
   "release/replies.jsonl": "8da522fa810c9b9ffb7d89fa09f85d96bb5918e3e4d17f53c8f897986d4af132",
   "grpo/replies.jsonl": "a17c35a8973bb9fe20c695e0b64de2052e2f96d17308fc9b9ec1d9683f083d10"
- },
- "independent_check_by_the_collecting_agent": "On 2026-12-07, after the second agent's grades were committed at 5ce79b14, Eric allowed the download of the pinned public file (cruxeval.jsonl, SHA-256 8368b81047dc5014e4caf5a2f97604eff7644e0ecd7415e3ceeb184bbc2e0c96). verify_crux.py passes on it. A separate regrade written for this check, which rebuilds the 64 answers from the file and compares each reply as a Python literal by type and value, gives the same counts and credit: 59 and 60 right, 58 both, 2 gained, 1 lost, credit 0.49302 and 0.60840, difference 0.11538 with interval 0.08706 to 0.14360."
+ }
 }
