@@ -118,30 +118,35 @@ def question_sha256(question: str) -> str:
     return hashlib.sha256(question.encode()).hexdigest()
 
 
-def build_items(split: str, per_task: int, tasks: dict[str, dict] | None = None) -> list[dict]:
-    """``per_task`` items of every task in ``tasks`` (TASKS by default) from ``split``. An item names the task,
-    seed and settings it came from and the checksum of its question, so that ``grade`` can draw it again. A
-    question a task has already given in this build, or one that is not ``usable``, is passed over for its
-    next seed. Raises on an unknown
-    split and on a ``per_task`` that would run into the next split's seeds."""
+def build_items(split: str, per_task: int, tasks: dict[str, dict] | None = None, skip: int = 0) -> list[dict]:
+    """``per_task`` items of every task in ``tasks`` (TASKS by default) from ``split``, starting ``skip`` seeds
+    into it so that a later draw can stay clear of an earlier one. An item's id names its task, a tag of its
+    settings and its seed, and the item keeps the checksum of its question so that ``grade`` can draw it again. A
+    question a task has already given in this build, or one that is not ``usable``, is passed over for its next
+    seed. Raises on an unknown split and on a draw that would leave the split's seeds."""
     if split not in SPLITS:
         raise ValueError(f"no split named {split!r}; the splits are {SPLITS}")
-    if not 0 < per_task <= 10_000:
-        raise ValueError(f"a split holds 1 to 10,000 items of a task, not {per_task}")
+    if not 0 < per_task <= 10_000 or not 0 <= skip <= 40_000:
+        raise ValueError(
+            f"a draw takes 1 to 10,000 items of a task from at most 40,000 seeds in, not {per_task} from {skip}"
+        )
     gym = require_gym()
     items = []
     for task, config in (TASKS if tasks is None else tasks).items():
         seen: set[str] = set()
-        seed = SPLIT_SEEDS[split]
+        seed = SPLIT_SEEDS[split] + skip
+        tag = hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()[:6]
         while len(seen) < per_task:
             _, entry = entry_of(gym, task, seed, config)
             seed += 1
             if seed - SPLIT_SEEDS[split] > 50_000:
-                raise ValueError(f"{task} gave fewer than {per_task} distinct questions in 50,000 seeds")
+                raise ValueError(
+                    f"{task} gave fewer than {per_task} distinct questions before seed 50,000 of the split"
+                )
             if entry["question"] in seen or not usable(task, entry):
                 continue
             seen.add(entry["question"])
-            item_id = f"{split}-gym-{task}-{len(seen) - 1:04d}"
+            item_id = f"{split}-gym-{task}-{tag}-{seed - 1}"
             messages = [
                 {"role": "system", "content": SYSTEM},
                 {"role": "user", "content": f"{entry['question']}\n\n{ANSWER_ONLY}"},
@@ -209,6 +214,7 @@ def main() -> None:
     build.add_argument("--split", required=True, choices=SPLITS)
     build.add_argument("--per-task", type=int, required=True)
     build.add_argument("--tasks", help="a JSON file of task -> settings to draw from in place of TASKS")
+    build.add_argument("--skip", type=int, default=0, help="seeds to pass over at the start of the split")
     build.add_argument("--out", required=True)
     check = commands.add_parser("grade", help="grade replies with each task's own checker")
     check.add_argument("--items", required=True)
@@ -216,7 +222,7 @@ def main() -> None:
     check.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.command == "build":
-        records = build_items(a.split, a.per_task, json.loads(Path(a.tasks).read_text()) if a.tasks else None)
+        records = build_items(a.split, a.per_task, json.loads(Path(a.tasks).read_text()) if a.tasks else None, a.skip)
     else:
         records = grade(load(a.items), load(a.replies))
     blob = "".join(json.dumps(record, sort_keys=True) + "\n" for record in records)

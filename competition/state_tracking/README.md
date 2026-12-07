@@ -110,6 +110,7 @@ graded, a manifest with checksums, and a readout.
 | `math-guard-1` | the adapter against the release on 50 public math problems at default effort |
 | `gym-probe-1`, `gym-probe-2` | the hosted release on Reasoning Gym tasks at default and at easier settings: which tasks it can do, and their budgets |
 | `gym-audit` | the library's answer keys checked against independent solvers, and the tasks dropped for it |
+| `gym-transfer-1` | a registered design, not yet run: the bins adapter against the release on 120 questions from the twelve audited tasks |
 
 The 100 general controls for these adapters are in `competition/role_conflict/results/general-controls-1`.
 

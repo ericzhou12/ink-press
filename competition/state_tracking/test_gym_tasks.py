@@ -37,6 +37,8 @@ def test_a_bad_split_and_a_bad_size_are_refused_before_the_library_is_needed():
         build_items("test", 3)
     with pytest.raises(ValueError, match="1 to 10,000"):
         build_items("train", 0)
+    with pytest.raises(ValueError, match="40,000 seeds in"):
+        build_items("dev", 5, skip=40_001)
     assert len(set(SPLIT_SEEDS.values())) == len(SPLITS) and set(SPLIT_SEEDS) == set(SPLITS)
     gaps = sorted(SPLIT_SEEDS.values())
     assert all(b - a >= 60_000 for a, b in zip(gaps, gaps[1:], strict=False)), "a split's seeds end before the next"
@@ -71,7 +73,13 @@ def test_an_item_names_where_it_came_from_and_a_build_repeats():
     assert items == build_items("train", 3, SAMPLE) and items[:3] == build_items(
         "train", 3, {"chain_sum": TASKS["chain_sum"]}
     )
-    assert [item["item_id"] for item in items[:3]] == [f"train-gym-chain_sum-000{i}" for i in range(3)]
+    tag = hashlib.sha256(json.dumps(TASKS["chain_sum"], sort_keys=True).encode()).hexdigest()[:6]
+    assert [item["item_id"] for item in items[:3]] == [f"train-gym-chain_sum-{tag}-{100_000 + i}" for i in range(3)]
+    later = build_items("train", 3, {"chain_sum": TASKS["chain_sum"]}, skip=1_000)
+    assert [item["source"]["seed"] for item in later] == [101_000, 101_001, 101_002]
+    assert not {item["item_id"] for item in later} & {item["item_id"] for item in items}
+    other = build_items("train", 3, {"chain_sum": {}})
+    assert not {item["item_id"] for item in other} & {item["item_id"] for item in items}, "settings are in the id"
     assert len({item["item_id"] for item in items}) == len(items) == 3 * len(SAMPLE)
     for item in items:
         assert set(item) == {"item_id", "set_id", "family", "task", "split", "expected", "source", "messages"}
@@ -114,7 +122,7 @@ def test_only_a_finished_reply_with_full_marks_is_right():
     with pytest.raises(ValueError, match="two replies"):
         grade(items, [replies[0], replies[0]])
     with pytest.raises(ValueError, match="does not hold"):
-        grade(items, [{**replies[0], "item_id": "dev-gym-chain_sum-9999"}])
+        grade(items, [{**replies[0], "item_id": "dev-gym-chain_sum-000000-9999"}])
     moved = [{**item, "source": {**item["source"], "seed": item["source"]["seed"] + 1}}]
     with pytest.raises(ValueError, match="not the question that was asked"):
         grade(moved, [replies[0]])
