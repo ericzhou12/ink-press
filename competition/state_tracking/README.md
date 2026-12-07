@@ -6,9 +6,12 @@ source-selection project in `competition/role_conflict`.
 The task is to follow a list of updates to a few bins and say what one bin holds at the end. We trained the
 release with Halo to answer in fewer generated tokens and stay right. On the same 60 development items at one
 sampling seed, the offline GRPO adapter answered 59 correctly and averaged 226 generated tokens. The release
-answered 58 at 384 tokens, and supervised training on the same prompts answered 60 at 335. Held-out results are
-pending. [proposal.md](proposal.md) has the findings, the published work the design follows and what is still
-open; [design.md](design.md) defines the task.
+answered 58 at 384 tokens, and supervised training on the same prompts answered 60 at 335.
+
+On the [54 held-out questions all three answered](results/heldout-1/README.md), RL got 54 right at 250
+generated tokens on average, supervised training got 51 at 398, and the release got 49 at 453. Two jobs
+timed out, leaving ten replies missing across the three runs. [proposal.md](proposal.md) records the
+earlier development work and [design.md](design.md) defines the task.
 
 Run every command from the root of the checkout. The generator, the scorers and the tests need only the Python
 standard library and pytest. Training and `evaluate.py` need the Halo image on one GPU. Collecting new replies
@@ -96,7 +99,7 @@ graded, a manifest with checksums, and a readout.
 | `pool-st-1` | the training pool and the rows built from it |
 | `e-grpo-1`, `e-sft-2`, `compact-st-1` | the training runs |
 | `dev-eval-1` | five models on one development roster, and the release at a lower effort |
-| `heldout-1` | the frozen design of the held-out comparison, not yet run |
+| `heldout-1` | [held-out comparison](results/heldout-1/README.md), including missing replies and a local scoring script |
 | `silent-rl-1` | RL and supervised training on direct answers, scored on development chains with no reasoning |
 
 The 100 general controls for these adapters are in `competition/role_conflict/results/general-controls-1`.
