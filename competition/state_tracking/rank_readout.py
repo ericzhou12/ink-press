@@ -14,7 +14,7 @@ from statistics import mean
 
 from .budgets import paired_credit_difference
 from .paired_readout import index_rows, verify_files
-from .rank_direction import ARMS, RECIPE_SHA, TRAIN_SEED, digest
+from .rank_direction import ARMS, RECIPE_SHA, TIMEOUTS, TRAIN_SEED, digest
 from .readout import grade, load
 from .shuffle_readout import DEV, ROSTER
 
@@ -130,7 +130,7 @@ def expected_settings(label):
 
 def read_arm(folder, arm, revision, inputs, hashes):
     label = folder.name
-    job = {"arm": arm, "label": label, "revision": revision, "hardware": "H200", "timeout": 11800}
+    job = {"arm": arm, "label": label, "revision": revision, "hardware": "H200", "timeout": TIMEOUTS[arm]}
     require_fields(json.loads((folder / "job.json").read_text()), job, "worker")
     end = json.loads((folder / "finished.json").read_text())
     require_fields(end, job | {"replies": 60}, "completion")

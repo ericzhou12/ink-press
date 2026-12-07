@@ -14,6 +14,7 @@ from .readout import is_right, load
 from .shuffle_reward import POOL, quantile_scores
 
 ARMS = ("ordinary", "permuted", "reversed")
+TIMEOUTS = {"ordinary": 10000, "permuted": 11800, "reversed": 13600}
 TRAIN_SEED = 2
 RECIPE = Path(__file__).with_name("inkling2-mini-offline-grpo-lora.yaml")
 RECIPE_SHA = "003b08ccea0be58520073e747dee6ac59428aca1800887b42c179673c58409e8"

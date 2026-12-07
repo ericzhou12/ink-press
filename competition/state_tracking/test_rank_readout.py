@@ -101,7 +101,7 @@ def test_archived_run_and_rejected_changes(tmp_path):
         label = f"rank-direction-1-{arm}"
         folder = tmp_path / label
         folder.mkdir()
-        job = {"revision": revision, "label": label, "arm": arm, "hardware": "H200", "timeout": 11800}
+        job = {"revision": revision, "label": label, "arm": arm, "hardware": "H200", "timeout": rr.TIMEOUTS[arm]}
         settings, command = rr.expected_settings(label)
         record = {
             "revision": revision,

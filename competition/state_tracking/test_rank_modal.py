@@ -110,9 +110,10 @@ def test_collection_stops_before_deadline(isolated, monkeypatch):
     process = Mock()
     process.poll.return_value = None
     monkeypatch.setattr(worker, "subprocess", SimpleNamespace(Popen=lambda args: nullcontext(process)))
-    monkeypatch.setattr(worker, "time", SimpleNamespace(monotonic=lambda: worker.TIMEOUT - 119))
+    times = iter([0, 11800 - 119])
+    monkeypatch.setattr(worker, "time", SimpleNamespace(monotonic=lambda: next(times)))
     with pytest.raises(TimeoutError, match="preserve"):
-        worker._collect_raw(["fixture"], isolated, 0)
+        worker._collect_raw(["fixture"], isolated, 0, 11800)
     process.kill.assert_called_once()
     process.wait.assert_called_once_with()
 
@@ -126,5 +127,17 @@ def test_partial_replies_never_finish(isolated, monkeypatch):
     process = SimpleNamespace(poll=lambda: 0, returncode=0)
     monkeypatch.setattr(worker, "subprocess", SimpleNamespace(Popen=lambda args: nullcontext(process)))
     with pytest.raises(ValueError, match="Incomplete"):
-        worker._collect_raw(["fixture"], isolated, 0)
+        worker._collect_raw(["fixture"], isolated, worker.time.monotonic(), 11800)
     assert path.read_text() == '{"item_id":0,"seed":0,"error":null}\n'
+
+
+def test_detached_entry_points_are_bound_to_their_arms(monkeypatch):
+    assert worker.TIMEOUTS == {"ordinary": 10000, "permuted": 11800, "reversed": 13600}
+    assert sum(worker.TIMEOUTS.values()) == 35400
+    run = Mock()
+    monkeypatch.setattr(worker, "_run", run)
+    monkeypatch.setattr(worker, "os", SimpleNamespace(chdir=Mock()))
+    for arm in worker.TIMEOUTS:
+        getattr(worker, f"collect_{arm}").local(revision=REVISION)
+        run.assert_called_once_with(arm, REVISION)
+        run.reset_mock()

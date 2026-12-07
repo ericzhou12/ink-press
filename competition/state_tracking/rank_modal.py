@@ -1,6 +1,6 @@
 """Run one RANK-DIRECTION-1 arm directly via Modal's detached function entry point.
 
-After ownership, credit and clean revision checks, invoke rank_modal::collect once per arm.
+After ownership, credit and clean revision checks, invoke each arm-specific function once.
 Collect only raw replies. The offline readout runs after all raw files have been preserved.
 """
 
@@ -22,7 +22,7 @@ from .shuffle_readout import DEV, ROSTER
 
 STUDY = "rank-direction-1"
 AUDIT = DEV.parent / STUDY / "audit.json"
-TIMEOUT = 11800
+TIMEOUTS = rank_direction.TIMEOUTS
 app = modal.App(f"halo-{STUDY}")
 
 
@@ -57,12 +57,14 @@ def _write(path: Path, record: dict) -> None:
     path.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n")
 
 
-def _collect_raw(args: list[str], out: Path, started: float) -> None:
+def _collect_raw(args: list[str], out: Path, started: float, timeout: int) -> None:
+    if time.monotonic() - started >= timeout - 120:
+        raise TimeoutError("No collection time remains")
     path = out / "replies.jsonl"
     with subprocess.Popen(args) as process:
         try:
             while process.poll() is None:
-                remaining = TIMEOUT - (time.monotonic() - started) - 120
+                remaining = timeout - (time.monotonic() - started) - 120
                 if remaining <= 0:
                     raise TimeoutError("Stopping collection to preserve partial replies")
                 try:
@@ -90,6 +92,7 @@ def _run(arm: str, revision: str) -> None:
     started = time.monotonic()
     if arm not in rank_direction.ARMS or not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("Expected a registered arm and full source revision")
+    volume.reload()
     label = f"{STUDY}-{arm}"
     out = PROJECT / "evals" / label
     checkpoint = PROJECT / "checkpoints" / label / "checkpoint-71"
@@ -97,7 +100,7 @@ def _run(arm: str, revision: str) -> None:
     if any(p.exists() for p in (out, checkpoint.parent, source, DATA / label, PROJECT / "tmp" / f"{label}-baked")):
         raise FileExistsError("Refusing to replace a previous run")
     out.mkdir(parents=True, exist_ok=False)
-    job = {"arm": arm, "revision": revision, "label": label, "hardware": "H200", "timeout": TIMEOUT}
+    job = {"arm": arm, "revision": revision, "label": label, "hardware": "H200", "timeout": TIMEOUTS[arm]}
     _write(out / "job.json", job)
     volume.commit()
     try:
@@ -139,26 +142,39 @@ def _run(arm: str, revision: str) -> None:
         }
         _write(out / "report.json", settings)
         volume.commit()
-        _collect_raw(args, out, started)
+        _collect_raw(args, out, started, TIMEOUTS[arm])
         _write(out / "finished.json", job | {"elapsed_seconds": time.monotonic() - started, "replies": 60})
     finally:
         volume.commit()
 
 
-@app.function(
-    image=image,
-    volumes=volumes,
-    gpu="H200",
-    cpu=(4, 4),
-    memory=(16384, 65536),
-    env={"HF_HUB_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1"},
-    timeout=TIMEOUT,
-    startup_timeout=420,
-    retries=0,
-    max_containers=1,
-    scaledown_window=2,
-)
-def collect(arm: str, revision: str) -> None:
+RESOURCES = {
+    "image": image,
+    "volumes": volumes,
+    "gpu": "H200",
+    "cpu": (4, 4),
+    "memory": (16384, 65536),
+    "env": {"HF_HUB_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1"},
+    "startup_timeout": 420,
+    "retries": 0,
+    "max_containers": 1,
+    "scaledown_window": 2,
+}
+
+
+@app.function(timeout=TIMEOUTS["ordinary"], **RESOURCES)
+def collect_ordinary(revision: str) -> None:
     os.chdir("/workspace")
-    volume.reload()
-    _run(arm, revision)
+    _run("ordinary", revision)
+
+
+@app.function(timeout=TIMEOUTS["permuted"], **RESOURCES)
+def collect_permuted(revision: str) -> None:
+    os.chdir("/workspace")
+    _run("permuted", revision)
+
+
+@app.function(timeout=TIMEOUTS["reversed"], **RESOURCES)
+def collect_reversed(revision: str) -> None:
+    os.chdir("/workspace")
+    _run("reversed", revision)
