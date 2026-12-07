@@ -1,0 +1,16 @@
+{
+  "item_seed": 71001,
+  "count": 36,
+  "references": {
+    "pool-st-1/train_items.jsonl": {
+      "rows": 300,
+      "sha256": "a2d2df2f1391c22510c40e0828a8263b1466d8573c7b00afb0354dda3bc3d7f5"
+    },
+    "dev-eval-1/release/items.jsonl": {
+      "rows": 60,
+      "sha256": "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf"
+    }
+  },
+  "items_sha256": "a2b8b0aa2e7f72b409e06a21fea7d4b0008e3dc9cb3b69cec54a24551382fb60",
+  "inputs_sha256": "3cd1e5f55d0ff52f3a4dc2d03b79a2854604fd03ad2e67081a93467ce32ef19f"
+}

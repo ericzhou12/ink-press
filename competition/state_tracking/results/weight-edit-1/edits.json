@@ -1,0 +1,52 @@
+{
+  "original": {
+    "arm": "original",
+    "scale": 1.0,
+    "changed_matrices": 0,
+    "source_weights_sha256": "452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee",
+    "config_sha256": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+    "weights_sha256": "452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee",
+    "relative_distance": 0.0,
+    "relative_rounding_error": 0.0
+  },
+  "half": {
+    "arm": "half",
+    "scale": 0.5,
+    "changed_matrices": 120,
+    "source_weights_sha256": "452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee",
+    "config_sha256": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+    "weights_sha256": "1dd882f41ee7e247615578e90ab2653bae3cd45aa4af33db033732b4e66c2cc0",
+    "relative_distance": 0.5,
+    "relative_rounding_error": 0.0
+  },
+  "strong": {
+    "arm": "strong",
+    "scale": 1.5,
+    "changed_matrices": 120,
+    "source_weights_sha256": "452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee",
+    "config_sha256": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+    "weights_sha256": "12c460ee537d38f92234034c0fd59f3c6627237773ef31f32f58916cd3ff26ff",
+    "relative_distance": 0.4999892741310577,
+    "relative_rounding_error": 0.0026685295509222486
+  },
+  "late": {
+    "arm": "late",
+    "scale": 1.25,
+    "changed_matrices": 6,
+    "source_weights_sha256": "452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee",
+    "config_sha256": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+    "weights_sha256": "f29be297e2277a7f86dd1547eeb57469707db363478561205653e2c0075cf5de",
+    "relative_distance": 0.08888952831177796,
+    "relative_rounding_error": 0.0007563717479966537
+  },
+  "matched": {
+    "arm": "matched",
+    "scale": 1.0889080018633932,
+    "changed_matrices": 120,
+    "source_weights_sha256": "452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee",
+    "config_sha256": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+    "weights_sha256": "47c1b416df15779f7b2e463ecd42ff025df3337d4a96a48e3a540ba6380e80f9",
+    "relative_distance": 0.08892675339468517,
+    "relative_rounding_error": 0.0018370837651626012
+  }
+}
