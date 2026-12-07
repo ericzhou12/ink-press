@@ -1,7 +1,7 @@
 """Apply the four CRUX-O-2 criteria to archived replies. No model calls.
 
 Run python -m competition.state_tracking.crux_decision --key DIR/key.jsonl --manifest MANIFEST \
-    --release BASE --grpo RL --sft SFT
+    --release BASE --grpo RL
 Reply paths are relative to the manifest, whose sha256 map commits to each file.
 """
 
@@ -17,7 +17,7 @@ from .readout import interval_over_sets
 ROOT = Path(__file__).parent / "results" / "crux-o-2"
 COMMITMENT = "6b1685be84a3dde91374f2b1ebcf192b3781a9609943f9c5b3aa1af78f1530f7"
 SIZE = 64
-ARMS = ("release", "sft", "grpo")
+ARMS = ("release", "grpo")  # Two-arm amendment a998656b.
 
 
 def checked(path: Path, expected: str) -> bytes:
@@ -60,10 +60,11 @@ def read_replies(manifest: Path, paths: dict[str, str]) -> dict:
     files = {arm: (parent / path).resolve() for arm, path in paths.items()}
     if (
         set(files) != set(ARMS)
-        or len(set(files.values())) != 3
+        or len(set(files.values())) != len(ARMS)
+        or any(Path(name).is_absolute() for name in paths.values())
         or any(not p.is_relative_to(parent) for p in files.values())
     ):
-        raise ValueError("Expected three distinct reply files inside the result folder")
+        raise ValueError("Expected two distinct relative reply files inside the result folder")
     return {
         arm: [json.loads(line) for line in checked(path, hashes[paths[arm]]).splitlines()]
         for arm, path in files.items()
@@ -101,9 +102,9 @@ def decision(pair: dict, units: dict[str, int]) -> dict:
 
 
 def evaluate(keys: list[dict], replies: dict[str, list[dict]]) -> dict:
-    """Keep the release and supervised comparisons independent, including when one is partial."""
+    """Apply the amended release comparison only. Partial coverage has no pass or fail."""
     if len(keys) != SIZE or set(replies) != set(ARMS):
-        raise ValueError("Expected the 64-question roster and all three arms")
+        raise ValueError("Expected the 64-question roster and only release and GRPO")
     report = score(keys, replies)
     prompts, units = {}, {}
     for rows in replies.values():
@@ -120,12 +121,10 @@ def evaluate(keys: list[dict], replies: dict[str, list[dict]]) -> dict:
     for arm, rows in replies.items():
         observed, _ = _observations(from_keys, rows)
         units[arm] = {uid: row["accuracy"] * (CAP - row["generated_tokens"]) for uid, row in observed.items()}
-    decisions = {}
-    for base in ("release", "sft"):
-        label = f"grpo_vs_{base}"
-        differences = {i: units["grpo"][i] - units[base][i] for i in units["grpo"].keys() & units[base].keys()}
-        decisions[label] = decision(report["paired"][label], differences)
-    return {"registered_checks": decisions, "readout": report}
+    base, rl = units["release"], units["grpo"]
+    differences = {i: rl[i] - base[i] for i in rl.keys() & base.keys()}
+    outcome = decision(report["paired"]["grpo_vs_release"], differences)
+    return {"registered_checks": {"grpo_vs_release": outcome}, "readout": report}
 
 
 def main() -> None:
