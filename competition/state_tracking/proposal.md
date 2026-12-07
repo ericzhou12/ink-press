@@ -50,7 +50,7 @@ and its rules were registered before it ran.
 Two things follow, and a third is a guess. Length and bin count give an accuracy benchmark with reasoning no
 room at these sizes, since the release is right on 89 of 90 items out to 48 steps. It stays as a guard, and
 harder kinds of update are not ruled out. The accuracy that has room is the direct answer, where only chains of
-two steps pass the screen registered for training on it: four-step chains are right 12% of the time, under
+two steps pass the screen registered for training on it. Four-step chains are right 12% of the time, under
 its floor of 20%. The guess is that the two benchmarks meet there, because a model that tracks more steps
 without writing could write its state less often. The ladder does not show that. It asks for one bin after k
 steps, and writing less often would need the whole state carried between written lines, with errors adding up
@@ -103,7 +103,7 @@ from -0.010 to 0.040. So minimal effort stays the untrained setup the adapters a
 
 A second screen on December 7 went lower, to 0.02 (`results/effort-screen-2`). The release answered all 60
 right at 368 tokens, 4% fewer than at minimal, with every reply still opening on reasoning. Its difference in
-credit from minimal is 0.021 with an interval of -0.004 to 0.057, so it does not replace minimal either, and the
+credit from minimal is 0.021 with an interval of -0.004 to 0.057, so it does not replace minimal either. The
 RL adapter is ahead of it by 0.173, with an interval of 0.134 to 0.213. Across 0.1, 0.05 and 0.02 the release
 writes 384, 375 and 368 tokens: the setting has almost no pull at its low end.
 
