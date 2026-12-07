@@ -1,0 +1,54 @@
+{
+  "model": [
+    "Qwen/Qwen3-30B-A3B-Instruct-2507"
+  ],
+  "raw_commit": "169015e86275e9f7efb6e6ea85a2663912edf1e4",
+  "result": {
+    "by_condition_correct": {
+      "missing": 2,
+      "reverse": 20,
+      "same": 24,
+      "unlabelled": 4
+    },
+    "by_style": {
+      "equation": {
+        "ordered_correct": 10,
+        "pairs_both_correct": 4,
+        "unordered_correct": 12
+      },
+      "initial": {
+        "ordered_correct": 11,
+        "pairs_both_correct": 5,
+        "unordered_correct": 11
+      },
+      "joined": {
+        "ordered_correct": 11,
+        "pairs_both_correct": 5,
+        "unordered_correct": 12
+      },
+      "spaced": {
+        "ordered_correct": 12,
+        "pairs_both_correct": 6,
+        "unordered_correct": 12
+      }
+    },
+    "complete": true,
+    "controls": 8,
+    "controls_correct": 6,
+    "correct": 50,
+    "cutoffs": 0,
+    "errors": 0,
+    "invalid": 0,
+    "n": 56,
+    "ordered_correct": 44,
+    "paired_items": 48,
+    "pairs": 24,
+    "pairs_both_correct": 20,
+    "unordered_correct": 47
+  },
+  "usage": {
+    "completion_tokens": 481,
+    "estimated_usd": "0.0008384",
+    "prompt_tokens": 6941
+  }
+}
