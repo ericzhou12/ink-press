@@ -40,6 +40,8 @@ candidate adapter. It cannot establish a general accuracy gain, explain how the
 model tracks state internally or separate the effect of reward ranking from
 the number of tokens receiving each gradient sign.
 
+See the [exploratory breakdown](text.md) for where the two models saved tokens on matched successful replies.
+
 ## Evidence
 
 The [three raw directories](raw), [file hashes](raw/sha256.json) and

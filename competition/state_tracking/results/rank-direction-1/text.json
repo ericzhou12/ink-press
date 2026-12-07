@@ -1,0 +1,47 @@
+{
+  "pairs": 60,
+  "sets_included": 10,
+  "counts": {
+    "full_saving": 10259,
+    "both_right": 58,
+    "included": 56,
+    "body_shorter": 56,
+    "paired_saving": 8562,
+    "body_saving": 6579,
+    "consecutive": 53,
+    "consecutive_saving": 8049,
+    "consecutive_body_saving": 6158
+  },
+  "tokens": {
+    "ordinary": {
+      "before": 1895,
+      "label": 672,
+      "body": 8913,
+      "between": 0,
+      "after": 444,
+      "answer": 56,
+      "residual": 392
+    },
+    "permuted": {
+      "before": 2100,
+      "label": 1008,
+      "body": 15492,
+      "between": 44,
+      "after": 1842,
+      "answer": 56,
+      "residual": 392
+    }
+  },
+  "number_hits": {
+    "ordinary": 668,
+    "permuted": 672
+  },
+  "excluded_tokens": {
+    "ordinary": 961,
+    "permuted": 2658
+  },
+  "body_saving_bounds_all_pairs": [
+    5618,
+    9237
+  ]
+}
