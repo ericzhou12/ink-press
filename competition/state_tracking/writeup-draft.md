@@ -27,7 +27,7 @@ accurate.
 What these numbers rest on: one training run at one seed; three sampling seeds on the same 60 development
 questions; one sampling seed on held-out. The development questions were scored twice, each model in its own
 H200 job and then both in one job, and all 360 replies came out the same, token for token, across the two
-runs. Two held-out jobs hit their time limits and were not rerun: ten replies are missing across
+runs. Retraining from a clean checkout gave the adapter's weights again, byte for byte (`mit-rehearse-1`). Two held-out jobs hit their time limits and were not rerun: ten replies are missing across
 the two models, which leaves six questions out of the common 54.
 
 ## Why this task
@@ -131,7 +131,9 @@ Outside the task it was trained on:
 
 What changed is how the adapter writes. A typical line is "1 shift 8 juniper->heron: j=19, h=31." On the 54
 common held-out replies, the first numbered segment for 635 of 648 steps holds every updated number, 98.0%
-(`written-updates`). A number being present does not show that it is tied to the right bin, that the text is
+(`written-updates`). Between the two adapters of the reward comparison that differ only in the reward's
+direction, the text after the step numbers is shorter in all 56 comparable replies and holds 77% of the tokens
+saved (`rank-direction-1`). A number being present does not show that it is tied to the right bin, that the text is
 what the model computed with, or that nothing is computed without being written.
 
 ## What else we tried
@@ -156,8 +158,12 @@ python -m competition.state_tracking.compare --first OUT/release --second OUT/ad
 ```
 
 It runs in the public Halo image on one GPU, about 3.5 hours for the release and 2.3 for the adapter on an
-H200. `--n-sets 1 --seeds 0` is six questions. Training from the saved pool is in
-[README.md](README.md), with the recipe `inkling2-mini-offline-grpo-lora.yaml`.
+H200. `--n-sets 1 --seeds 0` is six questions.
+
+```bash
+# retrain the adapter from the pool saved in the repository: 27 minutes on one H200
+bash competition/state_tracking/train.sh OUT
+```
 
 ## Third-party models and data
 
@@ -194,6 +200,5 @@ H200. `--n-sets 1 --seeds 0` is six questions. Training from the saved pool is i
 
 ## Open before publishing
 
-CRUX-O-2; the supervised adapter on the math problems; the general-task test on Rex's side; a GPU run of the
-retraining command; the Hugging Face addresses of
+CRUX-O-2; the supervised adapter on the math problems; the general-task test on Rex's side; the Hugging Face addresses of
 the adapter and the dataset.

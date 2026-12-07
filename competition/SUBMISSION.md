@@ -49,9 +49,15 @@ python -m competition.state_tracking.evaluate --split dev --model thinkingmachin
 ```
 
 `ADAPTER_DIR` holds the adapter's files, and leaving out `--adapter ADAPTER_DIR` scores the base model. One GPU. On an H200 the three seeds take about 3.5 hours for the release and 2.3 for the adapter, and
-`--n-sets 1 --seeds 0` is six questions. `run.command` and `finetune.command` in the manifest are not set yet.
-The adapter was trained through `modal_app.py`, and a single retraining command for a clean checkout is not
-yet written and tested.
+`--n-sets 1 --seeds 0` is six questions.
+
+```bash
+bash competition/state_tracking/train.sh OUT
+```
+
+This retrains the adapter from the pool saved in the repository: 27 minutes on one H200 from a clean checkout,
+and the weights it gave match the submitted adapter's byte for byte (`results/mit-rehearse-1`). `run.command`
+in the manifest is not set yet.
 
 ## What it builds on
 

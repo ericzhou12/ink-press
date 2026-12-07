@@ -41,6 +41,8 @@ wrong on one the release had right. The held-out and math rows scored each model
 - Method: Halo 1.3.0, `scripts/training/grpo/offline.py`, DAPO loss, LoRA of rank 16 and alpha 32 on the text
   tower's attention, learning rate 2e-5, one epoch, 71 optimizer steps, seed 0, 33 minutes on one H200.
 - Recipe: `competition/state_tracking/inkling2-mini-offline-grpo-lora.yaml` in the competition repository.
+- To retrain: `bash competition/state_tracking/train.sh OUT`. From a clean checkout this took 27 minutes on one
+  H200 and gave these weights byte for byte.
 
 ## How to use it
 
