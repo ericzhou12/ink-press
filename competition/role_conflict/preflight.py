@@ -83,11 +83,12 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", required=True, help="file written by sft_dataset.py or offline_dataset.py")
     ap.add_argument("--model", default="thinkingmachines/Inkling-2-Mini")
+    ap.add_argument("--revision", help="the model revision whose tokenizer renders the rows; the newest when left out")
     ap.add_argument("--max-prompt-length", type=int, default=2048, help="the recipe's cap (SFT: of the whole row)")
     ap.add_argument("--max-completion-length", type=int, default=512, help="the recipe's cap")
     a = ap.parse_args()
 
-    tokenizer = AutoTokenizer.from_pretrained(a.model)
+    tokenizer = AutoTokenizer.from_pretrained(a.model, revision=a.revision)
     rows = load_dataset("json", data_files=a.dataset, split="train")  # as Halo loads it: Arrow fills missing keys
     effort_field = EFFORT_FIELD if EFFORT_FIELD in rows.column_names else None
     shown: set[str] = set()

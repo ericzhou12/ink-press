@@ -14,6 +14,7 @@ HERE=competition/state_tracking
 POOL=$HERE/results/pool-st-1
 RECIPE=$HERE/inkling2-mini-offline-grpo-lora.yaml
 MODEL=$(sed -n 's/^model_name_or_path: *//p' "$RECIPE")
+REVISION=$(sed -n 's/^model_revision: *//p' "$RECIPE")
 DATA=$OUT/data
 mkdir -p "$DATA"
 
@@ -22,7 +23,7 @@ python -m competition.state_tracking.pool --items "$POOL/train_items.jsonl" \
     --out "$DATA/grpo_rows.jsonl" --validation-sets 3
 
 for rows in "$DATA/grpo_rows.jsonl" "$DATA/grpo_rows.jsonl.validation"; do
-    python competition/role_conflict/preflight.py --dataset "$rows" --model "$MODEL" \
+    python competition/role_conflict/preflight.py --dataset "$rows" --model "$MODEL" --revision "$REVISION" \
         --max-prompt-length 512 --max-completion-length 1536
 done
 
