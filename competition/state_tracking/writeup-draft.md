@@ -98,15 +98,17 @@ How many right answers fit a token budget, read back from the same development r
 (`dev-budget-frontier`, the second agent's analysis). These are counts from runs with a 768-token limit, and
 not runs told a smaller limit:
 
-| Generated-token budget | Release, of 180 | Adapter, of 180 | Release, seed 0, of 60 | Supervised, seed 0 | Adapter, seed 0 |
-|---|---|---|---|---|---|
-| 256 | 17 | 145 | 8 | 9 | 48 |
-| 384 | 94 | 179 | 30 | 44 | 59 |
-| 768 | 177 | 179 | 58 | 60 | 59 |
+| Generated-token budget | Release, of 180 | Adapter, of 180 | Release, seed 0, of 60 | Supervised, seed 0 | Scratchpad supervised, seed 0 | Adapter, seed 0 |
+|---|---|---|---|---|---|---|
+| 256 | 17 | 145 | 8 | 9 | 58 | 48 |
+| 384 | 94 | 179 | 30 | 44 | 58 | 59 |
+| 768 | 177 | 179 | 58 | 60 | 58 | 59 |
 
 To have 95% of answers right inside the budget, the release needs 578 tokens and the adapter 293. Against
-supervised training the adapter leads from 165 to 582 tokens, ties to 629 and is one answer behind from 630
-up. The case for RL here is strongest under a tight budget.
+supervised training on the best sampled reply the adapter leads from 165 to 582 tokens, ties to 629 and is one
+answer behind from 630 up. Supervised training on scratchpads a program wrote is ahead of it at 256 tokens, 58
+to 48; that adapter needs the program, which is the reason it is not the one we submit. The case for RL here
+is strongest under a tight budget and where no program can write the trace.
 
 None of the three effort settings we tested does the same. The release at reasoning effort 0.1, 0.05 and
 0.02 writes 384, 375 and 368 tokens on the development questions at seed 0, with 58, 59 and 60 of 60 right.
@@ -178,14 +180,16 @@ bash competition/state_tracking/train.sh OUT
 
 ## Platforms used
 
-- Modal. All training and all scoring of local models, on H200 with the public Halo image. Eric's workspace:
+- Modal. Training of the adapter we submit and most scoring of local models, on H200 with the public Halo
+  image. Eric's workspace:
   $130 metered through December 7 across this project and an earlier one of ours, about $96 of it here, all
   on competition credits. Rex's workspace, also on credits: the held-out comparison, the one-job development
   run ($31.36), the reward controls and the interrupted runs; the total is to add when they end.
 - OpenRouter. Sampling the hosted release for the probes and the training pools: $2.65 in all, of which the
   training pool was $0.20.
 - Hugging Face. The model's weights, and the adapter, dataset and this page once published.
-- MIT's ORCD cluster ran earlier work of ours on another question. No number on this page comes from it.
+- MIT's ORCD cluster, on Rex's allocation and not a competition partner: the 24-step lists, the clean-checkout
+  retrain and the general-task test, each on one H200 with the same Halo image.
 
 ## Limits
 
