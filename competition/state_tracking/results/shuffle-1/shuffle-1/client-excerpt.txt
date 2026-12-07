@@ -1,0 +1,5 @@
+command: python scripts/training/grpo/offline.py /tmp/shuffle-1.yaml --output_dir=/mnt/halo/state_tracking/checkpoints/shuffle-1 --report_to=none
+NVIDIA H200, 143771 MiB, 4 MiB
+[modal-client] 2026-12-07T03:32:27+0000 Received a cancellation signal while processing input ('in-01M978AB5DQY19J668Y2XTS1J1:1796613680302-0',)
+[modal-client] 2026-12-07T03:32:27+0000 Successfully canceled input ('in-01M978AB5DQY19J668Y2XTS1J1:1796613680302-0',)
+RemoteError: Function call was cancelled by user or a failure.

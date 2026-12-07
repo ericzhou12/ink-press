@@ -1,0 +1,11 @@
+{
+  "arm": "shuffle-1",
+  "training_seed": 0,
+  "recipe_sha256": "003b08ccea0be58520073e747dee6ac59428aca1800887b42c179673c58409e8",
+  "data_sha256": {
+    "shuffle_rows.jsonl": "e0c418c00d62471946aac1f699348fb5b9ad60a70af786db7f11a80b2f4ecf70",
+    "shuffle_rows.jsonl.validation": "5553a48959df43e98a7ad7546d22d840de676df183285c70798b4a3774cf646d",
+    "permutations.jsonl": "106453d525fbf2616d56e4afedad0bca9fa3a17e2368b084ead3d1c2ffe6776f"
+  },
+  "revision": "810026d2cc76cfe1ddb855177359394532ed057c"
+}

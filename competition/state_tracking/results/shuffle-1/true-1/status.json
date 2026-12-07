@@ -1,0 +1,44 @@
+{
+  "app_id": "ap-FXEBeznd11UhyAFcBfmoWJ",
+  "since": "2026-12-07T02:02:06.648410+00:00",
+  "until": "2026-12-07T04:02:06.648410+00:00",
+  "lifecycle": {
+    "state": "stopped",
+    "version": null,
+    "created_at": "2026-12-06 22:21:38-05:00",
+    "created_by": "rexziywbang",
+    "deployed_at": null,
+    "deployed_by": null,
+    "stopped_at": "2026-12-06 22:33:26-05:00",
+    "stopped_by": null
+  },
+  "functions": {
+    "total": {
+      "calls": {
+        "total": 1,
+        "succeeded": 0,
+        "failed": 1
+      },
+      "containers": {
+        "errors": 0,
+        "total": 1
+      }
+    },
+    "by_name": {
+      "collect": {
+        "object_id": "fu-6yqvGwMH1UFlx8N11KEGvM",
+        "counts": {
+          "calls": {
+            "total": 1,
+            "succeeded": 0,
+            "failed": 1
+          },
+          "containers": {
+            "errors": 0,
+            "total": 1
+          }
+        }
+      }
+    }
+  }
+}
