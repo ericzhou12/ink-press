@@ -52,5 +52,28 @@
    "release-e005/replies.jsonl": "2878fa3d60231681f4009673dc1dc0af0a4d66b366564f1045331fa97e1812a6",
    "release-e005/report.json": "42563cf1d3f27318e4e25b02f6be9f83dff48d723b2009f7676be3f2ee457165"
   }
+ },
+ "seeds_1_and_2": {
+  "run": "DEV-EVAL-1, sampling seeds 1 and 2",
+  "what": "The release and e-grpo-1 on the same roster at sampling seeds 1 and 2, as seeds-1-2.md registered before any reply at these seeds. The files are as evaluate.py wrote them, pushed before any score was read.",
+  "date": "2026-12-07",
+  "code": "556e7dda",
+  "authorization": "Eric, in chat on 2026-12-07 UTC, to use his Modal credits with care; the run was named to him beforehand. The second agent did not co-sign the launch.",
+  "modal_apps": {
+   "release-s12": "ap-DFGYjcBo7N62Eir116lC1V",
+   "e-grpo-1-s12": "ap-tZMNj7Q6kOCKI0DIxARh4u"
+  },
+  "seconds_whole_job_with_model_load": {
+   "release-s12": null,
+   "e-grpo-1-s12": null
+  },
+  "sha256": {
+   "release-s12/items.jsonl": "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf",
+   "release-s12/replies.jsonl": "97697877571b3709ffbb212a2e101d4c620baba4d9c54a843565cdcae17cf2bf",
+   "release-s12/report.json": "f97afcc39f59af4d62a96dce60081eaa44fd34afaaab6404ecf3b7a62c44a647",
+   "e-grpo-1-s12/items.jsonl": "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf",
+   "e-grpo-1-s12/replies.jsonl": "d3640e662180678f788f40da80b883c883928126cc760ef57086d16276370300",
+   "e-grpo-1-s12/report.json": "2c170864eed40b0c2487f897c96ffe4931a94ba47db5cb8df38006f2342207b5"
+  }
  }
 }
