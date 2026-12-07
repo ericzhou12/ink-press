@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 from statistics import mean
@@ -71,7 +72,7 @@ def main():
     result = {"arms": arms, "paired": paired}
     for group, keys in groups.items():
         result[group] = {m: summary(replies[m], grades[m], keys) for m in MODELS}
-    print(json.dumps(result, indent=2))
+    sys.stdout.write(json.dumps(result, indent=2) + "\n")
 
 
 def summary(rows, grades, keys):
