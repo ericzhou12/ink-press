@@ -316,6 +316,257 @@
     "joint_successes_shorter": 58,
     "faster": 60
   },
+  "scratchpad_comparisons_seed_zero": {
+    "c1-sft-2": {
+      "pairs": 60,
+      "baseline": {
+        "correct_at_cap": {
+          "128": 46,
+          "192": 58,
+          "256": 58,
+          "320": 58,
+          "384": 58,
+          "512": 58,
+          "640": 58,
+          "768": 58
+        },
+        "first_cap_95_percent": 131,
+        "mean_tokens": 127.81666666666666,
+        "mean_seconds": 24.303786646050007
+      },
+      "grpo": {
+        "correct_at_cap": {
+          "128": 0,
+          "192": 10,
+          "256": 48,
+          "320": 59,
+          "384": 59,
+          "512": 59,
+          "640": 59,
+          "768": 59
+        },
+        "first_cap_95_percent": 293,
+        "mean_tokens": 225.91666666666666,
+        "mean_seconds": 44.517336819133334
+      },
+      "inclusive_thresholds_grpo_vs_baseline": [
+        [
+          0,
+          94,
+          "tied"
+        ],
+        [
+          95,
+          304,
+          "behind"
+        ],
+        [
+          305,
+          308,
+          "tied"
+        ],
+        [
+          309,
+          768,
+          "ahead"
+        ]
+      ],
+      "outcomes": {
+        "both": 57,
+        "gain": 2,
+        "loss": 1,
+        "neither": 0
+      },
+      "credit_numerators": {
+        "both": -6210,
+        "gain": 1074,
+        "loss": -647,
+        "neither": 0
+      },
+      "credit_denominator": 46080,
+      "joint_successes_shorter": 0,
+      "faster": 1
+    },
+    "c2-sft-2": {
+      "pairs": 60,
+      "baseline": {
+        "correct_at_cap": {
+          "128": 37,
+          "192": 37,
+          "256": 37,
+          "320": 37,
+          "384": 37,
+          "512": 37,
+          "640": 37,
+          "768": 37
+        },
+        "first_cap_95_percent": null,
+        "mean_tokens": 87.71666666666667,
+        "mean_seconds": 16.206881946566668
+      },
+      "grpo": {
+        "correct_at_cap": {
+          "128": 0,
+          "192": 10,
+          "256": 48,
+          "320": 59,
+          "384": 59,
+          "512": 59,
+          "640": 59,
+          "768": 59
+        },
+        "first_cap_95_percent": 293,
+        "mean_tokens": 225.91666666666666,
+        "mean_seconds": 44.517336819133334
+      },
+      "inclusive_thresholds_grpo_vs_baseline": [
+        [
+          0,
+          73,
+          "tied"
+        ],
+        [
+          74,
+          231,
+          "behind"
+        ],
+        [
+          232,
+          235,
+          "tied"
+        ],
+        [
+          236,
+          768,
+          "ahead"
+        ]
+      ],
+      "outcomes": {
+        "both": 36,
+        "gain": 23,
+        "loss": 1,
+        "neither": 0
+      },
+      "credit_numerators": {
+        "both": -4941,
+        "gain": 12437,
+        "loss": -669,
+        "neither": 0
+      },
+      "credit_denominator": 46080,
+      "joint_successes_shorter": 0,
+      "faster": 0
+    }
+  },
+  "leaders_seed_zero": [
+    [
+      0,
+      73,
+      [
+        "release",
+        "e-grpo-1",
+        "e-sft-2",
+        "c1-sft-2",
+        "c2-sft-2"
+      ]
+    ],
+    [
+      74,
+      120,
+      [
+        "c2-sft-2"
+      ]
+    ],
+    [
+      121,
+      304,
+      [
+        "c1-sft-2"
+      ]
+    ],
+    [
+      305,
+      308,
+      [
+        "e-grpo-1",
+        "c1-sft-2"
+      ]
+    ],
+    [
+      309,
+      582,
+      [
+        "e-grpo-1"
+      ]
+    ],
+    [
+      583,
+      629,
+      [
+        "e-grpo-1",
+        "e-sft-2"
+      ]
+    ],
+    [
+      630,
+      768,
+      [
+        "e-sft-2"
+      ]
+    ]
+  ],
+  "sole_grpo_lead_excluding_set_seed_zero": {
+    "dev-bins-0000": [
+      [
+        309,
+        582
+      ]
+    ],
+    "dev-bins-0001": [
+      [
+        305,
+        629
+      ]
+    ],
+    "dev-bins-0002": [
+      [
+        309,
+        582
+      ]
+    ],
+    "dev-bins-0003": [
+      [
+        309,
+        582
+      ]
+    ],
+    "dev-bins-0004": [
+      [
+        309,
+        582
+      ]
+    ],
+    "dev-bins-0005": [
+      [
+        309,
+        582
+      ]
+    ],
+    "dev-bins-0006": [],
+    "dev-bins-0007": [],
+    "dev-bins-0008": [
+      [
+        309,
+        444
+      ]
+    ],
+    "dev-bins-0009": [
+      [
+        305,
+        582
+      ]
+    ]
+  },
   "sensitivity_vs_release": {
     "dev-bins-0000": {
       "within_set_gain_at_256": 16,

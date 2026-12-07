@@ -5,6 +5,7 @@ import json
 import pytest
 
 from .budget_frontier import DEV, analyze, archive, compare, frontier
+from .readout import is_right
 
 
 def test_exact_threshold_and_never_correct():
@@ -46,3 +47,32 @@ def test_pooled_area_and_seed_zero_crossing():
     assert len(result["sensitivity_vs_release"]) == 10
     for sample in result["sensitivity_vs_release"].values():
         assert sample["within_set_gain_at_256"] > 0 and sample["excluding_set_minimum_gain"] == 0
+
+
+def test_all_five_seed_zero_curves_and_sensitivity():
+    items, arms = archive()
+    report = analyze(items, arms)
+    prior = json.loads((DEV / "readout.json").read_text())["models"]
+    assert set(prior) == set(arms)
+    for name, rows in arms.items():
+        counts, _ = frontier(items, rows, [(uid, 0) for uid in items])
+        for cap, proportion in prior[name]["right_within_cap"].items():
+            assert counts[int(cap)] / len(items) == pytest.approx(proportion)
+        assert sum(counts[:-1]) / (len(items) * 768) == pytest.approx(prior[name]["mean_credit"])
+    assert report["leaders_seed_zero"] == [
+        [0, 73, list(arms)],
+        [74, 120, ["c2-sft-2"]],
+        [121, 304, ["c1-sft-2"]],
+        [305, 308, ["e-grpo-1", "c1-sft-2"]],
+        [309, 582, ["e-grpo-1"]],
+        [583, 629, ["e-grpo-1", "e-sft-2"]],
+        [630, 768, ["e-sft-2"]],
+    ]
+    omissions = report["sole_grpo_lead_excluding_set_seed_zero"]
+    assert len(omissions) == 10 and sum(not spans for spans in omissions.values()) == 2
+    c1, rl = arms["c1-sft-2"], arms["e-grpo-1"]
+    paired = report["scratchpad_comparisons_seed_zero"]["c1-sft-2"]
+    assert paired["outcomes"]["both"] == 57
+    common = [k for k in c1 if is_right(items[k[0]], c1[k]) and is_right(items[k[0]], rl[k])]
+    assert len(common) == 57
+    assert all(c1[k]["completion_tokens"] < rl[k]["completion_tokens"] for k in common)

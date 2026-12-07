@@ -15,6 +15,7 @@ from .readout import is_right, load
 from .shuffle_readout import ROSTER, digest
 
 LIMIT = 768
+SUPERVISED = ("e-sft-2", "c1-sft-2", "c2-sft-2")
 
 
 def archive():
@@ -22,10 +23,10 @@ def archive():
     hashes = manifest["sha256"] | manifest["seeds_1_and_2"]["sha256"]
     items = load(DEV / "release/items.jsonl")
     arms = {}
-    for arm in ("release", "e-grpo-1", "e-sft-2"):
+    for arm in ("release", "e-grpo-1", *SUPERVISED):
         arms[arm] = {}
         for suffix, seeds in (("", [0]), ("-s12", [1, 2])):
-            if arm == "e-sft-2" and suffix:
+            if arm in SUPERVISED and suffix:
                 continue
             name = arm + suffix
             verify_files(DEV, hashes, [f"{name}/{f}" for f in ("items.jsonl", "replies.jsonl", "report.json")])
@@ -99,14 +100,36 @@ def compare(items, base, grpo, keys):
     }
 
 
+def leaders(items, arms, keys):
+    """Inclusive integer ranges. Keep ties, including when no one succeeds."""
+    curves = {name: frontier(items, rows, keys)[0] for name, rows in arms.items()}
+
+    def best(cap):
+        high = max(curve[cap] for curve in curves.values())
+        return [name for name, curve in curves.items() if curve[cap] == high]
+
+    intervals = []
+    for names, group in groupby(range(LIMIT + 1), best):
+        caps = list(group)
+        intervals.append([caps[0], caps[-1], names])
+    return intervals
+
+
 def analyze(items, arms):
     base, rl = arms["release"], arms["e-grpo-1"]
     keys = [(uid, seed) for uid in items for seed in SEEDS]
     per_seed = {s: compare(items, base, rl, [k for k in keys if k[1] == s]) for s in SEEDS}
+    zero = [k for k in keys if k[1] == 0]
     checks = {}
+    unique_leads = {}
     for sid in sorted({item["set_id"] for item in items.values()}):
         inside = [k for k in keys if items[k[0]]["set_id"] == sid]
         outside = [k for k in keys if items[k[0]]["set_id"] != sid]
+        unique_leads[sid] = [
+            [lo, hi]
+            for lo, hi, names in leaders(items, arms, [k for k in outside if k[1] == 0])
+            if names == ["e-grpo-1"]
+        ]
         inc = [frontier(items, arm, inside)[0][256] for arm in (base, rl)]
         (left, a), (right, b) = [frontier(items, arm, outside) for arm in (base, rl)]
         checks[sid] = {
@@ -117,7 +140,12 @@ def analyze(items, arms):
     return {
         "release_comparison": compare(items, base, rl, keys),
         "release_by_seed": per_seed,
-        "sft_comparison_seed_zero": compare(items, arms["e-sft-2"], rl, [k for k in keys if k[1] == 0]),
+        "sft_comparison_seed_zero": compare(items, arms["e-sft-2"], rl, zero),
+        "scratchpad_comparisons_seed_zero": {
+            name: compare(items, arms[name], rl, zero) for name in ("c1-sft-2", "c2-sft-2")
+        },
+        "leaders_seed_zero": leaders(items, arms, zero),
+        "sole_grpo_lead_excluding_set_seed_zero": unique_leads,
         "sensitivity_vs_release": checks,
     }
 
@@ -130,14 +158,16 @@ def plot(items, arms, dest):
     styles = {
         "e-grpo-1": ("Offline GRPO", "#007867", "-"),
         "release": ("Release", "#344769", "--"),
-        "e-sft-2": ("Supervised", "#b65312", ":"),
+        "e-sft-2": ("Best-reply SFT", "#b65312", ":"),
+        "c1-sft-2": ("Every step SFT", "#7645a8", "-."),
+        "c2-sft-2": ("Every two steps SFT", "#346ba6", (0, (4, 2, 1, 2, 1, 2))),
     }
     for ax, seeds, title in zip(
         axes, (SEEDS, [0]), ("Three seeds · 180 attempts", "Seed 0 · 60 attempts"), strict=True
     ):
         keys = [(uid, s) for uid in items for s in seeds]
         for arm, (label, color, style) in styles.items():
-            if arm == "e-sft-2" and len(seeds) > 1:
+            if arm in SUPERVISED and len(seeds) > 1:
                 continue
             counts, _ = frontier(items, arms[arm], keys)
             ax.step(
@@ -181,7 +211,7 @@ def plot(items, arms, dest):
         0.08,
         0.035,
         "Each run allowed 768 generated tokens. Curves count saved answers at each threshold. "
-        "The supervised adapter ran at seed 0 only.",
+        "All three supervised adapters ran at seed 0 only.",
         color="#445369",
         fontsize=9,
     )
