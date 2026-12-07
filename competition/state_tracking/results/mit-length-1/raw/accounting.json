@@ -1,0 +1,13 @@
+{
+  "job": "32076633",
+  "state": "COMPLETED",
+  "exit": "0:0",
+  "elapsed": "00:42:43",
+  "start_et": "2026-12-07T08:31:07",
+  "end_et": "2026-12-07T09:13:50",
+  "cpus": "4",
+  "allocated": "cpu=4,mem=96G,node=1,billing=4,gres/gpu=1,gres/gpu:h200=1",
+  "source": "scontrol",
+  "revision": "b1c46f0f385cc12397de44d1ebf700f375a64eec",
+  "bundle_sha256": "66f4ec6a0d3422110f8bf1eb9199a5a151a388155cd2daaee38c9b58d3aa59ab"
+}
