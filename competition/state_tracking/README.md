@@ -35,7 +35,7 @@ needs an OpenAI-compatible endpoint, and nothing below depends on it: the replie
 | `compare.py` | two finished evaluations compared on the same items and seeds |
 | `modal_app.py` | Modal entry points for the dataset check, training and evaluation |
 | `public_math.py` | a guard set drawn from MATH-500 and GSM8K, graded by a reply's final number |
-| `gym_tasks.py` | items from 16 Reasoning Gym tasks, drawn by seed and graded by the library's own checkers, with each task's token budget |
+| `gym_tasks.py` | items from 12 audited Reasoning Gym tasks, 7 to train on and 5 to score on, drawn by seed and graded by the library's own checkers |
 | `order_transfer.py` | the second agent's order-log transfer set, with its held-out roster sealed |
 
 ## Reproduce
@@ -107,7 +107,8 @@ graded, a manifest with checksums, and a readout.
 | `silent-rl-1` | RL and supervised training on direct answers, scored on development chains with no reasoning |
 | `effort-screen-2` | the release at effort 0.02 on the development roster |
 | `math-guard-1` | the adapter against the release on 50 public math problems at default effort |
-| `gym-probe-1`, `gym-probe-2` | the hosted release on Reasoning Gym tasks at default and at easier settings, which fixed the 17 tasks and their budgets |
+| `gym-probe-1`, `gym-probe-2` | the hosted release on Reasoning Gym tasks at default and at easier settings: which tasks it can do, and their budgets |
+| `gym-audit` | the library's answer keys checked against independent solvers, and the tasks dropped for it |
 
 The 100 general controls for these adapters are in `competition/role_conflict/results/general-controls-1`.
 

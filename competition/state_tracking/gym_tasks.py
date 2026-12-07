@@ -9,9 +9,12 @@ Reasoning Gym is not in the Halo image. Run where reasoning-gym==VERSION is inst
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
+import operator
 import sys
+from fractions import Fraction
 from importlib.metadata import version
 from pathlib import Path
 
@@ -24,30 +27,30 @@ SPLITS = ("train", "dev", "heldout")
 SPLIT_SEEDS = {"train": 100_000, "dev": 200_000, "heldout": 300_000}
 SYSTEM = "You are a helpful assistant."
 ANSWER_ONLY = "Reply with only the final answer."
-# Task -> the settings that differ from the library's defaults. These are 16 of the 17 tasks on which the release
-# passed the screen of results/gym-probe-1 or, at the easier setting given here, of results/gym-probe-2.
-# Three tasks that fit the rule for a task are left out for defects in the library, whatever they scored:
-# isomorphic_strings and ransom_note give a different question for the same seed from one Python process to the
-# next, so an item cannot be drawn again to be graded, and time_intervals has answers that are a millisecond
-# off, with a checker that accepts text after the answer.
-TASKS: dict[str, dict] = {
+# Task -> the settings that differ from the library's defaults, for the tasks an adapter is trained on. They
+# passed the screen of results/gym-probe-1 or, at the easier setting given here, of results/gym-probe-2, and
+# then the audit of results/gym-audit: every key checked against a solver written from the question alone, no
+# constant answer right on more than a quarter of the questions, and fewer than half the questions trivial.
+TRAINING: dict[str, dict] = {
     "ab": {"length": 5},
-    "base_conversion": {},
     "basic_arithmetic": {},
-    "binary_alternation": {"min_n": 6, "max_n": 12},
-    "calendar_arithmetic": {},
     "chain_sum": {"min_terms": 6, "max_terms": 10},
     "count_bits": {"max_n": 65535},
-    "course_schedule": {},
     "decimal_chain_sum": {},
     "largest_island": {},
-    "letter_counting": {},
-    "maze": {"min_dist": 3, "max_dist": 6, "min_grid_size": 5, "max_grid_size": 7},
-    "rotten_oranges": {"min_n": 3, "max_n": 5},
-    "spell_backward": {},
-    "string_insertion": {"min_string_length": 5, "max_string_length": 12},
     "string_splitting": {},
 }
+# Tasks an adapter is scored on and never trained on. The first three are what is left of the four the probes'
+# rule kept unseen; the last two passed a probe and were moved out of training because one constant answer is
+# right on more than a quarter of their questions, which a reward for short replies would pay.
+SCORED_ONLY: dict[str, dict] = {
+    "spell_backward": {},
+    "base_conversion": {},
+    "binary_alternation": {"min_n": 6, "max_n": 12},
+    "rotten_oranges": {"min_n": 3, "max_n": 5},
+    "course_schedule": {},
+}
+TASKS = TRAINING | SCORED_ONLY
 # Task -> its budget in generated tokens: twice the median right reply of the release in the probe the task
 # passed, rounded up to a multiple of 64. A right reply earns one less its tokens over this.
 BUDGETS = {
@@ -55,25 +58,39 @@ BUDGETS = {
     "base_conversion": 448,
     "basic_arithmetic": 384,
     "binary_alternation": 1536,
-    "calendar_arithmetic": 256,
     "chain_sum": 256,
     "count_bits": 768,
     "course_schedule": 768,
     "decimal_chain_sum": 320,
     "largest_island": 576,
-    "letter_counting": 448,
-    "maze": 1024,
     "rotten_oranges": 1088,
     "spell_backward": 704,
-    "string_insertion": 1344,
     "string_splitting": 1536,
 }
+EXACT = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 
 
-# The tasks kept out of training, so that an adapter can be scored on tasks it never saw: every fourth, in the
-# SHA-256 order of their names, of the 17 that passed a probe. The rule was applied once, before time_intervals
-# was withdrawn, and is not applied again to the 16.
-UNSEEN = ("spell_backward", "string_insertion", "binary_alternation", "base_conversion")
+def exact_value(node: ast.expr) -> Fraction:
+    """The value of an arithmetic expression of integers, + - * / and brackets, with no rounding. Raises
+    ValueError on anything else."""
+    if isinstance(node, ast.Constant) and type(node.value) is int:
+        return Fraction(node.value)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        return -exact_value(node.operand)
+    if isinstance(node, ast.BinOp) and type(node.op) in EXACT:
+        return EXACT[type(node.op)](exact_value(node.left), exact_value(node.right))
+    raise ValueError(f"not an arithmetic expression of integers: {ast.dump(node)}")
+
+
+def usable(task: str, entry: dict) -> bool:
+    """Whether the library's answer to ``entry`` can be trained and graded on. A basic_arithmetic key is checked
+    against the exact value of its expression, since the library divides with rounding and about 1 in 100 of its
+    divisions does not come out even. A base_conversion question with an empty key is the library's blank for
+    the number zero."""
+    if task == "basic_arithmetic":
+        expression = entry["question"].strip().removeprefix("Calculate ").removesuffix(".")
+        return exact_value(ast.parse(expression, mode="eval").body) == Fraction(entry["answer"])
+    return bool(str(entry["answer"]))
 
 
 def require_gym():
@@ -104,7 +121,8 @@ def question_sha256(question: str) -> str:
 def build_items(split: str, per_task: int, tasks: dict[str, dict] | None = None) -> list[dict]:
     """``per_task`` items of every task in ``tasks`` (TASKS by default) from ``split``. An item names the task,
     seed and settings it came from and the checksum of its question, so that ``grade`` can draw it again. A
-    question a task has already given in this build is passed over for its next seed. Raises on an unknown
+    question a task has already given in this build, or one that is not ``usable``, is passed over for its
+    next seed. Raises on an unknown
     split and on a ``per_task`` that would run into the next split's seeds."""
     if split not in SPLITS:
         raise ValueError(f"no split named {split!r}; the splits are {SPLITS}")
@@ -120,7 +138,7 @@ def build_items(split: str, per_task: int, tasks: dict[str, dict] | None = None)
             seed += 1
             if seed - SPLIT_SEEDS[split] > 50_000:
                 raise ValueError(f"{task} gave fewer than {per_task} distinct questions in 50,000 seeds")
-            if entry["question"] in seen:
+            if entry["question"] in seen or not usable(task, entry):
                 continue
             seen.add(entry["question"])
             item_id = f"{split}-gym-{task}-{len(seen) - 1:04d}"

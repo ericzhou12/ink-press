@@ -12,7 +12,18 @@ import sys
 import pytest
 
 from . import gym_tasks
-from .gym_tasks import ANSWER_ONLY, BUDGETS, SPLIT_SEEDS, SPLITS, TASKS, UNSEEN, build_items, grade
+from .gym_tasks import (
+    ANSWER_ONLY,
+    BUDGETS,
+    SCORED_ONLY,
+    SPLIT_SEEDS,
+    SPLITS,
+    TASKS,
+    TRAINING,
+    build_items,
+    grade,
+    usable,
+)
 
 SAMPLE = {name: TASKS[name] for name in ("chain_sum", "rotten_oranges", "string_splitting", "ab")}
 
@@ -31,11 +42,27 @@ def test_a_bad_split_and_a_bad_size_are_refused_before_the_library_is_needed():
     assert all(b - a >= 60_000 for a, b in zip(gaps, gaps[1:], strict=False)), "a split's seeds end before the next"
 
 
-def test_every_task_has_a_budget_and_every_fourth_of_the_17_that_passed_is_unseen():
+def test_every_task_has_a_budget_and_no_task_is_both_trained_and_held_back():
     assert set(BUDGETS) == set(TASKS) and all(64 <= budget <= 1536 and budget % 64 == 0 for budget in BUDGETS.values())
-    passed = sorted([*TASKS, "time_intervals"], key=lambda task: hashlib.sha256(task.encode()).hexdigest())
-    assert tuple(passed[3::4]) == UNSEEN and len(passed) == 17
-    assert set(UNSEEN) < set(TASKS) and len(TASKS) - len(UNSEEN) == 12
+    assert not set(TRAINING) & set(SCORED_ONLY) and set(TASKS) == set(TRAINING) | set(SCORED_ONLY)
+    passed = sorted(
+        [*TASKS, "calendar_arithmetic", "letter_counting", "maze", "string_insertion", "time_intervals"],
+        key=lambda task: hashlib.sha256(task.encode()).hexdigest(),
+    )
+    kept_unseen_by_the_probes = set(passed[3::4])
+    assert len(passed) == 17 and kept_unseen_by_the_probes - {"string_insertion"} < set(SCORED_ONLY)
+    assert not kept_unseen_by_the_probes & set(TRAINING), "no task the probes kept unseen is trained on"
+
+
+def test_a_key_the_library_rounded_and_a_blank_question_are_not_usable():
+    rounded = {"question": "Calculate -686 / -( -611 + -394 + -1004 ).", "answer": "-1"}
+    even = {"question": "Calculate ( 84 / -7 ) * 3 - -5.", "answer": "-31"}
+    assert not usable("basic_arithmetic", rounded) and usable("basic_arithmetic", even)
+    assert not usable("basic_arithmetic", {**even, "answer": "-30"})
+    with pytest.raises(ValueError, match="not an arithmetic expression"):
+        usable("basic_arithmetic", {"question": "Calculate 2 ** 3.", "answer": "8"})
+    assert not usable("base_conversion", {"question": "convert the base-8 number  to base-15", "answer": ""})
+    assert usable("base_conversion", {"question": "convert the base-8 number 17 to base-15", "answer": "10"})
 
 
 def test_an_item_names_where_it_came_from_and_a_build_repeats():
