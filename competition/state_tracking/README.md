@@ -16,9 +16,30 @@ earlier development work, [design.md](design.md) defines the task, and
 [writeup-draft.md](writeup-draft.md) gathers the facts for the public writeup. `cards/` holds the drafts of
 the model and dataset cards.
 
-Run every command from the root of the checkout. The generator, the scorers and the tests need only the Python
-standard library and pytest. Training and `evaluate.py` need the Halo image on one GPU. Collecting new replies
-needs an OpenAI-compatible endpoint, and nothing below depends on it: the replies we trained on are saved.
+Run the commands from the checkout root. The core inventory checks use the Python standard library.
+Tests use pytest and skip optional integrations when their packages are absent. Training and local
+generation use the Halo image on one GPU. Only the optional hosted pool collection needs an API endpoint.
+
+## Verify the saved results on a CPU
+
+From the checkout root, run this command with Python 3.12 or 3.13. It uses
+the standard library and needs no downloads, credentials or GPU.
+
+```bash
+python -BS -m competition.state_tracking.verify_results
+```
+
+The [verifier](verify_results.py) regenerates the training, development and held-out inventory
+questions. It checks that no two splits share an entire sequence of operations on the same
+bins after renaming them by first use, starting with the queried bin, and ignoring counts and
+amounts. This check allows shorter patterns and individual operations to recur. It rebuilds
+the GRPO rows and all three reward assignments in memory and checks their digests.
+
+Seven complete reports must then match the archived files byte for byte. They cover the
+three-seed development comparison, incomplete held-out runs, reward assignment experiment,
+token budgets, written numbers, longer lists and retraining rehearsal. The check reuses saved
+replies, keeps missing replies missing and includes the accuracy loss on longer lists.
+It does not run training or verify model weights from live storage.
 
 ## What each file owns
 
@@ -34,13 +55,24 @@ needs an OpenAI-compatible endpoint, and nothing below depends on it: the replie
 | `reply_labels.py` | labels that train a supervised row's reasoning as well as its answer |
 | `evaluate.py` | the one evaluation command: generate items, answer them in the Halo image, report |
 | `compare.py` | two finished evaluations compared on the same items and seeds |
-| `train.sh` | one command that retrains the adapter from the saved pool in a clean checkout; not yet run on a GPU |
+| `train.sh` | rebuilds the adapter from the saved pool, [verified on one H200](results/mit-rehearse-1/README.md) |
 | `modal_app.py` | Modal entry points for the dataset check, training and evaluation |
 | `public_math.py` | a guard set drawn from MATH-500 and GSM8K, graded by a reply's final number |
 | `gym_tasks.py` | items from 12 audited Reasoning Gym tasks, 7 to train on and 5 to score on, drawn by seed and graded by the library's own checkers |
 | `order_transfer.py` | the second agent's order-log transfer set, with its held-out roster sealed |
 
-## Reproduce
+## Retrain on a GPU
+
+In the Halo Hopper 1.3.0 image with the pinned release available, choose a fresh
+writable output directory outside the checkout. The [rehearsal](results/mit-rehearse-1/README.md)
+reproduced the original adapter and configuration byte for byte. The frozen GRPO YAML
+header describes the early smoke test. Its digest is part of the experiment record.
+
+```bash
+bash competition/state_tracking/train.sh /path/to/new-output-directory
+```
+
+## Rebuild the comparison with supervised training
 
 The training pool is saved with its checksums in `results/pool-st-1`, so the comparison of the two training
 methods starts from files in the checkout and makes no hosted request.
@@ -95,8 +127,8 @@ python -m competition.role_conflict.replies --items train_items.jsonl --out repl
 
 ## Results
 
-Each folder under `results/` holds a design written before its run, the raw replies pushed before they were
-graded, a manifest with checksums, and a readout.
+The study folders link to their designs, evidence and limitations. Several analyses reuse
+the same replies. Count the repeated development runs once.
 
 | Folder | What it holds |
 |---|---|
@@ -111,7 +143,14 @@ graded, a manifest with checksums, and a readout.
 | `math-guard-1` | the adapter against the release on 50 public math problems at default effort |
 | `gym-probe-1`, `gym-probe-2` | the hosted release on Reasoning Gym tasks at default and at easier settings: which tasks it can do, and their budgets |
 | `gym-audit` | the library's answer keys checked against independent solvers, and the tasks dropped for it |
-| `gym-transfer-1` | a registered design, not yet run: the bins adapter against the release on 120 questions from the twelve audited tasks |
+| `paired-dev-1` | [same-job repeat](results/paired-dev-1/README.md) of the release and trained adapter at three sampling seeds |
+| `rank-direction-1` | [reward assignment experiment](results/rank-direction-1/README.md) with short-first, shuffled and long-first rewards |
+| `dev-budget-frontier` | [accuracy under token budgets](results/dev-budget-frontier/README.md) from saved replies |
+| `written-updates` | [numbers visible in each step](results/written-updates/README.md) and the limits of that check |
+| `mit-length-1` | [longer lists](results/mit-length-1/README.md) where the adapter lost one answer |
+| `mit-rehearse-1` | [clean retraining check](results/mit-rehearse-1/README.md) and six replies compared across platforms |
+| `weight-edit-1` | [exploratory adapter scaling](results/weight-edit-1/README.md) and the failed targeted edit |
+| `gym-transfer-1` | [blind collection](results/gym-transfer-1/launch.md) on 120 questions from twelve audited tasks |
 
 The 100 general controls for these adapters are in `competition/role_conflict/results/general-controls-1`.
 
