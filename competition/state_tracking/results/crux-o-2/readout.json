@@ -1,0 +1,137 @@
+{
+  "registered_checks": {
+    "grpo_vs_release": {
+      "complete": true,
+      "correct_difference": 1,
+      "generated_token_reduction": 0.25873647806329675,
+      "credit_interval": [
+        0.08705647786458333,
+        0.14359537760416666
+      ],
+      "at_most_two_fewer_correct": true,
+      "at_least_twenty_percent_fewer_tokens": true,
+      "positive_credit_lower_bound": true,
+      "criteria_met": true
+    }
+  },
+  "readout": {
+    "planned_per_arm": 64,
+    "cap": 768,
+    "arms": {
+      "release": {
+        "absent": 0,
+        "failed": 0,
+        "cut_off": 4,
+        "abnormal_stop": 0,
+        "format_error": 0,
+        "wrong_literal": 1,
+        "graded": 64,
+        "correct": 59,
+        "accuracy": 0.921875,
+        "credit": 0.4930216471354167,
+        "generated_tokens": 388.546875,
+        "total_tokens": 528.453125
+      },
+      "grpo": {
+        "absent": 0,
+        "failed": 0,
+        "cut_off": 2,
+        "abnormal_stop": 0,
+        "format_error": 0,
+        "wrong_literal": 2,
+        "graded": 64,
+        "correct": 60,
+        "accuracy": 0.9375,
+        "credit": 0.6083984375,
+        "generated_tokens": 288.015625,
+        "total_tokens": 427.921875
+      }
+    },
+    "common_items": {
+      "release": {
+        "graded": 64,
+        "correct": 59,
+        "accuracy": 0.921875,
+        "credit": 0.4930216471354167,
+        "generated_tokens": 388.546875,
+        "total_tokens": 528.453125
+      },
+      "grpo": {
+        "graded": 64,
+        "correct": 60,
+        "accuracy": 0.9375,
+        "credit": 0.6083984375,
+        "generated_tokens": 288.015625,
+        "total_tokens": 427.921875
+      }
+    },
+    "paired": {
+      "grpo_vs_release": {
+        "both_graded": 64,
+        "first": {
+          "graded": 64,
+          "correct": 59,
+          "accuracy": 0.921875,
+          "credit": 0.4930216471354167,
+          "generated_tokens": 388.546875,
+          "total_tokens": 528.453125
+        },
+        "second": {
+          "graded": 64,
+          "correct": 60,
+          "accuracy": 0.9375,
+          "credit": 0.6083984375,
+          "generated_tokens": 288.015625,
+          "total_tokens": 427.921875
+        },
+        "both_correct": {
+          "first": {
+            "graded": 58,
+            "correct": 58,
+            "accuracy": 1,
+            "credit": 0.5419136135057472,
+            "generated_tokens": 351.8103448275862,
+            "total_tokens": 492.2241379310345
+          },
+          "second": {
+            "graded": 58,
+            "correct": 58,
+            "accuracy": 1,
+            "credit": 0.6677667025862069,
+            "generated_tokens": 255.1551724137931,
+            "total_tokens": 395.5689655172414
+          }
+        },
+        "first_right_only": 1,
+        "second_right_only": 2,
+        "accuracy": {
+          "difference": 0.015625,
+          "interval": [
+            -0.03125,
+            0.078125
+          ],
+          "bounds_with_missing": [
+            0.015625,
+            0.015625
+          ]
+        },
+        "credit": {
+          "difference": 0.11537679036458333,
+          "interval": [
+            0.08705647786458331,
+            0.14359537760416666
+          ],
+          "bounds_with_missing": [
+            0.11537679036458331,
+            0.11537679036458326
+          ]
+        }
+      }
+    }
+  },
+  "raw_files": {
+    "release": "release/replies.jsonl",
+    "grpo": "grpo/replies.jsonl"
+  },
+  "manifest_sha256": "09838b6d85931591a1999a372954ee1dd1497fe0b0b47b56ceef5893a7e01c45"
+}
