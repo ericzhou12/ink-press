@@ -3,7 +3,7 @@
 December 7, after the task list of `gym_tasks.py` stood at 16 and before any training pool was sampled. The
 second agent had found one task, `time_intervals`, whose keys were a millisecond off
 ([README.md](README.md)). This audit asks the same of the other 16, because a wrong key trains a model toward
-a wrong answer and a loose checker pays for a sloppy one.
+a wrong answer and a loose checker rewards a sloppy one.
 
 ## How
 
@@ -22,7 +22,7 @@ defects, the blank base-conversion question and the share of string insertions t
    do not.
 2. Wording: the question has one defensible answer.
 3. Guessing, for training only: no single answer is right on more than a quarter of the questions. A reward
-   for short right replies would otherwise pay for a guess.
+   for short right replies would otherwise reward a guess.
 4. Triviality: fewer than half the questions are answered by doing nothing or by one step.
 
 ## Outcome
