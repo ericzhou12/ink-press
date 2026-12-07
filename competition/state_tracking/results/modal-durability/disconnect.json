@@ -1,0 +1,70 @@
+{
+  "study": "CPU client disconnect check",
+  "date_utc": "2026-12-07",
+  "sdk": "modal 1.7.0",
+  "arms": {
+    "sync": {
+      "app": "ap-4jPFYS8EnF0Vudl0E6FeAt",
+      "command_tail": [
+        "halo-probe-sync",
+        "probe.py::local"
+      ],
+      "client_exit_utc": "2026-12-07T05:58:59.891636+00:00",
+      "worker_start_utc": "2026-12-07T05:58:59+00:00",
+      "worker_ticks_seconds": [
+        0,
+        30,
+        60,
+        90,
+        120
+      ],
+      "cancellation_utc": "2026-12-07T06:01:07+00:00",
+      "counts": {
+        "calls": {
+          "total": 1,
+          "succeeded": 0,
+          "failed": 1
+        },
+        "containers": {
+          "errors": 0,
+          "total": 1
+        }
+      }
+    },
+    "async": {
+      "app": "ap-djxpk52WAebIto3Bfmof3a",
+      "command_tail": [
+        "halo-probe-async",
+        "probe.py::worker",
+        "--arm",
+        "async"
+      ],
+      "client_exit_utc": "2026-12-07T05:58:59.888865+00:00",
+      "worker_start_utc": "2026-12-07T05:58:59+00:00",
+      "worker_ticks_seconds": [
+        0,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180,
+        210
+      ],
+      "cancellation_utc": null,
+      "counts": {
+        "calls": {
+          "total": 1,
+          "succeeded": 1,
+          "failed": 0
+        },
+        "containers": {
+          "errors": 0,
+          "total": 1
+        }
+      }
+    }
+  },
+  "workspace_meter_change_usd": "0.01000000",
+  "workspace_billed_change_usd": "0E-8"
+}

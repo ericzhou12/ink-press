@@ -45,3 +45,23 @@ Together, the timing and invocation mode make a caller disconnect plausible. The
 logs do not identify the initiator, show a fixed ten-minute limit, or prove that
 sleep caused the failures. An independent CPU-only disconnect check could test
 the two launch paths without running a model. Neither closed study is reopened.
+
+## Controlled disconnect on December 7
+
+One pair of detached, CPU-only apps reproduced the difference. Both started the
+same worker, which printed its label immediately and then every 30 seconds through
+210 seconds. After receiving the first line from each worker, the test terminated
+only its own two local command processes. The remote apps received no stop requests
+from the test. Each worker had one CPU, at most 1 GiB of memory, a 90-second startup
+limit, a 240-second execution limit, one container and zero configured retries.
+
+| How the detached app submitted its worker | Last tick | Outcome |
+|---|---:|---|
+| Local entrypoint calling `worker.remote("sync")` | 120 s | Cancellation signal about 128 s after the first tick |
+| Direct function via `modal run --detach probe.py::worker --arm async` | 210 s | Completed successfully |
+
+The [receipts](disconnect.json) include the client exit times, remote event times
+and call counts. The workspace meter increased by $0.01, covered by credits.
+This checks the launch path under abrupt client exit once. Sleep, a network
+interruption and an abrupt process exit can differ. The result supports the
+disconnect hypothesis for the earlier jobs without proving what caused them.
