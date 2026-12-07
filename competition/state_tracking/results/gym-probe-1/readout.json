@@ -1,0 +1,323 @@
+{
+ "run": "GYM-PROBE-1",
+ "method": "gym_tasks.py grade on the 27 tasks that draw the same question from the same seed, then the screen of design.md",
+ "not_graded": {
+  "isomorphic_strings": "its items could not be drawn again",
+  "ransom_note": "its items could not be drawn again"
+ },
+ "tasks": {
+  "ab": {
+   "replies": 24,
+   "right": 3,
+   "share_right": 0.125,
+   "cut_off": 18,
+   "median_tokens_of_right": 1303,
+   "mean_tokens_all": 1486.6666666666667,
+   "items_with_a_reply_15pct_shorter": 0,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "base_conversion": {
+   "replies": 24,
+   "right": 24,
+   "share_right": 1.0,
+   "cut_off": 0,
+   "median_tokens_of_right": 221.0,
+   "mean_tokens_all": 260.0833333333333,
+   "items_with_a_reply_15pct_shorter": 2,
+   "enters_training_set": true,
+   "budget": 448
+  },
+  "basic_arithmetic": {
+   "replies": 24,
+   "right": 24,
+   "share_right": 1.0,
+   "cut_off": 0,
+   "median_tokens_of_right": 185.0,
+   "mean_tokens_all": 187.95833333333334,
+   "items_with_a_reply_15pct_shorter": 1,
+   "enters_training_set": true,
+   "budget": 384
+  },
+  "bf": {
+   "replies": 24,
+   "right": 0,
+   "share_right": 0.0,
+   "cut_off": 24,
+   "median_tokens_of_right": null,
+   "mean_tokens_all": 1536,
+   "items_with_a_reply_15pct_shorter": 0,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "binary_alternation": {
+   "replies": 24,
+   "right": 11,
+   "share_right": 0.4583333333333333,
+   "cut_off": 12,
+   "median_tokens_of_right": 1070,
+   "mean_tokens_all": 1325.75,
+   "items_with_a_reply_15pct_shorter": 0,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "bitwise_arithmetic": {
+   "replies": 24,
+   "right": 9,
+   "share_right": 0.375,
+   "cut_off": 14,
+   "median_tokens_of_right": 732,
+   "mean_tokens_all": 1264.625,
+   "items_with_a_reply_15pct_shorter": 0,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "calendar_arithmetic": {
+   "replies": 24,
+   "right": 23,
+   "share_right": 0.9583333333333334,
+   "cut_off": 1,
+   "median_tokens_of_right": 112,
+   "mean_tokens_all": 362.125,
+   "items_with_a_reply_15pct_shorter": 4,
+   "enters_training_set": true,
+   "budget": 256
+  },
+  "chain_sum": {
+   "replies": 24,
+   "right": 24,
+   "share_right": 1.0,
+   "cut_off": 0,
+   "median_tokens_of_right": 59.5,
+   "mean_tokens_all": 79.83333333333333,
+   "items_with_a_reply_15pct_shorter": 3,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "circuit_logic": {
+   "replies": 24,
+   "right": 0,
+   "share_right": 0.0,
+   "cut_off": 24,
+   "median_tokens_of_right": null,
+   "mean_tokens_all": 1536,
+   "items_with_a_reply_15pct_shorter": 0,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "color_cube_rotation": {
+   "replies": 24,
+   "right": 7,
+   "share_right": 0.2916666666666667,
+   "cut_off": 16,
+   "median_tokens_of_right": 991,
+   "mean_tokens_all": 1356.2083333333333,
+   "items_with_a_reply_15pct_shorter": 0,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "count_bits": {
+   "replies": 24,
+   "right": 18,
+   "share_right": 0.75,
+   "cut_off": 5,
+   "median_tokens_of_right": 964.0,
+   "mean_tokens_all": 1122.375,
+   "items_with_a_reply_15pct_shorter": 3,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "course_schedule": {
+   "replies": 24,
+   "right": 24,
+   "share_right": 1.0,
+   "cut_off": 0,
+   "median_tokens_of_right": 369.5,
+   "mean_tokens_all": 413.6666666666667,
+   "items_with_a_reply_15pct_shorter": 3,
+   "enters_training_set": true,
+   "budget": 768
+  },
+  "decimal_chain_sum": {
+   "replies": 24,
+   "right": 24,
+   "share_right": 1.0,
+   "cut_off": 0,
+   "median_tokens_of_right": 148.5,
+   "mean_tokens_all": 171.375,
+   "items_with_a_reply_15pct_shorter": 5,
+   "enters_training_set": true,
+   "budget": 320
+  },
+  "game_of_life_halting": {
+   "replies": 24,
+   "right": 2,
+   "share_right": 0.08333333333333333,
+   "cut_off": 22,
+   "median_tokens_of_right": 1017.5,
+   "mean_tokens_all": 1492.7916666666667,
+   "items_with_a_reply_15pct_shorter": 0,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "gsm_symbolic": {
+   "replies": 24,
+   "right": 24,
+   "share_right": 1.0,
+   "cut_off": 0,
+   "median_tokens_of_right": 94.5,
+   "mean_tokens_all": 105.83333333333333,
+   "items_with_a_reply_15pct_shorter": 5,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "largest_island": {
+   "replies": 24,
+   "right": 24,
+   "share_right": 1.0,
+   "cut_off": 0,
+   "median_tokens_of_right": 282.0,
+   "mean_tokens_all": 330.5416666666667,
+   "items_with_a_reply_15pct_shorter": 5,
+   "enters_training_set": true,
+   "budget": 576
+  },
+  "leg_counting": {
+   "replies": 24,
+   "right": 11,
+   "share_right": 0.4583333333333333,
+   "cut_off": 0,
+   "median_tokens_of_right": 239,
+   "mean_tokens_all": 263.7083333333333,
+   "items_with_a_reply_15pct_shorter": 0,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "letter_counting": {
+   "replies": 24,
+   "right": 23,
+   "share_right": 0.9583333333333334,
+   "cut_off": 0,
+   "median_tokens_of_right": 214,
+   "mean_tokens_all": 254.25,
+   "items_with_a_reply_15pct_shorter": 2,
+   "enters_training_set": true,
+   "budget": 448
+  },
+  "mahjong_puzzle": {
+   "replies": 24,
+   "right": 1,
+   "share_right": 0.041666666666666664,
+   "cut_off": 23,
+   "median_tokens_of_right": 938,
+   "mean_tokens_all": 1511.0833333333333,
+   "items_with_a_reply_15pct_shorter": 0,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "maze": {
+   "replies": 24,
+   "right": 13,
+   "share_right": 0.5416666666666666,
+   "cut_off": 10,
+   "median_tokens_of_right": 778,
+   "mean_tokens_all": 1144.3333333333333,
+   "items_with_a_reply_15pct_shorter": 1,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "rotten_oranges": {
+   "replies": 24,
+   "right": 5,
+   "share_right": 0.20833333333333334,
+   "cut_off": 18,
+   "median_tokens_of_right": 1387,
+   "mean_tokens_all": 1491.375,
+   "items_with_a_reply_15pct_shorter": 0,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "spell_backward": {
+   "replies": 24,
+   "right": 22,
+   "share_right": 0.9166666666666666,
+   "cut_off": 2,
+   "median_tokens_of_right": 344.5,
+   "mean_tokens_all": 482.2916666666667,
+   "items_with_a_reply_15pct_shorter": 5,
+   "enters_training_set": true,
+   "budget": 704
+  },
+  "string_insertion": {
+   "replies": 24,
+   "right": 19,
+   "share_right": 0.7916666666666666,
+   "cut_off": 5,
+   "median_tokens_of_right": 862,
+   "mean_tokens_all": 1006.3333333333334,
+   "items_with_a_reply_15pct_shorter": 4,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "string_manipulation": {
+   "replies": 24,
+   "right": 4,
+   "share_right": 0.16666666666666666,
+   "cut_off": 15,
+   "median_tokens_of_right": 1067.0,
+   "mean_tokens_all": 1301.9166666666667,
+   "items_with_a_reply_15pct_shorter": 1,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "string_splitting": {
+   "replies": 24,
+   "right": 23,
+   "share_right": 0.9583333333333334,
+   "cut_off": 1,
+   "median_tokens_of_right": 858,
+   "mean_tokens_all": 980.5,
+   "items_with_a_reply_15pct_shorter": 6,
+   "enters_training_set": true,
+   "budget": 1536
+  },
+  "string_synthesis": {
+   "replies": 24,
+   "right": 13,
+   "share_right": 0.5416666666666666,
+   "cut_off": 5,
+   "median_tokens_of_right": 1124,
+   "mean_tokens_all": 1228.25,
+   "items_with_a_reply_15pct_shorter": 0,
+   "enters_training_set": false,
+   "budget": null
+  },
+  "time_intervals": {
+   "replies": 24,
+   "right": 20,
+   "share_right": 0.8333333333333334,
+   "cut_off": 0,
+   "median_tokens_of_right": 335.5,
+   "mean_tokens_all": 375.2916666666667,
+   "items_with_a_reply_15pct_shorter": 2,
+   "enters_training_set": true,
+   "budget": 704
+  }
+ },
+ "pass_in_hash_order": [
+  "string_splitting",
+  "spell_backward",
+  "course_schedule",
+  "time_intervals",
+  "letter_counting",
+  "decimal_chain_sum",
+  "largest_island",
+  "basic_arithmetic",
+  "calendar_arithmetic",
+  "base_conversion"
+ ],
+ "held_out_as_unseen": [
+  "time_intervals",
+  "basic_arithmetic"
+ ]
+}

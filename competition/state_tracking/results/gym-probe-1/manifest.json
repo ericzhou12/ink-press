@@ -15,6 +15,9 @@
  },
  "sha256": {
   "items.jsonl": "b28054cd0864926e0577a1105419521df7bee17890385d9240e00362e1b82528",
-  "replies.jsonl": "58078c101135b68181f8a4300910ff83cedb2ca8ffb76e47d9acd7a1a0b85332"
- }
+  "replies.jsonl": "58078c101135b68181f8a4300910ff83cedb2ca8ffb76e47d9acd7a1a0b85332",
+  "grades.jsonl": "cf266aee946fd651852a70eed59c6457df60abe39d54fc2faf77c12d9bbe8dee",
+  "readout.json": "623d30ac9f20338dcf795d4c0cf4ab4378142bd56d31f71ffcf7442e437ad3db"
+ },
+ "graded": "27 of the 29 tasks, by gym_tasks.py grade in a container with reasoning-gym 0.1.25. isomorphic_strings and ransom_note give a different question for the same seed from one process to the next, so their 48 replies could not be graded and both tasks were taken out of gym_tasks.TASKS."
 }

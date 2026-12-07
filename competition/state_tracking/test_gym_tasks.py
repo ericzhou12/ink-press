@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import json
+import os
+import subprocess
+import sys
+
 import pytest
 
 from . import gym_tasks
@@ -80,3 +85,15 @@ def test_another_version_of_the_library_is_refused(monkeypatch):
     monkeypatch.setattr(gym_tasks, "VERSION", "0.0.1")
     with pytest.raises(RuntimeError, match="pinned to 0.0.1"):
         build_items("train", 1, SAMPLE)
+
+
+def test_every_task_draws_the_same_items_in_another_process(tmp_path):
+    pytest.importorskip("reasoning_gym")
+    built = []
+    for hash_seed in ("1", "2"):
+        out = tmp_path / f"items-{hash_seed}.jsonl"
+        command = [sys.executable, "-m", "competition.state_tracking.gym_tasks", "build"]
+        command += ["--split", "heldout", "--per-task", "2", "--out", str(out)]
+        subprocess.run(command, check=True, capture_output=True, env={**os.environ, "PYTHONHASHSEED": hash_seed})
+        built.append([json.loads(line) for line in out.read_text().splitlines()])
+    assert built[0] == built[1] and {item["task"] for item in built[0]} == set(TASKS)

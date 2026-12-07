@@ -26,6 +26,8 @@ SYSTEM = "You are a helpful assistant."
 ANSWER_ONLY = "Reply with only the final answer."
 # Task -> the settings that differ from the library's defaults. A default is changed only where it makes the task
 # a single step (one to three cube rotations, a program that prints a constant) or far too long for one reply.
+# isomorphic_strings and ransom_note fit the rule for a task and are left out: they give a different question for
+# the same seed from one Python process to the next, so an item of theirs cannot be drawn again to be graded.
 TASKS: dict[str, dict] = {
     "ab": {},
     "base_conversion": {},
@@ -42,13 +44,11 @@ TASKS: dict[str, dict] = {
     "decimal_chain_sum": {},
     "game_of_life_halting": {},
     "gsm_symbolic": {},
-    "isomorphic_strings": {},
     "largest_island": {},
     "leg_counting": {},
     "letter_counting": {},
     "mahjong_puzzle": {"min_num_rounds": 5, "max_num_rounds": 12},
     "maze": {},
-    "ransom_note": {},
     "rotten_oranges": {"min_n": 5, "max_n": 8},
     "spell_backward": {},
     "string_insertion": {},
@@ -173,13 +173,17 @@ def main() -> None:
     build = commands.add_parser("build", help="write the items of one split")
     build.add_argument("--split", required=True, choices=SPLITS)
     build.add_argument("--per-task", type=int, required=True)
+    build.add_argument("--tasks", help="a JSON file of task -> settings to draw from in place of TASKS")
     build.add_argument("--out", required=True)
     check = commands.add_parser("grade", help="grade replies with each task's own checker")
     check.add_argument("--items", required=True)
     check.add_argument("--replies", required=True)
     check.add_argument("--out", required=True)
     a = ap.parse_args()
-    records = build_items(a.split, a.per_task) if a.command == "build" else grade(load(a.items), load(a.replies))
+    if a.command == "build":
+        records = build_items(a.split, a.per_task, json.loads(Path(a.tasks).read_text()) if a.tasks else None)
+    else:
+        records = grade(load(a.items), load(a.replies))
     blob = "".join(json.dumps(record, sort_keys=True) + "\n" for record in records)
     Path(a.out).write_text(blob)
     sys.stdout.write(f"{len(records)} rows -> {a.out}, sha256 {hashlib.sha256(blob.encode()).hexdigest()}\n")
