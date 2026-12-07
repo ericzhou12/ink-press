@@ -128,6 +128,14 @@ Outside the task it was trained on:
   right was lost. The adapter wrote 128 fewer tokens a reply, 19%, with an interval of 61 to 221. Every miss
   in both models was a cut-off, so this set is near its ceiling: it is a sign of transfer and does not show
   equal accuracy. No supervised adapter was run on it, so it does not show the transfer is RL's.
+- 100 questions from ten Reasoning Gym tasks the adapter never saw, ten a task at one seed
+  (`gym-transfer-1`), collected by the second agent without the answers and graded with the library's own
+  checkers: both models are right on 95, and the adapter writes 354 generated tokens against 471, 25% fewer.
+  The paired difference is 117 tokens, with an interval of 65 to 175. It stays below zero with any one task
+  left out, and the adapter is shorter on 87 of the 100. It is not shorter everywhere: on `basic_arithmetic`
+  it writes as much as the release, and on `spell_backward` more, with one answer lost on each. On 20 more
+  questions from two tasks where one constant answer is often right, kept apart, it is right on 20 against 17,
+  at 491 tokens against 630. The tasks were chosen where the release already answers well.
 - 100 general controls at default effort, 25 each of instruction following, knowledge, arithmetic and tool
   calls (`role_conflict/results/general-controls-1`): both 100 of 100, the adapter at 85 tokens against 104.
 - Predicting what Python code returns, 64 questions of CRUXEval-O at one seed (`crux-o-2`), collected by one
@@ -205,11 +213,11 @@ bash competition/state_tracking/train.sh OUT
 - The held-out comparison is one sampling seed with 10 of 180 replies missing.
 - The saving comes with the updated numbers still written at nearly every step. We have no evidence that the
   adapter skips steps or tracks anything without writing it.
-- Transfer is shown at one seed on 50 integer-answer math problems, 64 code questions and easy controls, for
-  the adapter against the release. None of these runs a supervised adapter, so none shows the transfer is RL's.
+- Transfer is shown at one seed on 50 integer-answer math problems, 64 code questions, 100 questions of ten
+  Reasoning Gym tasks and easy controls, for the adapter against the release. None of these runs a supervised adapter, so none shows the transfer is RL's.
 - At 24 steps the adapter lost one answer of 18. Lists of 48 steps were measured for the release alone.
 
 ## Open before publishing
 
-The general-task test on Rex's side; the Hugging Face addresses of
-the adapter and the dataset.
+The Hugging Face addresses of the adapter and the dataset, the writeup's own address, the post, and
+`run.command` in the manifest.

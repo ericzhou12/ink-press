@@ -26,6 +26,7 @@ how few tokens a right answer took.
 | Development questions, three sampling seeds, 180 replies each, both models in one job | 177 right, 387 tokens | 179 right, 227 tokens |
 | 50 public math problems at default effort (MATH-500 and GSM8K, integer answers), one seed | 45 right, 665 tokens | 46 right, 537 tokens |
 | 64 CRUXEval-O questions (what a Python function returns), one seed | 59 right, 389 tokens | 60 right, 288 tokens |
+| 100 questions from ten Reasoning Gym tasks, one seed | 95 right, 471 tokens | 95 right, 354 tokens |
 
 Token counts are all generated tokens, the final answer included. Every miss by the release on the held-out
 questions was a reply cut off at the 768-token limit. Six more held-out questions are left out of that row
@@ -64,7 +65,8 @@ python -m competition.state_tracking.evaluate --split dev --model thinkingmachin
   release was right on 18.
 - The saving is shorter writing of each step. The adapter still writes the updated numbers at nearly every
   step, and it does not track more steps without writing than the release does.
-- Outside the training task the saving is measured at one seed on 50 math problems, 64 code questions and 100
-  easy controls, against the release only.
+- Outside the training task the saving is measured at one seed on 50 math problems, 64 code questions, 100
+  questions of ten Reasoning Gym tasks and 100 easy controls, against the release only. It is not a saving on
+  every task: on two of the ten it wrote as much or more.
 - The held-out comparison is one sampling seed, with 10 of 180 replies missing after two jobs hit their time
   limits.

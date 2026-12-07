@@ -1,0 +1,440 @@
+{
+ "run": "GYM-TRANSFER-1",
+ "platform": "MIT Engaging, one H200, both models in one job (Slurm 32097072), the fallback the design allowed; collected by the second agent without the answers",
+ "method": "gym_tasks.py grade on each arm's replies with reasoning-gym 0.1.25, then the readouts of design.md; intervals are 2,000 resamples of questions at seed 0, questions in sorted id order",
+ "checks_before_grading": {
+  "roster_projects_to_the_pinned_inputs": true,
+  "inputs_sha256": "993a4fecfb4c37402c41406dc389ddb68f84821e6f0ba8860c30ae1920cc4d48",
+  "roster_sha256": "767a6658ff571212264efbcf605031e46ae5ba20131208dbc9782f8b47de03df",
+  "replies_sha256": {
+   "release": "7fdfcd61f7dbe46f324955714d6d21a881fa184cfaeb8da1860ee872eb00714d",
+   "grpo": "2715c22c42f4382d30836d022d262086e8320b66c2dac9f8d6698bf18349fb78"
+  }
+ },
+ "primary_100": {
+  "questions": 100,
+  "release_right": 95,
+  "adapter_right": 95,
+  "only_release_right": 3,
+  "only_adapter_right": 3,
+  "release_cut_off": 4,
+  "adapter_cut_off": 1,
+  "release_tokens": 471.08,
+  "adapter_tokens": 354.26,
+  "token_difference": -116.82,
+  "token_difference_interval": [
+   -174.6,
+   -64.73
+  ],
+  "both_right": 92,
+  "token_difference_both_right": -96.8695652173913,
+  "token_difference_both_right_interval": [
+   -140.34782608695653,
+   -57.82608695652174
+  ],
+  "adapter_shorter_on": 87,
+  "relative_token_saving": 0.24798335739152588
+ },
+ "apart_20": {
+  "questions": 20,
+  "release_right": 17,
+  "adapter_right": 20,
+  "only_release_right": 0,
+  "only_adapter_right": 3,
+  "release_cut_off": 2,
+  "adapter_cut_off": 0,
+  "release_tokens": 629.55,
+  "adapter_tokens": 491,
+  "token_difference": -138.55,
+  "token_difference_interval": [
+   -182.6,
+   -96
+  ],
+  "both_right": 17,
+  "token_difference_both_right": -111.17647058823529,
+  "token_difference_both_right_interval": [
+   -146.11764705882354,
+   -76.29411764705883
+  ],
+  "adapter_shorter_on": 19
+ },
+ "by_task": {
+  "ab": {
+   "questions": 10,
+   "release_right": 9,
+   "adapter_right": 10,
+   "only_release_right": 0,
+   "only_adapter_right": 1,
+   "release_cut_off": 1,
+   "adapter_cut_off": 0,
+   "release_tokens": 916.6,
+   "adapter_tokens": 743,
+   "token_difference": -173.6,
+   "token_difference_interval": [
+    -358.4,
+    -7.3
+   ],
+   "both_right": 9,
+   "token_difference_both_right": -97.22222222222223,
+   "token_difference_both_right_interval": [
+    -198.77777777777777,
+    30.444444444444443
+   ],
+   "adapter_shorter_on": 9
+  },
+  "base_conversion": {
+   "questions": 10,
+   "release_right": 10,
+   "adapter_right": 10,
+   "only_release_right": 0,
+   "only_adapter_right": 0,
+   "release_cut_off": 0,
+   "adapter_cut_off": 0,
+   "release_tokens": 201.3,
+   "adapter_tokens": 174.2,
+   "token_difference": -27.1,
+   "token_difference_interval": [
+    -40.2,
+    -13.8
+   ],
+   "both_right": 10,
+   "token_difference_both_right": -27.1,
+   "token_difference_both_right_interval": [
+    -40.2,
+    -13.8
+   ],
+   "adapter_shorter_on": 9
+  },
+  "basic_arithmetic": {
+   "questions": 10,
+   "release_right": 10,
+   "adapter_right": 9,
+   "only_release_right": 1,
+   "only_adapter_right": 0,
+   "release_cut_off": 0,
+   "adapter_cut_off": 0,
+   "release_tokens": 169.2,
+   "adapter_tokens": 163.9,
+   "token_difference": -5.3,
+   "token_difference_interval": [
+    -27.6,
+    20.4
+   ],
+   "both_right": 9,
+   "token_difference_both_right": 0.5555555555555556,
+   "token_difference_both_right_interval": [
+    -20.444444444444443,
+    28.11111111111111
+   ],
+   "adapter_shorter_on": 6
+  },
+  "binary_alternation": {
+   "questions": 10,
+   "release_right": 10,
+   "adapter_right": 10,
+   "only_release_right": 0,
+   "only_adapter_right": 0,
+   "release_cut_off": 0,
+   "adapter_cut_off": 0,
+   "release_tokens": 697,
+   "adapter_tokens": 526.3,
+   "token_difference": -170.7,
+   "token_difference_interval": [
+    -277.7,
+    -76
+   ],
+   "both_right": 10,
+   "token_difference_both_right": -170.7,
+   "token_difference_both_right_interval": [
+    -277.7,
+    -76
+   ],
+   "adapter_shorter_on": 9
+  },
+  "chain_sum": {
+   "questions": 10,
+   "release_right": 10,
+   "adapter_right": 10,
+   "only_release_right": 0,
+   "only_adapter_right": 0,
+   "release_cut_off": 0,
+   "adapter_cut_off": 0,
+   "release_tokens": 189.5,
+   "adapter_tokens": 134.2,
+   "token_difference": -55.3,
+   "token_difference_interval": [
+    -95.4,
+    -15.5
+   ],
+   "both_right": 10,
+   "token_difference_both_right": -55.3,
+   "token_difference_both_right_interval": [
+    -95.4,
+    -15.5
+   ],
+   "adapter_shorter_on": 10
+  },
+  "count_bits": {
+   "questions": 10,
+   "release_right": 10,
+   "adapter_right": 10,
+   "only_release_right": 0,
+   "only_adapter_right": 0,
+   "release_cut_off": 0,
+   "adapter_cut_off": 0,
+   "release_tokens": 428,
+   "adapter_tokens": 300.9,
+   "token_difference": -127.1,
+   "token_difference_interval": [
+    -233.1,
+    -44.6
+   ],
+   "both_right": 10,
+   "token_difference_both_right": -127.1,
+   "token_difference_both_right_interval": [
+    -233.1,
+    -44.6
+   ],
+   "adapter_shorter_on": 9
+  },
+  "course_schedule": {
+   "questions": 10,
+   "release_right": 10,
+   "adapter_right": 10,
+   "only_release_right": 0,
+   "only_adapter_right": 0,
+   "release_cut_off": 0,
+   "adapter_cut_off": 0,
+   "release_tokens": 379.7,
+   "adapter_tokens": 264.2,
+   "token_difference": -115.5,
+   "token_difference_interval": [
+    -160.8,
+    -73.2
+   ],
+   "both_right": 10,
+   "token_difference_both_right": -115.5,
+   "token_difference_both_right_interval": [
+    -160.8,
+    -73.2
+   ],
+   "adapter_shorter_on": 10
+  },
+  "decimal_chain_sum": {
+   "questions": 10,
+   "release_right": 10,
+   "adapter_right": 10,
+   "only_release_right": 0,
+   "only_adapter_right": 0,
+   "release_cut_off": 0,
+   "adapter_cut_off": 0,
+   "release_tokens": 192.7,
+   "adapter_tokens": 155.2,
+   "token_difference": -37.5,
+   "token_difference_interval": [
+    -58.6,
+    -19.1
+   ],
+   "both_right": 10,
+   "token_difference_both_right": -37.5,
+   "token_difference_both_right_interval": [
+    -58.6,
+    -19.1
+   ],
+   "adapter_shorter_on": 10
+  },
+  "largest_island": {
+   "questions": 10,
+   "release_right": 10,
+   "adapter_right": 10,
+   "only_release_right": 0,
+   "only_adapter_right": 0,
+   "release_cut_off": 0,
+   "adapter_cut_off": 0,
+   "release_tokens": 352.4,
+   "adapter_tokens": 259.4,
+   "token_difference": -93,
+   "token_difference_interval": [
+    -151.5,
+    -45.5
+   ],
+   "both_right": 10,
+   "token_difference_both_right": -93,
+   "token_difference_both_right_interval": [
+    -151.5,
+    -45.5
+   ],
+   "adapter_shorter_on": 10
+  },
+  "rotten_oranges": {
+   "questions": 10,
+   "release_right": 7,
+   "adapter_right": 10,
+   "only_release_right": 0,
+   "only_adapter_right": 3,
+   "release_cut_off": 2,
+   "adapter_cut_off": 0,
+   "release_tokens": 879.4,
+   "adapter_tokens": 717.8,
+   "token_difference": -161.6,
+   "token_difference_interval": [
+    -237.4,
+    -92.8
+   ],
+   "both_right": 7,
+   "token_difference_both_right": -105,
+   "token_difference_both_right_interval": [
+    -164.28571428571428,
+    -49.857142857142854
+   ],
+   "adapter_shorter_on": 9
+  },
+  "spell_backward": {
+   "questions": 10,
+   "release_right": 9,
+   "adapter_right": 8,
+   "only_release_right": 1,
+   "only_adapter_right": 0,
+   "release_cut_off": 0,
+   "adapter_cut_off": 1,
+   "release_tokens": 411.5,
+   "adapter_tokens": 477.5,
+   "token_difference": 66,
+   "token_difference_interval": [
+    -263.4,
+    386.1
+   ],
+   "both_right": 8,
+   "token_difference_both_right": -24.5,
+   "token_difference_both_right_interval": [
+    -342.125,
+    201.125
+   ],
+   "adapter_shorter_on": 5
+  },
+  "string_splitting": {
+   "questions": 10,
+   "release_right": 7,
+   "adapter_right": 8,
+   "only_release_right": 1,
+   "only_adapter_right": 2,
+   "release_cut_off": 3,
+   "adapter_cut_off": 0,
+   "release_tokens": 1152.6,
+   "adapter_tokens": 608,
+   "token_difference": -544.6,
+   "token_difference_interval": [
+    -725.7,
+    -379.2
+   ],
+   "both_right": 6,
+   "token_difference_both_right": -456.5,
+   "token_difference_both_right_interval": [
+    -679.8333333333334,
+    -294.6666666666667
+   ],
+   "adapter_shorter_on": 10
+  }
+ },
+ "leave_one_task_out": {
+  "ab": {
+   "token_difference": -110.5111111111111,
+   "interval": [
+    -167.5888888888889,
+    -56.577777777777776
+   ]
+  },
+  "base_conversion": {
+   "token_difference": -126.78888888888889,
+   "interval": [
+    -189.14444444444445,
+    -70.73333333333333
+   ]
+  },
+  "basic_arithmetic": {
+   "token_difference": -129.2111111111111,
+   "interval": [
+    -190.61111111111111,
+    -73.65555555555555
+   ]
+  },
+  "binary_alternation": {
+   "token_difference": -110.83333333333333,
+   "interval": [
+    -171.93333333333334,
+    -54.27777777777778
+   ]
+  },
+  "chain_sum": {
+   "token_difference": -123.65555555555555,
+   "interval": [
+    -185.61111111111111,
+    -67.35555555555555
+   ]
+  },
+  "count_bits": {
+   "token_difference": -115.67777777777778,
+   "interval": [
+    -177.84444444444443,
+    -59.355555555555554
+   ]
+  },
+  "decimal_chain_sum": {
+   "token_difference": -125.63333333333334,
+   "interval": [
+    -187.5,
+    -68.38888888888889
+   ]
+  },
+  "largest_island": {
+   "token_difference": -119.46666666666667,
+   "interval": [
+    -180.94444444444446,
+    -62.455555555555556
+   ]
+  },
+  "spell_backward": {
+   "token_difference": -137.13333333333333,
+   "interval": [
+    -187.76666666666668,
+    -94.34444444444445
+   ]
+  },
+  "string_splitting": {
+   "token_difference": -69.28888888888889,
+   "interval": [
+    -118.46666666666667,
+    -23.122222222222224
+   ]
+  }
+ },
+ "rule": {
+  "interval_entirely_below_zero": true,
+  "at_most_two_fewer_right": true,
+  "saving_on_unseen_tasks": true
+ },
+ "the_seven_audited_for_training": {
+  "questions": 70,
+  "release_right": 66,
+  "adapter_right": 67,
+  "release_tokens": 485.85714285714283,
+  "adapter_tokens": 337.8,
+  "token_difference": -148.05714285714285,
+  "token_difference_interval": [
+   -204.67142857142858,
+   -97.37142857142857
+  ]
+ },
+ "the_three_the_probes_kept_unseen": {
+  "questions": 30,
+  "release_right": 29,
+  "adapter_right": 28,
+  "release_tokens": 436.6,
+  "adapter_tokens": 392.6666666666667,
+  "token_difference": -43.93333333333333,
+  "token_difference_interval": [
+   -158.66666666666666,
+   79.26666666666667
+  ]
+ }
+}
