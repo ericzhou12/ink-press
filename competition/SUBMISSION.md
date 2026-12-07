@@ -29,9 +29,17 @@ questions that the release, the adapter and a supervised adapter all answered. T
 
 The headline number is the mean efficiency credit on the eval command's 60 development questions at sampling
 seeds 0, 1 and 2: a right reply earns 1 minus its generated tokens over 768, and a wrong or cut-off reply earns
-0. It is measured for the release and for the adapter in one job on one H200, in the public Halo image, at
-temperature 0.7 and minimal reasoning effort. That job is running as this is written, and the numbers go here
-and into `result` of the manifest when it ends. The training seed is 0.
+0. The release scores 0.4959 and the adapter 0.7009. Both were measured in one job on one H200, in the public
+Halo image, at temperature 0.7 and minimal reasoning effort, three sampling seeds each, training seed 0
+(`results/paired-dev-1`).
+
+- Credit at sampling seeds 0, 1 and 2: 0.5004, 0.4955 and 0.4919 for the release; 0.6938, 0.7029 and 0.7061
+  for the adapter.
+- Mean generated tokens over 180 replies: 387.1 for the release, 226.6 for the adapter.
+- Right answers of 180: 177 and 179. Replies cut off at 768 tokens: 3 and 0.
+- Mean seconds a reply in the same job: 69.7 and 47.7.
+
+The adapter was wrong on one question the release had right, and right on three where the release was cut off.
 
 ## How to reproduce
 

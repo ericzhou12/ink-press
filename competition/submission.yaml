@@ -70,16 +70,23 @@ run:
 result:
   metric: "mean efficiency credit on the eval command's 60 development questions: a right reply earns 1 minus its generated tokens over 768, a wrong or cut-off reply 0"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "credit, 0 to 1"
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
+  baseline: 0.4959201388888889    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.7009114583333333       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
   seed: 0
-  conditions: "sampling seeds 0, 1 and 2, temperature 0.7, minimal reasoning effort, a limit of 768 generated tokens, one request at a time, one H200, public Halo image hopper-1.3.0"    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "sampling seeds 0, 1 and 2, temperature 0.7, minimal reasoning effort, a limit of 768 generated tokens, one request at a time, both models in one job on one H200 (results/paired-dev-1), public Halo image hopper-1.3.0"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+    - {label: "credit, sampling seed 0, 60 questions", baseline: 0.5004123263888889, value: 0.6937934027777778}
+    - {label: "credit, sampling seed 1, 60 questions", baseline: 0.4954861111111111, value: 0.7028862847222223}
+    - {label: "credit, sampling seed 2, 60 questions", baseline: 0.4918619791666667, value: 0.7060546875}
+    - {label: "mean generated tokens, 180 replies", baseline: 387.1333333333333, value: 226.61666666666667}
+    - {label: "right answers of 180", baseline: 177, value: 179}
+    - {label: "replies cut off at 768 tokens, of 180", baseline: 3, value: 0}
+    - {label: "mean seconds a reply, same H200 job", baseline: 69.7494926382444, value: 47.73170685558875}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -155,7 +162,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
+artifacts: ["competition/state_tracking/results/paired-dev-1", "competition/state_tracking/results/dev-eval-1", "competition/state_tracking/results/heldout-1", "competition/state_tracking/results/e-grpo-1"]       # paths with logs, traces or profiles
 agents: [{name: "Claude Code", model: "claude-fable-5-2"}, {name: "Codex", model: "gpt-6.2-astra"}]          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: "eval_command scores the trained model, with ADAPTER_DIR the directory that holds the adapter's files; leave out --adapter ADAPTER_DIR to score the base model. finetune.command is empty: the adapter was trained through competition/state_tracking/modal_app.py, which fills the dataset path into the recipe before it calls scripts/training/grpo/offline.py, and a single command that does this from a clean checkout is not yet written and tested."           # free form: anything else the judges should know
 limitations: "One training run at one seed. The held-out comparison is one sampling seed with 10 of 180 replies missing after two jobs hit their time limits. The saving is shorter writing of each step: the adapter still writes the updated numbers at nearly every step, and a reward on the answer alone did not make the model track more steps without writing. Outside the task, the saving is measured on 50 integer-answer math problems at one seed and on 100 easy controls; it is not yet measured on code. Lists of 24 and 48 steps were measured for the release alone."     # free form: where it does not help, what it costs, what you did not test

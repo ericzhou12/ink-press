@@ -15,7 +15,7 @@ training data is 2,256 replies the release sampled itself.
 | | Release | Our adapter |
 |---|---|---|
 | Held-out questions, unseen wording, one seed, 54 answered by both (`heldout-1`) | 49 right, 453 generated tokens | 54 right, 250 tokens |
-| Development questions, three sampling seeds, 180 replies each (`dev-eval-1`) | 177 right, 387 tokens, 70.6 s a reply | 179 right, 227 tokens, 46.7 s a reply |
+| Development questions, three sampling seeds, 180 replies each, both models in one job (`paired-dev-1`) | 177 right, 387 tokens, 69.7 s a reply | 179 right, 227 tokens, 47.7 s a reply |
 | Efficiency score on those 180, the eval command's number | 0.496 | 0.701 |
 
 The adapter writes 45% fewer generated tokens on the held-out questions and 41% fewer on the development
@@ -25,8 +25,9 @@ release had right. So the claim is fewer tokens at the same accuracy, and not th
 accurate.
 
 What these numbers rest on: one training run at one seed; three sampling seeds on the same 60 development
-questions; one sampling seed on held-out. Each model was scored in its own H200 job, so the seconds a reply
-are descriptive. Two held-out jobs hit their time limits and were not rerun: ten replies are missing across
+questions; one sampling seed on held-out. The development questions were scored twice, each model in its own
+H200 job and then both in one job, and all 360 replies came out the same, token for token. A reply repeats
+from its seed. Two held-out jobs hit their time limits and were not rerun: ten replies are missing across
 the two models, which leaves six questions out of the common 54.
 
 ## Why this task
@@ -164,6 +165,6 @@ H200. `--n-sets 1 --seeds 0` is six questions. Training from the saved pool is i
 
 ## Open before publishing
 
-CRUX-O-2; the supervised adapter on the math problems; both models scored in one job, as the manifest asks
-of a reported number; the retrain and the reward-ranking controls on Rex's side; the Hugging Face addresses of
+CRUX-O-2; the supervised adapter on the math problems; the reward-ranking controls and the general-task test
+on Rex's side; a GPU run of the retraining command; the Hugging Face addresses of
 the adapter and the dataset.

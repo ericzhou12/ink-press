@@ -23,14 +23,14 @@ how few tokens a right answer took.
 | | Release | With this adapter |
 |---|---|---|
 | Held-out questions, unseen bin names and sentences, one sampling seed, the 54 answered by all three models scored | 49 right, 453 generated tokens | 54 right, 250 tokens |
-| Development questions, three sampling seeds, 180 replies each | 177 right, 387 tokens | 179 right, 227 tokens |
+| Development questions, three sampling seeds, 180 replies each, both models in one job | 177 right, 387 tokens | 179 right, 227 tokens |
 | 50 public math problems at default effort (MATH-500 and GSM8K, integer answers), one seed | 45 right, 665 tokens | 46 right, 537 tokens |
 
 Token counts are all generated tokens, the final answer included. Every miss by the release on the held-out
 questions was a reply cut off at the 768-token limit. Six more held-out questions are left out of that row
 because two jobs hit their time limits and 10 of 180 replies are missing; those are absent replies, not wrong
 ones. On the 180 development pairs the adapter was right on three questions where the release was cut off and
-wrong on one the release had right. Each model was scored in its own job on one H200.
+wrong on one the release had right. The held-out and math rows scored each model in its own job on one H200.
 
 ## How it was trained
 
