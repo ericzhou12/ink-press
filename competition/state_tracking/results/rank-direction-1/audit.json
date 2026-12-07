@@ -1,0 +1,54 @@
+{
+  "sha256": {
+    "ordinary.jsonl": "bf18cab3cec101ec25eef99ec37c53a83da62a15511662488da0af9bb49fc7e0",
+    "permuted.jsonl": "b3cf624c3ab04a1ac52edfd18baaae0e60c4be1943f60996338d363d92a6a0b7",
+    "reversed.jsonl": "447a8ba5d02e818ad00f6464f98204536c69719a3c5c3daf82de6917af8c0299",
+    "validation.jsonl": "5553a48959df43e98a7ad7546d22d840de676df183285c70798b4a3774cf646d",
+    "donors.jsonl": "d5d9e2949e3d0cf8935f1e74b5789bac110bba15c5528ccfc1d9337dc2e78733"
+  },
+  "training_seed": 2,
+  "recipe_sha256": "003b08ccea0be58520073e747dee6ac59428aca1800887b42c179673c58409e8",
+  "fixed_incorrect_replies": 3,
+  "equal_length_groups": 63,
+  "reversed_split_ties_groups": 52,
+  "all": {
+    "ordinary": {
+      "groups": 282,
+      "within_question_correct_length_advantage_r": -0.8100148270410393,
+      "mean_advantage": -0.00011298561692018383,
+      "hosted_token_weighted_mean_advantage": -0.09689023269563007
+    },
+    "permuted": {
+      "groups": 282,
+      "within_question_correct_length_advantage_r": 0.019360329794289262,
+      "mean_advantage": -0.00011298561692018383,
+      "hosted_token_weighted_mean_advantage": 0.0023551988348777353
+    },
+    "reversed": {
+      "groups": 282,
+      "within_question_correct_length_advantage_r": 0.8075820874488693,
+      "mean_advantage": -0.00011298561692018383,
+      "hosted_token_weighted_mean_advantage": 0.09667609551890526
+    }
+  },
+  "distinct_positive_all_correct": {
+    "ordinary": {
+      "groups": 215,
+      "within_question_correct_length_advantage_r": -0.8530234074735193,
+      "mean_advantage": 0.0,
+      "hosted_token_weighted_mean_advantage": -0.09959332649055337
+    },
+    "permuted": {
+      "groups": 215,
+      "within_question_correct_length_advantage_r": 0.025177088273233807,
+      "mean_advantage": 0.0,
+      "hosted_token_weighted_mean_advantage": 0.0029395089871030286
+    },
+    "reversed": {
+      "groups": 215,
+      "within_question_correct_length_advantage_r": 0.8530234074735193,
+      "mean_advantage": 0.0,
+      "hosted_token_weighted_mean_advantage": 0.09959332649055337
+    }
+  }
+}
