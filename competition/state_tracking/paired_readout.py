@@ -32,9 +32,9 @@ def verify_files(folder, hashes, names):
             raise ValueError(f"Unverified file {name}")
 
 
-def index_rows(items, rows):
+def index_rows(items, rows, *, seeds=tuple(SEEDS)):
     """Reject incomplete or invalid requests before matching, including bool seeds and silent duplicates."""
-    planned = {(item["item_id"], seed) for item in items for seed in SEEDS}
+    planned = {(item["item_id"], seed) for item in items for seed in seeds}
     indexed = {}
     for r in rows:
         key = r["item_id"], r["seed"]
