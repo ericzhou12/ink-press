@@ -505,27 +505,33 @@ def test_the_evaluation_report_and_its_refusal_of_unregistered_items(tmp_path, m
     assert report["mean_completion_tokens"] == pytest.approx((5 * top // 2 + 6 * top // 4) / 11)
     assert report["mean_seconds"] == pytest.approx((5 * 1.0 + 6 * 2.0) / 11)
 
+    def rejected_roster(label, *options):
+        out = tmp_path / label
+        argv = ["evaluate", "--split", "dev", "--n-sets", "1", "--out", str(out), "--expect-sha256", "0" * 64]
+        monkeypatch.setattr("sys.argv", [*argv, *options])
+        with pytest.raises(SystemExit, match="not the registered"):
+            evaluate_main()
+        assert not (out / "replies.jsonl").exists(), "it stopped before any model was loaded"
+        return [json.loads(line) for line in (out / "items.jsonl").read_text().splitlines()]
+
+    written = rejected_roster("ordinary")
+    assert [row["item_id"] for row in written] == [item["item_id"] for item in generate("dev", 1, seed=0)]
+    longer = rejected_roster("longer", "--length", str(2 * LENGTH))
+    assert {item["length"] for item in longer} == {2 * LENGTH}, "a larger size is generated when asked for"
+    draft = rejected_roster("draft", "--draft-sentence")
+    assert DRAFT_INSTRUCTION in draft[0]["messages"][0]["content"]
+
+
+@pytest.mark.parametrize("existing", ["items.jsonl", "replies.jsonl", "report.json"])
+def test_evaluation_preserves_even_a_partial_run(existing, tmp_path, monkeypatch):
+    saved = tmp_path / existing
+    saved.write_bytes(b"first measurement")
     argv = ["evaluate", "--split", "dev", "--n-sets", "1", "--out", str(tmp_path), "--expect-sha256", "0" * 64]
     monkeypatch.setattr("sys.argv", argv)
-    with pytest.raises(SystemExit, match="not the registered"):
+    with pytest.raises(SystemExit, match="fresh --out"):
         evaluate_main()
-    written = (tmp_path / "items.jsonl").read_text().splitlines()
-    assert [json.loads(line)["item_id"] for line in written] == [
-        item["item_id"] for item in generate("dev", 1, seed=0)
-    ]
-    assert not (tmp_path / "replies.jsonl").exists(), "it stopped before any model was loaded"
-    monkeypatch.setattr("sys.argv", [*argv[:-2], "--length", str(2 * LENGTH), "--expect-sha256", "0" * 64])
-    with pytest.raises(SystemExit, match="not the registered"):
-        evaluate_main()
-    longer = [json.loads(line) for line in (tmp_path / "items.jsonl").read_text().splitlines()]
-    assert {item["length"] for item in longer} == {2 * LENGTH}, "a larger size is generated when asked for"
-    monkeypatch.setattr("sys.argv", [*argv[:-2], "--draft-sentence", "--expect-sha256", "0" * 64])
-    with pytest.raises(SystemExit, match="not the registered"):
-        evaluate_main()
-    assert (
-        DRAFT_INSTRUCTION
-        in json.loads((tmp_path / "items.jsonl").read_text().splitlines()[0])["messages"][0]["content"]
-    )
+    assert list(tmp_path.iterdir()) == [saved]
+    assert saved.read_bytes() == b"first measurement"
 
 
 def test_training_rows_hold_whole_replies_with_their_rewards():
@@ -759,19 +765,24 @@ def test_the_evaluation_refuses_an_adapter_that_is_not_the_frozen_one(tmp_path, 
     adapter = tmp_path / "adapter"
     adapter.mkdir()
     (adapter / "adapter_model.safetensors").write_bytes(b"weights")
-    base = ["evaluate", "--split", "dev", "--n-sets", "1", "--out", str(tmp_path / "out")]
-    monkeypatch.setattr("sys.argv", [*base, "--adapter", str(adapter), "--expect-adapter-sha256", "0" * 64])
+    base = ["evaluate", "--split", "dev", "--n-sets", "1", "--out"]
+    monkeypatch.setattr(
+        "sys.argv", [*base, str(tmp_path / "weights"), "--adapter", str(adapter), "--expect-adapter-sha256", "0" * 64]
+    )
     with pytest.raises(SystemExit, match="not the adapter that was frozen"):
         evaluate_main()
-    monkeypatch.setattr("sys.argv", [*base, "--expect-adapter-sha256", "0" * 64])
+    monkeypatch.setattr("sys.argv", [*base, str(tmp_path / "missing"), "--expect-adapter-sha256", "0" * 64])
     with pytest.raises(SystemExit, match="no --adapter"):
         evaluate_main()
     (adapter / "adapter_config.json").write_text("{}")
     weights = "f9c4a5b6fb0d6f7a8a4a9d1e4c7c0f6e5a6f2a2f1d7b4e3a9c8b7a6d5e4f3c2b"
-    monkeypatch.setattr("sys.argv", [*base, "--adapter", str(adapter), "--expect-adapter-config-sha256", weights])
+    monkeypatch.setattr(
+        "sys.argv",
+        [*base, str(tmp_path / "config"), "--adapter", str(adapter), "--expect-adapter-config-sha256", weights],
+    )
     with pytest.raises(SystemExit, match="adapter_config.json has sha256"):
         evaluate_main()
-    assert not (tmp_path / "out" / "replies.jsonl").exists(), "both stopped before any model was loaded"
+    assert not list(tmp_path.glob("*/replies.jsonl")), "all stopped before any model was loaded"
 
 
 def test_rows_of_direct_answers_carry_the_effort_they_were_sampled_at():

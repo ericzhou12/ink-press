@@ -60,7 +60,7 @@ def build_report(items: list[dict], replies: list[dict], seeds: list[int]) -> di
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--split", choices=[split for split in SPLITS if split != "train"], required=True)
-    ap.add_argument("--out", required=True, help="a directory outside the checkout")
+    ap.add_argument("--out", required=True, help="a fresh directory outside the checkout for each model and run")
     ap.add_argument("--model", default="thinkingmachines/Inkling-2-Mini")
     ap.add_argument("--adapter", help="a saved LoRA adapter directory to load onto the model")
     ap.add_argument("--item-seed", type=int, default=0, help="the generator seed")
@@ -99,7 +99,15 @@ def main() -> None:
     roster = generate(a.split, a.n_sets, a.item_seed, a.length, a.n_bins)
     items = with_draft_instruction(roster) if a.draft_sentence else roster
     blob = dump(items)
-    (out / "items.jsonl").write_text(blob)
+    # A stopped run may have only a roster or partial replies. Reserve the roster before loading either model.
+    for path in (out / "replies.jsonl", out / "report.json"):
+        if path.exists() or path.is_symlink():
+            sys.exit(f"{path} already exists. Choose a fresh --out directory.")
+    try:
+        with (out / "items.jsonl").open("x") as f:
+            f.write(blob)
+    except FileExistsError:
+        sys.exit(f"{out / 'items.jsonl'} already exists. Choose a fresh --out directory.")
     generated = {"split": a.split, "n_sets": a.n_sets, "item_seed": a.item_seed, "draft_sentence": a.draft_sentence}
     generated |= {"length": a.length, "n_bins": a.n_bins}
     # Two runs are comparable when their rosters match; the items differ when one of them adds the sentence.
