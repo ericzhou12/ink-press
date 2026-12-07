@@ -16,6 +16,9 @@
  "sha256": {
   "items.jsonl": "82eb0d7af93e4e82229a030541eb5a5aa8fc2d2d7502bc69f67397d4b0c40da9",
   "tasks.json": "5a7caba2b45de8ed888b93ba2c184ce94530529c670f41cd8677030819d90847",
-  "replies.jsonl": "25b329091d759d7d80a6063bd990758147cadafd291a45ccfe00535546714a64"
- }
+  "replies.jsonl": "25b329091d759d7d80a6063bd990758147cadafd291a45ccfe00535546714a64",
+  "grades.jsonl": "5936efdc60b707dd1619e4fabd5be8f3e945d2523048aa86f61beb1015d458ee",
+  "readout.json": "bd35ff8e9f7d6a204defaff35e5559acf15d1da9829d447ccda57c8f651d6502"
+ },
+ "graded": "all 15 tasks, by gym_tasks.py grade in a container with reasoning-gym 0.1.25"
 }

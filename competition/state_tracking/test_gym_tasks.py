@@ -4,15 +4,16 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 
 import pytest
 
 from . import gym_tasks
-from .gym_tasks import ANSWER_ONLY, SPLIT_SEEDS, SPLITS, TASKS, build_items, grade
+from .gym_tasks import ANSWER_ONLY, BUDGETS, SPLIT_SEEDS, SPLITS, TASKS, build_items, grade, unseen_tasks
 
-SAMPLE = {name: TASKS[name] for name in ("chain_sum", "color_cube_rotation", "string_splitting", "ab")}
+SAMPLE = {name: TASKS[name] for name in ("chain_sum", "rotten_oranges", "string_splitting", "ab")}
 
 
 def reply(item: dict, text: str, finish: str = "stop", error: str | None = None, seed: int = 0) -> dict:
@@ -29,18 +30,26 @@ def test_a_bad_split_and_a_bad_size_are_refused_before_the_library_is_needed():
     assert all(b - a >= 60_000 for a, b in zip(gaps, gaps[1:], strict=False)), "a split's seeds end before the next"
 
 
+def test_every_task_has_a_budget_and_every_fourth_is_kept_unseen():
+    assert set(BUDGETS) == set(TASKS) and all(64 <= budget <= 1536 and budget % 64 == 0 for budget in BUDGETS.values())
+    assert unseen_tasks() == ("spell_backward", "string_insertion", "binary_alternation", "base_conversion")
+    assert set(unseen_tasks()) < set(TASKS) and len(TASKS) - len(unseen_tasks()) == 13
+
+
 def test_an_item_names_where_it_came_from_and_a_build_repeats():
     pytest.importorskip("reasoning_gym")
     items = build_items("train", 3, SAMPLE)
-    assert items == build_items("train", 3, SAMPLE) and items[:3] == build_items("train", 3, {"chain_sum": {}})
+    assert items == build_items("train", 3, SAMPLE) and items[:3] == build_items(
+        "train", 3, {"chain_sum": TASKS["chain_sum"]}
+    )
     assert [item["item_id"] for item in items[:3]] == [f"train-gym-chain_sum-000{i}" for i in range(3)]
     assert len({item["item_id"] for item in items}) == len(items) == 3 * len(SAMPLE)
     for item in items:
         assert set(item) == {"item_id", "set_id", "family", "task", "split", "expected", "source", "messages"}
         assert item["messages"][1]["content"].endswith(f"\n\n{ANSWER_ONLY}")
         assert item["source"]["config"] == TASKS[item["task"]] and item["source"]["seed"] >= SPLIT_SEEDS["train"]
-    cube = next(item for item in items if item["task"] == "color_cube_rotation")
-    assert cube["messages"][1]["content"].count("\n\n") >= 5, "the raised setting gives at least four rotations"
+    sums = [item for item in items if item["task"] == "chain_sum"]
+    assert all(len(re.findall(r"\d+", item["messages"][1]["content"])) >= 6 for item in sums), "six terms or more"
 
 
 def test_the_splits_ask_different_questions():

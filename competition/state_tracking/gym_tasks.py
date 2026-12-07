@@ -24,39 +24,58 @@ SPLITS = ("train", "dev", "heldout")
 SPLIT_SEEDS = {"train": 100_000, "dev": 200_000, "heldout": 300_000}
 SYSTEM = "You are a helpful assistant."
 ANSWER_ONLY = "Reply with only the final answer."
-# Task -> the settings that differ from the library's defaults. A default is changed only where it makes the task
-# a single step (one to three cube rotations, a program that prints a constant) or far too long for one reply.
-# isomorphic_strings and ransom_note fit the rule for a task and are left out: they give a different question for
-# the same seed from one Python process to the next, so an item of theirs cannot be drawn again to be graded.
+# How often a task is kept out of training: in the SHA-256 order of the task names, every fourth.
+UNSEEN_EVERY = 4
+# Task -> the settings that differ from the library's defaults. These are the 17 tasks on which the release
+# passed the screen of results/gym-probe-1 or, at the easier setting given here, of results/gym-probe-2.
+# isomorphic_strings and ransom_note are left out whatever they score: they give a different question for the
+# same seed from one Python process to the next, so an item of theirs cannot be drawn again to be graded.
 TASKS: dict[str, dict] = {
-    "ab": {},
+    "ab": {"length": 5},
     "base_conversion": {},
     "basic_arithmetic": {},
-    "bf": {"difficulty": 2},
-    "binary_alternation": {},
-    "bitwise_arithmetic": {},
+    "binary_alternation": {"min_n": 6, "max_n": 12},
     "calendar_arithmetic": {},
-    "chain_sum": {},
-    "circuit_logic": {},
-    "color_cube_rotation": {"min_rotations": 4, "max_rotations": 8},
-    "count_bits": {},
+    "chain_sum": {"min_terms": 6, "max_terms": 10},
+    "count_bits": {"max_n": 65535},
     "course_schedule": {},
     "decimal_chain_sum": {},
-    "game_of_life_halting": {},
-    "gsm_symbolic": {},
     "largest_island": {},
-    "leg_counting": {},
     "letter_counting": {},
-    "mahjong_puzzle": {"min_num_rounds": 5, "max_num_rounds": 12},
-    "maze": {},
-    "rotten_oranges": {"min_n": 5, "max_n": 8},
+    "maze": {"min_dist": 3, "max_dist": 6, "min_grid_size": 5, "max_grid_size": 7},
+    "rotten_oranges": {"min_n": 3, "max_n": 5},
     "spell_backward": {},
-    "string_insertion": {},
-    "string_manipulation": {},
+    "string_insertion": {"min_string_length": 5, "max_string_length": 12},
     "string_splitting": {},
-    "string_synthesis": {},
     "time_intervals": {},
 }
+# Task -> its budget in generated tokens: twice the median right reply of the release in the probe the task
+# passed, rounded up to a multiple of 64. A right reply earns one less its tokens over this.
+BUDGETS = {
+    "ab": 1344,
+    "base_conversion": 448,
+    "basic_arithmetic": 384,
+    "binary_alternation": 1536,
+    "calendar_arithmetic": 256,
+    "chain_sum": 256,
+    "count_bits": 768,
+    "course_schedule": 768,
+    "decimal_chain_sum": 320,
+    "largest_island": 576,
+    "letter_counting": 448,
+    "maze": 1024,
+    "rotten_oranges": 1088,
+    "spell_backward": 704,
+    "string_insertion": 1344,
+    "string_splitting": 1536,
+    "time_intervals": 704,
+}
+
+
+def unseen_tasks() -> tuple[str, ...]:
+    """The tasks of TASKS kept out of training, so that an adapter can be scored on tasks it never saw."""
+    ordered = sorted(TASKS, key=lambda task: hashlib.sha256(task.encode()).hexdigest())
+    return tuple(ordered[UNSEEN_EVERY - 1 :: UNSEEN_EVERY])
 
 
 def require_gym():
