@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import gym_transfer_modal as worker
+from . import gym_transfer_worker as worker
 
 FILES = ("inputs.jsonl", "job.json", "finished.json", "release/replies.jsonl", "grpo/replies.jsonl")
 

@@ -14,7 +14,7 @@ import unicodedata
 from pathlib import Path
 
 from .gym_tasks import TASKS
-from .gym_transfer_modal import REQUEST_SHA, validate
+from .gym_transfer_worker import REQUEST_SHA, validate
 
 RESULTS = Path(__file__).parent / "results"
 SOURCES = (

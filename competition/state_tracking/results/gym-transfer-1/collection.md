@@ -61,3 +61,24 @@ input, commands and checkpoint. It requires the same 120 IDs in order and matchi
 prompt lengths. A missing response field fails the check. An explicit null remains
 available for the grader to handle. No answer key is needed. Preserve incomplete
 evidence as collected and hold the key if verification fails.
+
+## MIT fallback agreed before collection
+
+The [design amendment](design.md) in `bd590d69` allows a single MIT job
+when the live Modal grant cannot be checked. Choose one platform only.
+The [shared worker](../../gym_transfer_worker.py) runs directly from the
+[Slurm script](mit.sh) with the same arguments, input digest, 29,000-second
+worker timeout, two-minute reserve and reply checks as the Modal version.
+The 8-hour 20-minute allocation includes file verification and startup.
+No retries, automatic requeue, backfill or switch to another platform after launch.
+
+One MIT H200 runs Halo Hopper 1.3.0 via Apptainer. The
+[model and image hashes](../mit-rehearse-1/expected-assets.json) are verified
+on the compute node with the [same verifier](../mit-rehearse-1/verify_assets.py)
+as the [retraining rehearsal](../mit-rehearse-1/README.md). All six rehearsal
+outputs matched Modal except for timing. The transfer job uses the original
+E-GRPO-1 adapter. The worker sees only the inference modules, the shared
+collector, the blind prompts, the release and that adapter. The writable
+evaluation directory is fresh. Results go to scratch as each reply completes.
+The grader and key stay separate. Verify the worker's reply hashes with
+the same archive audit above before the key holder grades.

@@ -7,10 +7,9 @@ from unittest.mock import Mock
 
 import pytest
 
-pytest.importorskip("modal")
-from . import gym_transfer_audit as archive  # noqa: E402
-from . import gym_transfer_modal as worker  # noqa: E402
-from .gym_transfer_preflight import RESULTS, SUFFIX, assignment, inspect, registered  # noqa: E402
+from . import gym_transfer_audit as archive
+from . import gym_transfer_worker as worker
+from .gym_transfer_preflight import RESULTS, SUFFIX, assignment, inspect, registered
 
 
 def inputs():
@@ -93,7 +92,7 @@ def test_two_arms_and_serial_replay_guard(tmp_path, monkeypatch, incomplete):
     data = encode(rows)
     monkeypatch.setattr(worker, "REQUEST_SHA", sha(data))
     monkeypatch.setattr(worker, "PROJECT", tmp_path)
-    monkeypatch.setattr(worker, "volume", Mock())
+    commit = Mock()
     monkeypatch.setattr(worker, "verify_host", Mock())
     monkeypatch.setattr(worker, "ADAPTERS", {"grpo": ("checkpoint", sha(b"weights"))})
     monkeypatch.setattr(worker, "CONFIG_HASH", sha(b"config"))
@@ -103,7 +102,7 @@ def test_two_arms_and_serial_replay_guard(tmp_path, monkeypatch, incomplete):
     (directory / "adapter_config.json").write_bytes(b"config")
     called = []
 
-    def collect(args, path, started):
+    def collect(args, path, started, commit):
         called.append(path.parent.name)
         assert ("--adapter" in args) == (path.parent.name == "grpo")
         assert Path(args[args.index("--items") + 1]).read_bytes() == data
@@ -115,15 +114,15 @@ def test_two_arms_and_serial_replay_guard(tmp_path, monkeypatch, incomplete):
     monkeypatch.setattr(worker, "run_arm", collect)
     if incomplete:
         with pytest.raises(ValueError, match="Incomplete"):
-            worker.measure("c" * 40, data, worker.time.monotonic())
+            worker.measure("c" * 40, data, worker.time.monotonic(), commit=commit)
     else:
-        worker.measure("c" * 40, data, worker.time.monotonic())
+        worker.measure("c" * 40, data, worker.time.monotonic(), commit=commit)
     out = tmp_path / "evals" / worker.LABEL
     assert (out / "finished.json").exists() == (not incomplete)
     assert (out / "grpo/replies.jsonl").exists()
-    assert worker.volume.commit.call_count >= 3
+    assert commit.call_count >= 3
     with pytest.raises(FileExistsError):
-        worker.measure("c" * 40, data, worker.time.monotonic())
+        worker.measure("c" * 40, data, worker.time.monotonic(), commit=commit)
     assert called == ["release", "grpo"]
     if incomplete:
         with pytest.raises(FileNotFoundError):
@@ -192,3 +191,22 @@ def test_timeout_reserve_applies_before_starting_an_arm(tmp_path, monkeypatch):
     with pytest.raises(TimeoutError, match="No collection time"):
         worker.run_arm(["fixture"], tmp_path / "replies.jsonl", worker.time.monotonic() - worker.TIMEOUT + 119)
     process.assert_not_called()
+
+
+def test_platform_independent_launch_record():
+    # SHA-256 of the original registered Modal settings at bd590d69 for this placeholder revision.
+    record = json.dumps(worker.job_record("c" * 40), sort_keys=True).encode()
+    assert sha(record) == "b084eb81a5cfeb3c1c56bd6afc6d16cf2d364a2c4c62f130e567bb4e4367a29d"
+
+
+def test_mounted_input_cli(monkeypatch):
+    revision = "f" * 40
+    read = Mock(return_value=b"fixture")
+    measure = Mock()
+    monkeypatch.setattr(worker.sys, "argv", ["worker", "--revision", revision])
+    monkeypatch.setattr(worker, "measure", measure)
+    monkeypatch.setattr(worker.time, "monotonic", lambda: 123)
+    monkeypatch.setattr(Path, "read_bytes", lambda path: read(str(path)))
+    worker.main()
+    read.assert_called_once_with("/workspace/competition/state_tracking/results/gym-transfer-1/inputs.jsonl")
+    measure.assert_called_once_with(revision, b"fixture", 123)
