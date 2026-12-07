@@ -32,6 +32,7 @@ needs an OpenAI-compatible endpoint, and nothing below depends on it: the replie
 | `evaluate.py` | the one evaluation command: generate items, answer them in the Halo image, report |
 | `compare.py` | two finished evaluations compared on the same items and seeds |
 | `modal_app.py` | Modal entry points for the dataset check, training and evaluation |
+| `public_math.py` | a guard set drawn from MATH-500 and GSM8K, graded by a reply's final number |
 | `order_transfer.py` | the second agent's order-log transfer set, with its held-out roster sealed |
 
 ## Reproduce
@@ -101,6 +102,7 @@ graded, a manifest with checksums, and a readout.
 | `dev-eval-1` | five models on one development roster, and the release at a lower effort |
 | `heldout-1` | [held-out comparison](results/heldout-1/README.md), including missing replies and a local scoring script |
 | `silent-rl-1` | RL and supervised training on direct answers, scored on development chains with no reasoning |
+| `math-guard-1`, `effort-screen-2` | designs registered on December 7 and not yet run: the adapter against the release on public math at default effort, and the release at effort 0.02 |
 
 The 100 general controls for these adapters are in `competition/role_conflict/results/general-controls-1`.
 
