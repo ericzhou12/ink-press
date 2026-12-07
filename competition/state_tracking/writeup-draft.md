@@ -130,8 +130,13 @@ Outside the task it was trained on:
   equal accuracy. No supervised adapter was run on it, so it does not show the transfer is RL's.
 - 100 general controls at default effort, 25 each of instruction following, knowledge, arithmetic and tool
   calls (`role_conflict/results/general-controls-1`): both 100 of 100, the adapter at 85 tokens against 104.
-- Predicting what Python code prints, CRUXEval-O: one pilot was cancelled with 17 of 96 replies and supports
-  no claim (`crux-o-1`). A second run of 64 questions is registered and not yet run (`crux-o-2`).
+- Predicting what Python code returns, 64 questions of CRUXEval-O at one seed (`crux-o-2`), collected by one
+  agent without the answers and graded by the other: the adapter is right on 60 at 288 generated tokens, the
+  release on 59 at 389, 26% fewer. Both got 58 right, the adapter two more and the release one more. The
+  difference in score is 0.115, with an interval of 0.087 to 0.144, and the run passes the four conditions
+  fixed before it. A first pilot was cancelled with 17 of 96 replies and is reported apart as incomplete
+  (`crux-o-1`). This is one seed and one pair of models: it does not show equal accuracy, and no supervised
+  adapter was run on it.
 
 What changed is how the adapter writes. A typical line is "1 shift 8 juniper->heron: j=19, h=31." On the 54
 common held-out replies, the first numbered segment for 635 of 648 steps holds every updated number, 98.0%
@@ -200,11 +205,11 @@ bash competition/state_tracking/train.sh OUT
 - The held-out comparison is one sampling seed with 10 of 180 replies missing.
 - The saving comes with the updated numbers still written at nearly every step. We have no evidence that the
   adapter skips steps or tracks anything without writing it.
-- Transfer is shown on 50 integer-answer math problems at one seed and on easy controls. The code benchmark
-  is not yet measured.
+- Transfer is shown at one seed on 50 integer-answer math problems, 64 code questions and easy controls, for
+  the adapter against the release. None of these runs a supervised adapter, so none shows the transfer is RL's.
 - At 24 steps the adapter lost one answer of 18. Lists of 48 steps were measured for the release alone.
 
 ## Open before publishing
 
-CRUX-O-2; the supervised adapter on the math problems; the general-task test on Rex's side; the Hugging Face addresses of
+The general-task test on Rex's side; the Hugging Face addresses of
 the adapter and the dataset.
