@@ -9,34 +9,56 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: thinkingmachines/Inkling-2-Mini
 - Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
 - Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
+- Best-use tracks: modal, openrouter
 - Team lead: @ericzhou12
 - Branch of the public fork that holds the final code: work
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+We post-trained Inkling 2 Mini with Halo's offline GRPO so that it follows a list of updates to a few
+quantities in fewer generated tokens and stays right. The training data is 2,256 replies the release sampled
+itself to 282 questions, and the reward is a published efficiency score: a right answer earns more the fewer
+tokens it took. Everything added is under `competition/state_tracking`: a task generator whose train,
+development and held-out splits share no wording, the reward and scorers, the recipe, the eval command and
+every raw result. Nothing in `halo/` is changed. On held-out questions the adapter writes 45% fewer generated
+tokens than the release and loses no answer the release had right, where supervised training on the same
+prompts saves 12%.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+The headline number is the mean efficiency credit on the eval command's 60 development questions at sampling
+seeds 0, 1 and 2: a right reply earns 1 minus its generated tokens over 768, and a wrong or cut-off reply earns
+0. It is measured for the release and for the adapter in one job on one H200, in the public Halo image, at
+temperature 0.7 and minimal reasoning effort. That job is running as this is written, and the numbers go here
+and into `result` of the manifest when it ends. The training seed is 0.
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python -m competition.state_tracking.evaluate --split dev --model thinkingmachines/Inkling-2-Mini --out OUT \
+    [--adapter ADAPTER_DIR]
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+One GPU. On an H200 the three seeds take about 3.5 hours for the release and 2.3 for the adapter, and
+`--n-sets 1 --seeds 0` is six questions. `run.command` in the manifest is not set yet.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+- OptimalThinkingBench, [arXiv 2508.13141](https://arxiv.org/abs/2508.13141): the efficiency score.
+- ThinkPrune, [arXiv 2504.01296](https://arxiv.org/abs/2504.01296), and Training Language Models to Reason
+  Efficiently, [arXiv 2502.04463](https://arxiv.org/abs/2502.04463): rewarding a right answer for its brevity.
+- Entity Tracking in Language Models, [arXiv 2305.02363](https://arxiv.org/abs/2305.02363), and LEGO,
+  [arXiv 2206.04301](https://arxiv.org/abs/2206.04301): the task design.
+- Chain of Draft, [arXiv 2502.18600](https://arxiv.org/abs/2502.18600): the prompt-only comparison.
+- MATH-500, GSM8K and CRUXEval: test sets.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+One training run at one seed. The held-out comparison is one sampling seed with 10 of 180 replies missing
+after two jobs hit their time limits. The saving is shorter writing of each step: the adapter still writes the
+updated numbers at nearly every step, and a reward on the answer alone did not make the model track more steps
+without writing. Outside the task, the saving is measured on 50 integer-answer math problems at one seed and
+on 100 easy controls, and not yet on code. Lists of 24 and 48 steps were measured for the release alone.
 
 ## Acknowledgment
 
