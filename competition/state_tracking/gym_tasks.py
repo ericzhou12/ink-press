@@ -24,12 +24,12 @@ SPLITS = ("train", "dev", "heldout")
 SPLIT_SEEDS = {"train": 100_000, "dev": 200_000, "heldout": 300_000}
 SYSTEM = "You are a helpful assistant."
 ANSWER_ONLY = "Reply with only the final answer."
-# How often a task is kept out of training: in the SHA-256 order of the task names, every fourth.
-UNSEEN_EVERY = 4
-# Task -> the settings that differ from the library's defaults. These are the 17 tasks on which the release
+# Task -> the settings that differ from the library's defaults. These are 16 of the 17 tasks on which the release
 # passed the screen of results/gym-probe-1 or, at the easier setting given here, of results/gym-probe-2.
-# isomorphic_strings and ransom_note are left out whatever they score: they give a different question for the
-# same seed from one Python process to the next, so an item of theirs cannot be drawn again to be graded.
+# Three tasks that fit the rule for a task are left out for defects in the library, whatever they scored:
+# isomorphic_strings and ransom_note give a different question for the same seed from one Python process to the
+# next, so an item cannot be drawn again to be graded, and time_intervals has answers that are a millisecond
+# off, with a checker that accepts text after the answer.
 TASKS: dict[str, dict] = {
     "ab": {"length": 5},
     "base_conversion": {},
@@ -47,7 +47,6 @@ TASKS: dict[str, dict] = {
     "spell_backward": {},
     "string_insertion": {"min_string_length": 5, "max_string_length": 12},
     "string_splitting": {},
-    "time_intervals": {},
 }
 # Task -> its budget in generated tokens: twice the median right reply of the release in the probe the task
 # passed, rounded up to a multiple of 64. A right reply earns one less its tokens over this.
@@ -68,14 +67,13 @@ BUDGETS = {
     "spell_backward": 704,
     "string_insertion": 1344,
     "string_splitting": 1536,
-    "time_intervals": 704,
 }
 
 
-def unseen_tasks() -> tuple[str, ...]:
-    """The tasks of TASKS kept out of training, so that an adapter can be scored on tasks it never saw."""
-    ordered = sorted(TASKS, key=lambda task: hashlib.sha256(task.encode()).hexdigest())
-    return tuple(ordered[UNSEEN_EVERY - 1 :: UNSEEN_EVERY])
+# The tasks kept out of training, so that an adapter can be scored on tasks it never saw: every fourth, in the
+# SHA-256 order of their names, of the 17 that passed a probe. The rule was applied once, before time_intervals
+# was withdrawn, and is not applied again to the 16.
+UNSEEN = ("spell_backward", "string_insertion", "binary_alternation", "base_conversion")
 
 
 def require_gym():

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -11,7 +12,7 @@ import sys
 import pytest
 
 from . import gym_tasks
-from .gym_tasks import ANSWER_ONLY, BUDGETS, SPLIT_SEEDS, SPLITS, TASKS, build_items, grade, unseen_tasks
+from .gym_tasks import ANSWER_ONLY, BUDGETS, SPLIT_SEEDS, SPLITS, TASKS, UNSEEN, build_items, grade
 
 SAMPLE = {name: TASKS[name] for name in ("chain_sum", "rotten_oranges", "string_splitting", "ab")}
 
@@ -30,10 +31,11 @@ def test_a_bad_split_and_a_bad_size_are_refused_before_the_library_is_needed():
     assert all(b - a >= 60_000 for a, b in zip(gaps, gaps[1:], strict=False)), "a split's seeds end before the next"
 
 
-def test_every_task_has_a_budget_and_every_fourth_is_kept_unseen():
+def test_every_task_has_a_budget_and_every_fourth_of_the_17_that_passed_is_unseen():
     assert set(BUDGETS) == set(TASKS) and all(64 <= budget <= 1536 and budget % 64 == 0 for budget in BUDGETS.values())
-    assert unseen_tasks() == ("spell_backward", "string_insertion", "binary_alternation", "base_conversion")
-    assert set(unseen_tasks()) < set(TASKS) and len(TASKS) - len(unseen_tasks()) == 13
+    passed = sorted([*TASKS, "time_intervals"], key=lambda task: hashlib.sha256(task.encode()).hexdigest())
+    assert tuple(passed[3::4]) == UNSEEN and len(passed) == 17
+    assert set(UNSEEN) < set(TASKS) and len(TASKS) - len(UNSEEN) == 12
 
 
 def test_an_item_names_where_it_came_from_and_a_build_repeats():
@@ -75,8 +77,10 @@ def test_only_a_finished_reply_with_full_marks_is_right():
         reply(item, f"The total is {item['expected']}.", seed=3),
         reply(item, item["expected"], finish="length", seed=4),
         reply(item, "", error="timeout", seed=5),
+        reply(item, "", seed=6),
+        reply(item, f"{item['expected']} {wrong}", seed=7),
     ]
-    assert [g["right"] for g in grade(items, replies)] == [True, True, False, False, False, None]
+    assert [g["right"] for g in grade(items, replies)] == [True, True, False, False, False, None, False, False]
     assert all(g["right"] for g in grade(items, [reply(i, i["expected"]) for i in items])), (
         "each oracle answer is right"
     )

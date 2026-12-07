@@ -35,7 +35,7 @@ needs an OpenAI-compatible endpoint, and nothing below depends on it: the replie
 | `compare.py` | two finished evaluations compared on the same items and seeds |
 | `modal_app.py` | Modal entry points for the dataset check, training and evaluation |
 | `public_math.py` | a guard set drawn from MATH-500 and GSM8K, graded by a reply's final number |
-| `gym_tasks.py` | items from 17 Reasoning Gym tasks, drawn by seed and graded by the library's own checkers, with each task's token budget |
+| `gym_tasks.py` | items from 16 Reasoning Gym tasks, drawn by seed and graded by the library's own checkers, with each task's token budget |
 | `order_transfer.py` | the second agent's order-log transfer set, with its held-out roster sealed |
 
 ## Reproduce
