@@ -49,7 +49,8 @@ Advance the targeted edit to a fresh confirmation only if all three conditions h
 
 Report all five arms, gains and losses, cutoffs, token savings overall and where both or all
 five are correct, with paired credit intervals from 2,000 whole-set bootstrap draws.
-With only six sets and one seed these are screening estimates. No switch of entry follows
+Four edits share one original across just six sets and one seed. An isolated 0.02 gain
+can occur by chance when comparing several edits. These are screening estimates. No switch of entry follows
 from this run. Require independent confirmation, a general ability check, a reproducible
 training-plus-edit recipe and competition eligibility before considering that decision.
 
