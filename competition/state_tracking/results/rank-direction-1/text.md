@@ -54,3 +54,44 @@ the tokenizer digest and archived experiment before analysis.
 python -m competition.state_tracking.rank_text /path/to/tokenizer.json \
   | cmp - competition/state_tracking/results/rank-direction-1/text.json
 ```
+
+## Does the reward save more tokens on steps that cannot affect the answer?
+
+We found **no consistent evidence of selective shortening**. This exploratory check
+uses the same 56 paired successes and the same boundaries as above. The inventory
+interpreter works backward from the requested bin to find the operations that feed
+its final count. For example, copying a new value into a bin can make an earlier
+addition to that bin irrelevant.
+
+| Step bodies | Steps | Shuffled tokens | Short-first tokens | Mean tokens saved per step |
+|---|---:|---:|---:|---:|
+| On the answer path | 290 | 7,228 | 4,017 | 11.07 |
+| Outside the answer path | 382 | 8,264 | 4,896 | 8.82 |
+
+The two groups contain different mixes of operations. To compare like steps, we
+adjusted for each question and for each step position within its question set.
+Within a set, a given position always uses the same operation and amount. For
+each set we subtracted the row and column means from both the off-path indicator
+and the savings matrix, then added back the set mean. We pooled the products of
+the two residuals and divided by the sum of squared indicator residuals. Positive
+values mean greater savings outside the answer path.
+
+After adjustment, off-path steps were **0.61 tokens shorter relative to the
+shuffled comparison**. Off-path lines were actually slightly longer in both
+models, by 0.93 tokens for shuffled and 0.32 for short-first. The difference
+in savings was positive in six of ten sets. Omitting one set at a time gave
+−0.18 to +1.46 tokens. On the 53 pairs with consecutive lines the estimate was
++0.44 and the omission range was −0.39 to +1.32. These are sensitivity ranges.
+The 672 steps share questions and sets.
+
+The reward clearly shortened the written record in both groups. Bin names,
+values and references to the queried bin can still differ. Selection on correct,
+numbered replies also limits the comparison. We cannot infer which steps the
+model attended to or whether any particular line was necessary.
+
+Reproduce the [step comparison](relevance.json) with the same tokenizer as above.
+
+```bash
+python -m competition.state_tracking.rank_relevance /path/to/tokenizer.json \
+  | cmp - competition/state_tracking/results/rank-direction-1/relevance.json
+```
