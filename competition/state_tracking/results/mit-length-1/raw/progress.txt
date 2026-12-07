@@ -1,0 +1,3 @@
+NVIDIA H200, 595.112.07, 143771 MiB
+18 items x 1 seeds -> /research/output/release.jsonl (0 failed requests)
+18 items x 1 seeds -> /research/output/adapter.jsonl (0 failed requests)
