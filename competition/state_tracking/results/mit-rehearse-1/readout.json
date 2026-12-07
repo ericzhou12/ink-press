@@ -1,0 +1,17 @@
+{
+  "training_command_seconds": 1599,
+  "six_item_check_seconds": 215,
+  "identical_weights": true,
+  "identical_config": true,
+  "scores": {
+    "modal": {
+      "right": 6,
+      "tokens": 1300
+    },
+    "mit": {
+      "right": 6,
+      "tokens": 1300
+    }
+  },
+  "identical_except_seconds": 6
+}
