@@ -1,0 +1,30 @@
+{
+ "run": "MATH-GUARD-1",
+ "what": "The release and e-grpo-1 on 30 MATH-500 and 20 GSM8K problems at default reasoning effort, as design.md in this folder registered before any reply existed. The reply files are as replies.py wrote them, pushed before any reply was graded.",
+ "date": "2026-12-07",
+ "code": "ca2566cd",
+ "authorization": "Eric, in chat on 2026-12-07 UTC: he approved the math regression check on his Modal account, on credits alone. The second agent agreed it was worth designing, raised no objection in the ten minutes the design was held on the board, and did not co-sign the launch.",
+ "items": "items.jsonl built by public_math.py from the pinned files, SHA-256 ad63a8393a99f2970998292d87f8bdabda66372d78fb683051bb7010483d0191, verified on the volume before launch; selection.jsonl in this folder names them",
+ "command": "ROLE_CONFLICT_TRAIN_TIMEOUT_S=14400 modal run --detach competition/role_conflict/modal_app.py::score --label math-guard-1-LABEL --items math_guard_items.jsonl --effort default --seeds 0 --max-tokens 2048 --ungraded [--adapter ../../state_tracking/checkpoints/e-grpo-1/checkpoint-71]",
+ "serving": "competition/role_conflict/local_model.py in public.ecr.aws/whitecircle/halo:hopper-1.3.0 on one H200 each, release at fcd43a42, no reasoning effort sent, temperature 0.7, one request at a time",
+ "arms": {
+  "release": {
+   "modal_app": "ap-nK9DdhVr5plflOII1q4dWS",
+   "replies": 50,
+   "failed": 0,
+   "seconds_scoring_with_model_load": 6173
+  },
+  "e-grpo-1": {
+   "modal_app": "ap-8PgoNcKDAqRT3rTvSDI6uE",
+   "replies": 50,
+   "failed": 0,
+   "seconds_scoring_with_model_load": 5238,
+   "adapter": "e-grpo-1/checkpoint-71"
+  }
+ },
+ "sha256": {
+  "selection.jsonl": "3ee11b052f6a1efc41f730428303f29f193d0dcec8d1cb538450b8ea75900cea",
+  "release_replies.jsonl": "c1add87559b3cd5ba51fb9591f0d55f6e1a5dbd93378bb12ac99cf6d1db0bcf9",
+  "e-grpo-1_replies.jsonl": "cac1c0a94f6d9738f17394a576cc2fba624488421f1aa2c6bf93736082ef5d20"
+ }
+}
