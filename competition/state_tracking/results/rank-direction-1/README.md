@@ -47,8 +47,8 @@ The [three raw directories](raw), [file hashes](raw/sha256.json) and
 before grading. The three distinct adapter files, training states and adapter
 configs on the volume matched all nine recorded digests. The [operations note](operations.md)
 records the different time limits. Each arm finished inside its limit. Modal's
-per-app meter on December 7 at 15:13 UTC showed $7.14, $10.72 and $12.34 in arm
-order, $30.19 before rounding individual amounts, against the $62 reservation.
+per-app meter on December 7 at 16:11 UTC showed $7.14, $10.72 and $12.85 in arm
+order, $30.71 before rounding individual amounts, against the $62 reservation.
 The workspace showed $0 billed at the check. The figures can lag.
 
 Verify the [full readout](readout.json) from the repository root.

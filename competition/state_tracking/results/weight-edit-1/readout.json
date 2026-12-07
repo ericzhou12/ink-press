@@ -1,0 +1,148 @@
+{
+  "paired_items": 36,
+  "common_correct": 36,
+  "arms": {
+    "late": {
+      "right": 36,
+      "cutoffs": 0,
+      "malformed": 0,
+      "mean_credit": 0.7031611689814815,
+      "mean_tokens": 227.97222222222223,
+      "mean_tokens_common_correct": 227.97222222222223
+    },
+    "original": {
+      "right": 36,
+      "cutoffs": 0,
+      "malformed": 0,
+      "mean_credit": 0.7033420138888888,
+      "mean_tokens": 227.83333333333334,
+      "mean_tokens_common_correct": 227.83333333333334
+    },
+    "matched": {
+      "right": 36,
+      "cutoffs": 0,
+      "malformed": 0,
+      "mean_credit": 0.7161096643518519,
+      "mean_tokens": 218.02777777777777,
+      "mean_tokens_common_correct": 218.02777777777777
+    },
+    "half": {
+      "right": 36,
+      "cutoffs": 0,
+      "malformed": 0,
+      "mean_credit": 0.6361038773148148,
+      "mean_tokens": 279.47222222222223,
+      "mean_tokens_common_correct": 279.47222222222223
+    },
+    "strong": {
+      "right": 36,
+      "cutoffs": 0,
+      "malformed": 0,
+      "mean_credit": 0.7375940393518519,
+      "mean_tokens": 201.52777777777777,
+      "mean_tokens_common_correct": 201.52777777777777
+    }
+  },
+  "differences": {
+    "late_minus_original": {
+      "credit": {
+        "scheduled_pairs": 36,
+        "first_missing": 0,
+        "second_missing": 0,
+        "both_graded": 36,
+        "difference": -0.0001808449074074033,
+        "interval": [
+          -0.0007595486111111049,
+          0.00021701388888889506
+        ],
+        "bounds_with_missing": [
+          -0.0001808449074074033,
+          -0.0001808449074074033
+        ]
+      },
+      "gains": 0,
+      "losses": 0,
+      "both_correct": 36,
+      "token_savings": -0.0006096074128261186,
+      "token_savings_both_correct": -0.0006096074128261186,
+      "token_savings_common_correct": -0.0006096074128261186
+    },
+    "late_minus_matched": {
+      "credit": {
+        "scheduled_pairs": 36,
+        "first_missing": 0,
+        "second_missing": 0,
+        "both_graded": 36,
+        "difference": -0.012948495370370369,
+        "interval": [
+          -0.01916956018518519,
+          -0.007703993055555549
+        ],
+        "bounds_with_missing": [
+          -0.012948495370370369,
+          -0.012948495370370369
+        ]
+      },
+      "gains": 0,
+      "losses": 0,
+      "both_correct": 36,
+      "token_savings": -0.045610905847878636,
+      "token_savings_both_correct": -0.045610905847878636,
+      "token_savings_common_correct": -0.045610905847878636
+    },
+    "late_minus_half": {
+      "credit": {
+        "scheduled_pairs": 36,
+        "first_missing": 0,
+        "second_missing": 0,
+        "both_graded": 36,
+        "difference": 0.06705729166666669,
+        "interval": [
+          0.04777922453703704,
+          0.0832609953703704
+        ],
+        "bounds_with_missing": [
+          0.06705729166666669,
+          0.06705729166666669
+        ]
+      },
+      "gains": 0,
+      "losses": 0,
+      "both_correct": 36,
+      "token_savings": 0.18427591690686806,
+      "token_savings_both_correct": 0.18427591690686806,
+      "token_savings_common_correct": 0.18427591690686806
+    },
+    "late_minus_strong": {
+      "credit": {
+        "scheduled_pairs": 36,
+        "first_missing": 0,
+        "second_missing": 0,
+        "both_graded": 36,
+        "difference": -0.03443287037037036,
+        "interval": [
+          -0.04955150462962962,
+          -0.02115885416666662
+        ],
+        "bounds_with_missing": [
+          -0.03443287037037036,
+          -0.03443287037037036
+        ]
+      },
+      "gains": 0,
+      "losses": 0,
+      "both_correct": 36,
+      "token_savings": -0.13121984838042722,
+      "token_savings_both_correct": -0.13121984838042722,
+      "token_savings_common_correct": -0.13121984838042722
+    }
+  },
+  "screen_checks": {
+    "credit_gain_at_least_0.02": false,
+    "no_net_accuracy_loss": true,
+    "beats_all_uniform_controls": false
+  },
+  "screen_met": false,
+  "elapsed_seconds": 8264.525004838,
+  "revision": "7d7d8aff129c92076de46636d444f795bb7e6dfd"
+}
