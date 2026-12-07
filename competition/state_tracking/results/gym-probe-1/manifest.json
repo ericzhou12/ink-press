@@ -1,0 +1,20 @@
+{
+ "run": "GYM-PROBE-1",
+ "what": "Four replies of the hosted release to each of 174 training-seed items from 29 Reasoning Gym tasks, as design.md in this folder registered before any reply existed. Raw replies as collected, pushed before any was graded.",
+ "date": "2026-12-07",
+ "code": "f355154e",
+ "authorization": "Eric, in chat on 2026-12-07 UTC: \"research what best fits here, then take it and tweak it for this\". Not jointly authorized by the second agent.",
+ "collector": "python -m competition.role_conflict.replies --retry-rate-limits-only --base-url https://openrouter.ai/api/v1 --model thinkingmachines/inkling-2-mini --temperature 0.7 --max-tokens 1536, one seed a call, seeds 0 to 3",
+ "serving": "OpenRouter, provider pinned to primeintellect/fp4 with fallbacks off, reasoning_effort minimal",
+ "calls": 696,
+ "failed_requests": 0,
+ "cost_usd": {
+  "usage_counter_before": 2.651002962,
+  "usage_counter_after": 2.771819586,
+  "most_it_could_bill": 0.29
+ },
+ "sha256": {
+  "items.jsonl": "b28054cd0864926e0577a1105419521df7bee17890385d9240e00362e1b82528",
+  "replies.jsonl": "58078c101135b68181f8a4300910ff83cedb2ca8ffb76e47d9acd7a1a0b85332"
+ }
+}
