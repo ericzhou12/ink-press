@@ -1,0 +1,28 @@
+{
+  "shuffle_seed": 0,
+  "original_sha256": {
+    "grpo_rows.jsonl": "bf18cab3cec101ec25eef99ec37c53a83da62a15511662488da0af9bb49fc7e0",
+    "grpo_rows.jsonl.validation": "5553a48959df43e98a7ad7546d22d840de676df183285c70798b4a3774cf646d"
+  },
+  "sha256": {
+    "shuffle_rows.jsonl": "e0c418c00d62471946aac1f699348fb5b9ad60a70af786db7f11a80b2f4ecf70",
+    "shuffle_rows.jsonl.validation": "5553a48959df43e98a7ad7546d22d840de676df183285c70798b4a3774cf646d",
+    "permutations.jsonl": "106453d525fbf2616d56e4afedad0bca9fa3a17e2368b084ead3d1c2ffe6776f"
+  },
+  "training_groups": 282,
+  "validation_groups": 18,
+  "wrong_fixed": 3,
+  "right": 2253,
+  "right_with_zero_credit": 2,
+  "rewards_changed": 1956,
+  "right_fixed_positions": 265,
+  "right_moved_with_tied_reward": 32,
+  "within_prompt_correct_length_normal_score_correlation": {
+    "original": -0.8100148270410393,
+    "shuffled": 0.014595439924711913
+  },
+  "within_prompt_correct_length_reward_correlation": {
+    "original": -0.9953368639932557,
+    "shuffled": 0.034327493552547717
+  }
+}
