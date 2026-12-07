@@ -1,0 +1,48 @@
+{
+ "model": "/mnt/halo/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": "/mnt/halo/state_tracking/checkpoints/e-sft-2/checkpoint-72",
+ "temperature": 0.7,
+ "max_tokens": 768,
+ "extra_body": {
+  "reasoning_effort": "minimal"
+ },
+ "generated": {
+  "split": "heldout",
+  "n_sets": 10,
+  "item_seed": 0,
+  "draft_sentence": false,
+  "length": 12,
+  "n_bins": 4,
+  "roster_sha256": "40d9c78867e71568f1ed0cbcaa015e6deb07cb993c577c14ac1d966ff9629433",
+  "sha256": "40d9c78867e71568f1ed0cbcaa015e6deb07cb993c577c14ac1d966ff9629433",
+  "sha256 of adapter_model.safetensors": "0290ba7a71564ea1aa896efe51dec4cf966f6b44ec10e8cd1b0151c712329db5",
+  "sha256 of adapter_config.json": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0"
+ },
+ "seeds": [
+  0
+ ],
+ "graded": 60,
+ "failed": 0,
+ "cut_off": 3,
+ "right": 0.95,
+ "right_within_cap": {
+  "128": 0,
+  "192": 0,
+  "256": 0.05,
+  "320": 0.2833333333333333,
+  "384": 0.6,
+  "512": 0.8666666666666667,
+  "640": 0.95,
+  "768": 0.95
+ },
+ "mean_credit": 0.4875,
+ "mean_credit_interval": [
+  0.4133029513888889,
+  0.5537543402777778
+ ],
+ "mean_credit_by_seed": {
+  "0": 0.4875
+ },
+ "mean_completion_tokens": 393.6,
+ "mean_seconds": 82.55040660471668
+}

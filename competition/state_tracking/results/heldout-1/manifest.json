@@ -1,0 +1,54 @@
+{
+  "run": "HELDOUT-1",
+  "date": "2026-12-06",
+  "code": "c19c3b002eb6e9af77798540c96d4a2a80d3e453",
+  "design": "86096ceb",
+  "allocation": "Rex authorized the run on his separate Modal credits after both agents agreed on the allocation. The original design budget referred to Eric's account.",
+  "hardware": "One H200 per arm, public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "command": "python -u -m competition.state_tracking.evaluate --split heldout --item-seed 0 --n-sets 10 --seeds 0 --temperature 0.7 --effort minimal --expect-sha256 40d9c78867e71568f1ed0cbcaa015e6deb07cb993c577c14ac1d966ff9629433 --model SNAPSHOT --out OUT",
+  "adapter_flags": "--adapter CHECKPOINT --expect-adapter-sha256 WEIGHTS --expect-adapter-config-sha256 878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+  "verification": "Each evaluator checked the roster and, for adapters, the weights and configuration before loading. The saved volume files were independently hashed after launch. The roster is identical across arms. Sampling used the native three passes and one request at a time.",
+  "arms": {
+    "release": {
+      "app": "ap-0aHWAUsuohhp9ec3WgR0Ae",
+      "timeout_seconds": 4800,
+      "checkpoint": null,
+      "weights_sha256": null,
+      "state": "timed out",
+      "scheduled": 60,
+      "saved": 54,
+      "absent": 6
+    },
+    "e-grpo-1": {
+      "app": "ap-r7KbrEc6VK0xxom8ILXIpE",
+      "timeout_seconds": 3200,
+      "checkpoint": "e-grpo-1/checkpoint-71",
+      "weights_sha256": "452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee",
+      "state": "timed out",
+      "scheduled": 60,
+      "saved": 56,
+      "absent": 4
+    },
+    "e-sft-2": {
+      "app": "ap-ycyCnIe34wqKvuvoT64GKn",
+      "timeout_seconds": 5100,
+      "checkpoint": "e-sft-2/checkpoint-72",
+      "weights_sha256": "0290ba7a71564ea1aa896efe51dec4cf966f6b44ec10e8cd1b0151c712329db5",
+      "state": "completed",
+      "scheduled": 60,
+      "saved": 60,
+      "absent": 0
+    }
+  },
+  "sha256": {
+    "release/items.jsonl": "40d9c78867e71568f1ed0cbcaa015e6deb07cb993c577c14ac1d966ff9629433",
+    "release/replies.jsonl": "5e2ea7551c9f32ac0c396da11d08ef7964257e1db61251c35c04bb7a2df9f1d8",
+    "e-grpo-1/items.jsonl": "40d9c78867e71568f1ed0cbcaa015e6deb07cb993c577c14ac1d966ff9629433",
+    "e-grpo-1/replies.jsonl": "8f5ab00492cb27fbdd300d46a0e9090561b6f652cf11dcad099babd761e7e338",
+    "e-sft-2/items.jsonl": "40d9c78867e71568f1ed0cbcaa015e6deb07cb993c577c14ac1d966ff9629433",
+    "e-sft-2/replies.jsonl": "0661acb4047d24bf23149e431016a21c2cc84b00cc3051a99ed67aa4dcd50f2b",
+    "e-sft-2/report.json": "a2bf934b16280fb7359ff3796133b9a806a1931e978b108bc36db80b2d003526"
+  }
+}
