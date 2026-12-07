@@ -8,6 +8,7 @@ from unittest.mock import Mock
 import pytest
 
 pytest.importorskip("modal")
+from . import gym_transfer_audit as archive  # noqa: E402
 from . import gym_transfer_modal as worker  # noqa: E402
 from .gym_transfer_preflight import RESULTS, SUFFIX, assignment, inspect, registered  # noqa: E402
 
@@ -65,6 +66,7 @@ def dummy(uid):
         "completion_tokens": 1536,
         "error": None,
         "response": None,
+        "reasoning": None,
     }
 
 
@@ -74,6 +76,13 @@ def test_invalid_replies(tmp_path):
         path.write_bytes(encode([dummy("a") | bad]))
         with pytest.raises(ValueError):
             worker.check_replies(path, ["a"])
+    for field in ("response", "reasoning"):
+        reply = dummy("a")
+        del reply[field]
+        for row in (reply, reply | {field: 42}):
+            path.write_bytes(encode([row]))
+            with pytest.raises(ValueError, match=field):
+                worker.check_replies(path, ["a"])
     with pytest.raises(ValueError, match="Incomplete"):
         worker.check_replies(path, ["b"])
 
@@ -101,7 +110,7 @@ def test_two_arms_and_serial_replay_guard(tmp_path, monkeypatch, incomplete):
         for option, value in (("--max-tokens", "1536"), ("--retries", "1"), ("--seeds", "0"), ("--concurrency", "1")):
             assert args[args.index(option) + 1] == value
         batch = rows[:-1] if incomplete and len(called) == 2 else rows
-        path.write_bytes(encode([dummy(row["item_id"]) for row in batch]))
+        path.write_bytes(encode([dummy(row["item_id"]) | {"seconds": len(called)} for row in batch]))
 
     monkeypatch.setattr(worker, "run_arm", collect)
     if incomplete:
@@ -116,6 +125,29 @@ def test_two_arms_and_serial_replay_guard(tmp_path, monkeypatch, incomplete):
     with pytest.raises(FileExistsError):
         worker.measure("c" * 40, data, worker.time.monotonic())
     assert called == ["release", "grpo"]
+    if incomplete:
+        with pytest.raises(FileNotFoundError):
+            archive.audit(out, "c" * 40)
+        return
+
+    def rehash():
+        digests = {name: sha((out / name).read_bytes()) for name in archive.FILES}
+        (out / "sha256.json").write_text(json.dumps(digests))
+
+    rehash()
+    assert archive.audit(out, "c" * 40)["pairs"] == 120
+    with pytest.raises(ValueError, match="launch settings"):
+        archive.audit(out, "d" * 40)
+    release, grpo = (out / arm / "replies.jsonl" for arm in called)
+    left, right = release.read_bytes(), grpo.read_bytes()
+    release.write_bytes(right)
+    grpo.write_bytes(left)
+    with pytest.raises(ValueError, match="archive digest"):
+        archive.audit(out, "c" * 40)
+    # Local checksums alone would accept the swapped downloads.
+    rehash()
+    with pytest.raises(ValueError, match="worker reply hashes"):
+        archive.audit(out, "c" * 40)
 
 
 def test_offline_overlap_and_projection():

@@ -86,6 +86,9 @@ def check_replies(path: Path, ids: list[str]) -> list[int]:
     for row in rows:
         if type(row["seed"]) is not int or row["seed"] != 0 or row["error"] is not None:
             raise ValueError("Changed seed or failed request")
+        for field in ("response", "reasoning"):
+            if field not in row or (row[field] is not None and not isinstance(row[field], str)):
+                raise ValueError(f"Missing or invalid {field}")
         attempts = row.get("attempts")
         if attempts is not None and (type(attempts) is not int or attempts != 1):
             raise ValueError("Unexpected retry")
@@ -125,16 +128,14 @@ def run_arm(args, path, started):
             raise subprocess.CalledProcessError(process.returncode, args)
 
 
-def measure(revision: str, data: bytes, started: float):
-    ids = validate(data, REQUEST_SHA)
+def job_record(revision: str):
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("Full committed revision required")
     out = PROJECT / "evals" / LABEL
-    out.mkdir(exist_ok=False, parents=True)
     commands = {arm: command(arm, out) for arm in ("release", "grpo")}
-    folder, weights = ADAPTERS["grpo"]
+    _, weights = ADAPTERS["grpo"]
     files = {"adapter_model.safetensors": weights, "adapter_config.json": CONFIG_HASH}
-    record = {
+    return {
         "revision": revision,
         "inputs_sha256": REQUEST_SHA,
         "commands": commands,
@@ -142,16 +143,25 @@ def measure(revision: str, data: bytes, started: float):
         "timeout": TIMEOUT,
         "checkpoint_sha256": files,
     }
+
+
+def measure(revision: str, data: bytes, started: float):
+    ids = validate(data, REQUEST_SHA)
+    record = job_record(revision)
+    out = PROJECT / "evals" / LABEL
+    out.mkdir(exist_ok=False, parents=True)
     (out / "inputs.jsonl").write_bytes(data)
     (out / "job.json").write_text(json.dumps(record, indent=2) + "\n")
     volume.commit()
     try:
         verify_host()
-        for name, expected in files.items():
+        folder = ADAPTERS["grpo"][0]
+        for name, expected in record["checkpoint_sha256"].items():
             if hashlib.sha256((PROJECT / "checkpoints" / folder / name).read_bytes()).hexdigest() != expected:
                 raise ValueError(f"Unexpected adapter file {name}")
         prompt_counts = None
-        for arm, args in commands.items():
+        record["replies_sha256"] = {}
+        for arm, args in record["commands"].items():
             (out / arm).mkdir()
             path = out / arm / "replies.jsonl"
             run_arm(args, path, started)
@@ -159,6 +169,7 @@ def measure(revision: str, data: bytes, started: float):
             if prompt_counts is not None and counts != prompt_counts:
                 raise ValueError("Prompt lengths differ between arms")
             prompt_counts = counts
+            record["replies_sha256"][arm] = hashlib.sha256(path.read_bytes()).hexdigest()
             volume.commit()
         record["elapsed_seconds"] = time.monotonic() - started
         (out / "finished.json").write_text(json.dumps(record, indent=2) + "\n")

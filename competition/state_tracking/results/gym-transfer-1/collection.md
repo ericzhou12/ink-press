@@ -40,3 +40,24 @@ Record the revision and application ID. If the client exits, check the existing 
 Preserve the raw files and their hashes privately before handing off for grading. Require 120
 matching replies per arm, the same prompt lengths, no request errors and a completion record.
 A cutoff is an observed output. A missing reply stays missing. Do not backfill or relaunch.
+
+## Verify the handoff before grading
+
+Before launch on December 7, the collector gained a check for swapped downloads.
+The worker saves each reply file's SHA-256 under its model name in `finished.json`.
+This leaves the questions, models, generation settings and grading unchanged.
+
+Download `inputs.jsonl`, `job.json`, `finished.json`, `release/replies.jsonl` and
+`grpo/replies.jsonl` into a fresh directory, preserving those paths. Save a
+`sha256.json` mapping those five relative names to their local SHA-256 digests.
+From the launch revision run the offline check with the full recorded commit.
+
+```bash
+python -m competition.state_tracking.gym_transfer_audit ARCHIVE --revision FULL_LAUNCH_COMMIT
+```
+
+The check compares the files with the worker's per-model hashes and the registered
+input, commands and checkpoint. It requires the same 120 IDs in order and matching
+prompt lengths. A missing response field fails the check. An explicit null remains
+available for the grader to handle. No answer key is needed. Preserve incomplete
+evidence as collected and hold the key if verification fails.
