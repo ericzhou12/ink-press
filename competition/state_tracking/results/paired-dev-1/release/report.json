@@ -1,0 +1,50 @@
+{
+ "model": "/mnt/halo/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": null,
+ "temperature": 0.7,
+ "max_tokens": 768,
+ "extra_body": {
+  "reasoning_effort": "minimal"
+ },
+ "generated": {
+  "split": "dev",
+  "n_sets": 10,
+  "item_seed": 0,
+  "draft_sentence": false,
+  "length": 12,
+  "n_bins": 4,
+  "roster_sha256": "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf",
+  "sha256": "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf"
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "graded": 180,
+ "failed": 0,
+ "cut_off": 3,
+ "right": 0.9833333333333333,
+ "right_within_cap": {
+  "128": 0,
+  "192": 0,
+  "256": 0.09444444444444444,
+  "320": 0.23333333333333334,
+  "384": 0.5222222222222223,
+  "512": 0.8888888888888888,
+  "640": 0.9722222222222222,
+  "768": 0.9833333333333333
+ },
+ "mean_credit": 0.4959201388888889,
+ "mean_credit_interval": [
+  0.4480034722222222,
+  0.5538628472222222
+ ],
+ "mean_credit_by_seed": {
+  "0": 0.5004123263888889,
+  "1": 0.4954861111111111,
+  "2": 0.4918619791666667
+ },
+ "mean_completion_tokens": 387.1333333333333,
+ "mean_seconds": 69.7494926382444
+}

@@ -1,0 +1,6 @@
+{
+  "revision": "1fae2443dedd4a7cc1676112128d00df1c5198b0",
+  "label": "paired-dev-1",
+  "timeout": 29000,
+  "hardware": "H200"
+}

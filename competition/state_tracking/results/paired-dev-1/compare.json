@@ -1,0 +1,33 @@
+{
+ "changed": {
+  "adapter": [
+   null,
+   "/mnt/halo/state_tracking/checkpoints/e-grpo-1/checkpoint-71"
+  ],
+  "extra_body": [
+   {
+    "reasoning_effort": "minimal"
+   },
+   {
+    "reasoning_effort": "minimal"
+   }
+  ],
+  "draft_sentence": [
+   false,
+   false
+  ]
+ },
+ "scheduled_pairs": 180,
+ "first_missing": 0,
+ "second_missing": 0,
+ "both_graded": 180,
+ "difference": 0.20499131944444446,
+ "interval": [
+  0.1696976273148148,
+  0.23628472222222222
+ ],
+ "bounds_with_missing": [
+  0.20499131944444446,
+  0.20499131944444446
+ ]
+}

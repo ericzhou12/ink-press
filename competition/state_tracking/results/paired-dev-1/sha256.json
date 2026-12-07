@@ -1,0 +1,11 @@
+{
+  "adapter/items.jsonl": "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf",
+  "adapter/replies.jsonl": "91aad4932b056ccd75c092a43bd184f6776b6778fda4922177d61170e553cf4d",
+  "adapter/report.json": "c0e56662340279423e6793316d3483bff9ced5e1845ccc25fd30b6be47d6b1d7",
+  "compare.json": "68b7ecba3e2d9bb436c396073ffd4eb6d717b58ee261eb921170c97661753a50",
+  "finished.json": "a82b5b3f8034dda4ec6629291573eb111965ccbf3cf4b5b4d6f6606f8c771242",
+  "job.json": "7a83ef2887a9a1fd2620a2d086b00377de46aed63e0e8769749736f79ecf3f63",
+  "release/items.jsonl": "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf",
+  "release/replies.jsonl": "475606b9c91149d6e5665f6a4e2cd562417f3979a057e0a9a2f83b22f41b4c9a",
+  "release/report.json": "ac3bf5c465c3d1b430c53ccee401d7ebb128708c74f25584d785e50a73aed8e8"
+}
