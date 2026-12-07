@@ -28,9 +28,10 @@ The [registered design](design.md) used one H200, minimal reasoning effort and t
 0.7. The [worker](job.json) ran the release first and then loaded the adapter. Its
 [completion record](finished.json) shows 21,255 seconds in total. The [progress log](progress.log)
 keeps only counts, input verification and timing. The [nine raw file hashes](sha256.json)
-and replies were pushed at 335511a4 before the [audit](audit.json). The initial workspace
-meter rose about $31.79 during the run against a $50 allowance, with $0 billed.
-That provisional change can include other usage and billing lag.
+and replies were pushed at 335511a4 before the [audit](audit.json). Modal's hourly report through the final partial hour assigned **$31.36** of
+metered compute to this job against its $50 allowance. The workspace showed $0 billed
+at the December 7, 13:12 UTC check. The initial $31.79 change was workspace-wide and
+can include billing lag and usage outside this application.
 
 To verify from the repository root, run
 
