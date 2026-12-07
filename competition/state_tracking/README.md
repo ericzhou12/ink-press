@@ -41,6 +41,22 @@ token budgets, written numbers, longer lists and retraining rehearsal. The check
 replies, keeps missing replies missing and includes the accuracy loss on longer lists.
 It does not run training or verify model weights from live storage.
 
+### Verify the separate code prediction result
+
+Save a local copy of Meta’s [pinned CRUXEval dataset](https://raw.githubusercontent.com/facebookresearch/cruxeval/190faf16d175b5847b0af05d937872b1fb395942/data/cruxeval.jsonl)
+outside the checkout. From the repository root, run
+
+```bash
+python -BS -m competition.state_tracking.verify_crux /path/to/cruxeval.jsonl
+```
+
+The [verifier](verify_crux.py) checks the source digest before parsing, reconstructs
+the 64 requests and the answer key in memory, then compares both raw reply files with
+the original checksums. It regrades the saved replies and requires a byte-for-byte match
+with the [CRUX-O-2 report](results/crux-o-2/readout.json). It never executes the task
+programs or writes the key. The [incomplete pilot](results/crux-o-1/README.md) stays
+separate. The archive cannot independently establish which weights the GPU loaded.
+
 ## What each file owns
 
 | File | What it owns |
