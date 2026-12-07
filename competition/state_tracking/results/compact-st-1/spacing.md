@@ -39,6 +39,34 @@ later. A C1 cutoff repeated lines after step 12. We use the first sequence and
 retain the original incorrect final grade. These checks concern recorded values
 only. They do not reveal the model's internal computation.
 
+## Which errors matter for the answer?
+
+Starting at each even written state, we executed the remaining operations exactly
+and checked the queried count. To avoid reading the answer straight from the
+last line, the main diagnostic stops at step 10.
+
+| C2 outcome | At least one state at steps 2, 4, 6, 8 or 10 would change the answer | None would |
+|---|---:|---:|
+| Correct final answer | 1 | 36 |
+| Incorrect final answer | 20 | 3 |
+
+Including step 12 raises the second row's first count to 23. Of the 27 correct
+answers with a written discrepancy, **26 still implied the right queried count
+at every checkpoint**. A later copy may overwrite a wrong value, for example.
+The remaining reply had an incorrect queried count even on line 12 and gave
+the right final answer anyway.
+
+The arithmetic check carries negative values through the remaining operations
+so an impossible count elsewhere cannot hide an error on the queried bin.
+Three of those 26 replies and one of the 23 misses had a negative count in a
+written state or during replay. These are invalid inventory trajectories even
+when the queried count survives. The diagnostic does not award them extra credit.
+
+This suggests measuring whether compression preserves values needed for the
+answer alongside full-state fidelity. It cannot tell us whether the model
+deliberately ignored irrelevant values. These are supervised development traces,
+and the GRPO model was free to write in other formats.
+
 ## Implication for RL
 
 Zhang and Ren's [WhiteMatter](https://arxiv.org/abs/2608.18486v2), sections 3.3

@@ -2,7 +2,7 @@
 
 import pytest
 
-from .checkpoint_spacing import archive, ledger, opening
+from .checkpoint_spacing import archive, ledger, opening, replay_errors
 
 COPY = {"kind": "copy", "bins": ["a", "b"]}
 ADD = {"kind": "add", "bins": ["a"], "amount": 3}
@@ -35,3 +35,17 @@ def test_archived_opening_counts():
     assert summary["c2_independent"]["wrong"] == 1
     assert summary["c2_linked"]["wrong_matching_stale"] == 0
     assert summary["c2"]["correct_with_state_error"] == 27
+
+    assert summary["c2_correct"]["wrong_state_only_off_path"] == 26
+    assert summary["c2_correct"]["off_path_with_invalid"] == 3
+    assert summary["c2_correct"]["changed_before_last"] == 1
+    assert summary["c2_incorrect"]["changed_before_last"] == 20
+    assert summary["c2_incorrect"]["changed_any"] == 23
+
+
+def test_suffix_overwrite_and_invalid_counts_are_distinct_from_query_errors():
+    item = {"program": {"operations": [ADD, ADD, COPY, ADD]}, "query": "a", "expected": "10"}
+    log = {2: {"a": -1, "b": 7}, 4: {"a": 10, "b": 7}}
+    assert replay_errors(item, log) == ([], [2])
+    log[2] = {"a": 7, "b": 6}
+    assert replay_errors(item, log) == ([2], [])

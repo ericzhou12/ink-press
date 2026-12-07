@@ -50,6 +50,28 @@ def opening(start, first, second):
     return bool(writes & reads), target, stale
 
 
+def replay_errors(item, log):
+    """Check whether exact continuation from each written state would change the queried value.
+
+    Negative counts are permitted only for the arithmetic diagnostic. Flag impossible
+    trajectories separately, including negatives already present at the checkpoint.
+    """
+    ops = item["program"]["operations"]
+    changed, invalid = [], []
+    for step in range(2, len(ops) + 1, 2):
+        written = log[step]
+        try:
+            if min(written.values()) < 0:
+                raise ValueError("Negative written count")
+            end = run(written, ops[step:])
+        except ValueError:
+            invalid.append(step)
+            end = run(written, ops[step:], allow_negative=True)
+        if str(end[item["query"]]) != item["expected"]:
+            changed.append(step)
+    return changed, invalid
+
+
 def analyze(items, arms):
     counts = defaultdict(Counter)
     by_set = defaultdict(Counter)
@@ -77,6 +99,15 @@ def analyze(items, arms):
                 by_set[item["set_id"]][label + "_wrong"] += wrong
             mismatch = any(log[t] != reference for t, reference in truth.items())
             correct = is_right(item, reply)
+            changed, invalid = replay_errors(item, log)
+            outcome = "correct" if correct else "incorrect"
+            group = counts[arm + "_" + outcome]
+            group["total"] += 1
+            group["changed_before_last"] += any(t < len(ops) for t in changed)
+            group["changed_any"] += bool(changed)
+            group["invalid"] += bool(invalid)
+            group["wrong_state_only_off_path"] += mismatch and not changed
+            group["off_path_with_invalid"] += mismatch and not changed and bool(invalid)
             counts[arm]["correct"] += correct
             counts[arm]["correct_with_state_error"] += correct and mismatch
             counts[arm]["all_even_states_correct"] += not mismatch
