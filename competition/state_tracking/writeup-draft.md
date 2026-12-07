@@ -73,6 +73,22 @@ RL against supervised training on the same prompts:
 
 The two recipes differ in learning rate, so this compares recipes as well as methods.
 
+Is it the reward? Three adapters were trained on the same 2,256 replies with the same recipe, at a new
+training seed, and differ only in which right replies earn more (`rank-direction-1`, the second agent's run).
+On the 60 development questions at sampling seed 0, where the release writes 384 tokens:
+
+| Higher reward goes to | Right of 60 | Cut off | Generated tokens | Tokens on the 45 questions all three got right |
+|---|---|---|---|---|
+| shorter right replies, our reward | 59 | 0 | 222 | 216 |
+| right replies shuffled within a question | 59 | 1 | 393 | 350 |
+| longer right replies | 46 | 14 | 594 | 537 |
+
+The direction of the reward sets the length. Shuffling it leaves the model writing as much as the release,
+and reversing it makes the model write more. The first row beats the second by 0.210 in score, interval 0.160
+to 0.263, with the same number right. That row is also a second training run of our recipe: 222 tokens and 59
+right, against 226 and 59 for the adapter we submit, a difference in score of 0.005 with an interval of -0.003
+to 0.013. This is one shuffle and one training seed, on development questions.
+
 How many right answers fit a token budget, read back from the same development replies
 (`dev-budget-frontier`, the second agent's analysis). These are counts from runs with a 768-token limit, and
 not runs told a smaller limit:
@@ -162,7 +178,8 @@ H200. `--n-sets 1 --seeds 0` is six questions. Training from the saved pool is i
 
 ## Limits
 
-- One training run at one seed. A retrain from the recipe has not been scored.
+- Two training runs, at seeds 0 and 2, give 226 and 222 tokens with 59 of 60 right each. The adapter we
+  submit is the first. The reward comparison is one shuffle at one training seed.
 - The held-out comparison is one sampling seed with 10 of 180 replies missing.
 - The saving comes with the updated numbers still written at nearly every step. We have no evidence that the
   adapter skips steps or tracks anything without writing it.
@@ -172,6 +189,6 @@ H200. `--n-sets 1 --seeds 0` is six questions. Training from the saved pool is i
 
 ## Open before publishing
 
-CRUX-O-2; the supervised adapter on the math problems; the reward-ranking controls and the general-task test
-on Rex's side; a GPU run of the retraining command; the Hugging Face addresses of
+CRUX-O-2; the supervised adapter on the math problems; the general-task test on Rex's side; a GPU run of the
+retraining command; the Hugging Face addresses of
 the adapter and the dataset.

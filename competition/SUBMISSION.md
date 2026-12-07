@@ -65,7 +65,8 @@ yet written and tested.
 
 ## Limits
 
-One training run at one seed. The held-out comparison is one sampling seed with 10 of 180 replies missing
+Two training runs, at seeds 0 and 2, give 226 and 222 generated tokens at sampling seed 0 with 59 of 60 right
+each, and the adapter submitted is the first. The held-out comparison is one sampling seed with 10 of 180 replies missing
 after two jobs hit their time limits. The saving is shorter writing of each step: the adapter still writes the
 updated numbers at nearly every step, and a reward on the answer alone did not make the model track more steps
 without writing. Outside the task, the saving is measured on 50 integer-answer math problems at one seed and

@@ -55,7 +55,8 @@ python -m competition.state_tracking.evaluate --split dev --model thinkingmachin
 
 ## Limits
 
-- One training run at one seed.
+- This adapter is the run at training seed 0. A second run at seed 2 gives 222 generated tokens with 59 of 60
+  right at sampling seed 0, where this one gives 226 with 59.
 - On 18 lists of 24 steps, twice the trained length, it wrote 47% fewer tokens and was right on 17 where the
   release was right on 18.
 - The saving is shorter writing of each step. The adapter still writes the updated numbers at nearly every
