@@ -1,0 +1,67 @@
+{
+  "revision": "a03d85e464e214ef3466ec88c58b272d172df1f6",
+  "inputs_sha256": "993a4fecfb4c37402c41406dc389ddb68f84821e6f0ba8860c30ae1920cc4d48",
+  "commands": {
+    "release": [
+      "python",
+      "-u",
+      "-m",
+      "competition.role_conflict.replies",
+      "--local-model",
+      "/mnt/halo/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "--items",
+      "/mnt/halo/state_tracking/evals/gym-transfer-1/inputs.jsonl",
+      "--out",
+      "/mnt/halo/state_tracking/evals/gym-transfer-1/release/replies.jsonl",
+      "--seeds",
+      "0",
+      "--temperature",
+      "0.7",
+      "--max-tokens",
+      "1536",
+      "--concurrency",
+      "1",
+      "--retries",
+      "1",
+      "--extra-body",
+      "{\"reasoning_effort\":\"minimal\"}"
+    ],
+    "grpo": [
+      "python",
+      "-u",
+      "-m",
+      "competition.role_conflict.replies",
+      "--local-model",
+      "/mnt/halo/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "--items",
+      "/mnt/halo/state_tracking/evals/gym-transfer-1/inputs.jsonl",
+      "--out",
+      "/mnt/halo/state_tracking/evals/gym-transfer-1/grpo/replies.jsonl",
+      "--seeds",
+      "0",
+      "--temperature",
+      "0.7",
+      "--max-tokens",
+      "1536",
+      "--concurrency",
+      "1",
+      "--retries",
+      "1",
+      "--extra-body",
+      "{\"reasoning_effort\":\"minimal\"}",
+      "--adapter",
+      "/mnt/halo/state_tracking/checkpoints/e-grpo-1/checkpoint-71"
+    ]
+  },
+  "hardware": "H200",
+  "timeout": 29000,
+  "checkpoint_sha256": {
+    "adapter_model.safetensors": "452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee",
+    "adapter_config.json": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0"
+  },
+  "replies_sha256": {
+    "release": "7fdfcd61f7dbe46f324955714d6d21a881fa184cfaeb8da1860ee872eb00714d",
+    "grpo": "2715c22c42f4382d30836d022d262086e8320b66c2dac9f8d6698bf18349fb78"
+  },
+  "elapsed_seconds": 15474.232644043863
+}
