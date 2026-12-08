@@ -54,5 +54,5 @@ questions than GRPO at 65 more tokens, and the test registered for a GRPO advant
 was missed. The shuffled-reward comparison answers a separate question and does not
 enter this figure.
 
-The transfer image was rendered on December 8 in a `python:3.12-slim` container with
-Matplotlib 3.10.6. Its bytes can differ from a render on another machine.
+All three images were rendered with Python 3.13, Matplotlib 3.10.6, the Agg
+backend and DejaVu Sans. Image bytes can differ across machines.
