@@ -10,7 +10,7 @@ def _has_access_parameter(part: str) -> bool:
     """Catch common signed links and preview credentials, including parameters in a fragment route."""
     for name, _ in parse_qsl(part.replace("?", "&")):
         key = name.casefold().replace("-", "_")
-        if key in {"token", "signature", "sig", "api_key", "apikey", "password", "auth"}:
+        if key in {"__sign", "jwt", "key", "token", "signature", "sig", "api_key", "apikey", "password", "auth"}:
             return True
         if key.endswith(("_token", "_signature", "_api_key")):
             return True

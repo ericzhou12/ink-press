@@ -34,7 +34,10 @@ def test_invalid_article_link_is_refused(url):
         dataset.contents(url)
 
 
-@pytest.mark.parametrize("field", ["?token", "?a=1&X-Amz-Signature", "#access_token", "#/page?api%5Fkey", "?sig"])
+@pytest.mark.parametrize(
+    "field",
+    ["?token", "?a=1&X-Amz-Signature", "#access_token", "#/page?api%5Fkey", "?sig", "?__sign", "?key", "#JWT"],
+)
 def test_card_rejects_access_parameters_without_printing_the_value(field):
     sample = "example-only"
     with pytest.raises(ValueError, match="without access") as caught:
