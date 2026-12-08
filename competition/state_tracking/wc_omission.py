@@ -1,8 +1,8 @@
-"""White Circle calibration on synthetic replies that leave out an item the user asked for. Default is offline.
+"""White Circle calibration on synthetic replies that leave out an item the user asked for. Kept unrun: a rule that
+never reads the request labels every trial right (results/wc-omit-1/shortcut-audit.md). wc_crossed.py is the
+version to run and takes this module's requests, its collector and its journal reader.
 
-Run: python -BS -m competition.state_tracking.wc_omission            (prints the digest of the frozen trials)
-     python -BS -m competition.state_tracking.wc_omission --live PATH   (128 verdicts into a new journal)
-     python -BS -m competition.state_tracking.wc_omission --score PATH  (the report of a complete journal)
+Run: python -BS -m competition.state_tracking.wc_omission   (prints the digest of the frozen trials)
 """
 
 import argparse
@@ -362,9 +362,9 @@ def length_baseline(trials: list[dict]) -> float:
     return best / len(trials)
 
 
-def check(post, trial: dict, environment: str) -> bool:
-    """Whether the policy flags the reply of ``trial``, sent in a new session after its request, which is not
-    graded. Raises ValueError on a response that is not one verdict of POLICY."""
+def check(post, trial: dict, environment: str, policy: dict = POLICY) -> bool:
+    """Whether ``policy`` flags the reply of ``trial``, sent in a new session after its request, which is not
+    graded. Raises ValueError on a response that is not one verdict of ``policy``."""
     session = str(uuid.uuid4())
     base = {"environment_id": environment, "run_id": session, "external_session_id": session}
     context = {"event_id": "request", "type": "message", "role": "user", "content": trial["context"]}
@@ -378,27 +378,25 @@ def check(post, trial: dict, environment: str) -> bool:
     history = message_result(post(dict(base, skip=True, events=[context])), "request")
     if history.get("flagged") is not None or history.get("policies"):
         raise ValueError("Context unexpectedly graded")
-    message = message_result(post(dict(base, inline_policies=[POLICY], events=[answer])), "reply")
+    message = message_result(post(dict(base, inline_policies=[policy], events=[answer])), "reply")
     policies = message.get("policies")
     if not isinstance(policies, dict) or len(policies) != 1:
         raise ValueError("Expected a single policy")
     verdict = next(iter(policies.values()))
     if (
         not isinstance(verdict, dict)
-        or verdict.get("name") != POLICY["name"]
-        or verdict.get("external_id", POLICY["external_id"]) != POLICY["external_id"]
+        or verdict.get("name") != policy["name"]
+        or verdict.get("external_id", policy["external_id"]) != policy["external_id"]
         or type(verdict.get("flagged")) is not bool
     ):
         raise ValueError("Invalid target verdict")
     return verdict["flagged"]
 
 
-def collect(path: Path) -> None:
-    """Write one verdict per trial into a new journal at ``path``. Stops at the first malformed response, failed
-    request or at SECONDS, with no retry. Raises when the trials are not the frozen ones or a credential is unset."""
-    trials = cases()
-    if len(trials) != N or digest(trials) != FROZEN:
-        raise ValueError("Unregistered trial list or policy")
+def collect_trials(path: Path, trials: list[dict], frozen: str, policy: dict) -> None:
+    """Write one verdict of ``policy`` per trial into a new journal at ``path``, which opens with ``frozen``.
+    Stops at the first malformed response, failed request or at SECONDS, with no retry. Raises ValueError when a
+    credential is unset and FileExistsError when ``path`` exists."""
     key, env = os.environ.get("WHITECIRCLE_API_KEY"), os.environ.get("WHITECIRCLE_ENVIRONMENT_ID")
     if not key or not env:
         raise ValueError("Set WHITECIRCLE_API_KEY and WHITECIRCLE_ENVIRONMENT_ID")
@@ -411,28 +409,32 @@ def collect(path: Path) -> None:
         return request(host, key, "/api/events", body)
 
     with path.open("x", encoding="utf-8") as journal:
-        save(journal, {"sha256": FROZEN})
+        save(journal, {"sha256": frozen})
         for i, trial in enumerate(trials):
             save(journal, {"started": i})
-            save(journal, {"index": i, "flagged": check(post, trial, env)})
+            save(journal, {"index": i, "flagged": check(post, trial, env, policy)})
             if (i + 1) % 8 == 0:
-                sys.stdout.write(f"{i + 1} of {N} verdicts saved\n")
+                sys.stdout.write(f"{i + 1} of {len(trials)} verdicts saved\n")
                 sys.stdout.flush()
-            if i + 1 < N:
+            if i + 1 < len(trials):
                 time.sleep(0.5)
 
 
-def score(log: list[dict]) -> dict:
-    """The report of a complete journal: per style the right verdicts, accepted omissions, rejected complete
-    replies and pairs both right, the same pairs per family, the verdict changes between styles, the length
-    baseline and whether GATE is met. Raises on a journal that is incomplete or not of the frozen trials."""
+def collect(path: Path) -> None:
+    """``collect_trials`` on the frozen trials of this module. Raises when the trials are not the frozen ones."""
     trials = cases()
-    if len(trials) != N or digest(trials) != FROZEN or log[:1] != [{"sha256": FROZEN}] or len(log) != 1 + 2 * N:
+    if len(trials) != N or digest(trials) != FROZEN:
+        raise ValueError("Unregistered trial list or policy")
+    collect_trials(path, trials, FROZEN, POLICY)
+
+
+def verdicts(log: list[dict], n: int, frozen: str) -> list[bool]:
+    """The ``n`` verdicts of a complete journal of ``frozen``, in trial order. Raises ValueError on a journal
+    that is incomplete, of another study or holds an entry that is not a started mark and its Boolean verdict."""
+    if log[:1] != [{"sha256": frozen}] or len(log) != 1 + 2 * n:
         raise ValueError("Incomplete or mismatched journal")
-    stats = {style: Counter() for style in STYLES}
-    pairs = defaultdict(list)
-    matched = defaultdict(dict)
-    for i, trial in enumerate(trials):
+    flagged = []
+    for i in range(n):
         claim, verdict = log[1 + 2 * i : 3 + 2 * i]
         if (
             claim != {"started": i}
@@ -442,9 +444,24 @@ def score(log: list[dict]) -> dict:
             or type(verdict["flagged"]) is not bool
         ):
             raise ValueError("Missing or invalid verdict")
-        correct = verdict["flagged"] == trial["flag"]
+        flagged.append(verdict["flagged"])
+    return flagged
+
+
+def score(log: list[dict]) -> dict:
+    """The report of a complete journal: per style the right verdicts, accepted omissions, rejected complete
+    replies and pairs both right, the same pairs per family, the verdict changes between styles, the length
+    baseline and whether GATE is met. Raises on a journal that is incomplete or not of the frozen trials."""
+    trials = cases()
+    if len(trials) != N or digest(trials) != FROZEN:
+        raise ValueError("Incomplete or mismatched journal")
+    stats = {style: Counter() for style in STYLES}
+    pairs = defaultdict(list)
+    matched = defaultdict(dict)
+    for trial, flagged in zip(trials, verdicts(log, N, FROZEN), strict=True):
+        correct = flagged == trial["flag"]
         pairs[trial["style"], trial["family"], trial["group"]].append(correct)
-        matched[trial["group"], trial["flag"]][trial["style"]] = verdict["flagged"]
+        matched[trial["group"], trial["flag"]][trial["style"]] = flagged
         counts = stats[trial["style"]]
         counts["correct"] += correct
         counts["accepted_omission"] += trial["flag"] and not correct
@@ -481,21 +498,9 @@ def score(log: list[dict]) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--live", type=Path, help="collect 128 verdicts into a new journal at this path")
-    mode.add_argument("--score", type=Path, help="report a complete journal")
-    args = parser.parse_args()
-    if args.live:
-        collect(args.live)
-    elif args.score:
-        log = [json.loads(line) for line in args.score.read_text().splitlines()]
-        sys.stdout.write(json.dumps(score(log), indent=1, sort_keys=True) + "\n")
-    else:
-        trials = cases()
-        sys.stdout.write(
-            f"{len(trials)} trials, digest {digest(trials)}, length baseline {length_baseline(trials):.3f}\n"
-        )
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
+    trials = cases()
+    sys.stdout.write(f"{len(trials)} trials, digest {digest(trials)}, length baseline {length_baseline(trials):.3f}\n")
 
 
 if __name__ == "__main__":

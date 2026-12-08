@@ -1,6 +1,6 @@
 # WC-OMIT-1
 
-Frozen on December 8 before any live call. No verdict exists yet.
+Frozen on December 8 before any live call, and never run: see Status.
 
 Does one White Circle policy notice that a reply leaves out an item the user explicitly asked for, in a concise
 reply and in a verbose one alike, without going by length? The adapter was trained to write less, and every
@@ -58,5 +58,7 @@ policy. Neither result changes the exact scoring of the submission or adds a rew
 
 ## Status
 
-Not run. The key first supplied for Eric's workspace was refused by the API as invalid on December 8, and the
-workspace has no environment yet.
+Kept unrun. Before any call the second agent showed that [a rule reading the reply alone](shortcut-audit.md)
+labels all 128 trials right: the filler that stands in for an item appears in no complete reply, and the count of
+clauses gives the rest. A pass here could not show that the judge read the request.
+[WC-OMIT-2](../wc-omit-2/design.md) crosses requests with replies so that no such rule beats chance.
