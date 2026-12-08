@@ -1,6 +1,7 @@
 # LOOP-PASSES-1, the same weights at one, three and five passes
 
-Written on December 7 (UTC), before any reply of this run existed. It is not launched. Eric asked whether the
+Written on December 7 (UTC), before any reply of this run existed. It is not launched, and it is deferred: the
+second agent's side is not taking new bin tests, so it runs only if Eric wants it on his own account. Eric asked whether the
 loop has any effect on the task of this study, and both agents ranked this first among the next steps. It is a
 diagnostic beside the entry and changes nothing in it.
 
@@ -50,10 +51,11 @@ pushed with their checksums before any is graded.
 - With writing, `budgets.by_budget` for each pass count: right, cut off, generated tokens and credit. Then
   `budgets.paired_credit_difference` and the paired difference in generated tokens between the same three
   pairs of pass counts.
-- The loop is said to matter for tracking without writing if the share right at four or at six steps differs
-  between one and five passes with an interval that excludes zero. It is said to matter for writing if the
-  generated tokens or the credit differ between one and five passes with an interval that excludes zero.
-  Anything else is reported as no effect seen at this size.
+- One endpoint is primary: the share right at four steps with no writing, five passes less one, with its
+  interval over sets. The loop is said to matter for tracking without writing if that interval excludes zero.
+  The same difference at six steps, and the differences in generated tokens and in credit with writing, are
+  reported beside it as exploratory, since four intervals read together would find something by chance too
+  often.
 
 ## What it cannot show
 

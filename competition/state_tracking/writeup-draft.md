@@ -47,9 +47,11 @@ one bin holds. `generator.py` draws it by split and seed. The train, development
 bin name and no sentence. No held-out prompt shares more than 0.8% of its word 5-grams with a training prompt,
 and no development prompt more than 3%.
 
-The score is the overthinking-adjusted accuracy of OptimalThinkingBench (arXiv 2508.13141). A right reply
-earns 1 less its generated tokens over 768, and a wrong or cut-off reply earns 0. The 768 is 64 tokens a
-step, fixed before any training.
+The score is adapted from OptimalThinkingBench (arXiv 2508.13141), which counts an answer as right only under
+a token threshold and calls that overthinking-adjusted accuracy. Ours is the area under that curve over all
+thresholds up to 768: a right reply earns 1 less its generated tokens over 768, and a wrong or cut-off reply
+earns 0. All generated tokens count, the answer included. The 768 is 64 tokens a step, fixed before any
+training.
 
 ## Method
 
