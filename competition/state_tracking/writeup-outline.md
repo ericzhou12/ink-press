@@ -199,11 +199,11 @@ does not run, state the gap. Preserve every closed comparison.
 
 | Open question | Evidence needed before adding a result | Space for the outcome |
 |---|---|---|
-| Does brevity hurt explicit requests for detail? | [DETAIL-1](results/detail-1/design.md), Eric’s proposed panel. See the empty table below. | **Unrun.** [Difference in requests met, interval, decision, artifact.] |
+| Does brevity hurt explicit requests for detail? | [DETAIL-1](results/detail-1/design.md) compares 44 requests under the [MIT amendment](results/detail-1/mit-amendment.md). | [Submitted to MIT on Dec 8](results/detail-1/launch.md). Awaiting verified replies and independent grading. |
 | How stable is the effect across training seeds? | Matched independent training runs and a common fresh evaluation. The three headline seeds vary sampling only. | **Open.** [Seeds, paired spread, losses, interpretation.] |
 | Can a judge reliably detect intermediate mistakes? | Optional appendix only. [Synthetic controls](results/rank-direction-1/snapshot-audit.md) exposed a 384/384 shortcut. Require a stronger blinded comparison and separate false accepts and rejects. | **Offline design only.** [Evidence beyond a simple parser, or omit.] |
 
-### DETAIL-1 working table · omit if unrun
+### DETAIL-1 working table · fill only after independent grading
 
 | Request type | Release met | GRPO met | What to inspect separately |
 |---|---:|---:|---|
@@ -216,8 +216,10 @@ Give a verdict only for 44 matched seed-0 pairs with equal prompt lengths
 and no request errors. A drop of five or more requests met flags harm.
 A drop of two to four is inconclusive. A drop of one, a tie or a gain meets
 the screen’s “no loss seen” rule. Report content accuracy
-separately from following the requested structure. If unrun, leave explicit
-requests for detail as an open limitation. Short-answer controls cannot settle it.
+separately from following the requested structure. Report the paired difference,
+interval and decision with a link to the grading record. If collection is
+incomplete, omit the table and leave explicit requests for detail as an open
+limitation. Short-answer controls cannot settle it.
 
 Keep failed [binding](results/wc-binding-1/README.md), [correction](results/wc-correction-1/README.md)
 and [omission](results/wc-omit-2/README.md) calibrations separate. White Circle never
