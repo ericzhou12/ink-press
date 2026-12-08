@@ -126,10 +126,14 @@ such a program before the adapter can be trained, which is the reason it is not 
 claim is the gain over the release and over supervised training on the model's own replies, and that the
 reward's direction sets the length. We do not claim RL beats targets written by a program.
 
-None of the three effort settings we tested does the same. The release at reasoning effort 0.1, 0.05 and
-0.02 writes 384, 375 and 368 tokens on the development questions at seed 0, with 58, 59 and 60 of 60 right.
-The adapter, 59 right, is ahead of the lowest by 0.173 in score, interval 0.134 to 0.213 (`effort-screen-2`). One sentence asking for a minimal draft, tested on the hosted release, left it at
-398 tokens against 383 (`probe-st-2`).
+None of the three effort settings we tested does the same. The release at reasoning effort 0.1, which is the
+level named minimal, 0.05 and 0.02 writes 384, 375 and 368 tokens on the development questions at seed 0, with
+58, 59 and 60 of 60 right. The adapter, 59 right, is ahead of the lowest by 0.173 in score, interval 0.134 to
+0.213 (`effort-screen-2`). So the lowest effort has one more answer right than the adapter and a lower score.
+
+One sentence asking for a minimal draft was tested on the hosted release only, at a 1,536-token limit and one
+seed. With it the release went from 59 to 60 right and from 383 to 398 generated tokens (`probe-st-2`). That
+probe's questions carry the development ids with another wording, so its numbers compare only within it.
 
 At twice the length, 18 fresh lists of 24 steps at one seed (`mit-length-1`): the release is right on 18 at
 668 generated tokens and the adapter on 17 at 351, 47% fewer. The adapter answered 15 where the answer was 12

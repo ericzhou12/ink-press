@@ -55,6 +55,11 @@ Figure: `budget.png`.
   cutoff.
 - Within 256 tokens the adapter has 145 of 180 answers right and the release 17. These thresholds are applied
   after generation.
+- Is training needed at all? Two cheaper ways were tried. Lower reasoning effort: at 0.1, 0.05 and 0.02 the
+  release writes 384, 375 and 368 tokens with 58, 59 and 60 of 60 right at seed 0, and the adapter, 59 right at
+  226 tokens, leads the lowest by 0.173 in score. One sentence asking for a minimal draft: on the hosted
+  release at a 1,536-token limit it went from 59 to 60 right and from 383 to 398 tokens. Keep the second apart
+  from every other table, since its questions are worded differently.
 
 ## How reward assignment changed length
 
