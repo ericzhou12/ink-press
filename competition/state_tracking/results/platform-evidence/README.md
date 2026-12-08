@@ -13,6 +13,20 @@ The four rows above total **$93.57** after adding the unrounded app costs and ro
 
 [GYM-SFT-1](../gym-sft-1/launch.md) separately used $16.51 of the $25 reservation. It finished all 120 requests with $0 billed to the workspace. The [supervised comparison](../gym-sft-1/paired-audit.md) missed its accuracy requirement. On the 100 primary questions GRPO used 15.5% fewer tokens but answered three fewer correctly. The 20 controls stayed separate.
 
+## How long the headline comparison took
+
+On the single H200 in [PAIRED-DEV-1](../paired-dev-1/job.json), summing the `seconds` field
+over 180 sequential requests per model gives 12,554.91 seconds for the
+[release](../paired-dev-1/release/replies.jsonl) and 8,591.71 for the
+[adapter](../paired-dev-1/adapter/replies.jsonl). That is **3.49 and 2.39 hours** of
+request time. The release ran first, so the timing difference is descriptive.
+
+The [worker](../../paired_modal.py) recorded [21,255.01 seconds](../paired-dev-1/finished.json)
+in all, or **5.90 hours**. About 108 seconds fell outside the request timers, including
+input checks and model loading. The [inner timer](../paired-dev-1/progress.log) starts after
+the input checks and reports 21,252 seconds. These timings describe the staged evaluation.
+The clean retraining command and any future public download have separate clocks.
+
 ## MIT Engaging
 
 Each row used one H200 on Rex's research allocation. Times come from different clocks. The worker times omit queueing and some startup work. Keep them separate from scheduler time and from commercial credit totals.
