@@ -1,5 +1,7 @@
-"""Copy agent session files with keys, tokens and personal addresses replaced, for the trajectories a submission
-attaches. Prints counts and never a matched value. Uploads nothing.
+"""First-pass redaction for an approved folder of text files. Prints counts and uploads nothing.
+
+Zero residual matches only covers these patterns. Review filenames, images, encoded contents, private links
+and unrelated personal material separately. The copy still needs independent scanning and human review.
 
 Run: python -m competition.state_tracking.redact_sessions --source DIR --out NEW_DIRECTORY
 """
@@ -18,7 +20,10 @@ PATTERNS = (
     ("White Circle key", r"\bwc(?:eu)?-[0-9a-f]{32}\b"),
     ("OpenRouter key", r"\bsk-or-v1-[A-Za-z0-9]{20,}"),
     ("API key", r"\bsk-(?!or-)[A-Za-z0-9_-]{30,}"),
-    ("GitHub token", r"\bgh[pousr]_[A-Za-z0-9]{30,}"),
+    ("GitHub token", r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})"),
+    # Markdown can escape the separator. JSON can then escape those backslashes again.
+    ("Baseten key", r"\bb10_[A-Za-z0-9_-]{6,}\\*\.[A-Za-z0-9_-]{20,}"),
+    ("Nebius key", r"\bv1\\*\.[A-Za-z0-9_-]{32,}={0,2}\\*\.[A-Za-z0-9_-]{32,}={0,2}"),
     ("AWS key id", r"\bAKIA[0-9A-Z]{16}\b"),
     ("Modal token", r"\ba[ks]-[A-Za-z0-9]{20,}\b"),
     ("event join link", r"\bluma\.com/join/[A-Za-z0-9_-]+"),
@@ -41,9 +46,21 @@ def copy_redacted(source: Path, out: Path) -> tuple[int, Counter]:
     """Copy every file under ``source`` into the new directory ``out`` with ``redact`` applied, and return the
     number of files and the counts. Raises FileExistsError when ``out`` exists and ValueError on a file that is
     not UTF-8 text, which this tool cannot check."""
-    out.mkdir(parents=True)
+    if source.is_symlink() or not source.is_dir() or out.resolve().is_relative_to(source.resolve()):
+        raise ValueError("Use a real source directory and a separate destination outside it")
+    if out.resolve().is_relative_to(Path(__file__).resolve().parents[2]):
+        raise ValueError("Keep the draft outside this checkout")
+    paths = sorted(source.rglob("*"))
+    for path in paths:
+        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+            raise ValueError("Remove links and special files from the source before copying")
+        if any(pattern.search(path.name) for _, pattern in COMPILED):
+            raise ValueError("A source name contains a possible secret or address. Rename it before copying.")
+    out.mkdir(mode=0o700, parents=True)
     files, counts = 0, Counter()
-    for path in sorted(p for p in source.rglob("*") if p.is_file()):
+    for path in paths:
+        if path.is_dir():
+            continue
         try:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError as error:
@@ -78,12 +95,12 @@ def main() -> None:
     args = parser.parse_args()
     files, counts = copy_redacted(args.source, args.out)
     left = residue(args.out)
-    sys.stdout.write(f"{files} files copied to {args.out}\n")
+    sys.stdout.write(f"{files} files copied\n")
     for name, _ in PATTERNS:
         sys.stdout.write(f"  {counts[name]:6d} replaced, {left[name]} left: {name}\n")
     sys.stdout.write(
-        "These patterns do not find everything. Run a scanner such as trufflehog on the copy, and read it for "
-        "personal content, before it is attached.\n"
+        "Zero remaining matches does not establish safety. Run an independent scanner such as trufflehog and review private "
+        "links, images, encoded data, filenames and personal content before considering any release.\n"
     )
     if left:
         sys.exit("Matches are left in the copy.")

@@ -1,6 +1,7 @@
 """The session redactor: what it replaces, that it leaves nothing it looks for, and that it prints no value."""
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -15,6 +16,8 @@ SECRETS = {
     "OpenRouter key": ROUTER,
     "API key": "sk-" + "Zy9" * 12,
     "GitHub token": "ghp_" + "Q7" * 18,
+    "Baseten key": "b10_" + "X" * 8 + "." + "Y" * 36,
+    "Nebius key": "v1." + "C" * 160 + "." + "D" * 128,
     "AWS key id": "AKIA" + "ABCD1234" * 2,
     "Modal token": "ak-" + "m0dal" * 5,
     "event join link": "luma.com/join/g-4AbCdEfGh",
@@ -64,3 +67,51 @@ def test_a_copy_holds_none_of_what_it_looks_for_and_the_report_prints_no_value(t
     (source / "blob.bin").write_bytes(b"\xff\xfe\x00")
     with pytest.raises(ValueError, match="not UTF-8"):
         tool.copy_redacted(source, tmp_path / "other")
+
+
+@pytest.mark.parametrize("name", ["Nebius key", "Baseten key"])
+def test_markdown_in_json_does_not_leave_a_key_suffix(name):
+    value = SECRETS[name].replace(".", r"\.")
+    for text in (value, json.dumps(value), json.dumps(json.dumps(value))):
+        clean, counts = tool.redact(text)
+        assert counts == {name: 1}
+        assert clean.strip('"\\') == f"[redacted {name}]"
+        if text != value:
+            json.loads(clean)
+
+
+def test_fine_grained_token():
+    value = "github_pat_" + "Q" * 22 + "_" + "Z" * 59
+    assert tool.redact(value) == ("[redacted GitHub token]", {"GitHub token": 1})
+
+
+def test_no_session_copy_in_checkout(tmp_path):
+    with pytest.raises(ValueError, match="checkout"):
+        tool.copy_redacted(tmp_path, Path(tool.__file__).parent / "draft-sessions")
+
+
+@pytest.mark.parametrize("problem", ["file-link", "directory-link", "source-link", "filename", "directory", "nested"])
+def test_refuse_unsafe_tree_before_writing(tmp_path, problem):
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "ordinary.jsonl").write_text("{}\n")
+    out = tmp_path / "copy"
+    if problem == "source-link":
+        (tmp_path / "alias").symlink_to(source)
+        source = tmp_path / "alias"
+    elif problem == "file-link":
+        outside = tmp_path / "unrelated"
+        outside.write_text("dummy")
+        (source / "link").symlink_to(outside)
+    elif problem == "directory-link":
+        (source / "link").symlink_to(tmp_path)
+    elif problem == "filename":
+        (source / "first@example.invalid").touch()
+    elif problem == "directory":
+        (source / HF).mkdir()
+    else:
+        out = source / "nested"
+    with pytest.raises(ValueError) as error:
+        tool.copy_redacted(source, out)
+    assert "first@example.invalid" not in str(error.value) and HF not in str(error.value)
+    assert not out.exists()
