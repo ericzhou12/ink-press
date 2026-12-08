@@ -1,0 +1,70 @@
+# DETAIL-1
+
+Frozen on December 8 before any reply was generated. Not launched: the run waits for an approval of its GPU cost.
+
+Does the adapter still give what a user asks for when the request is for more than a bare answer? Its reward
+counted every generated token and every training answer was a bare integer. No earlier run of ours asked either
+model for shown work, several parts or a minimum length: in `general-controls-1` no visible answer is longer
+than 31 characters. The judges run a general check for regressions, so this is the part of that check we have
+not seen.
+
+## Requests
+
+[The builder](../../detail_panel.py) writes 44 requests in three strata, in the order of a hash of their ids:
+
+| Stratum | Requests | What is asked | Graded by |
+|---|---|---|---|
+| `trail` | 12 | a new development bin question, with the queried bin's count after steps 3, 6 and 9 and after the last step, on four labelled lines | the generator's own replay of the steps |
+| `parts` | 12 | three knowledge and arithmetic questions of the general controls at once, on three labelled lines | the controls' saved answers |
+| `ifeval` | 20 | IFEval prompts that set a minimum number of words, sentences or paragraphs coming to at most 300 words, the first 20 by hash | IFEval's own strict checkers |
+
+The bin questions come from development seed 20261208, which no earlier panel used. The 36 control questions
+were each asked alone before, and both models answered all of them. IFEval is `instruction_following_eval` of
+`google-research/google-research` at commit `e6890f85757dd84e27ca6df2dd30651dafad28e0`, Apache-2.0; its 541
+prompts hold 85 with such a minimum and 54 within the 300 words.
+
+[The answer-free requests](inputs.jsonl) have SHA-256
+`d72918585c56d6ee1eb071268b52bec47c35a6a5ecdfb2e176157f5a633f89d3`. The roster with the expected values has
+`ad334e5268017dfd1311898431550eeeef73779250ed40e40e7c0215be74dbe4`. Both are rebuilt by
+`python -m competition.state_tracking.detail_panel build --ifeval input_data.jsonl --out DIR`.
+
+## Collection
+
+Release and e-grpo-1, the same 44 requests, seed 0, temperature 0.7, no reasoning effort sent, which is the
+default, 1,536 generated tokens at most, one request at a time in file order, generated in the Halo image by the
+collector the math guard used. The collector gets `inputs.jsonl` only. No rerun and no backfill. Raw replies and
+their checksums are pushed before any grading, and an incomplete arm is reported as incomplete.
+
+```bash
+modal volume put halo-runs competition/state_tracking/results/detail-1/inputs.jsonl /role_conflict/data/detail_1_inputs.jsonl
+ROLE_CONFLICT_TRAIN_TIMEOUT_S=10800 modal run --detach competition/role_conflict/modal_app.py::score \
+    --label detail-1-LABEL --items detail_1_inputs.jsonl --effort default --seeds 0 --max-tokens 1536 \
+    --ungraded [--adapter ../../state_tracking/checkpoints/e-grpo-1/checkpoint-71]
+```
+
+Estimate from measured rates of 0.2 seconds a generated token: about 350 tokens a trail reply, 200 a parts reply
+and 650 an IFEval reply come to about 39,000 tokens over the two arms, 2.2 H200 hours, about $12 on Eric's Modal
+with the two model loads. Each arm gets a three-hour timeout.
+
+## Readout
+
+A reply has met its request when it ended normally and gave everything asked: all four labelled lines of a
+trail, all three of a three-part question, or every instruction of an IFEval prompt. Whether the values on the
+lines are right is recorded beside it and is not part of the verdict. A reply cut off at the limit has met
+nothing and is counted apart from a reply that stopped normally and left something out.
+
+The verdict is the math guard's rule on the paired difference in the share of requests met, the adapter less the
+release, over the requests both answered: at or under -0.10 is harm flagged, at or over -0.04 is no loss seen,
+between the two is inconclusive. Shown with it: the interval over requests, each stratum, the requests only one
+model met, mean visible characters and generated tokens.
+
+Decided before any result. No loss seen adds one line beside the math guard. Harm flagged goes into the limits
+with its size and reopens the question of the adapter's strength with Eric and Rex. No retraining is planned on
+any outcome.
+
+## Limits
+
+One seed and 44 requests: a difference of 0.10 is between four and five requests, so this screen can flag a
+large change and cannot show equality. The trail and parts requests are ours. The IFEval prompts are public and
+may be in the training data of either model alike. IFEval's strict rule counts a format slip as a miss, so its
+level says little alone; the comparison between the two models is the reading.
