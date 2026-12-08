@@ -3,11 +3,13 @@ compared on it."""
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from competition.role_conflict.general_control_grading import frozen_items
 
-from . import machine
+from . import detail_panel, machine
 from .detail_panel import (
     IFEVAL,
     IFEVAL_MAX_WORDS,
@@ -21,7 +23,9 @@ from .detail_panel import (
     grade_one,
     ifeval_items,
     labelled_lines,
+    load_roster,
     parts_items,
+    problems,
     rank,
     readout,
     trail_items,
@@ -192,7 +196,8 @@ def test_an_ifeval_reply_is_checked_by_ifevals_own_rule_with_length_apart_from_t
     assert status(two, "Short, curt.") == "omission" and status(two, "One. Two. Three.") == "met"
 
 
-def test_two_models_get_a_verdict_only_on_complete_matched_collections():
+def test_two_models_get_a_verdict_only_on_complete_matched_collections(monkeypatch):
+    monkeypatch.setattr(detail_panel, "IFEVAL", 0)  # a whole panel of the two strata that need no IFEval install
     items = [*trail_items(), *parts_items()]
     first = [reply(item["item_id"], full(item), completion_tokens=300) for item in items]
     second = [reply(item["item_id"], full(item), completion_tokens=200) for item in items]
@@ -230,3 +235,15 @@ def test_two_models_get_a_verdict_only_on_complete_matched_collections():
         grade(items, [first[0], first[0]])
     with pytest.raises(ValueError, match="does not hold"):
         grade(items, [reply("detail-trail-unknown", "1")])
+
+
+def test_no_verdict_is_read_off_a_short_or_edited_roster(tmp_path):
+    items = [*trail_items(), *parts_items()]
+    replies = [reply(item["item_id"], full(item)) for item in items]
+    whole = [*items, *ifeval_items(IFEVAL_ROWS)]
+    assert any("holds 24 of 44" in problem for problem in readout(items, replies, replies)["problems"])
+    assert problems(whole, {}, {})[0] == "the first collection holds 0 of 44 requests"
+    path = tmp_path / "roster.jsonl"
+    path.write_text("".join(json.dumps(item, sort_keys=True) + "\n" for item in items))
+    with pytest.raises(ValueError, match="not the panel's roster"):
+        load_roster(str(path))

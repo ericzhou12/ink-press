@@ -43,6 +43,7 @@ IFEVAL_SHA256 = {
     "instructions_util.py": "a73797261eee5bf447e279d82a2b700b1bdd3cb1193412dbab1270a85832bc6b",
 }
 LENGTH_INSTRUCTION = "length_constraints:"
+ROSTER_SHA256 = "da310bd3c94899bff0e67317f26d678d05748b3e2380ec63a50130ea68ea4089"  # of the roster ``build`` writes from the pinned files
 SEED = 0
 STATUSES = ("met", "format", "omission", "cut_off", "malformed", "error")
 TRAIL_LINE = re.compile(r"(?:step[ \t]+(\d+)|(final))[ \t]*:[ \t]*(-?\d+)", re.IGNORECASE)
@@ -193,9 +194,11 @@ def grade_one(item: dict, reply: dict) -> dict:
     """What one reply did with its request. ``status`` is one of STATUSES: "met" when the reply ended normally
     and is exactly what was asked (the requested labelled lines in order and nothing else, or every instruction
     of an IFEval prompt); "format" when everything asked is there and the form is not kept; "omission" when
-    something asked is absent (on IFEval, a length instruction not followed). ``covered`` says that everything
-    asked is there, ``coverage`` how many of the requested things are, and ``right`` the share of the requested
-    values that are right, None on IFEval. ``met`` is None for a failed request."""
+    something asked is absent (on IFEval, a length instruction not followed). These are readings of structure: a
+    line without its colon counts as absent, and no status says whether the content of a reply leaves something
+    out. ``covered`` says that every requested line or length is there in its form, ``coverage`` how many of the
+    requested things are, and ``right`` the share of the requested values that are right, None on IFEval.
+    ``met`` is None for a failed request."""
     text, expected, stratum = reply.get("response"), item["expected"], item["stratum"]
     grade = {
         "item_id": item["item_id"],
@@ -263,6 +266,8 @@ def problems(items: list[dict], first: dict[str, dict], second: dict[str, dict])
     """What keeps two graded collections from a verdict: a request without a reply, a failed request, a seed
     other than SEED, or a request whose prompt the two models were given at different lengths."""
     found = []
+    if len(items) != TRAIL_SETS + PARTS + IFEVAL:
+        found.append(f"the roster holds {len(items)} of {TRAIL_SETS + PARTS + IFEVAL} requests")
     for label, grades in (("first", first), ("second", second)):
         if len(grades) != len(items):
             found.append(f"the {label} collection holds {len(grades)} of {len(items)} requests")
@@ -317,6 +322,14 @@ def readout(items: list[dict], first: list[dict], second: list[dict]) -> dict:
     return report
 
 
+def load_roster(path: str) -> list[dict]:
+    """The roster at ``path``. Raises ValueError when the file is not the one ``build`` writes, so that no verdict
+    is read off a shortened or edited roster."""
+    if hashlib.sha256(Path(path).read_bytes()).hexdigest() != ROSTER_SHA256:
+        raise ValueError(f"{path} is not the panel's roster, whose SHA-256 is {ROSTER_SHA256}")
+    return load(path)
+
+
 def _write(path: Path, records: list[dict]) -> None:
     blob = "".join(json.dumps(record, sort_keys=True) + "\n" for record in records)
     path.write_text(blob)
@@ -347,9 +360,9 @@ def main() -> None:
         _write(out / "roster.jsonl", items)
         _write(out / "inputs.jsonl", [{"item_id": item["item_id"], "messages": item["messages"]} for item in items])
     elif a.command == "grade":
-        _write(Path(a.out), list(grade(load(a.roster), load(a.replies)).values()))
+        _write(Path(a.out), list(grade(load_roster(a.roster), load(a.replies)).values()))
     else:
-        report = readout(load(a.roster), load(a.first), load(a.second))
+        report = readout(load_roster(a.roster), load(a.first), load(a.second))
         sys.stdout.write(json.dumps(report, indent=1, sort_keys=True) + "\n")
 
 

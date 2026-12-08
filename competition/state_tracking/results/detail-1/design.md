@@ -30,7 +30,7 @@ prompts hold 85 with such a minimum and 54 within the 300 words.
 `da310bd3c94899bff0e67317f26d678d05748b3e2380ec63a50130ea68ea4089`. Both are rebuilt by
 `python -m competition.state_tracking.detail_panel build --ifeval input_data.jsonl --out DIR`, which refuses an
 IFEval file whose SHA-256 is not `67ffeee0fcb87c317c5b08a2de85557b4a7e96ada6178aa645b4954fe4b53d49`. The grader
-refuses IFEval checker modules other than the three at that commit. [The notice](LICENSE.ifeval) carries the
+refuses a roster with another SHA-256 and IFEval checker modules other than the three at that commit. [The notice](LICENSE.ifeval) carries the
 license of the 20 prompts kept here.
 
 ## Collection
@@ -42,16 +42,17 @@ their checksums are pushed before any grading, and an incomplete arm is reported
 
 ```bash
 modal volume put halo-runs competition/state_tracking/results/detail-1/inputs.jsonl /role_conflict/data/detail_1_inputs.jsonl
-ROLE_CONFLICT_TRAIN_TIMEOUT_S=10800 modal run --detach competition/role_conflict/modal_app.py::score \
+ROLE_CONFLICT_TRAIN_TIMEOUT_S=7200 modal run --detach competition/role_conflict/modal_app.py::score \
     --label detail-1-LABEL --items detail_1_inputs.jsonl --effort default --seeds 0 --max-tokens 1536 \
     --ungraded [--adapter ../../state_tracking/checkpoints/e-grpo-1/checkpoint-71]
 ```
 
-Estimate from measured rates of 0.2 seconds a generated token: about 350 tokens a trail reply, 200 a parts reply
-and 650 an IFEval reply come to about 39,000 tokens over the two arms, 2.2 H200 hours, about $12 on Eric's Modal
-with the two model loads. Each arm gets a timeout of 150 minutes, so the two arms cannot cost more than $25 of GPU
-time. An arm that reaches its timeout is incomplete. Before launch: Eric's word for this amount, the credit left
-on the dashboard above it, and a billed cost of $0.00.
+The estimate uses the measured rate of 0.2 seconds a generated token. About 350 tokens a trail reply, 200 a
+parts reply and 650 an IFEval reply come to about 39,000 tokens over the two arms. They take 2.2 H200 hours with
+the two model loads, about 73 minutes an arm and about $12 on Eric's Modal. Each arm gets a timeout of 120
+minutes, the 7,200 seconds of the command above, so the two arms cannot cost more than $20 of GPU time. With CPU,
+memory, storage and startup the bound is $22. An arm that reaches its timeout is incomplete. Before launch: Eric's word for $22, at least
+$30 of credit left on the dashboard, and a billed cost of $0.00.
 
 ## Readout
 
@@ -66,7 +67,10 @@ Each reply gets one status:
 | malformed | the collector marked it malformed, or it ended for another reason |
 | error | the request failed |
 
-A reply is covered when everything asked is there, whatever its form: met or format. On a three-part question
+A reply is covered when everything asked is there, whatever its form: met or format. Every status is a reading
+of structure. A line without its colon counts as absent, and too many paragraphs can fail an IFEval length
+instruction, so an omission here is not a judgment that the content leaves something out. That judgment would
+need reference labels made blind to the model. On a three-part question
 the value on a line is scored by the general controls' own grader, with its accepted forms of a name and of a
 number, and on a trail against the replayed count. Whether the values are right is recorded beside the status
 and is not part of the verdict.
@@ -75,10 +79,11 @@ A verdict is issued only when both arms hold all 44 requests with no failed requ
 has the same token length in both. It is the math guard's rule on the paired difference in the share of
 requests met, the adapter less the release: at or under -0.10 is harm flagged, at or over -0.04 is no loss seen,
 between the two is inconclusive. This is a screen. "No loss seen" can come from both models missing the same
-requests, so the counts of each status are shown for each model beside the difference, with the interval over
-requests, each stratum, the requests only one model met and mean visible characters and generated tokens. The
-difference in the share covered is shown with it: that one is the reading on curtness, since a format slip is not
-a shorter answer. For IFEval the length instructions are counted apart from the others, and a paragraph count is
+requests, so the counts of each status are shown for each model beside the difference. The interval over
+requests, each stratum, the requests only one model met and mean visible characters and generated tokens are
+shown too. The
+difference in the share covered is shown with it as structural compliance: it sets aside a format slip, which is
+not a shorter answer. For IFEval the length instructions are counted apart from the others, and a paragraph count is
 structure more than length.
 
 Decided before any result. No loss seen adds one line beside the math guard. Harm flagged goes into the limits
