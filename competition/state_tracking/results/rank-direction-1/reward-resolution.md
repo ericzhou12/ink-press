@@ -43,6 +43,36 @@ Reproduce from the checkout root with
 `python -BS -m competition.state_tracking.reward_resolution`. The input builder verifies the
 original train and validation digests. Only the 282 training groups enter these counts.
 
+## Would a single pass/fail budget give Halo enough comparisons?
+
+At the same 768-token limit, **only 4 of 282 groups** would have two different
+rewards if a correct completion within the limit earned one and everything else
+earned zero. Two groups contain errors. In each of the other two, one correct
+reply ran long (818 or 978 tokens). The [recipe](../../inkling2-mini-offline-grpo-lora.yaml)
+drops groups with constant rewards. The submitted graded reward gives **all 282**
+groups at least one within-prompt comparison.
+
+| Inclusive limit on generated tokens | 256 | 313 | 384 | 512 | 768 | 1,536 |
+|---|---:|---:|---:|---:|---:|---:|
+| Groups with both a pass and a fail | 70 | 187 | 157 | 27 | 4 | 2 |
+
+Even choosing the limit retrospectively to retain the most groups kept at most
+187, at 313 tokens. For each integer limit from 0 through 1,536, count a group
+from its shortest correct length until all eight replies pass. An error can
+never pass. This only measures the availability of comparisons on frozen replies.
+It cannot predict the quality of a trained model or the effect of resampling
+under a shorter limit.
+
+**Relation to prior work.** [ThinkPrune, equation 1](https://arxiv.org/html/2504.01296v1)
+checks correctness after clipping and changes the limit during training. Our
+count uses the final recorded answer and length, with no clipping or new prompts.
+[OptimalThinkingBench, equation 1](https://arxiv.org/html/2508.13141v2) averages
+accuracy over thinking-token thresholds. We count all generated tokens and use
+the resulting credit to rank replies. [Arora and Zanette, §5.4.1](https://arxiv.org/html/2502.04463v4)
+show how standardizing rewards can cancel the strength of a length penalty in
+an all-correct example. Here the exact boundary at 677 follows from Halo’s
+midranks and ties on this particular pool.
+
 ## Did the one shuffle still favor short answers?
 
 The shuffled training input had a small tilt toward **longer** correct answers. Its

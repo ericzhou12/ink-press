@@ -5,7 +5,14 @@ from statistics import correlation, mean, pstdev
 
 import pytest
 
-from .reward_resolution import audit, minimum_budget, shuffle_reference
+from .reward_resolution import audit, binary_coverage, minimum_budget, shuffle_reference
+
+
+def test_binary_coverage_matches_literal_rewards_including_ties_and_errors():
+    for lengths in product((1, 2, 4), repeat=3):
+        for correct in product((False, True), repeat=3):
+            expected = [len({ok and n <= b for n, ok in zip(lengths, correct, strict=True)}) == 2 for b in range(6)]
+            assert binary_coverage([(lengths, correct)], 5) == expected
 
 
 def test_reference_matches_joint_enumeration_with_ties_and_unequal_group_sizes():
@@ -46,6 +53,12 @@ def test_submitted_pool_counts():
         }
     )
     assert result["groups"] == 282 and result["completions"] == 2256
+    assert result["submitted_groups_with_contrast"] == 282
+    assert result["binary_correct_within_limit"] == {
+        "groups_with_contrast": {256: 70, 384: 157, 512: 27, 768: 4, 1536: 2},
+        "maximum_groups": 187,
+        "maximizing_limits": [313],
+    }
     assert result["all_correct_groups"] == 280
     assert result["changed_groups_without_correctness"] == 2
     assert result["changed_scores_without_correctness"] == 14

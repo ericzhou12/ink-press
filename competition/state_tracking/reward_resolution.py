@@ -24,6 +24,24 @@ def minimum_budget(lengths, correct):
     return 1 + (distinct[-2] if all(correct) else distinct[-1])
 
 
+def binary_coverage(groups, maximum):
+    """Count groups with two reward values at each inclusive completion limit from 0 to maximum."""
+    changes = Counter()
+    for lengths, correct in groups:
+        good = [n for n, ok in zip(lengths, correct, strict=True) if ok]
+        if good:
+            # The first success breaks the tie. Only an all-correct group can return to a tie.
+            changes[min(good)] += 1
+            if all(correct):
+                changes[max(good)] -= 1
+    active = 0
+    counts = []
+    for limit in range(maximum + 1):
+        active += changes[limit]
+        counts.append(active)
+    return counts
+
+
 def shuffle_reference(groups):
     """Extrema and uniform-shuffle SD for pooled within-question correlation on correct replies."""
     xx = yy = low = high = variance = 0.0
@@ -57,6 +75,7 @@ def audit():
     counts = Counter()
     thresholds = []
     groups = []
+    fixed_replies = []
     for line in files["ordinary.jsonl"].splitlines():
         row = json.loads(line)
         group = replies[row["item_id"]]
@@ -65,6 +84,8 @@ def audit():
         if len(group) != 8 or any(ok is None for ok in correct):
             raise ValueError("Expected eight completed replies")
         observed = quantile_scores(row["rewards"])
+        fixed_replies.append((lengths, correct))
+        counts["submitted_groups_with_contrast"] += len(set(row["rewards"])) > 1
         right = [i for i, ok in enumerate(correct) if ok]
         groups.append(([lengths[i] for i in right], [observed[i] for i in right]))
         pure_length = quantile_scores([-n for n in lengths])
@@ -81,6 +102,8 @@ def audit():
             counts["wrong_positive_without_correctness"] += not ok and unchecked > 0
             counts["changed_scores_without_correctness"] += actual != unchecked
             counts["opposite_signs_without_correctness"] += actual * unchecked < 0
+    coverage = binary_coverage(fixed_replies, 1536)
+    peak = max(coverage)
     reference = shuffle_reference(groups)
     r = {arm: info["within_question_correct_length_advantage_r"] for arm, info in stats["all"].items()}
     if not isclose(r["ordinary"], reference["minimum_r"]) or not isclose(r["reversed"], reference["maximum_r"]):
@@ -93,6 +116,11 @@ def audit():
         },
         "groups": len(thresholds),
         **counts,
+        "binary_correct_within_limit": {
+            "groups_with_contrast": {b: coverage[b] for b in (256, 384, 512, 768, 1536)},
+            "maximum_groups": peak,
+            "maximizing_limits": [b for b, n in enumerate(coverage) if n == peak],
+        },
         "minimum_equivalent_integer_budget": max(thresholds),
         "groups_with_changed_ranks_by_budget": {
             budget: sum(budget < threshold for threshold in thresholds)
