@@ -35,6 +35,11 @@ bins after renaming them by first use, starting with the queried bin, and ignori
 amounts. This check allows shorter patterns and individual operations to recur. It rebuilds
 the GRPO rows and all three reward assignments in memory and checks their digests.
 
+The verifier also reproduces the hosted prompt comparison and the local reasoning-effort
+comparisons separately. They share all 60 item IDs but use different questions and generation
+limits. The hosted comparison checks that only the draft instruction changed. The local
+comparison checks the full question records and seed before pairing the replies.
+
 Seven complete reports must then match the archived files byte for byte. They cover the
 three-seed development comparison, incomplete held-out runs, reward assignment experiment,
 token budgets, written numbers, longer lists and retraining rehearsal. The check reuses saved

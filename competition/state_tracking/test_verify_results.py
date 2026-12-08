@@ -1,6 +1,8 @@
 """Negative controls for offline evidence checks."""
 
 import hashlib
+import json
+import shutil
 
 import pytest
 
@@ -46,3 +48,34 @@ def test_altered_report_fails_even_if_scorer_exits_normally(tmp_path, monkeypatc
     (tmp_path / "saved.json").write_text('{"right": 2}\n')
     with pytest.raises(ValueError, match="differs"):
         checks.replay("saved.json", "-c", "print('{}')")
+
+
+def test_hosted_control_detects_changed_prompt_cost(tmp_path, monkeypatch):
+    folder = tmp_path / "probe-st-2"
+    shutil.copytree(checks.RESULTS / folder.name, folder)
+    monkeypatch.setattr(checks, "RESULTS", tmp_path)
+    checks.verify_prompt_control()
+    path = folder / "readout.json"
+    report = json.loads(path.read_bytes())
+    report["request_1"]["prompt_baseline"]["prompt_tokens_added"] = 0
+    path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="Hosted prompt comparison"):
+        checks.verify_prompt_control()
+
+
+def test_effort_control_refuses_different_questions_even_with_matching_ids_and_updated_hash(tmp_path, monkeypatch):
+    screen = tmp_path / "effort-screen-2"
+    shutil.copytree(checks.RESULTS / screen.name, screen)
+    shutil.copytree(checks.RESULTS / "dev-eval-1", tmp_path / "dev-eval-1")
+    hosted = checks.RESULTS / "probe-st-2/spread_items.jsonl"
+    monkeypatch.setattr(checks, "RESULTS", tmp_path)
+    checks.verify_effort_control()
+    name = "release-e002/items.jsonl"
+    assert {row["item_id"] for row in checks.load(hosted)} == {row["item_id"] for row in checks.load(screen / name)}
+    shutil.copyfile(hosted, screen / name)
+    path = screen / "manifest.json"
+    manifest = json.loads(path.read_bytes())
+    manifest["sha256"][name] = hashlib.sha256(hosted.read_bytes()).hexdigest()
+    path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="Unexpected roster"):
+        checks.verify_effort_control()
