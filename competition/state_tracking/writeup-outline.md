@@ -79,9 +79,16 @@ and the seed-0 adapter at step 71. Count the matching earlier run only once.
   Cite the [rank audit](results/rank-direction-1/reward-resolution.md) and distinguish
   the adapted efficiency metric from our controlled experiment.
 
+**Local provenance rehearsal.** On December 8, sampling 100 rows without replacement
+from [staged training data](stage_dataset.py) in file order with Python’s
+`random.Random(20261208).sample(train, 100)` gave 800 replies. All matched the
+archived responses and reasoning by item and seed. Independent replay of the
+operations and reward formula matched every target and reward, including one
+wrong answer. This checks local consistency. The organizers draw their own sample.
+
 **Data review space** — [Link the versioned, public training and evaluation data,
-split sizes, licenses, generation code and one row traced end to end. Check that
-a random sample of 100 rows can be traced before the organizers’ review.]
+split sizes, licenses, generation code and one row traced end to end. Repeat
+the provenance check on the published revision.]
 
 ## 4. Did reward assignment cause the shorter replies?
 
