@@ -35,3 +35,10 @@ def test_a_changed_generator_is_refused(monkeypatch):
     monkeypatch.setitem(staging.FILES, "heldout.jsonl", ("heldout", "0" * 64))
     with pytest.raises(ValueError, match="not the ones that were scored"):
         staging.contents()
+
+
+@pytest.mark.parametrize("address", ["", "https://example.org/\nprivate", "https://name@example.org/"])
+def test_invalid_address_does_not_create_an_eval_bundle(tmp_path, address):
+    with pytest.raises(ValueError, match="HTTPS"):
+        staging.stage(tmp_path / "eval", address)
+    assert not (tmp_path / "eval").exists()

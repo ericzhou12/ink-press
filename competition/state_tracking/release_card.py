@@ -1,0 +1,25 @@
+"""Fill the article address in a local Halo model or dataset card. No network access."""
+
+from pathlib import Path
+from urllib.parse import urlsplit
+
+PLACEHOLDER = "WRITEUP_ADDRESS"
+
+
+def render_card(path: Path, writeup: str | None) -> str:
+    """Leave the marker for a local draft, or substitute one HTTPS address for a release."""
+    card = path.read_text(encoding="utf-8")
+    if card.count(PLACEHOLDER) != 1:
+        raise ValueError(f"{path.name} should name {PLACEHOLDER} once")
+    if writeup is None:
+        return card
+    url = urlsplit(writeup)
+    if (
+        url.scheme != "https"
+        or not url.hostname
+        or url.username is not None
+        or PLACEHOLDER in writeup
+        or any(c.isspace() or not c.isprintable() for c in writeup)
+    ):
+        raise ValueError("Supply a single public HTTPS writeup address")
+    return card.replace(PLACEHOLDER, writeup)

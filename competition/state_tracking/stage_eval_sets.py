@@ -11,9 +11,9 @@ from pathlib import Path
 
 from .evaluate import dump
 from .generator import generate
+from .release_card import PLACEHOLDER, render_card
 
 CARD = Path(__file__).with_name("cards") / "eval.md"
-PLACEHOLDER = "WRITEUP_ADDRESS"
 N_SETS = 10
 ITEM_SEED = 0
 # File on the Hub -> the generator's split and the checksum the archived runs registered for its questions.
@@ -32,10 +32,7 @@ def contents(writeup: str | None = None) -> dict[str, str]:
         if hashlib.sha256(blob.encode()).hexdigest() != expected:
             raise ValueError(f"The generator's {split} questions are not the ones that were scored")
         files[name] = blob
-    card = CARD.read_text()
-    if card.count(PLACEHOLDER) != 1:
-        raise ValueError(f"{CARD.name} should name {PLACEHOLDER} once")
-    return {"README.md": card.replace(PLACEHOLDER, writeup) if writeup else card} | files
+    return {"README.md": render_card(CARD, writeup)} | files
 
 
 def stage(folder: Path, writeup: str | None) -> list[str]:

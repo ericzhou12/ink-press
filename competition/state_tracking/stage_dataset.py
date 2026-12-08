@@ -10,31 +10,17 @@ import json
 import os
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
 
 from .rank_direction import prepare
+from .release_card import PLACEHOLDER, render_card
 
 HERE = Path(__file__).resolve().parent
 SPLITS = {"train": "ordinary.jsonl", "validation": "validation.jsonl"}
-PLACEHOLDER = "WRITEUP_ADDRESS"
 
 
 def contents(writeup: str | None = None) -> dict[str, bytes]:
     """Use only the original rewards and validation rows, byte-checked against POOL-ST-1 by prepare."""
-    card = (HERE / "cards/dataset.md").read_text(encoding="utf-8")
-    if card.count(PLACEHOLDER) != 1:
-        raise ValueError(f"dataset.md should name {PLACEHOLDER} once")
-    if writeup is not None:
-        url = urlsplit(writeup)
-        if (
-            url.scheme != "https"
-            or not url.hostname
-            or url.username is not None
-            or PLACEHOLDER in writeup
-            or any(c.isspace() for c in writeup)
-        ):
-            raise ValueError("Supply a single public HTTPS writeup address")
-        card = card.replace(PLACEHOLDER, writeup)
+    card = render_card(HERE / "cards/dataset.md", writeup)
     rows, _ = prepare()
     return {"README.md": card.encode("utf-8")} | {f"{name}.jsonl": rows[source] for name, source in SPLITS.items()}
 

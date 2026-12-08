@@ -14,6 +14,7 @@ from . import rehearsal_audit as check
 
 REPO = "example/adapter"
 COMMIT = "a" * 40
+ARTICLE = "https://huggingface.co/spaces/example/article"
 
 
 @pytest.fixture
@@ -85,10 +86,13 @@ def run_pair(tmp_path, monkeypatch):
 def public_hub(run_pair):
     hub = sys.modules["huggingface_hub"]
     hub.constants = SimpleNamespace(HF_HUB_OFFLINE=False)
-    info = SimpleNamespace(id=REPO, sha=COMMIT, private=False, gated=False)
+    info = SimpleNamespace(id=REPO, sha=COMMIT, private=False, gated=False, default_sha=COMMIT)
 
     def metadata(repo, *, revision, timeout):
-        assert repo == REPO and revision == COMMIT and timeout > 0
+        assert repo == REPO and timeout > 0
+        if revision is None:
+            return SimpleNamespace(**(vars(info) | {"sha": info.default_sha}))
+        assert revision == COMMIT
         return info
 
     def api(*, endpoint, token):
@@ -109,6 +113,33 @@ def test_public_check_stops_before_inference(run_pair, public_hub):
         "sha256": check.check_adapter(root / "checkpoint"),
     }
     assert {p.name for p in root.iterdir()} == {"public.json", "hub", "checkpoint"}
+
+
+@pytest.mark.parametrize("problem", [None, "draft", "link", "moved"])
+def test_article_and_default_revision_check(run_pair, public_hub, tmp_path, problem):
+    local = (Path(__file__).parent / "cards/model.md").read_bytes()
+    card = local.replace(b"WRITEUP_ADDRESS", ARTICLE.encode())
+    if problem == "draft":
+        card = local
+    elif problem == "link":
+        card = card.replace(ARTICLE.encode(), b"https://example.org/stale")
+    elif problem == "moved":
+        public_hub.default_sha = "b" * 40
+    (tmp_path / "source" / "README.md").write_bytes(card)
+    if problem:
+        with pytest.raises(ValueError, match="model card|exact revision"):
+            run_pair("--check-public", "--writeup", ARTICLE)
+        assert not (tmp_path / "out/public.json").exists()
+        return
+    root = run_pair("--check-public", "--writeup", ARTICLE)
+    evidence = json.loads((root / "public.json").read_bytes())
+    assert evidence["model_card_sha256"] == hashlib.sha256(card).hexdigest()
+    assert evidence["default_revision"] == COMMIT
+    assert (
+        set(evidence["sha256"])
+        == {p.name for p in (root / "checkpoint").iterdir()}
+        == set(check.ADAPTER | check.PROCESSOR)
+    )
 
 
 @pytest.mark.parametrize(
@@ -171,7 +202,14 @@ def test_wrong_processor_stops_before_inference(run_pair, tmp_path):
 
 
 @pytest.mark.parametrize(
-    "args", [(REPO, "main"), ("../other", COMMIT), (REPO, COMMIT, "--out", str(Path(__file__).parent))]
+    "args",
+    [
+        (REPO, "main"),
+        ("../other", COMMIT),
+        (REPO, COMMIT, "--out", str(Path(__file__).parent)),
+        (REPO, COMMIT, "--writeup", ARTICLE),
+        (REPO, COMMIT, "--smoke", "--writeup", ARTICLE),
+    ],
 )
 def test_invalid_invocation_stops_before_download(monkeypatch, args):
     monkeypatch.setattr(sys, "argv", ["reproduce", *args])

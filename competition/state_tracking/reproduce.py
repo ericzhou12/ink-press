@@ -6,6 +6,7 @@ The default is 60 questions at three seeds per model. --smoke checks six known q
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -20,12 +21,15 @@ from . import rehearsal_audit as rehearsal
 from .evaluate import ADAPTER_CONFIG, ADAPTER_WEIGHTS, release_of_recipe
 from .paired_readout import SEEDS, index_rows
 from .readout import load
+from .release_card import render_card
 
 FULL_ROSTER = "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf"
 HUB = "https://huggingface.co"
 
 
-def stage(repo: str, commit: str, folder: Path, *, public_cache: Path | None = None) -> dict:
+def stage(
+    repo: str, commit: str, folder: Path, *, public_cache: Path | None = None, card: bytes | None = None
+) -> dict:
     """Copy only the pinned inference files, even if the Hub snapshot contains other files."""
     from huggingface_hub import hf_hub_download  # noqa: PLC0415  only needed in the Halo image
 
@@ -36,10 +40,17 @@ def stage(repo: str, commit: str, folder: Path, *, public_cache: Path | None = N
         if constants.HF_HUB_OFFLINE:
             raise ValueError("Public visibility cannot be verified offline")
         public_cache.mkdir()
-        info = HfApi(endpoint=HUB, token=False).model_info(repo, revision=commit, timeout=30)
+        # For the final card check, the unversioned link must lead to the pinned contents.
+        info = HfApi(endpoint=HUB, token=False).model_info(repo, revision=commit if card is None else None, timeout=30)
         if info.id != repo or info.sha != commit or info.private is not False or info.gated is not False:
             raise ValueError("Expected the requested public, ungated model and exact revision")
         options = {"endpoint": HUB, "force_download": True, "cache_dir": public_cache}
+    if card is not None:
+        if public_cache is None:
+            raise ValueError("The card check requires a fresh public cache")
+        source = hf_hub_download(repo_id=repo, revision=commit, filename="README.md", token=False, **options)
+        if Path(source).read_bytes() != card:
+            raise ValueError("The public model card differs from the local card with the supplied writeup link")
     folder.mkdir()
     for name in rehearsal.ADAPTER | rehearsal.PROCESSOR:
         source = hf_hub_download(repo_id=repo, revision=commit, filename=name, token=False, **options)
@@ -57,7 +68,10 @@ def main() -> None:
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--smoke", action="store_true", help="rehearse only, six questions at seed zero")
     modes.add_argument("--check-public", action="store_true", help="verify anonymous access to the adapter only")
+    parser.add_argument("--writeup", help="with --check-public, also verify the default revision and model card")
     args = parser.parse_args()
+    if args.writeup is not None and not args.check_public:
+        parser.error("--writeup requires --check-public")
     if not re.fullmatch(r"[\w-][\w.-]*/[\w-][\w.-]*", args.repo) or not re.fullmatch("[0-9a-f]{40}", args.commit):
         parser.error("expected OWNER/REPO and a full lowercase Hub commit")
     model, revision = release_of_recipe()
@@ -79,8 +93,14 @@ def main() -> None:
     os.environ.update(HF_HUB_DISABLE_IMPLICIT_TOKEN="1", HF_HUB_DISABLE_TELEMETRY="1", PYTHONDONTWRITEBYTECODE="1")
     folder = root / "checkpoint"
     if args.check_public:
-        hashes = stage(args.repo, args.commit, folder, public_cache=root / "hub")
+        card = None
+        if args.writeup is not None:
+            card = render_card(Path(__file__).with_name("cards") / "model.md", args.writeup).encode()
+        hashes = stage(args.repo, args.commit, folder, public_cache=root / "hub", card=card)
         evidence = {"endpoint": HUB, "adapter": args.repo, "adapter_revision": args.commit, "sha256": hashes}
+        if card is not None:
+            evidence["default_revision"] = args.commit
+            evidence["model_card_sha256"] = hashlib.sha256(card).hexdigest()
         receipt = json.dumps(evidence, indent=2) + "\n"
         (root / "public.json").write_text(receipt)
         sys.stdout.write(receipt)

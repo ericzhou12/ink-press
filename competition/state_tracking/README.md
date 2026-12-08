@@ -108,6 +108,11 @@ cache. It writes `public.json` only after all six hashes match the training chec
 python -m competition.state_tracking.reproduce OWNER/REPO COMMIT --check-public --out /scratch/new-check
 ```
 
+For the final release, add `--writeup "$WRITEUP_URL"` to that command. The unversioned
+model link must then point to `COMMIT`, and its README must match the [model card](cards/model.md)
+with the article address filled in. The receipt records the card digest separately.
+Omit this option for an earlier weights-only check. Neither check opens the article.
+
 The verified files are in `new-check/checkpoint`, and the reusable Hub cache is in
 `new-check/hub`. An offline evaluation also needs the recipe's pinned base model in its
 cache. The adapter check alone says nothing about base availability or GPU execution.
