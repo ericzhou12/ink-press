@@ -46,3 +46,11 @@ verified cached assets or the allocation are unavailable in time.
   ends collection. A preemption may leave raw lines without a terminal receipt.
   Preserve these as incomplete and issue no verdict. Commit raw files privately
   before grading. The original grading rules remain unchanged.
+
+For a complete download, run the offline check from the repository root before
+handoff. Point it at the folder containing `finished.sha256`. Keep the printed
+receipt outside that folder. The check uses no answer key and prints no replies.
+
+```bash
+python -BS -m competition.state_tracking.detail_audit RAW_FOLDER
+```
