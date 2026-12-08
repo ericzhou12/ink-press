@@ -57,18 +57,22 @@ with the [CRUX-O-2 report](results/crux-o-2/readout.json). It never executes the
 programs or writes the key. The [incomplete pilot](results/crux-o-1/README.md) stays
 separate. The archive cannot independently establish which weights the GPU loaded.
 
-## Check the training dataset locally
+## Check the training and evaluation datasets locally
 
 Use a new directory outside the checkout. The first command needs only Python. The second
 uses the Halo image's `datasets` library to infer the splits and compare every field with the
-original training rows. Neither command publishes anything.
+original training rows. The third stages the evaluation questions in a separate directory.
+These commands publish nothing. For a draft, omit `--writeup` everywhere. For a release
+candidate, set `WRITEUP_URL` to the public article address and use it on all three commands.
 
 ```bash
-python -BS -m competition.state_tracking.stage_dataset --out /scratch/new-dataset
-python -B -m competition.state_tracking.stage_dataset --check /scratch/new-dataset --load
+python -BS -m competition.state_tracking.stage_dataset --out /scratch/new-dataset --writeup "$WRITEUP_URL"
+python -B -m competition.state_tracking.stage_dataset --check /scratch/new-dataset --load --writeup "$WRITEUP_URL"
+python -BS -m competition.state_tracking.stage_eval_sets --out /scratch/new-eval --writeup "$WRITEUP_URL"
 ```
 
-The directory contains the dataset card as `README.md`, 282 groups in `train.jsonl` and 18
+The evaluation card names the development and held-out splits explicitly, with 60 questions
+each. The training directory contains its own card as `README.md`, 282 groups in `train.jsonl` and 18
 in `validation.jsonl`. The [training script](train.sh) maps those same validation rows to
 the local key `test`. They come from the training pool and exclude the competition evaluation
 prompts. In a local directory with the card and the original names `grpo_rows.jsonl` and

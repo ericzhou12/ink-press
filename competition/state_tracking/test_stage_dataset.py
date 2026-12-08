@@ -15,6 +15,25 @@ def files():
     return dataset.contents()
 
 
+def test_writeup_changes_only_the_card_and_is_verified(tmp_path, files):
+    address = "https://huggingface.co/spaces/someone/page"
+    ready = dataset.contents(address)
+    card = files["README.md"]
+    assert card.count(b"WRITEUP_ADDRESS") == 1
+    assert ready == files | {"README.md": card.replace(b"WRITEUP_ADDRESS", address.encode())}
+    folder = tmp_path / "candidate"
+    dataset.stage(folder, ready)
+    dataset.verify(folder, ready)
+    with pytest.raises(ValueError, match="README.md"):
+        dataset.verify(folder, files)
+
+
+@pytest.mark.parametrize("url", ["", "WRITEUP_ADDRESS", "https://user@host/", "https://host/\nextra", "https://"])
+def test_invalid_article_link_is_refused(url):
+    with pytest.raises(ValueError, match="HTTPS"):
+        dataset.contents(url)
+
+
 def test_bundle_is_exact_and_never_overwrites(tmp_path, files):
     folder = tmp_path / "candidate"
     dataset.stage(folder, files)

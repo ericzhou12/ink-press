@@ -32,7 +32,7 @@ an easy illustration. Show the aggregate directly beneath it.
 **Author space** — [Describe a concrete workflow, the consequence of a missed update
 and the budget constraint. If no application was tried, label it as motivation.]
 
-## 2. How many answers fit the budget?
+## 2. How many correct answers fit the budget?
 
 Lead with the [paired development run](results/paired-dev-1/README.md).
 Use one H200, identical sampling settings, 60 questions × three sampling seeds
@@ -142,9 +142,19 @@ supplied the submitted reward or the competition scores.
 - Show [one model-scoring command](../submission.yaml) with a fresh output directory
   per arm. Omit the adapter argument for the release. State the three seeds, minimal
   effort, temperature 0.7 and 768-token cap. Link the full per-seed table in §2.
-- **Pending public verification** — [Adapter URL and full commit, anonymous six-file
-  check, dataset URLs and splits, paired six-question rehearsal, differences from archive.]
-  Run only after authorized publication. A rehearsal cannot replace the full measurement.
+- **Data and model links.** Give each artifact a pinned, public Hugging Face revision.
+  Link the article back from all three cards. The local check used Datasets 5.0.1
+  to read each directory without supplying split names. All rows matched their sources.
+
+  | Artifact | Local evidence | Public verification still needed |
+  |---|---|---|
+  | [Adapter](cards/model.md) | Seed 0, step 71, six inference files | [URL, commit, signed-out file check, article link] |
+  | [Training data](cards/dataset.md) | 282 training and 18 validation groups | [URL, commit, split check, article link, 100-row audit] |
+  | [Evaluation data](cards/eval.md) | 60 development and 60 held-out questions, including questions with missing replies | [URL, commit, both roster hashes, article link] |
+
+- **Pending public rehearsal** — [Six questions per arm, pinned revisions, exact
+  command, runtime and any differences from the archive.] Run only after authorized
+  publication. A rehearsal cannot replace the full measurement.
 - **Pending manifest agreement** — [Eric to confirm `run.command`, base applicability
   and `run.minutes`.] The prior staged full job took 21,255 seconds. The guide and
   [upstream template](https://github.com/whitecircle/halo/blob/d18283633f241412d888c2d9a3c3858698be38bd/competition/submission.yaml)
@@ -176,6 +186,8 @@ the Modal and OpenRouter partner entries to section 6 of the manifest.
   needs separate redaction and scanning.
 - [ ] After authorization, verify signed-out access to model and dataset cards
   naming Halo, the Space or Lovable article, and the X post linking to it.
+  Match `finetune.checkpoint`, `finetune.dataset`, `finetune.eval_data`, `writeup`
+  and `finetune.post` to the verified links.
 - [ ] Synchronize the one-page [submission summary](../SUBMISSION.md) and manifest.
   Verify the matching public branch, final file sizes, history and links. Set
   `final_review` only with explicit approval for the final commit.
