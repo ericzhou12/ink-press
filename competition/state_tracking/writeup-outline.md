@@ -71,9 +71,20 @@ and the seed-0 adapter at step 71. Count the matching earlier run only once.
   cost 20 prompt tokens. The paired credit change was −0.006 (interval −0.040 to
   +0.029). This tests one instruction. Other prompting strategies remain open.
 
-**Analysis note** — The [earlier hosted questions](results/probe-st-2/spread_items.jsonl)
-and [later development questions](results/paired-dev-1/release/items.jsonl) reuse all
-60 item IDs but share no identical user prompt. Pair only within each comparison.
+**Analysis note** — The [hosted probe](results/probe-st-2/spread_items.jsonl)
+and [local development run](results/paired-dev-1/release/items.jsonl) reuse all
+60 item IDs for different problems. Even after dropping all bin names and amounts,
+the two sets share no sequence of 12 operation types. Pair only within each comparison.
+
+**Effort check for the methods section** — An offline reconstruction with the
+[pinned processor](reward_transfer_worker.py) mapped `minimal` to 0.1. For each of
+the 60 local questions, changing that setting to 0.05 or 0.02 changed one input
+token. All 240 reconstructed prompt lengths matched the four arms’ recorded counts.
+The runs saved lengths, so the token identities come from the reconstruction.
+To repeat, render each system and user message pair with the checkpoint’s
+`chat_template.jinja`, no tools and the effort from that arm’s `report.json`.
+Use Tokenizers 0.23.1 with the checkpoint’s `tokenizer.json` and
+`add_special_tokens=False`. Compare positions against the release at `minimal`.
 
 **Author space** — [One sentence on what a fixed budget buys and what the observed loss costs.]
 

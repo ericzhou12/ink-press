@@ -71,7 +71,13 @@ def test_effort_control_refuses_different_questions_even_with_matching_ids_and_u
     monkeypatch.setattr(checks, "RESULTS", tmp_path)
     checks.verify_effort_control()
     name = "release-e002/items.jsonl"
-    assert {row["item_id"] for row in checks.load(hosted)} == {row["item_id"] for row in checks.load(screen / name)}
+    probe, local = checks.load(hosted), checks.load(screen / name)
+    assert {row["item_id"] for row in probe} == {row["item_id"] for row in local}
+
+    def sequences(items):
+        return {tuple(op["kind"] for op in row["program"]["operations"]) for row in items}
+
+    assert sequences(probe).isdisjoint(sequences(local))
     shutil.copyfile(hosted, screen / name)
     path = screen / "manifest.json"
     manifest = json.loads(path.read_bytes())
