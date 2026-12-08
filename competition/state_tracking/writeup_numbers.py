@@ -207,20 +207,20 @@ NUMBERS = (
 NUMBERS += (
     Number(
         7,
-        "reward on the answer alone: registered bar met",
+        "a separate adapter trained on the answer alone: registered bar met",
         ("silent-rl-1/readout.json", "registered_bar", "met", "grpo"),
         False,
     ),
     Number(
         7,
-        "reward on the answer alone: share right without writing at 4 steps, adapter less release",
+        "that separate adapter: share right without writing at 4 steps, less the release",
         ("silent-rl-1/readout.json", "paired_difference_in_share_right", "grpo minus release", "4", "difference"),
         -0.02,
         2,
     ),
     Number(
         7,
-        "reward on the answer alone: the same at 6 steps",
+        "that separate adapter: the same at 6 steps",
         ("silent-rl-1/readout.json", "paired_difference_in_share_right", "grpo minus release", "6", "difference"),
         -0.01,
         2,

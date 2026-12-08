@@ -125,9 +125,9 @@ file holds the full value.
 | held-out steps | 648 | `written-updates/readout.json` → `heldout-1.first.arms.e-grpo-1.all.steps` |
 | steps the answer does not depend on, with every updated number written | 299 | `written-updates/readout.json` → `heldout-1.first.arms.e-grpo-1.off_path.hits` |
 | steps the answer does not depend on | 308 | `written-updates/readout.json` → `heldout-1.first.arms.e-grpo-1.off_path.steps` |
-| reward on the answer alone: registered bar met | no | `silent-rl-1/readout.json` → `registered_bar.met.grpo` |
-| reward on the answer alone: share right without writing at 4 steps, adapter less release | -0.02 | `silent-rl-1/readout.json` → `paired_difference_in_share_right.grpo minus release.4.difference` |
-| reward on the answer alone: the same at 6 steps | -0.01 | `silent-rl-1/readout.json` → `paired_difference_in_share_right.grpo minus release.6.difference` |
+| a separate adapter trained on the answer alone: registered bar met | no | `silent-rl-1/readout.json` → `registered_bar.met.grpo` |
+| that separate adapter: share right without writing at 4 steps, less the release | -0.02 | `silent-rl-1/readout.json` → `paired_difference_in_share_right.grpo minus release.4.difference` |
+| that separate adapter: the same at 6 steps | -0.01 | `silent-rl-1/readout.json` → `paired_difference_in_share_right.grpo minus release.6.difference` |
 | adapter less the release at reasoning effort 0.02, score | 0.1727 | `effort-screen-2/readout.json` → `paired_difference_in_credit.e-grpo-1 at minimal minus release at 0.02.difference` |
 | 24-step lists: fewer generated tokens | 47% | one less `mit-length-1/readout.json` → `pooled.adapter.mean_tokens` over `mit-length-1/readout.json` → `pooled.release.mean_tokens` |
 

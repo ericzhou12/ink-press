@@ -9,7 +9,7 @@ Team lead: @ericzhou12. Team: @ericzhou12 and @rexziywbang. Track: `ft-inkling`.
 ## What we did
 
 We post-trained Inkling 2 Mini with Halo's offline GRPO so that it follows a list of updates to a few
-quantities in fewer generated tokens and stays right. The reward is a published efficiency score, and the
+quantities in fewer generated tokens and stays right. The reward adapts a published efficiency score, and the
 training data is 2,256 replies the release sampled itself.
 
 | | Release | Our adapter |
@@ -54,8 +54,9 @@ task, and not operations the model never saw.
 
 The score is adapted from OptimalThinkingBench (arXiv 2508.13141), which counts an answer as right only under
 a token threshold and calls that overthinking-adjusted accuracy. Ours is the area under that curve over all
-thresholds up to 768: a right reply earns 1 less its generated tokens over 768, and a wrong or cut-off reply
-earns 0. All generated tokens count, the answer included. The 768 is 64 tokens a step, fixed before any
+thresholds up to 768: a right reply earns 1 less its generated tokens over 768 and never less than 0, and a
+wrong or cut-off reply earns 0. The floor matters in training only, where replies were sampled with up to 1,536
+tokens and two right ones ran past 768. All generated tokens count, the answer included. The 768 is 64 tokens a step, fixed before any
 training.
 
 ## Method
@@ -152,7 +153,7 @@ Outside the task it was trained on:
   The 95 are not the same 95. The adapter is right on three questions where the release ran out of its 1,536
   tokens, and wrong on three the release got right, each time with a shorter reply. So the result is lower
   token use at this budget with the count right unchanged, and not unchanged accuracy question by question.
-  The paired difference is 117 tokens, with an interval of 65 to 175. It stays below zero with any one task
+  The paired difference is -117 tokens, with an interval of -175 to -65. It stays below zero with any one task
   left out, and the adapter is shorter on 87 of the 100. One task, `string_splitting`, holds 47% of the tokens
   saved; without it the other 90 questions still save 18%. It is not shorter everywhere: on `basic_arithmetic`
   it writes as much as the release, and on `spell_backward` more, with one answer lost on each. On 20 more
@@ -269,8 +270,8 @@ bash competition/state_tracking/train.sh OUT
 
 - Modal. Training of the adapter we submit and most scoring of local models, on H200 with the public Halo
   image. Eric's workspace:
-  $142.12 metered through December 8 across this project and an earlier one of ours, about $108 of it here,
-  all on competition credits with nothing billed. Rex's workspace, also on credits: $93.57 for the held-out comparison ($19.29), the
+  $142.01 metered as Modal's billing summary read on December 8 at 18:24 UTC, across this project and an
+  earlier one of ours, about $108 of it here, all on competition credits with nothing billed. Rex's workspace, also on credits: $93.57 for the held-out comparison ($19.29), the
   one-job development run ($31.36), the reward comparison ($30.71) and the weight screen ($12.21), with the
   supervised control on the general tasks a further $16.51 (`results/platform-evidence`).
 - OpenRouter. Sampling the hosted release for the probes and the training pools: $2.65 in all, of which the

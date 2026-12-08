@@ -30,7 +30,7 @@ The rules ask the page for these things:
   training question's full pattern of 12 steps. The pattern of the steps an answer depends on recurs from
   training for 19 of 60 development questions and 20 of 60 held-out ones, nearly all at one or two steps. Say
   new wording and new full lists of the same task, and not unseen operations.
-- The score: one for a right answer, less its generated tokens over 768. The idea is adapted from
+- The score: one for a right answer, less its generated tokens over 768, and never below zero. The idea is adapted from
   OptimalThinkingBench (arXiv 2508.13141), which counts thinking tokens only.
 - The data: 2,256 replies the release sampled itself, eight to each of 282 questions, with that score as reward.
 - Why the reward is graded: if a reply earned 1 for a right answer within 768 tokens and 0 otherwise, only 4
@@ -119,7 +119,8 @@ Figure: `transfer.png`.
   writing, and on 299 of the 308 arithmetic updates the answer does not depend on. This count shows the numbers
   are there. It does not check that each is tied to the right bin. So the saving is shorter writing, and nothing
   shows the adapter tracks only what matters.
-- A reward on the answer alone did not make the model track more steps without writing.
+- A separate adapter, trained with a reward on the answer alone, did not track more steps without writing than
+  the release. The submitted adapter was not tested without writing.
 - No run asked either model for longer or more detailed answers, so compliance with such requests is untested.
   A panel of 44 requests for it is prepared and frozen (`results/detail-1`) and was not run.
 - The reward's check of the answer acted in two of the 282 training questions, so the adapter was trained

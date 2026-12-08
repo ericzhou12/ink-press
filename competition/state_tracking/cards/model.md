@@ -41,7 +41,7 @@ wrong on one the release had right. The held-out and math rows scored each model
 
 - Base: `thinkingmachines/Inkling-2-Mini` at revision `fcd43a4241eb71e9f56f5f4d4bb125438cc613d9`.
 - Data: 2,256 replies of the release to 282 questions, eight a question, sampled at minimal reasoning effort
-  and temperature 0.7. A right reply's reward is 1 minus its generated tokens over 768, and a wrong or cut-off
+  and temperature 0.7. A right reply's reward is 1 minus its generated tokens over 768 and never below 0, and a wrong or cut-off
   reply's is 0.
 - Method: Halo 1.3.0, `scripts/training/grpo/offline.py`, DAPO loss, LoRA of rank 16 and alpha 32 on the text
   tower's attention, learning rate 2e-5, one epoch, 71 optimizer steps, seed 0, 33 minutes on one H200.
@@ -77,10 +77,11 @@ merges a LoRA adapter into its base model. We have not run it on this adapter.
 - On 18 lists of 24 steps, twice the trained length, it wrote 47% fewer tokens and was right on 17 where the
   release was right on 18.
 - The saving is shorter writing of each step. The adapter still writes the updated numbers at nearly every
-  step, and it does not track more steps without writing than the release does.
+  step. It was not tested without writing. A separate adapter, trained with a reward on the answer alone,
+  did not track more steps without writing than the release.
 - Outside the training task the saving is measured at one seed on 50 math problems, 64 code questions, 100
   questions of ten Reasoning Gym tasks and 100 easy controls, against the release. It is not a saving on
-  every task: on two of the ten it wrote as much or more.
+  every task: on one of the ten it wrote more, and on another about as much.
 - On those 100 Reasoning Gym questions an adapter trained by supervised learning on the best sampled reply to
   each training question is right on 98 at 419 generated tokens, where this one is right on 95 at 354. On this
   sample this adapter is shorter and less accurate than that one, and no advantage of RL over supervised
