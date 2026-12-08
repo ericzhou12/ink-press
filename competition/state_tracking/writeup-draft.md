@@ -26,8 +26,8 @@ not that the adapter is more accurate or that it never loses an answer.
 
 What these numbers rest on: one training run at one seed; three sampling seeds on the same 60 development
 questions; one sampling seed on held-out. The development questions were scored twice, each model in its own
-H200 job and then both in one job, and all 360 replies came out the same, token for token, across the two
-runs. Retraining from a clean checkout gave the adapter's weights again, byte for byte (`mit-rehearse-1`). Two held-out jobs hit their time limits and were not rerun: ten replies are missing across
+H200 job and then both in one job, and all 360 replies came out the same across the two
+runs: the same text, reasoning, finish reason and token counts. Retraining from a clean checkout gave the adapter's weights again, byte for byte (`mit-rehearse-1`). Two held-out jobs hit their time limits and were not rerun: ten replies are missing across
 the two models, which leaves six questions out of the common 54.
 
 ## Why this task
@@ -73,7 +73,10 @@ RL against supervised training on the same prompts:
 | Development, seed 0, 60 questions | 59 against 60 | 226 against 335 | 0.129, interval 0.095 to 0.167 |
 | Held-out, the 56 questions both answered | 56 against 53 | 250 against 395 | 0.189, interval 0.139 to 0.247 |
 
-The two recipes differ in learning rate, so this compares recipes as well as methods.
+The two recipes differ in more than the objective: the learning rate, the number of epochs and which replies
+are trained on. So this compares recipes as well as methods. With the missing held-out replies given the
+worst credit they could have, the adapter is still ahead by 0.160 of the release and by 0.142 of supervised
+training over all 60 questions.
 
 Is it the reward? Three adapters were trained on the same 2,256 replies with the same recipe, at a new
 training seed, and differ only in which right replies earn more (`rank-direction-1`, the second agent's run).
@@ -194,6 +197,8 @@ bash competition/state_tracking/train.sh OUT
   `thinkingmachines/inkling-2-mini` on OpenRouter, provider `primeintellect/fp4`.
 - Halo 1.3.0, image `public.ecr.aws/whitecircle/halo:hopper-1.3.0`.
 - MATH-500, `HuggingFaceH4/MATH-500` at `6e4ed1a2`; GSM8K, `openai/gsm8k` at `740312ad`.
+- Reasoning Gym 0.1.25, `reasoning-gym` on PyPI, Apache-2.0 (arXiv 2505.24760), for the general-task
+  questions and their checkers.
 - CRUXEval, `facebookresearch/cruxeval` at `190faf16`, MIT.
 - Method sources: OptimalThinkingBench (arXiv 2508.13141) for the score, ThinkPrune (arXiv 2504.01296) and
   Arora and Zanette (arXiv 2502.04463) for rewarding short right answers, Chain of Draft (arXiv 2502.18600)
@@ -204,11 +209,15 @@ bash competition/state_tracking/train.sh OUT
 - Modal. Training of the adapter we submit and most scoring of local models, on H200 with the public Halo
   image. Eric's workspace:
   $130 metered through December 7 across this project and an earlier one of ours, about $96 of it here, all
-  on competition credits. Rex's workspace, also on credits: the held-out comparison, the one-job development
-  run ($31.36), the reward controls and the interrupted runs; the total is to add when they end.
+  on competition credits. Rex's workspace, also on credits: $93.57 for the held-out comparison ($19.29), the
+  one-job development run ($31.36), the reward comparison ($30.71) and the weight screen ($12.21), with the
+  supervised arm on the general tasks to add (`results/platform-evidence`).
 - OpenRouter. Sampling the hosted release for the probes and the training pools: $2.65 in all, of which the
   training pool was $0.20.
 - Hugging Face. The model's weights, and the adapter, dataset and this page once published.
+- White Circle and Nebius, on Rex's promotional credits, $0.56 and under a cent: two trials of an automatic
+  judge of written state on synthetic notes. Both missed the reliability bar set for them, so every grade on
+  this page comes from an exact checker, and neither is in our partner tracks.
 - MIT's ORCD cluster, on Rex's allocation and not a competition partner: the 24-step lists, the clean-checkout
   retrain and the general-task test, each on one H200 with the same Halo image.
 
