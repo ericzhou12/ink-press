@@ -125,4 +125,19 @@ file holds the full value.
 | held-out steps | 648 | `written-updates/readout.json` → `heldout-1.first.arms.e-grpo-1.all.steps` |
 | steps the answer does not depend on, with every updated number written | 299 | `written-updates/readout.json` → `heldout-1.first.arms.e-grpo-1.off_path.hits` |
 | steps the answer does not depend on | 308 | `written-updates/readout.json` → `heldout-1.first.arms.e-grpo-1.off_path.steps` |
+| reward on the answer alone: registered bar met | no | `silent-rl-1/readout.json` → `registered_bar.met.grpo` |
+| reward on the answer alone: share right without writing at 4 steps, adapter less release | -0.02 | `silent-rl-1/readout.json` → `paired_difference_in_share_right.grpo minus release.4.difference` |
+| reward on the answer alone: the same at 6 steps | -0.01 | `silent-rl-1/readout.json` → `paired_difference_in_share_right.grpo minus release.6.difference` |
+| adapter less the release at reasoning effort 0.02, score | 0.1727 | `effort-screen-2/readout.json` → `paired_difference_in_credit.e-grpo-1 at minimal minus release at 0.02.difference` |
 | 24-step lists: fewer generated tokens | 47% | one less `mit-length-1/readout.json` → `pooled.adapter.mean_tokens` over `mit-length-1/readout.json` → `pooled.release.mean_tokens` |
+
+## 8. Method and reproduction
+
+| Number | Shown | Read from |
+|---|---:|---|
+| training questions | 282 | `pool-st-1/manifest.json` → `rows_built.grpo.training_groups` |
+| training replies | 2256 | `pool-st-1/manifest.json` → `rows_built.grpo.training_completions` |
+| optimizer steps | 71 | `e-grpo-1/manifest.json` → `observed.optimizer_steps` |
+| seconds of the training job with the model load | 1965 | `e-grpo-1/manifest.json` → `observed.seconds_whole_job_with_model_load` |
+| seconds of the training command from a clean checkout | 1599 | `mit-rehearse-1/readout.json` → `training_command_seconds` |
+| the retrained weights are the submitted ones | yes | `mit-rehearse-1/readout.json` → `identical_weights` |

@@ -256,10 +256,10 @@ bash competition/state_tracking/train.sh OUT
 
 - Modal. Training of the adapter we submit and most scoring of local models, on H200 with the public Halo
   image. Eric's workspace:
-  $130 metered through December 7 across this project and an earlier one of ours, about $96 of it here, all
-  on competition credits. Rex's workspace, also on credits: $93.57 for the held-out comparison ($19.29), the
+  $142.12 metered through December 8 across this project and an earlier one of ours, about $108 of it here,
+  all on competition credits with nothing billed. Rex's workspace, also on credits: $93.57 for the held-out comparison ($19.29), the
   one-job development run ($31.36), the reward comparison ($30.71) and the weight screen ($12.21), with the
-  supervised arm on the general tasks to add (`results/platform-evidence`).
+  supervised control on the general tasks a further $16.51 (`results/platform-evidence`).
 - OpenRouter. Sampling the hosted release for the probes and the training pools: $2.65 in all, of which the
   training pool was $0.20.
 - Hugging Face. The model's weights, and the adapter, dataset and this page once published.

@@ -1,8 +1,9 @@
 # Writeup skeleton
 
 For Eric and Rex. The competition rules say the writeup is the participants' text, so every paragraph below is
-empty. Each section lists the facts it can use. Every number is in [the numbers sheet](writeup-numbers.md) with
-the file it is read from, and [the facts draft](writeup-draft.md) holds the longer account. The three figures are
+empty. Each section lists the facts it can use. The numbers of the eight groups in
+[the numbers sheet](writeup-numbers.md) carry the file they are read from. A number that is not in the sheet is
+in [the facts draft](writeup-draft.md), which holds the longer account. The three figures are
 in [results/writeup-figures](results/writeup-figures/README.md).
 
 The rules ask the page for these things:
@@ -28,7 +29,8 @@ The rules ask the page for these things:
 - The score: one for a right answer, less its generated tokens over 768. The idea is adapted from
   OptimalThinkingBench (arXiv 2508.13141), which counts thinking tokens only.
 - The data: 2,256 replies the release sampled itself, eight to each of 282 questions, with that score as reward.
-- The training: Halo 1.3.0, offline GRPO, a LoRA of rank 16, 71 steps, 33 minutes on one H200.
+- The training: Halo 1.3.0, offline GRPO, a LoRA of rank 16, 71 steps, 1,965 seconds on one H200 with the model
+  load.
 
 ## Results on the trained task
 
@@ -46,7 +48,7 @@ Figure: `budget.png`.
 - Within 256 tokens the adapter has 145 of 180 answers right and the release 17. These thresholds are applied
   after generation.
 
-## Why the reward is the cause
+## How reward assignment changed length
 
 Figure: `rewards.png`.
 
@@ -92,8 +94,10 @@ Figure: `transfer.png`.
   its short-first adapter is right on 99 of 100 where the submitted one is right on 95. Nobody registered that
   comparison.
 - On 18 lists of 24 steps the adapter is right on 17 and the release on 18, at 351 and 668 tokens.
-- The adapter still writes the updated numbers: on 635 of 648 held-out steps, and on 299 of the 308 steps the
-  answer does not depend on. So this is shorter writing of every step, and not tracking only what matters.
+- The adapter still writes its steps. On 635 of 648 held-out steps the expected counts are present in the
+  writing, and on 299 of the 308 arithmetic updates the answer does not depend on. This count shows the numbers
+  are there. It does not check that each is tied to the right bin. So the saving is shorter writing, and nothing
+  shows the adapter tracks only what matters.
 - A reward on the answer alone did not make the model track more steps without writing.
 - No run asked either model for longer or more detailed answers, so compliance with such requests is untested.
 - Synthetic graders were tested and never used as a reward or as a grader of the entry.
@@ -114,7 +118,11 @@ Figure: `transfer.png`.
 
 - `thinkingmachines/Inkling-2-Mini` at revision `fcd43a4241eb71e9f56f5f4d4bb125438cc613d9`.
 - Halo 1.3.0, image `public.ecr.aws/whitecircle/halo:hopper-1.3.0`.
-- Reasoning Gym 0.1.25, Apache-2.0. CRUXEval at `190faf16`, MIT. MATH-500 and GSM8K for the math check.
+- Reasoning Gym 0.1.25, Apache-2.0. CRUXEval at `190faf16`, MIT.
+- For the math check: `HuggingFaceH4/MATH-500` at `6e4ed1a2` and `openai/gsm8k` at `740312ad`.
+- The training replies were sampled from the release as hosted on OpenRouter, `thinkingmachines/inkling-2-mini`,
+  provider `primeintellect/fp4`.
+- One grader trial on Nebius used `Qwen/Qwen3-30B-A3B-Instruct-2507`.
 - The score's idea: OptimalThinkingBench, arXiv 2508.13141.
 
 ## Platforms used

@@ -30,6 +30,7 @@ CLAIMS = (
     "5. Off the task, the reward's assignment moves length, training seed 2",
     "6. Against supervised training",
     "7. What guards against a wider reading",
+    "8. Method and reproduction",
 )
 
 
@@ -202,6 +203,58 @@ NUMBERS = (
         299,
     ),
     Number(7, "steps the answer does not depend on", (*WRITTEN, "off_path", "steps"), 308),
+)
+NUMBERS += (
+    Number(
+        7,
+        "reward on the answer alone: registered bar met",
+        ("silent-rl-1/readout.json", "registered_bar", "met", "grpo"),
+        False,
+    ),
+    Number(
+        7,
+        "reward on the answer alone: share right without writing at 4 steps, adapter less release",
+        ("silent-rl-1/readout.json", "paired_difference_in_share_right", "grpo minus release", "4", "difference"),
+        -0.02,
+        2,
+    ),
+    Number(
+        7,
+        "reward on the answer alone: the same at 6 steps",
+        ("silent-rl-1/readout.json", "paired_difference_in_share_right", "grpo minus release", "6", "difference"),
+        -0.01,
+        2,
+    ),
+    Number(
+        7,
+        "adapter less the release at reasoning effort 0.02, score",
+        (
+            "effort-screen-2/readout.json",
+            "paired_difference_in_credit",
+            "e-grpo-1 at minimal minus release at 0.02",
+            "difference",
+        ),
+        0.1727,
+        4,
+    ),
+    Number(8, "training questions", ("pool-st-1/manifest.json", "rows_built", "grpo", "training_groups"), 282),
+    Number(8, "training replies", ("pool-st-1/manifest.json", "rows_built", "grpo", "training_completions"), 2256),
+    Number(8, "optimizer steps", ("e-grpo-1/manifest.json", "observed", "optimizer_steps"), 71),
+    Number(
+        8,
+        "seconds of the training job with the model load",
+        ("e-grpo-1/manifest.json", "observed", "seconds_whole_job_with_model_load"),
+        1965,
+    ),
+    Number(
+        8,
+        "seconds of the training command from a clean checkout",
+        ("mit-rehearse-1/readout.json", "training_command_seconds"),
+        1599,
+    ),
+    Number(
+        8, "the retrained weights are the submitted ones", ("mit-rehearse-1/readout.json", "identical_weights"), True
+    ),
 )
 SAVINGS = (
     Saving(
