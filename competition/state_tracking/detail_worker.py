@@ -33,6 +33,16 @@ def validate(data: bytes) -> list[str]:
     return ids
 
 
+def checkpoint_hashes(args: list[str]) -> dict[str, str]:
+    """Read the files at the exact mount the adapter process will use."""
+    folder = Path(args[args.index("--adapter") + 1])
+    observed = {}
+    for name in ("adapter_config.json", "adapter_model.safetensors"):
+        with (folder / name).open("rb") as source:
+            observed[name] = hashlib.file_digest(source, "sha256").hexdigest()
+    return observed
+
+
 def collect(revision: str, out: Path) -> None:
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("Full committed revision required")
@@ -47,14 +57,22 @@ def collect(revision: str, out: Path) -> None:
         "seconds_per_arm": ARM_SECONDS,
         "commands": {arm: command(arm, out) for arm in ARMS},
     }
-    (out / "job.json").write_text(json.dumps(record, indent=2) + "\n")
     status = "incomplete"
     stage = "preflight"
     try:
+        record["checkpoint_sha256"] = checkpoint_hashes(record["commands"]["grpo"])
+        (out / "job.json").write_text(json.dumps(record, indent=2) + "\n")
+        if record["checkpoint_sha256"] != {
+            "adapter_config.json": gym.CONFIG_HASH,
+            "adapter_model.safetensors": gym.ADAPTERS["grpo"][1],
+        }:
+            raise ValueError("Unexpected mounted checkpoint")
         gym.verify_host()
         prompts = None
         for arm, args in record["commands"].items():
             stage = arm
+            if arm == "grpo" and checkpoint_hashes(args) != record["checkpoint_sha256"]:
+                raise ValueError("Checkpoint changed after the release arm")
             path = out / arm / "replies.jsonl"
             path.parent.mkdir()
             subprocess.run(args, check=True, timeout=ARM_SECONDS)
