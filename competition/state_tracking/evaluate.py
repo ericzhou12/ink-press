@@ -74,8 +74,12 @@ def fetch_snapshot(repo_id: str, revision: str) -> str:
     """The local directory of ``repo_id`` at ``revision``, downloaded from the Hub where the cache lacks it."""
     from huggingface_hub import constants, snapshot_download  # noqa: PLC0415  only in the Halo image
 
+    # The submitted base is public. A saved login must not mask an access failure during reproduction.
+    token = False if (repo_id, revision) == release_of_recipe() else None
     # With a commit SHA and no cached file listing, Hub 1.33 otherwise tries /tree even in offline mode.
-    return snapshot_download(repo_id=repo_id, revision=revision, local_files_only=constants.HF_HUB_OFFLINE)
+    return snapshot_download(
+        repo_id=repo_id, revision=revision, token=token, local_files_only=constants.HF_HUB_OFFLINE
+    )
 
 
 def dump(items: list[dict]) -> str:

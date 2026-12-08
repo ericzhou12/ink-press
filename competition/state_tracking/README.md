@@ -112,6 +112,13 @@ The verified files are in `new-check/checkpoint`, and the reusable Hub cache is 
 `new-check/hub`. An offline evaluation also needs the recipe's pinned base model in its
 cache. The adapter check alone says nothing about base availability or GPU execution.
 
+The evaluation command fetches the [pinned Inkling base](https://huggingface.co/thinkingmachines/Inkling-2-Mini/tree/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9)
+anonymously. Allow **20.2 GB** for the snapshot alone, plus space for the image, adapter,
+temporary files and outputs. On December 8 the Hub listed 15 files totaling 20,191,645,904
+bytes. Sizes and object digests matched the [12 model assets used for retraining](results/mit-rehearse-1/expected-assets.json).
+An anonymous check read the eight small files in full and eight bytes from each of the four
+large files. This verifies access at that time. It does not measure cold download time.
+
 In the Halo image on one GPU, the following rehearsal evaluates six known development
 questions at seed zero on each model. It compares both runs to the archive in `audit.json`.
 
