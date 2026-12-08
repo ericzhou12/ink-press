@@ -13,6 +13,12 @@ reduced the tokens Inkling 2 Mini used to follow a changing inventory. The
 controlled comparison tests whether the reward ranking drove that saving.
 The harder cases show where a shorter answer can cost a correct one.
 
+**Suggested first read.** Open with one inventory decision and the paired
+result, including the incomplete held-out check. Explain how the reward works
+before showing the shuffle. Close the argument with the supervised comparison
+and one wrong answer on a longer list. Keep the effort reconstruction, grader
+pilots and release checklist out of the main narrative.
+
 | [Official post-training rubric](https://whitecircle.notion.site/Post-training-426c3dbe9790812fb3bdc4af48a98549) | Points | Where the reader can assess it |
 |---|---:|---|
 | Measured result on our evaluation and the organizers’ fresh items | 35 | §§2–3 and 7. Three sampling seeds, held-out coverage, reproducible generator. Official fresh results remain unknown. |
@@ -32,6 +38,12 @@ an easy illustration. Show the aggregate directly beneath it.
 **Author space** — [Describe a concrete workflow, the consequence of a missed update
 and the budget constraint. If no application was tried, label it as motivation.]
 
+**Optional demonstration · untested.** [Let readers predict Juniper’s count
+before revealing the two recorded answers and token counts. Pair this with the
+24-step error in §5. Label recorded outputs as a replay. If a real workflow
+was tried, give the setting, user need, comparison, error cost and evidence
+here. Otherwise keep the example explicitly synthetic.]
+
 ## 2. How many correct answers fit the budget?
 
 Lead with the [paired development run](results/paired-dev-1/README.md).
@@ -49,6 +61,12 @@ and the seed-0 adapter at step 71. Count the matching earlier run only once.
   (95% interval 0.1697 to 0.2363, resampling ten sets with all seeds together).
   Three release cutoffs became correct and one previously correct answer became wrong.
   Avoid claiming an accuracy improvement or equivalence.
+- What the saving covers — both arms processed 51,975 prompt tokens across
+  180 attempts. Generated tokens fell from 69,684 to 40,791. Including inputs,
+  that is **23.75% fewer total tokens** (121,659 → 92,766). The same
+  [paired records](results/paired-dev-1/audit.json) support both percentages.
+  Input and output tokens can have different costs. Leave dollar savings,
+  throughput and deployment latency unquantified.
 - [Held-out check](results/heldout-1/README.md) — one seed, 54 common questions.
   Release, sampled-reply SFT and GRPO got 49, 51 and 54 right at 453, 398 and
   250 tokens. Two jobs timed out. Six release and four GRPO replies are missing.
@@ -129,6 +147,11 @@ then favor long correct replies. At training seed 2 the means were **222, 393 an
 arm hit the cap. This is [one controlled contrast](results/rank-direction-1/README.md)
 with one shuffle. Keep it separate from the seed-0 entry.
 
+**Figure 2 caption notes** — Compare short-first with shuffled first. Both
+scored 59/60, with a different miss per arm. Short-first used 43.49% fewer
+generated tokens. The reversed arm tests the opposite prediction. The
+41.46% headline in §2 uses a different baseline and training seed.
+
 **Mechanism space** — [Explain compression in the model’s written updates.]
 The [text audit](results/rank-direction-1/text.md) attributes 76.8% of savings
 to numbered step text on 56 parseable shared successes. Internal memory and
@@ -155,9 +178,25 @@ does not run, state the gap. Preserve every closed comparison.
 
 | Open question | Evidence needed before adding a result | Space for the outcome |
 |---|---|---|
-| Does brevity hurt explicit requests for detail? | [DETAIL-1](results/detail-1/design.md), Eric’s proposed panel. Confirm scope, complete pairs and the registered decision rule. | **Unrun.** [Correct / requested by arm, failures, decision, artifact.] |
+| Does brevity hurt explicit requests for detail? | [DETAIL-1](results/detail-1/design.md), Eric’s proposed panel. See the empty table below. | **Unrun.** [Difference in requests met, interval, decision, artifact.] |
 | How stable is the effect across training seeds? | Matched independent training runs and a common fresh evaluation. The three headline seeds vary sampling only. | **Open.** [Seeds, paired spread, losses, interpretation.] |
 | Can a judge reliably detect intermediate mistakes? | Optional appendix only. [Synthetic controls](results/rank-direction-1/snapshot-audit.md) exposed a 384/384 shortcut. Require a stronger blinded comparison and separate false accepts and rejects. | **Offline design only.** [Evidence beyond a simple parser, or omit.] |
+
+### DETAIL-1 working table · omit if unrun
+
+| Request type | Release met | GRPO met | What to inspect separately |
+|---|---:|---:|---|
+| Show intermediate counts | — / 12 | — / 12 | Count accuracy at each requested step |
+| Answer three questions | — / 12 | — / 12 | Correct values and missing lines |
+| Follow IFEval constraints | — / 20 | — / 20 | Length requirements and other instructions |
+| All requests | — / 44 | — / 44 | Format errors, omissions, cutoffs and malformed replies by arm |
+
+Give a verdict only for 44 matched seed-0 pairs with equal prompt lengths
+and no request errors. A drop of five or more requests met flags harm.
+A drop of two to four is inconclusive. A drop of one, a tie or a gain meets
+the screen’s “no loss seen” rule. Report content accuracy
+separately from following the requested structure. If unrun, leave explicit
+requests for detail as an open limitation. Short-answer controls cannot settle it.
 
 Keep failed [binding](results/wc-binding-1/README.md), [correction](results/wc-correction-1/README.md)
 and [omission](results/wc-omit-2/README.md) calibrations separate. White Circle never
