@@ -32,3 +32,18 @@ At minimal effort the same method reproduced all 360 recorded prompt lengths in
 [PAIRED-DEV-1](../paired-dev-1/README.md). This local check measures input formatting.
 The actual MIT run still requires matching prompt lengths and a complete receipt
 before independent grading.
+
+## Closed without a verdict
+
+MIT [accounting](incomplete/accounting.tsv) records preemption at 18:21:57 Eastern,
+44 minutes 30 seconds after the job started. The release wrote the first 22 of 44
+requested replies. The adapter never started. There are zero matched pairs.
+The scheduler state takes precedence over the zero exit code.
+
+[Retrieval checksums](incomplete/retrieval.sha256) match the three surviving files
+on the host. They were recorded after interruption, separate from the missing
+worker completion receipt. The input digest, commands, checkpoint digests and
+ordered response IDs matched the frozen collection plan. The complete-run audit
+rejected this partial record as expected. Under the [amendment](mit-amendment.md)
+there is no grading, retry or backfill. Whether shorter replies omit requested
+details remains an open question.

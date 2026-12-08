@@ -1,0 +1,57 @@
+{
+  "revision": "3685ce8ca36886eea68ef347303695e1ed825c3e",
+  "inputs_sha256": "d72918585c56d6ee1eb071268b52bec47c35a6a5ecdfb2e176157f5a633f89d3",
+  "seconds_per_arm": 7200,
+  "commands": {
+    "release": [
+      "python",
+      "-u",
+      "-m",
+      "competition.role_conflict.replies",
+      "--local-model",
+      "/mnt/halo/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "--items",
+      "/mnt/halo/state_tracking/evals/detail-1/inputs.jsonl",
+      "--out",
+      "/mnt/halo/state_tracking/evals/detail-1/release/replies.jsonl",
+      "--seeds",
+      "0",
+      "--temperature",
+      "0.7",
+      "--max-tokens",
+      "1536",
+      "--concurrency",
+      "1",
+      "--retries",
+      "1"
+    ],
+    "grpo": [
+      "python",
+      "-u",
+      "-m",
+      "competition.role_conflict.replies",
+      "--local-model",
+      "/mnt/halo/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "--items",
+      "/mnt/halo/state_tracking/evals/detail-1/inputs.jsonl",
+      "--out",
+      "/mnt/halo/state_tracking/evals/detail-1/grpo/replies.jsonl",
+      "--seeds",
+      "0",
+      "--temperature",
+      "0.7",
+      "--max-tokens",
+      "1536",
+      "--concurrency",
+      "1",
+      "--retries",
+      "1",
+      "--adapter",
+      "/mnt/halo/state_tracking/checkpoints/e-grpo-1/checkpoint-71"
+    ]
+  },
+  "checkpoint_sha256": {
+    "adapter_config.json": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+    "adapter_model.safetensors": "452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee"
+  }
+}

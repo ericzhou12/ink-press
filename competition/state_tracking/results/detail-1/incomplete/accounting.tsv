@@ -1,0 +1,2 @@
+JobID	JobName	State	ExitCode	Submit	Start	End	Elapsed	Timelimit	Partition
+32286623	halo-detail1	PREEMPTED	0:0	2026-12-08T17:30:52	2026-12-08T17:37:27	2026-12-08T18:21:57	00:44:30	04:20:00	mit_preemptable
