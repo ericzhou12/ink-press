@@ -1,0 +1,327 @@
+{
+ "by_task": {
+  "ab": {
+   "both_right": 9,
+   "only_ordinary_right": 1,
+   "only_ordinary_right_where_permuted_was_cut_off": 1,
+   "only_permuted_right": 0,
+   "only_permuted_right_where_ordinary_was_cut_off": 0,
+   "ordinary_cut_off": 0,
+   "ordinary_right": 10,
+   "ordinary_shorter_on": 10,
+   "ordinary_tokens": 557.1,
+   "permuted_cut_off": 1,
+   "permuted_right": 9,
+   "permuted_tokens": 1012.7,
+   "questions": 10,
+   "token_difference": -455.6,
+   "token_difference_both_right": -417.3333333333333,
+   "token_difference_interval": [
+    -637.4,
+    -287.6
+   ]
+  },
+  "base_conversion": {
+   "both_right": 10,
+   "only_ordinary_right": 0,
+   "only_ordinary_right_where_permuted_was_cut_off": 0,
+   "only_permuted_right": 0,
+   "only_permuted_right_where_ordinary_was_cut_off": 0,
+   "ordinary_cut_off": 0,
+   "ordinary_right": 10,
+   "ordinary_shorter_on": 8,
+   "ordinary_tokens": 180.6,
+   "permuted_cut_off": 0,
+   "permuted_right": 10,
+   "permuted_tokens": 202,
+   "questions": 10,
+   "token_difference": -21.4,
+   "token_difference_both_right": -21.4,
+   "token_difference_interval": [
+    -40.1,
+    -6.9
+   ]
+  },
+  "basic_arithmetic": {
+   "both_right": 10,
+   "only_ordinary_right": 0,
+   "only_ordinary_right_where_permuted_was_cut_off": 0,
+   "only_permuted_right": 0,
+   "only_permuted_right_where_ordinary_was_cut_off": 0,
+   "ordinary_cut_off": 0,
+   "ordinary_right": 10,
+   "ordinary_shorter_on": 8,
+   "ordinary_tokens": 165.4,
+   "permuted_cut_off": 0,
+   "permuted_right": 10,
+   "permuted_tokens": 174.2,
+   "questions": 10,
+   "token_difference": -8.8,
+   "token_difference_both_right": -8.8,
+   "token_difference_interval": [
+    -24,
+    11.6
+   ]
+  },
+  "binary_alternation": {
+   "both_right": 10,
+   "only_ordinary_right": 0,
+   "only_ordinary_right_where_permuted_was_cut_off": 0,
+   "only_permuted_right": 0,
+   "only_permuted_right_where_ordinary_was_cut_off": 0,
+   "ordinary_cut_off": 0,
+   "ordinary_right": 10,
+   "ordinary_shorter_on": 7,
+   "ordinary_tokens": 566.2,
+   "permuted_cut_off": 0,
+   "permuted_right": 10,
+   "permuted_tokens": 689.4,
+   "questions": 10,
+   "token_difference": -123.2,
+   "token_difference_both_right": -123.2,
+   "token_difference_interval": [
+    -257.4,
+    45.3
+   ]
+  },
+  "chain_sum": {
+   "both_right": 10,
+   "only_ordinary_right": 0,
+   "only_ordinary_right_where_permuted_was_cut_off": 0,
+   "only_permuted_right": 0,
+   "only_permuted_right_where_ordinary_was_cut_off": 0,
+   "ordinary_cut_off": 0,
+   "ordinary_right": 10,
+   "ordinary_shorter_on": 10,
+   "ordinary_tokens": 129.7,
+   "permuted_cut_off": 0,
+   "permuted_right": 10,
+   "permuted_tokens": 192.4,
+   "questions": 10,
+   "token_difference": -62.7,
+   "token_difference_both_right": -62.7,
+   "token_difference_interval": [
+    -103.9,
+    -23
+   ]
+  },
+  "count_bits": {
+   "both_right": 10,
+   "only_ordinary_right": 0,
+   "only_ordinary_right_where_permuted_was_cut_off": 0,
+   "only_permuted_right": 0,
+   "only_permuted_right_where_ordinary_was_cut_off": 0,
+   "ordinary_cut_off": 0,
+   "ordinary_right": 10,
+   "ordinary_shorter_on": 9,
+   "ordinary_tokens": 320.1,
+   "permuted_cut_off": 0,
+   "permuted_right": 10,
+   "permuted_tokens": 451.3,
+   "questions": 10,
+   "token_difference": -131.2,
+   "token_difference_both_right": -131.2,
+   "token_difference_interval": [
+    -244.9,
+    -38.3
+   ]
+  },
+  "course_schedule": {
+   "both_right": 10,
+   "only_ordinary_right": 0,
+   "only_ordinary_right_where_permuted_was_cut_off": 0,
+   "only_permuted_right": 0,
+   "only_permuted_right_where_ordinary_was_cut_off": 0,
+   "ordinary_cut_off": 0,
+   "ordinary_right": 10,
+   "ordinary_shorter_on": 10,
+   "ordinary_tokens": 244.6,
+   "permuted_cut_off": 0,
+   "permuted_right": 10,
+   "permuted_tokens": 402.4,
+   "questions": 10,
+   "token_difference": -157.8,
+   "token_difference_both_right": -157.8,
+   "token_difference_interval": [
+    -221.8,
+    -98.2
+   ]
+  },
+  "decimal_chain_sum": {
+   "both_right": 10,
+   "only_ordinary_right": 0,
+   "only_ordinary_right_where_permuted_was_cut_off": 0,
+   "only_permuted_right": 0,
+   "only_permuted_right_where_ordinary_was_cut_off": 0,
+   "ordinary_cut_off": 0,
+   "ordinary_right": 10,
+   "ordinary_shorter_on": 9,
+   "ordinary_tokens": 153.1,
+   "permuted_cut_off": 0,
+   "permuted_right": 10,
+   "permuted_tokens": 190.5,
+   "questions": 10,
+   "token_difference": -37.4,
+   "token_difference_both_right": -37.4,
+   "token_difference_interval": [
+    -49.2,
+    -21.2
+   ]
+  },
+  "largest_island": {
+   "both_right": 10,
+   "only_ordinary_right": 0,
+   "only_ordinary_right_where_permuted_was_cut_off": 0,
+   "only_permuted_right": 0,
+   "only_permuted_right_where_ordinary_was_cut_off": 0,
+   "ordinary_cut_off": 0,
+   "ordinary_right": 10,
+   "ordinary_shorter_on": 8,
+   "ordinary_tokens": 275.8,
+   "permuted_cut_off": 0,
+   "permuted_right": 10,
+   "permuted_tokens": 387.6,
+   "questions": 10,
+   "token_difference": -111.8,
+   "token_difference_both_right": -111.8,
+   "token_difference_interval": [
+    -170.2,
+    -54.8
+   ]
+  },
+  "rotten_oranges": {
+   "both_right": 9,
+   "only_ordinary_right": 1,
+   "only_ordinary_right_where_permuted_was_cut_off": 1,
+   "only_permuted_right": 0,
+   "only_permuted_right_where_ordinary_was_cut_off": 0,
+   "ordinary_cut_off": 0,
+   "ordinary_right": 10,
+   "ordinary_shorter_on": 8,
+   "ordinary_tokens": 628.6,
+   "permuted_cut_off": 1,
+   "permuted_right": 9,
+   "permuted_tokens": 837.1,
+   "questions": 10,
+   "token_difference": -208.5,
+   "token_difference_both_right": -150.88888888888889,
+   "token_difference_interval": [
+    -352.1,
+    -76.9
+   ]
+  },
+  "spell_backward": {
+   "both_right": 9,
+   "only_ordinary_right": 0,
+   "only_ordinary_right_where_permuted_was_cut_off": 0,
+   "only_permuted_right": 1,
+   "only_permuted_right_where_ordinary_was_cut_off": 0,
+   "ordinary_cut_off": 0,
+   "ordinary_right": 9,
+   "ordinary_shorter_on": 4,
+   "ordinary_tokens": 305.2,
+   "permuted_cut_off": 0,
+   "permuted_right": 10,
+   "permuted_tokens": 355.6,
+   "questions": 10,
+   "token_difference": -50.4,
+   "token_difference_both_right": -65,
+   "token_difference_interval": [
+    -129.6,
+    17.3
+   ]
+  },
+  "string_splitting": {
+   "both_right": 8,
+   "only_ordinary_right": 2,
+   "only_ordinary_right_where_permuted_was_cut_off": 2,
+   "only_permuted_right": 0,
+   "only_permuted_right_where_ordinary_was_cut_off": 0,
+   "ordinary_cut_off": 0,
+   "ordinary_right": 10,
+   "ordinary_shorter_on": 10,
+   "ordinary_tokens": 579.6,
+   "permuted_cut_off": 2,
+   "permuted_right": 8,
+   "permuted_tokens": 1043.7,
+   "questions": 10,
+   "token_difference": -464.1,
+   "token_difference_both_right": -398.25,
+   "token_difference_interval": [
+    -589.5,
+    -342.3
+   ]
+  }
+ },
+ "controls_20": {
+  "both_right": 19,
+  "only_ordinary_right": 1,
+  "only_ordinary_right_where_permuted_was_cut_off": 1,
+  "only_permuted_right": 0,
+  "only_permuted_right_where_ordinary_was_cut_off": 0,
+  "ordinary_cut_off": 0,
+  "ordinary_right": 20,
+  "ordinary_shorter_on": 18,
+  "ordinary_tokens": 436.6,
+  "permuted_cut_off": 1,
+  "permuted_right": 19,
+  "permuted_tokens": 619.75,
+  "questions": 20,
+  "token_difference": -183.15,
+  "token_difference_both_right": -154.52631578947367,
+  "token_difference_interval": [
+   -266.5,
+   -114.05
+  ]
+ },
+ "primary_100": {
+  "accuracy_guard_met": true,
+  "both_right": 96,
+  "only_ordinary_right": 3,
+  "only_ordinary_right_where_permuted_was_cut_off": 3,
+  "only_permuted_right": 1,
+  "only_permuted_right_where_ordinary_was_cut_off": 0,
+  "ordinary_cut_off": 0,
+  "ordinary_right": 99,
+  "ordinary_shorter_on": 83,
+  "ordinary_tokens": 323.28,
+  "passed": true,
+  "permuted_cut_off": 3,
+  "permuted_right": 97,
+  "permuted_tokens": 469.94,
+  "questions": 100,
+  "right_within_768_tokens": {
+   "ordinary": 95,
+   "permuted": 83
+  },
+  "token_difference": -146.66,
+  "token_difference_both_right": -130.125,
+  "token_difference_interval": [
+   -193.16,
+   -104.77
+  ]
+ },
+ "rule": "generated tokens, the short-first reward less the permuted one, 100 primary questions; pass needs the interval's upper end below zero and at most two fewer right for the short-first reward",
+ "run": "REWARD-TRANSFER-1",
+ "without_the_two_heavy_tasks": {
+  "both_right": 78,
+  "only_ordinary_right": 1,
+  "only_ordinary_right_where_permuted_was_cut_off": 1,
+  "only_permuted_right": 1,
+  "only_permuted_right_where_ordinary_was_cut_off": 0,
+  "ordinary_cut_off": 0,
+  "ordinary_right": 79,
+  "ordinary_shorter_on": 66,
+  "ordinary_tokens": 260.875,
+  "permuted_cut_off": 1,
+  "permuted_right": 79,
+  "permuted_tokens": 370.7875,
+  "questions": 80,
+  "token_difference": -109.9125,
+  "token_difference_both_right": -103.51282051282051,
+  "token_difference_interval": [
+   -155.6875,
+   -71.575
+  ]
+ }
+}
