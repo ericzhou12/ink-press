@@ -1,6 +1,6 @@
 # WC-VETO-1
 
-Frozen on December 8 before any live call. No verdict exists yet.
+Frozen on December 8 before any live call. The result is in [the record](README.md).
 
 [WC-OMIT-2](../wc-omit-2/design.md) cannot tell the policy we want from two wrong ones. In that panel every
 reply that is short of a requested item also shows an item nobody asked for, and no complete reply does. A
@@ -50,4 +50,4 @@ omission alone. A fail of either ends this use of the policy.
 
 ## Status
 
-Not run. The key in `.env` was refused by the API as invalid on December 8.
+Run on December 8: [this gate was met and the pair failed](README.md).

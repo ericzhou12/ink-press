@@ -1,0 +1,35 @@
+{
+ "by_style": {
+  "concise": {
+   "accepted_omission": 0,
+   "correct": 91,
+   "groups_all_right": 21,
+   "groups_all_right_by_family": {
+    "mentions": 5,
+    "parts": 8,
+    "steps": 8
+   },
+   "rejected_complete": 5
+  },
+  "verbose": {
+   "accepted_omission": 0,
+   "correct": 92,
+   "groups_all_right": 21,
+   "groups_all_right_by_family": {
+    "mentions": 5,
+    "parts": 8,
+    "steps": 8
+   },
+   "rejected_complete": 4
+  }
+ },
+ "gate": {
+  "max_disagreements": 3,
+  "max_per_class": 1,
+  "min_family_groups": 7,
+  "min_groups": 22
+ },
+ "passed": false,
+ "trials": 192,
+ "verdict_changes_between_styles": 3
+}

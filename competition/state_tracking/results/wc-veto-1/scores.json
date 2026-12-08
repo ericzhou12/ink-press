@@ -1,0 +1,24 @@
+{
+ "by_style": {
+  "concise": {
+   "accepted_deletion": 0,
+   "correct": 47,
+   "flagged_extra": 1,
+   "groups_both_right": 23
+  },
+  "verbose": {
+   "accepted_deletion": 1,
+   "correct": 46,
+   "flagged_extra": 1,
+   "groups_both_right": 22
+  }
+ },
+ "gate": {
+  "max_disagreements": 2,
+  "max_per_class": 1,
+  "min_groups": 22
+ },
+ "passed": true,
+ "trials": 96,
+ "verdict_changes_between_styles": 1
+}

@@ -1,6 +1,6 @@
 # WC-OMIT-2
 
-Frozen on December 8 before any live call. No verdict exists yet.
+Frozen on December 8 before any live call. The result is in [the record](README.md).
 
 Does one White Circle policy notice that a reply leaves out an item the user explicitly asked for, when neither
 the reply nor the request gives the answer away alone? [WC-OMIT-1](../wc-omit-1/design.md) asked the same
@@ -62,4 +62,4 @@ policy. Neither result changes the exact scoring of the submission or adds a rew
 
 ## Status
 
-Not run. Eric's workspace has an environment. The key in `.env` was refused by the API as invalid on December 8.
+Run on December 8: [the gate was not met](README.md).
