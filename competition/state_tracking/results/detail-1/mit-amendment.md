@@ -26,6 +26,12 @@ verified cached assets or the allocation are unavailable in time.
 
 ## Collection and handoff
 
+- The [prelaunch manifest](mit-bundle.sha256) pins all 20 staged files, including
+  the [source revision](source.revision). The host checks them before starting
+  the container. Inside it the worker reads the mounted weights and configuration,
+  records their SHA-256 digests in `job.json` and checks them again just before
+  the adapter run. A mismatch stops collection. This records the files presented
+  to the loader. It cannot establish what the GPU executed.
 - Verify the [base and image hashes](../mit-rehearse-1/expected-assets.json)
   and the six adapter file hashes from the [earlier bundle](../gym-transfer-1/mit-bundle.sha256).
   Use the original seed-0 E-GRPO-1 checkpoint 71. Mount those assets read-only.
