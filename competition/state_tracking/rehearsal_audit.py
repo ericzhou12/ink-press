@@ -15,7 +15,7 @@ import json
 import sys
 from pathlib import Path
 
-from .evaluate import ADAPTER_CONFIG, ADAPTER_WEIGHTS, build_report, dump
+from .evaluate import ADAPTER_CONFIG, ADAPTER_WEIGHTS, build_report, dump, release_of_recipe
 from .generator import generate
 from .paired_readout import ARMS, DEV, FIELDS, index_rows, reference
 from .readout import load
@@ -48,7 +48,8 @@ def audit(root: Path):
     if hashlib.sha256(blob).hexdigest() != ROSTER or items != archived[:6]:
         raise ValueError("Unexpected development subset")
     output = {}
-    models = []
+    # Rehearse the manifest's Hub command. Local directories have no recorded Hub revision.
+    model, revision = release_of_recipe()
     for name, ref in ARMS.items():
         folder = root / name
         if (folder / "items.jsonl").read_bytes() != blob:
@@ -59,7 +60,8 @@ def audit(root: Path):
             raise ValueError(f"Changed reply order in {name}")
         previous, _ = reference(ref, archived)
         report = json.loads((folder / "report.json").read_bytes())
-        models.append(report["model"])
+        if (report.get("model"), report.get("model_revision")) != (model, revision):
+            raise ValueError(f"Expected the recipe's pinned Hub model for {name}")
         if name == "adapter":
             if not isinstance(report["adapter"], str) or not report["adapter"]:
                 raise ValueError("Missing adapter")
@@ -97,8 +99,6 @@ def audit(root: Path):
             "generated_tokens": sum(r["completion_tokens"] for r in rows),
             "differences_from_archive": mismatch,
         }
-    if not isinstance(models[0], str) or not models[0] or models[0] != models[1]:
-        raise ValueError("Expected the same base model for both arms")
     return output
 
 

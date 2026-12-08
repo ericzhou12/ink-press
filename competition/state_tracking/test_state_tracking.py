@@ -462,6 +462,13 @@ def test_runs_are_compared_only_on_one_roster_and_one_set_of_settings(tmp_path):
     drafted = report | {"generated": {"roster_sha256": "a" * 64, "sha256": "b" * 64, "draft_sentence": True}}
     require_comparable(report, report | {"adapter": "checkpoints/e"})
     require_comparable(report, drafted)
+    pinned = report | {"model_revision": "a" * 40}
+    require_comparable(pinned, pinned | {"adapter": "checkpoints/e"})
+    for other in (report, report | {"model_revision": None}, report | {"model_revision": "b" * 40}):
+        with pytest.raises(ValueError, match="model_revision"):
+            require_comparable(pinned, other)
+        with pytest.raises(ValueError, match="model_revision"):
+            require_comparable(other, pinned, effort_screen=True)
     for change in ({"seeds": [0]}, {"temperature": 0.0}, {"extra_body": {"reasoning_effort": "low"}}, {"model": "n"}):
         with pytest.raises(ValueError, match=next(iter(change))):
             require_comparable(report, report | change)

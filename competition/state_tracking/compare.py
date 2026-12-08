@@ -28,6 +28,10 @@ def require_comparable(first: dict, second: dict, effort_screen: bool = False, u
     the adapter may both differ, and the first run has to carry no adapter."""
     held = [name for name in SHARED if not ((effort_screen or untrained_first) and name == "extra_body")]
     differing = [name for name in held if first[name] != second[name]]
+    # Archived reports predate the revision field. Compare two such reports, never mix one with a pinned run.
+    missing = object()
+    if first.get("model_revision", missing) != second.get("model_revision", missing):
+        differing.append("model_revision")
     if first["generated"]["roster_sha256"] != second["generated"]["roster_sha256"]:
         differing.append("generated.roster_sha256")
     if untrained_first and first["adapter"]:

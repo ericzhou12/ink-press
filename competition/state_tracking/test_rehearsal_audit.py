@@ -106,6 +106,21 @@ def test_surface_sampling_drift_without_claiming_reproduction(replay):
     assert check.audit(replay)["release"]["differences_from_archive"]["reasoning"] == 1
 
 
+@pytest.mark.parametrize("arms", [("release",), ("adapter",), ("release", "adapter")])
+@pytest.mark.parametrize("revision", [None, "main", "0" * 40])
+def test_rehearsal_requires_the_recipe_revision_even_when_arms_agree(replay, arms, revision):
+    for arm in arms:
+        path = replay / arm / "report.json"
+        report = json.loads(path.read_bytes())
+        if revision is None:
+            del report["model_revision"]
+        else:
+            report["model_revision"] = revision
+        path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="pinned Hub model"):
+        check.audit(replay)
+
+
 def test_adapter_pins_match_original_mit_bundle():
     manifest = check.DEV.parent / "gym-transfer-1/mit-bundle.sha256"
     pairs = [line.split() for line in manifest.read_text().splitlines()]
