@@ -1,0 +1,174 @@
+# Can Inkling 2 Mini keep track with fewer tokens?
+
+**Preliminary article outline · December 8 · ft-inkling · private working copy**
+
+Team lead: @ericzhou12
+
+Rex and Eric own the final prose. Use this as a section plan alongside the
+[writing skeleton](writeup-skeleton.md), [checked numbers](writeup-numbers.md) and
+[figures](results/writeup-figures/README.md).
+
+**Working thesis.** Rewarding shorter correct replies in Halo’s offline GRPO
+reduced the tokens Inkling 2 Mini used to follow a changing inventory. The
+controlled comparison tests whether the reward ranking drove that saving.
+The harder cases show where a shorter answer can cost a correct one.
+
+| [Official post-training rubric](https://whitecircle.notion.site/Post-training-426c3dbe9790812fb3bdc4af48a98549) | Points | Where the reader can assess it |
+|---|---:|---|
+| Measured result on our evaluation and the organizers’ fresh items | 35 | §§2–3 and 7. Three sampling seeds, held-out coverage, reproducible generator. Official fresh results remain unknown. |
+| Usefulness | 20 | §§1–2 and 5. A concrete update history, correct answers within a budget, transfer and costs of mistakes. |
+| Data and evaluation quality, including what drives the result | 20 | §§3–5. Provenance, overlap, matched reward assignments and supervised comparisons. |
+| Writeup quality | 25 | Throughout. Give each figure one question, pair each gain with its strongest limitation and link the underlying records. |
+
+## 1. Open on a decision someone needs to make
+
+**Example to illustrate.** Use the first [development question](results/paired-dev-1/release/items.jsonl),
+`dev-bins-0000::depth-1`, sampling seed 0. Step 11 copies Ember’s 26 units into Juniper.
+Step 12 moves five units out of Ember. Juniper still has 26. Both models answered 26.
+The [release](results/paired-dev-1/release/replies.jsonl) generated 330 tokens and
+the [adapter](results/paired-dev-1/adapter/replies.jsonl) generated 226. Label this
+an easy illustration. Show the aggregate directly beneath it.
+
+**Author space** — [Describe a concrete workflow, the consequence of a missed update
+and the budget constraint. If no application was tried, label it as motivation.]
+
+## 2. How many answers fit the budget?
+
+Lead with the [paired development run](results/paired-dev-1/README.md).
+Use one H200, identical sampling settings, 60 questions × three sampling seeds
+and the seed-0 adapter at step 71. Count the matching earlier run only once.
+
+| Measure | Release | Offline GRPO |
+|---|---:|---:|
+| Mean efficiency credit | 0.4959 | 0.7009 |
+| Mean generated tokens | 387.13 | 226.62 |
+| Correct / 180 | 177 | 179 |
+| Cutoffs | 3 | 0 |
+
+- Lead finding — **41.46% fewer generated tokens**. Paired credit rose by 0.2050
+  (95% interval 0.1697 to 0.2363, resampling ten sets with all seeds together).
+  Three release cutoffs became correct and one previously correct answer became wrong.
+  Avoid claiming an accuracy improvement or equivalence.
+- [Figure 1 · Budget](results/writeup-figures/budget.png) — 17 vs 145 correct by
+  256 generated tokens. These are retrospective counts from 768-token runs.
+  Keep wall time descriptive because model order was fixed.
+- [Held-out check](results/heldout-1/README.md) — one seed, 54 common questions.
+  Release, sampled-reply SFT and GRPO got 49, 51 and 54 right at 453, 398 and
+  250 tokens. Two jobs timed out. Six release and four GRPO replies are missing.
+  Keep missing requests separate from generated answers that hit the cap.
+
+**Author space** — [One sentence on what a fixed budget buys and what the observed loss costs.]
+
+## 3. What did we teach, and what was new?
+
+- Explain why a 12-operation ledger with four bins permits exact verification.
+  Use the [sampling probe](results/probe-st-2/) to motivate RL. Across 60 prompts
+  with eight samples each, the shortest correct reply averaged 305 tokens and
+  the per-prompt median correct reply averaged 364.
+  Show how the [generator](generator.py) changes dependencies while holding list length fixed.
+  New wording and names, no repeated full program, but short dependency patterns
+  recur on 19/60 development and 20/60 held-out questions. Link the
+  [overlap audit](results/prompt-overlap/README.md). Keep the organizers’ unseen items separate.
+- Trace one training row from [sampling](results/pool-st-1/manifest.json) through
+  [group construction](pool.py) to the [Halo recipe](inkling2-mini-offline-grpo-lora.yaml).
+  Eight hosted release replies per prompt, 282 fitted groups, 18 separate validation
+  groups. Rank-16 LoRA, 71 updates. Give the original sampling provider and model revision.
+- Correct normal stops earn `max(0, 1 − generated tokens / 768)`. All other outcomes
+  earn zero. Halo uses within-prompt ranks and ties. Only three of 2,256 training
+  replies were wrong. A correctness-only reward would leave 280 groups tied.
+  Cite the [rank audit](results/rank-direction-1/reward-resolution.md) and distinguish
+  the adapted efficiency metric from our controlled experiment.
+
+**Data review space** — [Link the versioned, public training and evaluation data,
+split sizes, licenses, generation code and one row traced end to end. Check that
+a random sample of 100 rows can be traced before the organizers’ review.]
+
+## 4. Did reward assignment cause the shorter replies?
+
+[Figure 2 · Reward direction](results/writeup-figures/rewards.png).
+Keep the same training prompts, replies, reward values, optimizer and seed.
+Assign high rewards to short correct replies, shuffle them among correct replies,
+then favor long correct replies. At training seed 2 the means were **222, 393 and
+594 tokens** with **59, 59 and 46** correct out of 60. All 14 misses in the long
+arm hit the cap. This is [one controlled contrast](results/rank-direction-1/README.md)
+with one shuffle. Keep it separate from the seed-0 entry.
+
+**Mechanism space** — [Explain compression in the model’s written updates.]
+The [text audit](results/rank-direction-1/text.md) attributes 76.8% of savings
+to numbered step text on 56 parseable shared successes. Internal memory and
+selective skipping remain unproven.
+
+## 5. Where does the result carry over, and where does it fail?
+
+[Figure 3 · Transfer](results/writeup-figures/transfer.png). Give each
+benchmark a purpose and show accuracy alongside length. Each transfer comparison
+below uses one sampling seed. Keep the rosters separate.
+
+| Question | Evidence to include | Qualification |
+|---|---|---|
+| Do savings extend to other tasks? | [Reasoning Gym](results/gym-transfer-1/) across ten tasks, 471 → 354 tokens, both 95/100. [Code output](results/crux-o-2/readout.json), 389 → 288 tokens, 59 → 60/64. | Three gains and three losses on Gym. No code SFT arm. The cancelled code pilot stays separate. |
+| Does the reward contrast transfer? | [Seed-2 Gym comparison](results/reward-transfer-1/paired-audit.md), short-first vs shuffled, 323 vs 470 tokens, 99 vs 97 correct. | Reused questions. 85.2% of savings came from 96 shared successes. |
+| Is RL always better than SFT? | [Sampled-reply SFT](results/gym-sft-1/paired-audit.md) got 98/100 vs GRPO 95/100. [Program-written SFT](results/dev-budget-frontier/README.md) got 58/60 vs 48/60 within 256 tokens at seed 0. | GRPO missed the two-answer Gym tolerance. Distinguish the two supervised targets. |
+| What happens at twice the length? | [24 updates](results/mit-length-1/README.md), 668 → 351 tokens, 18 → 17 correct. | Failed the no-loss condition. The adapter stopped normally after 345 tokens and answered 15 instead of 12. |
+| Did broader abilities decline? | [Easy checks](../role_conflict/results/general-controls-1/) covered instructions, knowledge, arithmetic and tool calls, both 100/100. [Harder math](results/math-guard-1/readout.json), 45 → 46/50. | Ceiling effects. The organizers independently test all four areas. A large regression can disqualify. |
+
+## 6. Open experiments and limits
+
+Use the spaces below only for verified, separately agreed work. If an experiment
+does not run, state the gap. Preserve every closed comparison.
+
+| Open question | Evidence needed before adding a result | Space for the outcome |
+|---|---|---|
+| Does brevity hurt explicit requests for detail? | [DETAIL-1](results/detail-1/design.md), Eric’s proposed panel. Confirm scope, complete pairs and the registered decision rule. | **Unrun.** [Correct / requested by arm, failures, decision, artifact.] |
+| How stable is the effect across training seeds? | Matched independent training runs and a common fresh evaluation. The three headline seeds vary sampling only. | **Open.** [Seeds, paired spread, losses, interpretation.] |
+| Can a judge reliably detect intermediate mistakes? | Optional appendix only. [Synthetic controls](results/rank-direction-1/snapshot-audit.md) exposed a 384/384 shortcut. Require a stronger blinded comparison and separate false accepts and rejects. | **Offline design only.** [Evidence beyond a simple parser, or omit.] |
+
+Keep failed [binding](results/wc-binding-1/README.md), [correction](results/wc-correction-1/README.md)
+and [omission](results/wc-omit-2/README.md) calibrations separate. White Circle never
+supplied the submitted reward or the competition scores.
+
+## 7. How to reproduce and what still needs verification
+
+- [Clean retraining](results/mit-rehearse-1/README.md) reproduced the adapter weights
+  and configuration byte for byte in 1,599 seconds with cached assets on one H200.
+  Give `bash competition/state_tracking/train.sh OUT` and the pinned image.
+- Show [one model-scoring command](../submission.yaml) with a fresh output directory
+  per arm. Omit the adapter argument for the release. State the three seeds, minimal
+  effort, temperature 0.7 and 768-token cap. Link the full per-seed table in §2.
+- **Pending public verification** — [Adapter URL and full commit, anonymous six-file
+  check, dataset URLs and splits, paired six-question rehearsal, differences from archive.]
+  Run only after authorized publication. A rehearsal cannot replace the full measurement.
+- **Pending manifest agreement** — [Eric to confirm `run.command`, base applicability
+  and `run.minutes`.] The prior staged full job took 21,255 seconds. The guide and
+  [upstream template](https://github.com/whitecircle/halo/blob/d18283633f241412d888c2d9a3c3858698be38bd/competition/submission.yaml)
+  exclude model evaluation and retraining from the 30-minute limit. Use measured timings
+  for the exact command named.
+
+## 8. Credits and publication
+
+**Third-party materials** — [List models, datasets, versions, licenses and adaptations.]
+Reconcile the [source inventory](writeup-draft.md#third-party-models-and-data) and
+`builds_on`. Include the generator, Halo version, hosted sampling route and checkpoint pin.
+
+### Platforms used
+
+[One row per service with purpose, quantity, meter or estimate, and source.]
+Reconcile the [platform ledger](results/platform-evidence/README.md) with each
+owner. Include Modal, OpenRouter, MIT ORCD, Hugging Face, White Circle, Nebius and
+the actual article host. Separate promotional usage from billed amounts. Match
+the Modal and OpenRouter partner entries to section 6 of the manifest.
+
+**Private checklist, remove from the article** · Team target December 10 at
+5:59 p.m. Eastern. Official cutoff December 13 at 11:59 p.m. Pacific.
+
+- [ ] Rex and Eric write and review the final article. Include the team lead line,
+  captions, contradictory evidence and working links. Read the [submission guide](https://whitecircle.notion.site/How-to-submit-426c3dbe979081f7af37c3387c946dd8)
+  and [competition terms](https://whitecircle.com/halo/competition/terms).
+- [ ] Confirm publisher, both GitHub App selections and the trajectory requirement.
+  Explain any export limitation. Keep raw sessions private. Any approved release
+  needs separate redaction and scanning.
+- [ ] After authorization, verify signed-out access to model and dataset cards
+  naming Halo, the Space or Lovable article, and the X post linking to it.
+- [ ] Synchronize the one-page [submission summary](../SUBMISSION.md) and manifest.
+  Verify the matching public branch, final file sizes, history and links. Set
+  `final_review` only with explicit approval for the final commit.
