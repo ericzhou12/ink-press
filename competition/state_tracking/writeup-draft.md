@@ -156,6 +156,24 @@ Outside the task it was trained on:
   three among them, and on the three answers the RL adapter lost. So the recovery of cut-off answers is not
   RL's alone. On the 91 questions all three models get right, the release writes 38,661 tokens, the supervised
   adapter 35,868 and the RL adapter 29,642.
+- The reward comparison on those 100 questions (`reward-transfer-1`, collected by the second agent at MIT and
+  graded by the first): the two adapters of training seed 2 that share prompts, replies, optimizer, seed and
+  the reward values of each prompt, and differ only in which correct reply gets which reward. The short-first
+  adapter is right on 99 at 323 generated tokens and the permuted one on 97 at 470. The difference is 147
+  tokens, with an interval of 105 to 193, and the test fixed in advance is passed. So the direction of the
+  reward moves length off the trained task too. The three answers only the short-first adapter has are
+  questions the permuted one ran out of tokens on. Its one loss stopped normally, 81 tokens longer than the
+  permuted adapter's right reply, which is not the pattern of the submitted adapter's losses, each a shorter
+  reply. 85% of the tokens saved are on the 96 questions both get right. Without `binary_alternation` and
+  `string_splitting` the difference is 110 tokens with an interval of 72 to 156. Without `ab` and
+  `string_splitting`, which hold 63% of the saving, the short-first adapter has one fewer right. This is one
+  shuffle at one training seed on questions used before. It does not show that RL is needed for the saving.
+- An observation nobody registered, across the two studies above: the short-first adapter of seed 2 is the
+  submitted recipe at another training seed, and it is right on 99 of the 100 at 323 tokens, where the
+  submitted adapter is right on 95 at 354 and the supervised one on 98 at 419. Two RL seeds differ by four
+  answers on one set of questions, more than the three between the submitted adapter and the supervised one.
+  Both RL adapters answered at MIT and the supervised one on Modal. The missed test against the supervised
+  adapter stands, and the adapter we submit stays the first: it is the one every other result here measures.
 - 100 general controls at default effort, 25 each of instruction following, knowledge, arithmetic and tool
   calls (`role_conflict/results/general-controls-1`): both 100 of 100, the adapter at 85 tokens against 104.
 - Predicting what Python code returns, 64 questions of CRUXEval-O at one seed (`crux-o-2`), collected by one
@@ -269,7 +287,8 @@ bash competition/state_tracking/train.sh OUT
   Reasoning Gym tasks and easy controls, for the adapter against the release. The one supervised control ran on
   the Reasoning Gym questions and is more accurate than the RL adapter there, 98 right against 95, at 65 more
   tokens. So off the trained task we show a saving against the release and no advantage of RL over supervised
-  training. The math and code sets ran no supervised adapter.
+  training. The reward comparison on the same questions shows that the reward's direction moves length there,
+  at one training seed. The math and code sets ran neither control.
 - At 24 steps the adapter lost one answer of 18. Lists of 48 steps were measured for the release alone.
 
 ## Open before publishing
