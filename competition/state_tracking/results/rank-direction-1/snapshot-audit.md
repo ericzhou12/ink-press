@@ -57,8 +57,27 @@ Only the step-3 report can be wrong. Within a quartet each history and each note
 appears once under each label. An answer-only rule, a history-only rule or a final
 state checker gets exactly half right. The prototype has 24 role permutations,
 two styles and two reporting orders, giving 96 quartets or 384 rows. These are
-variants of one construction. A shortcut specific to this permutation family
-could pass. A symbolic interpreter already solves the structured cases.
+variants of one construction. **A one-bin shortcut gets all 384 right.** Find the
+one bin untouched by the final two swaps. Accept if its reported count is the
+same at steps 3 and 5. This needs neither the starting counts nor the first
+three operations. Do not use a pass here as evidence of general state tracking.
+
+The separate offline `single_bin_control()` uses two copies of each count.
+Six histories reach six different step-3 states and the same step-5 state.
+Each history has one correct note and four alternatives, each exchanging one
+11 and one 22 at step 3. With two styles and two reporting orders there are
+120 distinct cases. Count the correct note four times in scoring only, leaving
+each negative at weight one. An always-reject rule would score 80% unweighted
+and 50% balanced. No repeated queries are needed.
+
+Given the history, style and reporting order, choose any one bin before looking
+at the intermediate report. Two of the four wrong alternatives agree on that
+bin with the correct note. Even with perfect knowledge of the correct state,
+the best such rule gets six of eight weighted decisions right, or 75%.
+The [test](../../test_snapshot_controls.py) checks that bound in every cell and
+replays both panels from the displayed text. This only rules out perfect scores
+for this restricted class. The six histories share one template and a symbolic
+interpreter already solves the structured cases.
 
 Use this only as a negative control for a future prose audit. Before any calls,
 freeze new families, the policy and handling of unsupported claims. Keep metadata
@@ -68,5 +87,4 @@ on independently labeled prose where a simple parser abstains. Passing synthetic
 controls alone cannot qualify a grader for training.
 
 Reproduce locally from the root with `python -BS -m competition.state_tracking.swap_snapshots`.
-The [test](../../test_snapshot_controls.py) replays the displayed operations separately
-and checks all 384 labels. No network service is required.
+No network service is required.
