@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Follow the inventory · Inkling 2 Mini</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172c33;--teal:#006958;--line:#cdd5d2;--soft:#e0f2ea;--muted:#485f63}
+body{margin:auto;max-width:1000px;padding:32px 24px 48px;background:#f7f8f4;color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.row,nav,.buttons{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,.eyebrow{font-size:.75rem;font-weight:750;text-transform:uppercase;letter-spacing:.1em;color:var(--teal)}
+header{border-bottom:1px solid var(--line);padding-bottom:14px}
+h1{font:normal clamp(2.2rem,5vw,3.4rem)/1.12 Georgia,serif;letter-spacing:-.035em;margin:24px 0 8px}
+h2{font-size:1.25rem;line-height:1.3;margin:0 0 12px}
+p{margin:0 0 14px}
+button,summary,input{cursor:pointer;accent-color:var(--teal)}
+button{font:inherit;font-size:.93rem;font-weight:620;background:white;color:var(--ink);padding:10px 16px;min-height:44px;border:1px solid #a3b4b0;border-radius:7px}
+button:disabled{opacity:.43;cursor:default}
+button:not(:disabled):hover{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+button[aria-pressed=true],#reveal{background:var(--teal);color:white;border-color:var(--teal)}
+nav{justify-content:flex-start;margin:22px 0 14px}
+section,aside{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;min-width:0}
+main{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+.bins{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
+.bin{border:1px solid var(--line);border-radius:7px;background:#f7f8f4;text-align:center;padding:9px 2px;font-size:.85rem}
+.bin.target{border:2px solid var(--teal);padding:8px 1px;background:var(--soft);color:var(--teal)}
+.bin b{display:block;font-size:1.7rem}
+.bin small{font-size:.77rem;display:block;min-height:1.3em;font-weight:650}
+#operation{min-height:4.5em;font-weight:550;margin:10px 0}
+input[type=range]{width:100%;height:30px;margin:0}
+.buttons button{flex:1;padding:7px}
+.quiet,footer,details{font-size:.89rem;color:var(--muted)}
+details{margin:16px 0}
+summary{font-weight:650;color:var(--teal)}
+#prompt{white-space:pre-wrap;padding:14px 0;line-height:1.7}
+.result{margin:16px 0}
+.bar{height:9px;background:#edf0ed;border-radius:3px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:#506576}
+.result+.result i{background:var(--teal)}
+#truth{font:normal 1.65rem Georgia,serif;margin-bottom:10px}
+.miss{color:#a0371c}
+#context{border-top:1px solid var(--line);padding-top:14px;margin-bottom:0}
+#reveal{margin:4px 0 20px;width:100%}
+footer{overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:15px}
+@media(max-width:720px){body{padding:20px 14px}main{grid-template-columns:1fr}section,aside{padding:16px}nav button{flex:1;padding:8px}header{font-size:.65rem}#operation{min-height:3em}.row{flex-wrap:wrap}}
+</style>
+<header><span>Inkling 2 Mini &nbsp; / &nbsp; Offline GRPO</span><span>Recorded examples</span></header>
+<h1>Follow the inventory</h1>
+<p>Four bins change over time. Can you predict the final count before revealing the models’ answers?</p>
+<nav aria-label="Recorded example">
+  <button id="short">12 updates</button><button id="long">24 updates</button>
+</nav>
+<main>
+  <section aria-label="Reference replay">
+    <h2 id="question"></h2>
+    <div class="row eyebrow"><span>Reference counts</span><span id="counter"></span></div>
+    <div id="state" aria-live="polite" aria-atomic="true">
+      <div class="bins" id="bins"></div>
+      <p id="operation"></p>
+    </div>
+    <input type="range" id="step" min="0" value="0" aria-label="Inventory update">
+    <div class="buttons"><button id="prev">Back</button><button id="next">Next</button><button id="end">Final step</button></div>
+    <details><summary>Which updates determine the answer?</summary><p id="path"></p></details>
+    <div class="quiet">The task generator computes these counts. They show what should happen, independent of either model.</div>
+  </section>
+  <aside>
+    <h2>What did Inkling answer?</h2>
+    <p id="hint">Step through the updates or open the full question below. Both models saw the entire question at once.</p>
+    <button id="reveal" aria-expanded="false" aria-controls="results">Reveal recorded answers</button>
+    <div id="results" aria-live="polite" hidden>
+      <div id="truth"></div>
+      <div id="bars"></div>
+      <p id="explanation"></p>
+    </div>
+    <p id="context" class="quiet"></p>
+  </aside>
+</main>
+<details id="source"><summary>Read the full question</summary><div id="prompt"></div></details>
+<footer><p>Both examples use sampling seed 0 and the same step-71 adapter. The 12-update example is the first development question. We selected the longer example because it was the pilot’s only adapter error. The studies used different token limits.</p>
+<div id="record"></div></footer>
+<noscript>Enable JavaScript to use this offline replay.</noscript>
+<script type="application/json" id="data">@@EXAMPLES@@</script>
+<script>
+const examples=JSON.parse(document.getElementById('data').textContent);
+const el=id=>document.getElementById(id);
+const text=(id,value)=>{el(id).textContent=value};
+const make=(tag,value,cls='')=>{const node=document.createElement(tag);node.textContent=value;node.className=cls;return node};
+let current;
+function showStep(n){
+  const states=current.states, last=states.length-1;
+  n=Math.max(0,Math.min(last,n));
+  el('step').value=n;
+  text('counter',n+' / '+last);
+  el('prev').disabled=n===0;
+  el('next').disabled=el('end').disabled=n===last;
+  el('bins').replaceChildren();
+  for(const [name,count] of Object.entries(states[n])){
+    const delta=n ? count-states[n-1][name] : 0;
+    const tile=make('div',name,'bin'+(name===current.query?' target':''));
+    tile.append(make('b',count),make('small',delta>0?'+'+delta:delta<0?'−'+Math.abs(delta):''));
+    el('bins').append(tile);
+  }
+  text('operation',n?current.prompt.split('\n')[n]:'Starting counts. Follow the outlined bin through the updates.');
+}
+function select(i){
+  current=examples[i];
+  const total=current.states.length-1;
+  for(const [j,id] of ['short','long'].entries())el(id).setAttribute('aria-pressed',String(i===j));
+  text('question','How many units end up in the '+current.query+' bin?');
+  el('step').max=total;
+  el('results').hidden=true;
+  el('hint').hidden=false;
+  el('reveal').setAttribute('aria-expanded','false');
+  text('reveal','Reveal recorded answers');
+  document.querySelectorAll('details').forEach(node=>node.open=false);
+  text('prompt',current.prompt);
+  text('path',(i?'Follow steps ':'Follow step ')+current.relevant.join(', ')+'. '+(i?
+    'The swap at step 20 carries the amber count into cobalt. Step 24 then subtracts eight.':
+    'Step 11 copies the ember count into juniper. Moving units out of ember afterward leaves the copy unchanged.'));
+  text('context',i?'Longer pilot · 1,536-token limit. Across 18 questions the release got 18 right and the adapter got 17. Mean generated tokens fell from 668 to 351.':
+    'Development · 768-token limit. Across 60 questions and three sampling seeds the release got 177 of 180 right and the adapter got 179. Mean generated tokens fell from 387 to 227.');
+  text('record',(i?'MIT-LENGTH-1':'PAIRED-DEV-1')+' · '+current.id+' · No live model calls');
+  showStep(0);
+}
+function reveal(){
+  const opening=el('results').hidden;
+  el('results').hidden=!opening;
+  el('hint').hidden=opening;
+  el('reveal').setAttribute('aria-expanded',String(opening));
+  text('reveal',opening?'Hide answers':'Reveal recorded answers');
+  if(!opening)return;
+  const truth=current.states.at(-1)[current.query];
+  text('truth','Correct count · '+truth);
+  el('bars').replaceChildren();
+  const max=Math.max(...current.answers.map(a=>a.tokens));
+  current.answers.forEach(({answer,tokens},j)=>{
+    const right=String(truth)===answer;
+    const box=make('div','','result'), row=make('div','','row');
+    row.append(make('b',j?'GRPO adapter':'Release'),make('strong',answer+(right?' · correct':' · wrong'),right?'':'miss'));
+    const bar=make('div','','bar'), fill=make('i','');
+    fill.style.width=(tokens/max*100)+'%';
+    bar.append(fill);
+    box.append(row,bar,make('span',tokens+' generated tokens','quiet'));
+    el('bars').append(box);
+  });
+  text('explanation',current===examples[0]?'Both answers were correct. The adapter used 104 fewer generated tokens.':
+    'The shorter reply was wrong. Both models finished normally, so the token limit cannot explain this miss.');
+}
+el('short').onclick=()=>select(0);
+el('long').onclick=()=>select(1);
+el('step').oninput=e=>showStep(Number(e.target.value));
+el('prev').onclick=()=>showStep(Number(el('step').value)-1);
+el('next').onclick=()=>showStep(Number(el('step').value)+1);
+el('end').onclick=()=>showStep(current.states.length-1);
+el('reveal').onclick=reveal;
+select(0);
+</script>
+</html>

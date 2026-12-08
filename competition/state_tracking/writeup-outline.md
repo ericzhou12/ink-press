@@ -38,11 +38,19 @@ an easy illustration. Show the aggregate directly beneath it.
 **Author space** — [Describe a concrete workflow, the consequence of a missed update
 and the budget constraint. If no application was tried, label it as motivation.]
 
-**Optional demonstration · untested.** [Let readers predict Juniper’s count
-before revealing the two recorded answers and token counts. Pair this with the
-24-step error in §5. Label recorded outputs as a replay. If a real workflow
-was tried, give the setting, user need, comparison, error cost and evidence
-here. Otherwise keep the example explicitly synthetic.]
+**Optional demonstration · private replay.** Use the [offline builder](inventory_replay.py)
+to walk through the first development question and the deliberately selected
+24-step error in §5. The task generator supplies the counts at each step.
+Reveal the recorded final answers and generated lengths after predicting the
+count. Both examples are synthetic. [If a real workflow was tried, give the
+setting, user need, comparison, error cost and evidence separately.]
+
+From the repository root, choose a new output file outside the checkout.
+Open it in a browser. The replay makes no model calls.
+
+```bash
+python -BS -m competition.state_tracking.inventory_replay --out ../Inkling-replay.html
+```
 
 ## 2. How many correct answers fit the budget?
 
