@@ -57,6 +57,35 @@ with the [CRUX-O-2 report](results/crux-o-2/readout.json). It never executes the
 programs or writes the key. The [incomplete pilot](results/crux-o-1/README.md) stays
 separate. The archive cannot independently establish which weights the GPU loaded.
 
+## Check a published adapter before reserving a GPU
+
+Once the adapter is public, replace `OWNER/REPO` and `COMMIT` below with its Hub name
+and full 40-character revision. Use fresh output paths outside the checkout.
+The first command needs the Hub client and internet access. It checks public, ungated
+metadata at that revision and downloads the six inference files anonymously into a new
+cache. It writes `public.json` only after all six hashes match the training checkpoint.
+
+```bash
+python -m competition.state_tracking.reproduce OWNER/REPO COMMIT --check-public --out /scratch/new-check
+```
+
+The verified files are in `new-check/checkpoint`, and the reusable Hub cache is in
+`new-check/hub`. An offline evaluation also needs the recipe's pinned base model in its
+cache. The adapter check alone says nothing about base availability or GPU execution.
+
+In the Halo image on one GPU, the following rehearsal evaluates six known development
+questions at seed zero on each model. It compares both runs to the archive in `audit.json`.
+
+```bash
+python -m competition.state_tracking.reproduce OWNER/REPO COMMIT --smoke --out /scratch/new-smoke
+```
+
+Omitting both mode flags runs the full development comparison, 60 questions at three
+sampling seeds per model. Budget several hours on an H200. The two arm directories hold
+the replies and reports. `finished.json` gives the mode, both mean credits, the paired
+difference and elapsed time. A rehearsal cannot reproduce the full score, and a cached
+run cannot establish cold download time.
+
 ## What each file owns
 
 | File | What it owns |

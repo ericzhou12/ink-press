@@ -1,4 +1,4 @@
-"""Exercise both paired command paths with the archived replies and a fake anonymous Hub."""
+"""Exercise public preflight and paired commands with archived replies and a fake anonymous Hub."""
 
 import hashlib
 import json
@@ -25,8 +25,17 @@ def run_pair(tmp_path, monkeypatch):
         pins = check.ADAPTER if name in check.ADAPTER else check.PROCESSOR
         monkeypatch.setitem(pins, name, hashlib.sha256(name.encode()).hexdigest())
 
-    def download(*, repo_id, revision, filename, token):
+    def download(*, repo_id, revision, filename, token, **options):
         assert (repo_id, revision) == (REPO, COMMIT) and token is False
+        if "--check-public" in sys.argv:
+            assert options == {
+                "endpoint": "https://huggingface.co",
+                "cache_dir": (tmp_path / "out" / "hub").resolve(),
+                "force_download": True,
+            }
+            assert options["cache_dir"].is_dir()
+        else:
+            assert not options
         return source / filename
 
     def responder(model, adapter, **kwargs):
@@ -70,6 +79,68 @@ def run_pair(tmp_path, monkeypatch):
         return out
 
     return invoke
+
+
+@pytest.fixture
+def public_hub(run_pair):
+    hub = sys.modules["huggingface_hub"]
+    hub.constants = SimpleNamespace(HF_HUB_OFFLINE=False)
+    info = SimpleNamespace(id=REPO, sha=COMMIT, private=False, gated=False)
+
+    def metadata(repo, *, revision, timeout):
+        assert repo == REPO and revision == COMMIT and timeout > 0
+        return info
+
+    def api(*, endpoint, token):
+        assert endpoint == "https://huggingface.co" and token is False
+        return SimpleNamespace(model_info=metadata)
+
+    hub.HfApi = api
+    return info
+
+
+def test_public_check_stops_before_inference(run_pair, public_hub):
+    root = run_pair("--check-public")
+    evidence = json.loads((root / "public.json").read_bytes())
+    assert evidence == {
+        "endpoint": "https://huggingface.co",
+        "adapter": REPO,
+        "adapter_revision": COMMIT,
+        "sha256": check.check_adapter(root / "checkpoint"),
+    }
+    assert {p.name for p in root.iterdir()} == {"public.json", "hub", "checkpoint"}
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("id", "other/model"),
+        ("sha", "b" * 40),
+        ("private", True),
+        ("gated", "auto"),
+        ("gated", None),
+        ("private", None),
+    ],
+)
+def test_public_check_rejects_unconfirmed_origin(run_pair, public_hub, field, value, tmp_path):
+    setattr(public_hub, field, value)
+    with pytest.raises(ValueError, match="public, ungated"):
+        run_pair("--check-public")
+    assert not (tmp_path / "out" / "checkpoint").exists()
+    assert not (tmp_path / "out" / "public.json").exists()
+
+
+def test_public_check_rejects_offline_cache(run_pair, public_hub):
+    sys.modules["huggingface_hub"].constants.HF_HUB_OFFLINE = True
+    with pytest.raises(ValueError, match="offline"):
+        run_pair("--check-public")
+
+
+def test_public_check_rejects_changed_download(run_pair, public_hub, tmp_path):
+    (tmp_path / "source" / evaluate.ADAPTER_WEIGHTS).write_bytes(b"wrong")
+    with pytest.raises(ValueError, match="adapter_model"):
+        run_pair("--check-public")
+    assert not (tmp_path / "out" / "public.json").exists()
 
 
 @pytest.mark.parametrize("smoke", [False, True])

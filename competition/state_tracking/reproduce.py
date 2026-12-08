@@ -2,7 +2,7 @@
 
 python -m competition.state_tracking.reproduce OWNER/REPO ADAPTER_COMMIT [--out NEW_DIR]
 The default is 60 questions at three seeds per model. --smoke checks six known questions at one seed.
-A cached run cannot establish public availability or cold download time.
+--check-public only verifies the adapter anonymously in a new cache, without loading either model.
 """
 
 import argparse
@@ -22,15 +22,27 @@ from .paired_readout import SEEDS, index_rows
 from .readout import load
 
 FULL_ROSTER = "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf"
+HUB = "https://huggingface.co"
 
 
-def stage(repo: str, commit: str, folder: Path) -> dict:
+def stage(repo: str, commit: str, folder: Path, *, public_cache: Path | None = None) -> dict:
     """Copy only the pinned inference files, even if the Hub snapshot contains other files."""
     from huggingface_hub import hf_hub_download  # noqa: PLC0415  only needed in the Halo image
 
+    options = {}
+    if public_cache is not None:
+        from huggingface_hub import HfApi, constants  # noqa: PLC0415
+
+        if constants.HF_HUB_OFFLINE:
+            raise ValueError("Public visibility cannot be verified offline")
+        public_cache.mkdir()
+        info = HfApi(endpoint=HUB, token=False).model_info(repo, revision=commit, timeout=30)
+        if info.id != repo or info.sha != commit or info.private is not False or info.gated is not False:
+            raise ValueError("Expected the requested public, ungated model and exact revision")
+        options = {"endpoint": HUB, "force_download": True, "cache_dir": public_cache}
     folder.mkdir()
     for name in rehearsal.ADAPTER | rehearsal.PROCESSOR:
-        source = hf_hub_download(repo_id=repo, revision=commit, filename=name, token=False)
+        source = hf_hub_download(repo_id=repo, revision=commit, filename=name, token=False, **options)
         shutil.copyfile(source, folder / name)
     return rehearsal.check_adapter(folder)
 
@@ -42,7 +54,9 @@ def main() -> None:
     parser.add_argument(
         "--out", type=Path, help="new directory outside this checkout, default a fresh temporary directory"
     )
-    parser.add_argument("--smoke", action="store_true", help="rehearse only, six questions at seed zero")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--smoke", action="store_true", help="rehearse only, six questions at seed zero")
+    modes.add_argument("--check-public", action="store_true", help="verify anonymous access to the adapter only")
     args = parser.parse_args()
     if not re.fullmatch(r"[\w-][\w.-]*/[\w-][\w.-]*", args.repo) or not re.fullmatch("[0-9a-f]{40}", args.commit):
         parser.error("expected OWNER/REPO and a full lowercase Hub commit")
@@ -59,11 +73,18 @@ def main() -> None:
         root = args.out.resolve()
     else:
         root = Path(tempfile.mkdtemp(prefix="inkling-dev-")).resolve()
-    mode = "smoke" if args.smoke else "full"
-    sys.stdout.write(f"{mode} evaluation in {root}\n")
+    mode = "check-public" if args.check_public else "smoke" if args.smoke else "full"
+    sys.stdout.write(f"{mode} output in {root}\n")
     sys.stdout.flush()
     os.environ.update(HF_HUB_DISABLE_IMPLICIT_TOKEN="1", HF_HUB_DISABLE_TELEMETRY="1", PYTHONDONTWRITEBYTECODE="1")
     folder = root / "checkpoint"
+    if args.check_public:
+        hashes = stage(args.repo, args.commit, folder, public_cache=root / "hub")
+        evidence = {"endpoint": HUB, "adapter": args.repo, "adapter_revision": args.commit, "sha256": hashes}
+        receipt = json.dumps(evidence, indent=2) + "\n"
+        (root / "public.json").write_text(receipt)
+        sys.stdout.write(receipt)
+        return
     hashes = stage(args.repo, args.commit, folder)
     seeds = [0] if args.smoke else SEEDS
     roster = rehearsal.ROSTER if args.smoke else FULL_ROSTER
