@@ -18,12 +18,11 @@ update this file in the same commit as the manifest, and state no number here th
 We post-trained Inkling 2 Mini with Halo's offline GRPO so that it follows a list of updates to a few
 quantities in fewer generated tokens and stays right. The training data is 2,256 replies the release sampled
 itself to 282 questions, and the reward is a published efficiency score: a right answer earns more the fewer
-tokens it took. The study is under `competition/state_tracking`. It holds a task generator whose train, development and
-held-out splits share no bin name and no wording of a step or a question. It also holds the reward and scorers, the recipe,
-the eval command and every raw result. It uses the model loader and reply collector of `competition/role_conflict`, an
-earlier project of ours in the same repository. Nothing in `halo/` is changed. Take the 54 held-out
-questions that the release, the adapter and a supervised adapter all answered. The adapter is right on 54 at
-250 generated tokens, the release on 49 at 453, and supervised training on the same prompts on 51 at 398.
+tokens it took. The study is under `competition/state_tracking`, with the task generator, the reward and
+scorers, the recipe, the eval command and every raw result. It uses the model loader and reply collector of
+`competition/role_conflict`, an earlier project of ours in the same repository. Nothing in `halo/` is changed.
+On the 54 held-out questions that the release, the adapter and a supervised adapter all answered, the adapter is
+right on 54 at 250 generated tokens, the release on 49 at 453 and the supervised adapter on 51 at 398.
 
 ## Result
 
@@ -49,8 +48,8 @@ python -m competition.state_tracking.evaluate --split dev --model thinkingmachin
 ```
 
 `ADAPTER_DIR` holds the adapter's files, and leaving out `--adapter ADAPTER_DIR` scores the base model. Each
-call needs a fresh `OUT` directory. One GPU. On an H200 the three seeds take about 3.5 hours for the release and 2.3 for the adapter, and
-`--n-sets 1 --seeds 0` is six questions.
+call needs a fresh `OUT` directory. One GPU. In the headline job the three seeds took 3.5 hours of requests for
+the release and 2.4 for the adapter on an H200, and `--n-sets 1 --seeds 0` scores six questions.
 
 ```bash
 bash competition/state_tracking/train.sh OUT
@@ -68,25 +67,25 @@ in the manifest is not set yet.
 - Entity Tracking in Language Models, [arXiv 2305.02363](https://arxiv.org/abs/2305.02363), and LEGO,
   [arXiv 2206.04301](https://arxiv.org/abs/2206.04301): the task design.
 - Chain of Draft, [arXiv 2502.18600](https://arxiv.org/abs/2502.18600): the prompt-only comparison.
-- MATH-500, GSM8K and CRUXEval: test sets.
+- Test sets: [MATH-500](https://huggingface.co/datasets/HuggingFaceH4/MATH-500),
+  [GSM8K](https://huggingface.co/datasets/openai/gsm8k),
+  [CRUXEval](https://github.com/facebookresearch/cruxeval) and Reasoning Gym 0.1.25,
+  [arXiv 2505.24760](https://arxiv.org/abs/2505.24760).
+- [IFEval](https://github.com/google-research/google-research/tree/master/instruction_following_eval): prompts
+  of a panel that was prepared and not run.
 
 ## Limits
 
-Two training runs, at seeds 0 and 2, give 226 and 222 generated tokens at sampling seed 0 with 59 of 60 right
-each, and the adapter submitted is the first. The held-out comparison is one sampling seed with 10 of 180 replies missing
-after two jobs hit their time limits. The saving is shorter writing of each step: the adapter still writes the
-updated numbers at nearly every step, and a reward on the answer alone did not make the model track more steps
-without writing. Outside the task, the saving is measured at one seed on 50 integer-answer math problems,
-64 CRUXEval-O code questions, 100 questions of ten Reasoning Gym tasks and 100 easy controls, for the adapter
-against the release. One supervised control ran, on the Reasoning Gym questions. The supervised adapter is right
-on 98 of 100 at 419 generated tokens and the RL adapter on 95 at 354. On this sample of Reasoning Gym questions
-the RL adapter is therefore shorter and less accurate than the supervised one, and no advantage of RL over
-supervised training is shown off the trained task. On 18 lists of 24 steps the adapter wrote 47% fewer tokens and was
-right on 17 where the release was right on 18. A supervised adapter trained on scratchpads that a program wrote
-for this task is more efficient than the RL adapter on it. The development and held-out questions use other
-bin names and other wording than training and share its system message. None repeats a training question's full
-12 steps. The pattern of the steps an answer depends on recurs from training for 19 of 60 development and 20 of
-60 held-out questions. Both sets test new wording and new full lists of the same task.
+The adapter submitted is training seed 0. A second run, at seed 2, gives 222 generated tokens against 226 at
+sampling seed 0, with 59 of 60 right each. The held-out comparison is one sampling seed with 10 of 180 replies
+missing. The saving is shorter writing of each step, and a reward on the answer alone did not make the model
+track more steps without writing. Outside the task the saving is measured against the release at one seed, on
+math, code, Reasoning Gym and easy controls. On 100 Reasoning Gym questions a supervised adapter is right on 98
+at 419 generated tokens and this adapter on 95 at 354, so no advantage of RL over supervised training is shown
+off the trained task. On 18 lists of 24 steps the adapter was right on 17 where the release was right on 18. A
+supervised adapter trained on scratchpads that a program wrote for this task is more efficient than this one on
+it. The pattern of the steps an answer depends on recurs from training for 19 of 60 development and 20 of 60
+held-out questions. The manifest's `limitations` holds the full account.
 
 ## Acknowledgment
 

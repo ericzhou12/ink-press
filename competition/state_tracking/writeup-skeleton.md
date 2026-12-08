@@ -59,7 +59,7 @@ Figure: `budget.png`.
   release writes 384, 375 and 368 tokens with 58, 59 and 60 of 60 right at seed 0, and the adapter, 59 right at
   226 tokens, leads the lowest by 0.173 in score. One sentence asking for a minimal draft: on the hosted
   release at a 1,536-token limit it went from 59 to 60 right and from 383 to 398 tokens. Keep the second apart
-  from every other table, since its questions are worded differently.
+  from every other table, since its questions are different problems under the same ids.
 
 ## How reward assignment changed length
 
@@ -149,7 +149,8 @@ Figure: `transfer.png`.
 - Modal: training of the submitted adapter and most scoring, on H200 with the public Halo image.
 - OpenRouter: sampling the hosted release for the training pool and the probes.
 - Hugging Face: the model's weights, and the adapter, the dataset and this page once published.
-- MIT's ORCD cluster, not a competition partner: several collections on one H200.
+- MIT's ORCD cluster, not a competition partner: five collections on one H200, which are the 24-step lists,
+  the clean retrain, the general-task test, the reward comparison on it and a pilot that gave no reading.
 - White Circle and Nebius: trials of automatic graders on synthetic text, none used for a grade.
 
 Team lead: @ericzhou12

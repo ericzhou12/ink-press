@@ -133,7 +133,7 @@ level named minimal, 0.05 and 0.02 writes 384, 375 and 368 tokens on the develop
 
 One sentence asking for a minimal draft was tested on the hosted release only, at a 1,536-token limit and one
 seed. With it the release went from 59 to 60 right and from 383 to 398 generated tokens (`probe-st-2`). That
-probe's questions carry the development ids with another wording, so its numbers compare only within it.
+probe's questions are different problems under the development ids, so its numbers compare only within it.
 
 At twice the length, 18 fresh lists of 24 steps at one seed (`mit-length-1`): the release is right on 18 at
 668 generated tokens and the adapter on 17 at 351, 47% fewer. The adapter answered 15 where the answer was 12
@@ -244,7 +244,7 @@ python -m competition.state_tracking.evaluate --split dev --model SNAPSHOT --out
 python -m competition.state_tracking.compare --first OUT/release --second OUT/adapter
 ```
 
-It runs in the public Halo image on one GPU, about 3.5 hours for the release and 2.3 for the adapter on an
+It runs in the public Halo image on one GPU, about 3.5 hours of requests for the release and 2.4 for the adapter on an
 H200. `--n-sets 1 --seeds 0` is six questions.
 
 ```bash
@@ -287,7 +287,8 @@ bash competition/state_tracking/train.sh OUT
   trials that is $0.72 of promotional credit, and the balance was not read. Every grade on this page comes from
   an exact checker, and White Circle is not in our partner tracks.
 - MIT's ORCD cluster, on Rex's allocation and not a competition partner: the 24-step lists, the clean-checkout
-  retrain and the general-task test, each on one H200 with the same Halo image.
+  retrain, the general-task test, the reward comparison on the general tasks and a pilot on another checkpoint
+  that gave no reading, each on one H200 with the same Halo image.
 
 ## Limits
 
