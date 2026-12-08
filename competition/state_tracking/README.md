@@ -79,6 +79,18 @@ prompts. In a local directory with the card and the original names `grpo_rows.js
 `grpo_rows.jsonl.validation`, Datasets 5.0.1 inferred a single training split with all 300
 groups. The explicit names keep the splits separate.
 
+After both datasets are public, check the links the judges will follow. Supply each Hub
+repository name and its full commit. This CPU check reads the default revision anonymously,
+rejects unexpected files other than `.gitattributes`, and downloads both cards and all four
+splits at the specified commits into a temporary cache. It prints the two revisions and six
+hashes only if every byte matches the local staging functions. Check the article itself
+separately in a signed-out browser.
+
+```bash
+python -m competition.state_tracking.verify_public_data \
+  --train OWNER/TRAIN TRAIN_COMMIT --eval OWNER/EVAL EVAL_COMMIT --writeup "$WRITEUP_URL"
+```
+
 ## Check a published adapter before reserving a GPU
 
 Once the adapter is public, replace `OWNER/REPO` and `COMMIT` below with its Hub name
