@@ -245,8 +245,9 @@ bash competition/state_tracking/train.sh OUT
 - OpenRouter. Sampling the hosted release for the probes and the training pools: $2.65 in all, of which the
   training pool was $0.20.
 - Hugging Face. The model's weights, and the adapter, dataset and this page once published.
-- White Circle and Nebius, on Rex's promotional credits, $0.56 and under a cent: two trials of an automatic
-  judge of written state on synthetic notes. Both missed the reliability bar set for them.
+- White Circle, on Rex's promotional credits, $0.56: two policy tests on synthetic notes, one of binding a value
+  to the right bin and one of following a revision. Nebius, under a cent: one extraction test. Each missed the
+  reliability bar set for it.
 - White Circle, on Eric's workspace: two panels of synthetic replies that ask whether a policy notices a
   requested item left out (`wc-omit-2`, `wc-veto-1`). The policy flagged all 96 replies short of an item in the
   first panel and 9 of its 96 complete replies, all in one family of requests, where the gate allowed one in
