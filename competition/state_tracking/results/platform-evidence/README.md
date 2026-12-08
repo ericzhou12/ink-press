@@ -1,6 +1,6 @@
 # Evidence behind the platform totals
 
-Private reporting ledger as of December 7 ET. The study meters below belong to Rex only. Eric's training and evaluation usage is separate. These figures describe resources used to test the claims, not the cost of training the submitted adapter.
+Private reporting ledger as of December 8 ET. The study meters below belong to Rex only. Eric's training and evaluation usage is separate. These figures cover the resources Rex used to test the claims. Eric's workspace covered training the submitted adapter.
 
 | Rex's Modal work | Metered USD | What it established |
 |---|---:|---|
@@ -11,7 +11,21 @@ Private reporting ledger as of December 7 ET. The study meters below belong to R
 
 The four rows above total **$93.57** after adding the unrounded app costs and rounding once. The held-out row sums the release, GRPO and SFT meters ($7.09329005, $4.77214735 and $7.42627093). The separate heldout-model app is excluded. Interrupted pilots, setup and other usage are outside this subtotal. The workspace billing summary showed $97.38 of application credits applied and $0 billed before the new run. The per-app hourly export and monthly summary can differ. Do not assign the difference to a study or add the subtotal to the workspace total.
 
-[GYM-SFT-1](../gym-sft-1/launch.md) separately used $16.51 of the $25 reservation. It finished all 120 requests with $0 billed to the workspace. It adds only the existing supervised adapter. Report GRPO and SFT together on 100 primary questions, with the other 20 separate, including null outcomes, accuracy tradeoffs or incomplete collection. Distinguish this recipe comparison from [REWARD-TRANSFER-1](../reward-transfer-1/design.md), which changes reward assignment under the same training recipe. The [original Gym readout](../gym-transfer-1/paired-audit.md) used Reasoning Gym 0.1.25 and ran on MIT.
+[GYM-SFT-1](../gym-sft-1/launch.md) separately used $16.51 of the $25 reservation. It finished all 120 requests with $0 billed to the workspace. The [supervised comparison](../gym-sft-1/paired-audit.md) missed its accuracy requirement. On the 100 primary questions GRPO used 15.5% fewer tokens but answered three fewer correctly. The 20 controls stayed separate.
+
+## MIT Engaging
+
+Each row used one H200 on Rex's research allocation. Times come from different clocks. The worker times omit queueing and some startup work. Keep them separate from scheduler time and from commercial credit totals.
+
+| Study | Time recorded | Scope |
+|---|---:|---|
+| [24-step lists](../mit-length-1/raw/accounting.json) | 42 min 43 s | Scheduler elapsed time for 18 questions per model. GRPO lost one correct answer. |
+| [Clean retraining](../mit-rehearse-1/readout.json) | 1,599 s + 215 s | Training command and six-question check, respectively. The weights and configuration matched the submitted checkpoint byte for byte. |
+| [Reasoning Gym](../gym-transfer-1/raw/finished.json) | 15,474 s | Worker time for 120 release and 120 submitted-adapter replies. Both scored 95 of 100 on the primary questions. |
+| [Reward assignment](../reward-transfer-1/raw/finished.json) | 15,649 s | Worker time for 120 replies per seed-2 adapter. On the same 100 primary questions, rewarding shorter correct replies saved 31.2% against shuffled rewards. |
+| [Variable passes](../loop-rewrite-1/raw/run.json) | 1,090 s | Worker time for a separate pilot. All [144 replies](../loop-rewrite-1/independent_grade.json) hit the 64-token cap. The comparison was inconclusive. |
+
+The [release comparison](../gym-transfer-1/paired-audit.md) and the [reward comparison](../reward-transfer-1/paired-audit.md) used Reasoning Gym 0.1.25. The second changed reward assignment at a fixed training seed. The submitted checkpoint stayed at seed 0.
 
 ## Why exact scoring stayed in place
 
