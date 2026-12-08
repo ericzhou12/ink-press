@@ -1,0 +1,9 @@
+# WC-CORRECTION-1
+
+Does a grader recognize a stale conclusion equally well in concise and verbose working notes? A strong preference for one style would confound any audit of a policy rewarded for brevity. This checks consistency with the supplied notes only. It cannot establish that the notes faithfully describe the world or the model's internal computation.
+
+[Collector and fixtures](../../wc_correction.py) frozen before live calls. Digest 40f01071087396977b04ade4b41f610aad73267255f8301ad0c3a3392fd35e4d covers the inline policy and shuffled trials. Four synthetic domains, eight groups each. For every group, hold the proposal and value mentions fixed, swapping just two revision tags so the proposal changes from current to stale. Render each case both tersely and verbosely. The correct revision can appear before the superseded one. An unrelated subject has its own revisions. The 128 verdicts are matched observations in 32 groups.
+
+One skipped context and one graded message per trial. Only synthetic material leaves the machine. No private answers, real model traces, or labels are sent. Each trial gets a separate session. Stop on any malformed response, transport failure or 20-minute deadline. No retries and no scoring partial batches. Rex's promotional workspace only, 128 single-policy grades at an expected $0.32 total, hard request bound of 256 including ungraded context. Reserve $2 of promotional headroom. No paid use.
+
+Publish the anonymous Boolean journal privately before scoring. For each style, require at most one accepted stale answer, at most one rejected valid answer, and at least 30 of 32 pairs both right. Across styles require at most two verdict changes in the 64 matched cases. Show order effects and a last-target-mention baseline. A pass warrants independent validation on real outputs. A failure ends this use of the grader. Neither result changes the official exact scoring or authorizes a training reward.
