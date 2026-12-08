@@ -57,6 +57,24 @@ with the [CRUX-O-2 report](results/crux-o-2/readout.json). It never executes the
 programs or writes the key. The [incomplete pilot](results/crux-o-1/README.md) stays
 separate. The archive cannot independently establish which weights the GPU loaded.
 
+## Check the training dataset locally
+
+Use a new directory outside the checkout. The first command needs only Python. The second
+uses the Halo image's `datasets` library to infer the splits and compare every field with the
+original training rows. Neither command publishes anything.
+
+```bash
+python -BS -m competition.state_tracking.stage_dataset --out /scratch/new-dataset
+python -B -m competition.state_tracking.stage_dataset --check /scratch/new-dataset --load
+```
+
+The directory contains the dataset card as `README.md`, 282 groups in `train.jsonl` and 18
+in `validation.jsonl`. The [training script](train.sh) maps those same validation rows to
+the local key `test`. They come from the training pool and exclude the competition evaluation
+prompts. In a local directory with the card and the original names `grpo_rows.jsonl` and
+`grpo_rows.jsonl.validation`, Datasets 5.0.1 inferred a single training split with all 300
+groups. The explicit names keep the splits separate.
+
 ## Check a published adapter before reserving a GPU
 
 Once the adapter is public, replace `OWNER/REPO` and `COMMIT` below with its Hub name
