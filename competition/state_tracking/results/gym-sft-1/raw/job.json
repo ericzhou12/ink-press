@@ -1,0 +1,43 @@
+{
+  "label": "gym-sft-1",
+  "revision": "99f3bcaf30ff645c9ebe6971d4726ac4d525187d",
+  "inputs_sha256": "993a4fecfb4c37402c41406dc389ddb68f84821e6f0ba8860c30ae1920cc4d48",
+  "commands": {
+    "sft": [
+      "python",
+      "-u",
+      "-m",
+      "competition.role_conflict.replies",
+      "--local-model",
+      "/mnt/halo/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "--items",
+      "/mnt/halo/state_tracking/evals/gym-sft-1/inputs.jsonl",
+      "--out",
+      "/mnt/halo/state_tracking/evals/gym-sft-1/sft/replies.jsonl",
+      "--seeds",
+      "0",
+      "--temperature",
+      "0.7",
+      "--max-tokens",
+      "1536",
+      "--concurrency",
+      "1",
+      "--retries",
+      "1",
+      "--extra-body",
+      "{\"reasoning_effort\":\"minimal\"}",
+      "--adapter",
+      "/mnt/halo/state_tracking/checkpoints/e-sft-2/checkpoint-72"
+    ]
+  },
+  "hardware": "H200",
+  "timeout": 12600,
+  "checkpoint_sha256": {
+    "adapter_model.safetensors": "0290ba7a71564ea1aa896efe51dec4cf966f6b44ec10e8cd1b0151c712329db5",
+    "adapter_config.json": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+    "chat_template.jinja": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+    "processor_config.json": "d7350adce18c8be4b607f261c8f0f7eabbf720bb7aaf648a43d4f8372bbacc2d",
+    "tokenizer.json": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+    "tokenizer_config.json": "23fb6a0a9dcbad6f2f799cea038ece2bc33d45e941e7a792e1a4e297388c2047"
+  }
+}
