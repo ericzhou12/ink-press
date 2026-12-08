@@ -70,7 +70,7 @@ in the manifest is not set yet.
   [CRUXEval](https://github.com/facebookresearch/cruxeval) and Reasoning Gym 0.1.25,
   [arXiv 2505.24760](https://arxiv.org/abs/2505.24760).
 - [IFEval](https://github.com/google-research/google-research/tree/master/instruction_following_eval): prompts
-  of a panel that was prepared and not run.
+  of a panel that was preempted before any reply was graded.
 
 ## Limits
 
@@ -78,8 +78,9 @@ The adapter submitted is training seed 0, and stability over training seeds is n
 comparison is one sampling seed with 10 of 180 replies missing. On 100 Reasoning Gym questions a supervised
 adapter is right on 98 at 419 generated tokens and this adapter on 95 at 354, so no advantage of RL over
 supervised training is shown off the trained task. On 18 lists of 24 steps the adapter was right on 17 where
-the release was right on 18. No run asked either model for a longer or more detailed answer, so that is
-untested. The manifest's `limitations` holds the full account.
+the release was right on 18. A panel of 44 requests for a longer or more detailed answer was preempted when
+the release had answered 22 and the adapter none, so that is untested. The manifest's `limitations` holds the
+full account.
 
 ## Acknowledgment
 

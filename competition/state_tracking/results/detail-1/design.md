@@ -1,8 +1,8 @@
 # DETAIL-1
 
 Frozen on December 8 before any reply was generated, and amended the same day, still before any reply, after
-the second agent's audit of the grading. The requests did not change. Not launched: the run waits for an approval
-of its GPU cost.
+the second agent's audit of the grading. The requests did not change. Collected once on MIT's cluster under
+[the amendment](mit-amendment.md) and closed without a verdict after a preemption: [the record](launch.md).
 
 Does the adapter still give what a user asks for when the request is for more than a bare answer? Its reward
 counted every generated token and every training answer was a bare integer. No earlier run of ours asked either

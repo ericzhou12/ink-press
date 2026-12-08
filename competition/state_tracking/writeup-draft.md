@@ -297,14 +297,20 @@ bash competition/state_tracking/train.sh OUT
   trials that is $0.72 of promotional credit, and the balance was not read. Every grade on this page comes from
   an exact checker, and White Circle is not in our partner tracks.
 - MIT's ORCD cluster, on Rex's allocation and not a competition partner: the 24-step lists, the clean-checkout
-  retrain, the general-task test, the reward comparison on the general tasks and a pilot on another checkpoint
-  that gave no reading, each on one H200 with the same Halo image.
+  retrain, the general-task test, the reward comparison on the general tasks, a pilot on another checkpoint
+  that gave no reading and the panel of requests for detail, which was preempted, each on one H200 with the
+  same Halo image.
 
 ## Limits
 
 - Two training runs, at seeds 0 and 2, give 226 and 222 tokens with 59 of 60 right each. The adapter we
   submit is the first. The reward comparison is one shuffle at one training seed.
 - The held-out comparison is one sampling seed with 10 of 180 replies missing.
+- Whether the adapter still gives a longer or more detailed answer when asked is untested. A panel of 44 such
+  requests (`detail-1`: 12 that ask for intermediate counts, 12 with three questions at once and 20 IFEval
+  prompts with a minimum length) ran once on MIT's cluster. The job was preempted after 44 minutes, when the
+  release had answered 22 and the adapter none, and by the plan fixed before it there was no retry and no
+  grading.
 - The saving comes with the updated numbers still written at nearly every step. We have no evidence that the
   adapter skips steps or tracks anything without writing it.
 - Transfer is shown at one seed on 50 integer-answer math problems, 64 code questions, 100 questions of ten

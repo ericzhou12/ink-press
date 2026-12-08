@@ -124,8 +124,9 @@ Figure: `transfer.png`.
   shows the adapter tracks only what matters.
 - A separate adapter, trained with a reward on the answer alone, did not track more steps without writing than
   the release. The submitted adapter was not tested without writing.
-- No run asked either model for longer or more detailed answers, so compliance with such requests is untested.
-  A panel of 44 requests for it is prepared and frozen (`results/detail-1`) and was not run.
+- Compliance with requests for longer or more detailed answers is untested. A panel of 44 such requests ran
+  once on MIT's cluster and was preempted after 44 minutes, when the release had answered 22 and the adapter
+  none. Nothing was graded (`results/detail-1`).
 - The reward's check of the answer acted in two of the 282 training questions, so the adapter was trained
   almost only on length. A hypothesis only, for the Reasoning Gym run of the submitted adapter. On the four
   questions the supervised adapter has right and it has wrong, its reply stopped on its own and was shorter
@@ -169,8 +170,9 @@ Figure: `transfer.png`.
 - Modal: training of the submitted adapter and most scoring, on H200 with the public Halo image.
 - OpenRouter: sampling the hosted release for the training pool and the probes.
 - Hugging Face: the model's weights, and the adapter, the dataset and this page once published.
-- MIT's ORCD cluster, not a competition partner: five collections on one H200, which are the 24-step lists,
-  the clean retrain, the general-task test, the reward comparison on it and a pilot that gave no reading.
+- MIT's ORCD cluster, not a competition partner: six collections on one H200, which are the 24-step lists,
+  the clean retrain, the general-task test, the reward comparison on it, a pilot that gave no reading and the
+  panel of requests for detail, which was preempted.
 - White Circle and Nebius: trials of automatic graders on synthetic text, none used for a grade.
 
 Team lead: @ericzhou12
