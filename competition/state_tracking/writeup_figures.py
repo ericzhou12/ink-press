@@ -14,6 +14,7 @@ PINS = {
     "rank-direction-1/readout": "047d5191fb95990ddb516541b3fe11d4743462e93909ad90f5247c50ce65f933",
     "heldout-1/readout": "45986c72e903dc8e972f5d93a81a5b028fe1c6fa479c104131f512cfd00b65cd",
     "gym-transfer-1/readout": "ca5f21a904e69468a8e354e065014ec8884f7075c5632bf42a4995826f686c2d",
+    "gym-sft-1/readout": "e16c2be362640a2bff87a05f5f450d0e5786a880e9170ca040b66c1f43518841",
     "crux-o-2/readout": "2df383e66111ef2aa5e779d956eb343bf059cc7536a8a41c68f03e0eeb5c6a92",
     "math-guard-1/readout": "9037593d9c00a6a56c8a7821a7e99be59bfa986b916ebfcc798bd3d8dfe02d86",
 }
@@ -49,21 +50,31 @@ def curves():
 
 
 def tasks():
+    """Each row's release, supervised and GRPO points as (mean generated tokens, right, graded). The supervised
+    point is None where no supervised adapter answered the row's questions."""
     h = frozen("heldout-1/readout")["common_items"]
     g = frozen("gym-transfer-1/readout")["primary_100"]
+    s = frozen("gym-sft-1/readout")["primary_100"]
     c = frozen("crux-o-2/readout")["readout"]["arms"]
     m = frozen("math-guard-1/readout")
+    if (s["grpo_tokens"], s["grpo_right"], s["questions"]) != (
+        g["adapter_tokens"],
+        g["adapter_right"],
+        g["questions"],
+    ):
+        raise ValueError("The supervised control was not read against the Gym comparison's adapter replies")
+    held = [(h[k]["generated_tokens_mean"], h[k]["exact"], h[k]["graded"]) for k in ("release", "sft", "grpo")]
+    gym = [(g[k + "_tokens"], g[k + "_right"], g["questions"]) for k in ("release", "adapter")]
+    crux = [(c[k]["generated_tokens"], c[k]["correct"], c[k]["graded"]) for k in ("release", "grpo")]
+    math = [
+        (a["mean_generated_tokens"], round(a["right"] * a["graded"]), a["graded"])
+        for a in (m["release"]["all"], m["e-grpo-1"]["all"])
+    ]
     return [
-        ("Inventory", [(h[k]["generated_tokens_mean"], h[k]["exact"], h[k]["graded"]) for k in ("release", "grpo")]),
-        ("Reasoning Gym", [(g[k + "_tokens"], g[k + "_right"], g["questions"]) for k in ("release", "adapter")]),
-        ("CRUXEval-O", [(c[k]["generated_tokens"], c[k]["correct"], c[k]["graded"]) for k in ("release", "grpo")]),
-        (
-            "Math",
-            [
-                (a["mean_generated_tokens"], round(a["right"] * a["graded"]), a["graded"])
-                for a in (m["release"]["all"], m["e-grpo-1"]["all"])
-            ],
-        ),
+        ("Inventory", held),
+        ("Reasoning Gym", [gym[0], (s["sft_tokens"], s["sft_right"], s["questions"]), gym[1]]),
+        ("CRUXEval-O", [crux[0], None, crux[1]]),
+        ("Math", [math[0], None, math[1]]),
     ]
 
 
@@ -169,20 +180,26 @@ def transfer(plt):
     ax.set(ylim=(-0.6, 3.6), yticks=[3, 2, 1, 0], yticklabels=[k for k, _ in rows])
     ax.tick_params(axis="y", labelsize=12, colors=INK, pad=13)
     fig.text(0.84, 0.704, "Correct answers", ha="center", weight="bold", size=12, color=INK)
-    for x, name, col in [(0.78, "■ Release", NAVY), (0.901, "● GRPO", TEAL)]:
+    columns = [(0.757, "■ Release", NAVY, "s"), (0.84, "▲ SFT", GOLD, "^"), (0.923, "● GRPO", TEAL, "o")]
+    for x, name, col, _ in columns:
         fig.text(x, 0.654, name, size=11, color=col, ha="center", weight="bold")
-    for y, (_, pair) in zip([3, 2, 1, 0], rows, strict=True):
-        ax.plot([p[0] for p in pair], [y, y], lw=3.2, color="#ADBDC9", solid_capstyle="round")
-        for (n, k, total), x, col, marker, sign, ha in zip(
-            pair, [0.78, 0.901], [NAVY, TEAL], ["s", "o"], [1, -1], ["left", "right"], strict=True
-        ):
+    for y, (_, points) in zip([3, 2, 1, 0], rows, strict=True):
+        tokens = [point[0] for point in points if point]
+        ax.plot([min(tokens), max(tokens)], [y, y], lw=3.2, color="#ADBDC9", solid_capstyle="round")
+        places = [(22, 0, "left", "center"), (0, 0.33, "center", "center"), (-22, 0, "right", "center")]
+        for point, (x, _, col, marker), (dx, dy, ha, va) in zip(points, columns, places, strict=True):
+            height = 0.243 + 0.404 * (y + 0.6) / 4.2
+            if point is None:
+                fig.text(x, height, "not run", size=10.6, color=MID, ha="center", va="center")
+                continue
+            n, k, total = point
             ax.plot(n, y, marker, ms=9, color=col, mec="white", mew=1)
-            ax.text(n + sign * 22, y, f"{n:.0f}", va="center", ha=ha, color=col, size=12, weight="bold")
-            fig.text(x, 0.243 + 0.404 * (y + 0.6) / 4.2, f"{k}/{total}", size=13, color=col, ha="center", va="center")
+            ax.text(n + dx, y + dy, f"{n:.0f}", va=va, ha=ha, color=col, size=12, weight="bold")
+            fig.text(x, height, f"{k}/{total}", size=13, color=col, ha="center", va="center")
     fig.text(
         0.055,
         0.082,
-        "Inventory uses 54 of 60 held-out pairs after timeouts. Reasoning Gym excludes its 20 separate controls.",
+        "Inventory: 54 of 60 held-out pairs after timeouts. Gym: without its 20 controls. SFT is the supervised adapter.",
         size=10.6,
         color=MID,
     )
