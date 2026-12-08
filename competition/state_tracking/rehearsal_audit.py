@@ -4,6 +4,9 @@ Supply a root containing release/ and adapter/ as written by evaluate, both with
 --split dev --n-sets 1 --seeds 0 --expect-sha256 ROSTER. Pass both adapter
 checksum options to evaluate on the second arm. Check the origin and revision of
 the downloaded artifacts separately. These results are a replay of known items.
+
+Before allocating a GPU, run with --check-adapter ADAPTER_DIR instead of the
+output root to verify the six inference files against the seed-0 checkpoint.
 """
 
 import argparse
@@ -16,12 +19,26 @@ from .evaluate import ADAPTER_CONFIG, ADAPTER_WEIGHTS, build_report, dump
 from .generator import generate
 from .paired_readout import ARMS, DEV, FIELDS, index_rows, reference
 from .readout import load
+from .reward_transfer_worker import PROCESSOR, sha256
 
 ROSTER = "166689c0858e9920af3cb5b7966c326c425066f5463039b3e053b2faf632a67a"
 ADAPTER = {
     ADAPTER_WEIGHTS: "452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee",
     ADAPTER_CONFIG: "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
 }
+
+
+def check_adapter(folder: Path) -> dict[str, str]:
+    """Check a staged inference copy, including the processor that can override the base tokenizer."""
+    pins = ADAPTER | PROCESSOR
+    extra = {p.name for p in folder.iterdir()} - pins.keys() - {"README.md", ".gitattributes", "LICENSE", "LICENSE.md"}
+    if extra:
+        raise ValueError(f"Unexpected files in the rehearsal copy: {sorted(extra)}")
+    for name, expected in pins.items():
+        path = folder / name
+        if not path.is_file() or sha256(path) != expected:
+            raise ValueError(f"Missing or changed rehearsal file: {name}")
+    return pins
 
 
 def audit(root: Path):
@@ -87,5 +104,9 @@ def audit(root: Path):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path)
-    sys.stdout.write(json.dumps(audit(parser.parse_args().root), indent=2) + "\n")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("root", type=Path, nargs="?")
+    mode.add_argument("--check-adapter", type=Path, metavar="ADAPTER_DIR")
+    args = parser.parse_args()
+    result = check_adapter(args.check_adapter) if args.check_adapter else audit(args.root)
+    sys.stdout.write(json.dumps(result, indent=2) + "\n")

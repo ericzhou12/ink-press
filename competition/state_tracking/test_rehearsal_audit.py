@@ -101,3 +101,36 @@ def test_surface_sampling_drift_without_claiming_reproduction(replay):
     rows[0]["reasoning"] = "changed"
     path.write_text(evaluate.dump(rows))
     assert check.audit(replay)["release"]["differences_from_archive"]["reasoning"] == 1
+
+
+def test_adapter_pins_match_original_mit_bundle():
+    manifest = check.DEV.parent / "gym-transfer-1/mit-bundle.sha256"
+    pairs = [line.split() for line in manifest.read_text().splitlines()]
+    original = {path.removeprefix("adapter/"): digest for digest, path in pairs if path.startswith("adapter/")}
+    assert len(original) == 6
+    assert original == check.ADAPTER | check.PROCESSOR
+
+
+@pytest.mark.parametrize("change", ["missing", "weights", "processor", "template", "extra", "directory"])
+def test_preflight_checks_all_inference_files(tmp_path, monkeypatch, change):
+    for pins in (check.ADAPTER, check.PROCESSOR):
+        for name in pins:
+            (tmp_path / name).write_bytes(name.encode())
+            monkeypatch.setitem(pins, name, hashlib.sha256(name.encode()).hexdigest())
+    (tmp_path / "README.md").write_text("Model card")
+    assert len(check.check_adapter(tmp_path)) == 6
+    if change == "missing":
+        (tmp_path / "processor_config.json").unlink()
+    elif change == "directory":
+        (tmp_path / "tokenizer.json").unlink()
+        (tmp_path / "tokenizer.json").mkdir()
+    else:
+        path = {
+            "weights": "adapter_model.safetensors",
+            "processor": "tokenizer_config.json",
+            "template": "chat_template.jinja",
+            "extra": "config.json",
+        }[change]
+        (tmp_path / path).write_text("different")
+    with pytest.raises(ValueError):
+        check.check_adapter(tmp_path)
