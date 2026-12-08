@@ -48,7 +48,8 @@ here. Otherwise keep the example explicitly synthetic.]
 
 Lead with the [paired development run](results/paired-dev-1/README.md).
 Use one H200, identical sampling settings, 60 questions × three sampling seeds
-and the seed-0 adapter at step 71. Count the matching earlier run only once.
+and the seed-0 adapter at step 71. Both arms used minimal reasoning effort
+(0.1 in the pinned template). Count the matching earlier run only once.
 
 | Measure | Release | Offline GRPO |
 |---|---:|---:|
@@ -80,7 +81,7 @@ and the seed-0 adapter at step 71. Count the matching earlier run only once.
 
 - [Lower reasoning effort](results/effort-screen-2/readout.json) on the 60 development
   questions at seed 0. At 0.1, 0.05 and 0.02 the release averaged 384, 375 and 368
-  generated tokens, with 58, 59 and 60 correct. GRPO at 0.1 averaged 226 with 59
+  generated tokens, with 58, 59 and 60 correct. GRPO at minimal effort averaged 226 with 59
   correct. Against 0.02 it gained 0.173 efficiency credit (95% interval 0.134 to
   0.213) while losing one correct answer. Give the accuracy tradeoff equal billing.
 - [One shorter-draft instruction](results/probe-st-2/readout.json) on the hosted
@@ -123,8 +124,16 @@ Use Tokenizers 0.23.1 with the checkpoint’s `tokenizer.json` and
 - Correct normal stops earn `max(0, 1 − generated tokens / 768)`. All other outcomes
   earn zero. Halo uses within-prompt ranks and ties. Only three of 2,256 training
   replies were wrong. A correctness-only reward would leave 280 groups tied.
-  Cite the [rank audit](results/rank-direction-1/reward-resolution.md) and distinguish
-  the adapted efficiency metric from our controlled experiment.
+  A binary pass for correct replies within 768 tokens would leave just 4 groups
+  with different rewards. The graded rule keeps all 282. Two correct replies
+  took 818 and 978 tokens and earned zero. The [rank audit](results/rank-direction-1/reward-resolution.md)
+  counts comparisons on fixed replies. It cannot predict performance after retraining.
+
+**Sampling calculation for the authors.** Join [hosted replies](results/probe-st-2/spread.jsonl)
+to [questions](results/probe-st-2/spread_items.jsonl) by item ID. Keep error-free
+normal stops whose trimmed answer equals the target. Of 60 questions, 59 had
+eight correct samples and one had seven. Average the 60 minima (18,304 / 60)
+and the 60 medians (21,820.5 / 60), giving each question equal weight.
 
 **Local provenance rehearsal.** On December 8, sampling 100 rows without replacement
 from [staged training data](stage_dataset.py) in file order with Python’s
@@ -154,8 +163,12 @@ generated tokens. The reversed arm tests the opposite prediction. The
 
 **Mechanism space** — [Explain compression in the model’s written updates.]
 The [text audit](results/rank-direction-1/text.md) attributes 76.8% of savings
-to numbered step text on 56 parseable shared successes. Internal memory and
-selective skipping remain unproven.
+to numbered step text on 56 parseable shared successes. In the [reconstruction](results/rank-direction-1/text.json),
+divide `counts.body_saving` (6,579) by `counts.paired_saving` (8,562).
+Internal memory and selective skipping remain unproven. The separate
+[direct-answer study](results/silent-rl-1/manifest.json) tested a different
+adapter at step 35. It cannot establish how the submitted step-71 adapter
+would perform without written reasoning.
 
 ## 5. Where does the result carry over, and where does it fail?
 
