@@ -15,6 +15,11 @@ DEV = Path(__file__).parent / "results" / "dev-eval-1"
 
 
 def test_replay_paired_job(tmp_path, monkeypatch):
+    # Modal mounts a local snapshot. An absent directory would be treated as a Hub ID.
+    snapshot = tmp_path / "snapshots" / modal_app.RELEASE_SNAPSHOT.name
+    assert snapshot.name == evaluate.release_of_recipe()[1]
+    snapshot.mkdir(parents=True)
+    monkeypatch.setattr(modal_app, "RELEASE_SNAPSHOT", snapshot)
     checkpoint = tmp_path / "checkpoints" / paired_modal.ADAPTER
     checkpoint.mkdir(parents=True)
     for key, name in (("WEIGHTS", evaluate.ADAPTER_WEIGHTS), ("CONFIG", evaluate.ADAPTER_CONFIG)):
