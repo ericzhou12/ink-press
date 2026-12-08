@@ -48,7 +48,7 @@ It does not run training or verify model weights from live storage.
 
 ### Verify the separate code prediction result
 
-Save a local copy of Meta’s [pinned CRUXEval dataset](https://raw.githubusercontent.com/facebookresearch/cruxeval/190faf16d175b5847b0af05d937872b1fb395942/data/cruxeval.jsonl)
+Save a local copy of the [pinned CRUXEval dataset from Meta](https://raw.githubusercontent.com/facebookresearch/cruxeval/190faf16d175b5847b0af05d937872b1fb395942/data/cruxeval.jsonl)
 outside the checkout. From the repository root, run
 
 ```bash
@@ -121,7 +121,11 @@ python -m competition.state_tracking.reproduce OWNER/REPO COMMIT --check-public 
 
 For the final release, add `--writeup "$WRITEUP_URL"` to that command. The unversioned
 model link must then point to `COMMIT`, and its README must match the [model card](cards/model.md)
-with the article address filled in. The receipt records the card digest separately.
+with the article address filled in. Check the private repository's file list before
+making it public. The final check requires the six inference files and the card,
+allowing only optional `.gitattributes`, `LICENSE` and `LICENSE.md` alongside them.
+It checks the current revision only. It cannot detect files in earlier commits.
+The receipt records the card digest separately.
 Omit this option for an earlier weights-only check. Neither check opens the article.
 
 The verified files are in `new-check/checkpoint`, and the reusable Hub cache is in

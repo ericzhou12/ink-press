@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from . import evaluate, reproduce
+from . import evaluate, reproduce, stage_adapter
 from . import rehearsal_audit as check
 
 REPO = "example/adapter"
@@ -83,7 +83,7 @@ def run_pair(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def public_hub(run_pair):
+def public_hub(run_pair, tmp_path):
     hub = sys.modules["huggingface_hub"]
     hub.constants = SimpleNamespace(HF_HUB_OFFLINE=False)
     info = SimpleNamespace(id=REPO, sha=COMMIT, private=False, gated=False, default_sha=COMMIT)
@@ -91,7 +91,9 @@ def public_hub(run_pair):
     def metadata(repo, *, revision, timeout):
         assert repo == REPO and timeout > 0
         if revision is None:
-            return SimpleNamespace(**(vars(info) | {"sha": info.default_sha}))
+            root = tmp_path / "source"
+            files = [SimpleNamespace(rfilename=p.relative_to(root).as_posix()) for p in root.rglob("*") if p.is_file()]
+            return SimpleNamespace(**(vars(info) | {"sha": info.default_sha, "siblings": files}))
         assert revision == COMMIT
         return info
 
@@ -101,6 +103,28 @@ def public_hub(run_pair):
 
     hub.HfApi = api
     return info
+
+
+@pytest.mark.parametrize("change", [None, "trainer_state.json", "extra/optimizer.pt", "missing"])
+def test_staged_release_matches_public_inventory(run_pair, public_hub, tmp_path, change):
+    upload = tmp_path / "source"
+    original = upload.rename(tmp_path / "original")
+    (original / "trainer_state.json").write_text("{}")
+    pins = stage_adapter.stage(original, upload, ARTICLE)
+    (upload / ".gitattributes").write_text("*.safetensors filter=lfs\n")
+    if change == "missing":
+        (upload / evaluate.ADAPTER_CONFIG).unlink()
+    elif change:
+        (upload / change).parent.mkdir(exist_ok=True)
+        (upload / change).write_text("unexpected")
+    if change:
+        with pytest.raises(ValueError, match="Unexpected or missing files"):
+            run_pair("--check-public", "--writeup", ARTICLE)
+        assert not (tmp_path / "out/public.json").exists()
+        assert not any((tmp_path / "out/hub").iterdir())
+    else:
+        root = run_pair("--check-public", "--writeup", ARTICLE)
+        assert json.loads((root / "public.json").read_bytes())["sha256"] == pins
 
 
 def test_public_check_stops_before_inference(run_pair, public_hub):

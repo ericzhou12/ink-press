@@ -30,7 +30,7 @@ HUB = "https://huggingface.co"
 def stage(
     repo: str, commit: str, folder: Path, *, public_cache: Path | None = None, card: bytes | None = None
 ) -> dict:
-    """Copy only the pinned inference files, even if the Hub snapshot contains other files."""
+    """Copy only the pinned inference files. Also check the final release inventory with the card."""
     from huggingface_hub import hf_hub_download  # noqa: PLC0415  only needed in the Halo image
 
     options = {}
@@ -44,6 +44,12 @@ def stage(
         info = HfApi(endpoint=HUB, token=False).model_info(repo, revision=commit if card is None else None, timeout=30)
         if info.id != repo or info.sha != commit or info.private is not False or info.gated is not False:
             raise ValueError("Expected the requested public, ungated model and exact revision")
+        if card is not None:
+            # A filtered download alone would hide an accidentally published training checkpoint.
+            expected = set(rehearsal.ADAPTER | rehearsal.PROCESSOR) | {"README.md"}
+            names = {file.rfilename for file in info.siblings or []}
+            if names - {".gitattributes", "LICENSE", "LICENSE.md"} != expected:
+                raise ValueError("Unexpected or missing files in the published adapter repository")
         options = {"endpoint": HUB, "force_download": True, "cache_dir": public_cache}
     if card is not None:
         if public_cache is None:
