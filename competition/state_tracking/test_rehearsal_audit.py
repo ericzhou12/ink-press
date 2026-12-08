@@ -21,8 +21,11 @@ def replay(tmp_path, monkeypatch):
         pins[name] = hashlib.sha256(name.encode()).hexdigest()
     monkeypatch.setattr(check, "ADAPTER", pins)
 
+    name, revision = evaluate.release_of_recipe()
+    monkeypatch.setattr(evaluate, "fetch_snapshot", lambda repo_id, commit: f"/snapshots/{repo_id}/{commit}")
+
     def responder(model, adapter, **kwargs):
-        assert model == "thinkingmachines/Inkling-2-Mini"
+        assert model == f"/snapshots/{name}/{revision}", "both arms load the release at the recipe's pinned commit"
         assert adapter in (None, str(folder))
         assert kwargs == {"max_tokens": 768, "temperature": 0.7, "extra": {"reasoning_effort": "minimal"}}
         arm = "e-grpo-1" if adapter else "release"

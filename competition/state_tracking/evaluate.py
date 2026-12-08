@@ -5,6 +5,8 @@ one reasoned reply to each at every sampling seed under the largest budget of th
 also writes to OUT/report.json.
 Run: python -m competition.state_tracking.evaluate --split heldout --out DIR [--adapter DIR] [--item-seed N]
 To score a registered item file and no other, add --expect-sha256 with its checksum.
+The base model loads at the revision the training recipe pins, unless --model-revision names another or --model
+is a directory.
 A few minutes instead of hours: add --n-sets 1 --seeds 0
 """
 
@@ -13,7 +15,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from statistics import mean
 
@@ -27,6 +31,7 @@ from .readout import load
 REASONING_EFFORT = "minimal"  # the lowest named effort at which the release still writes its reasoning
 ADAPTER_WEIGHTS = "adapter_model.safetensors"  # the file of a saved LoRA adapter that holds its weights
 ADAPTER_CONFIG = "adapter_config.json"  # the file that holds its rank, scaling and target modules
+RECIPE = Path(__file__).with_name("inkling2-mini-offline-grpo-lora.yaml")
 
 
 def parse_effort(text: str) -> str | float:
@@ -35,6 +40,41 @@ def parse_effort(text: str) -> str | float:
         return float(text)
     except ValueError:
         return text
+
+
+def release_of_recipe() -> tuple[str, str]:
+    """The base model the training recipe names and the revision it pins, which the adapter was trained on.
+    Raises ValueError when the recipe no longer states both."""
+    text = RECIPE.read_text()
+    found = [
+        re.search(rf"^{key}: *(\S+)", text, flags=re.MULTILINE) for key in ("model_name_or_path", "model_revision")
+    ]
+    if not all(found):
+        raise ValueError(f"{RECIPE.name} does not state model_name_or_path and model_revision")
+    return found[0][1], found[1][1]
+
+
+def resolve_model(model: str, revision: str | None, download: Callable[[str, str], str]) -> tuple[str, str | None]:
+    """Where to load the base model from, and its revision. A directory is taken as it is, with no revision. A
+    Hub name is fetched once by ``download`` at ``revision``, or at the recipe's pinned revision when it is the
+    recipe's model and no revision is given, so that a later commit to the Hub repository cannot change what is
+    scored. Raises ValueError on a revision given with a directory and on another Hub name given without one."""
+    if Path(model).is_dir():
+        if revision:
+            raise ValueError(f"{model} is a directory, which has no revision: leave --model-revision out")
+        return model, None
+    name, pinned = release_of_recipe()
+    revision = revision or (pinned if model == name else None)
+    if revision is None:
+        raise ValueError(f"{model} is not the recipe's model {name}: give --model-revision to pin what is scored")
+    return download(model, revision), revision
+
+
+def fetch_snapshot(repo_id: str, revision: str) -> str:
+    """The local directory of ``repo_id`` at ``revision``, downloaded from the Hub where the cache lacks it."""
+    from huggingface_hub import snapshot_download  # noqa: PLC0415  with torch and halo, only in the Halo image
+
+    return snapshot_download(repo_id=repo_id, revision=revision)
 
 
 def dump(items: list[dict]) -> str:
@@ -62,6 +102,7 @@ def main() -> None:
     ap.add_argument("--split", choices=[split for split in SPLITS if split != "train"], required=True)
     ap.add_argument("--out", required=True, help="a fresh directory outside the checkout for each model and run")
     ap.add_argument("--model", default="thinkingmachines/Inkling-2-Mini")
+    ap.add_argument("--model-revision", help="the Hub revision of --model; by default the one the recipe pins")
     ap.add_argument("--adapter", help="a saved LoRA adapter directory to load onto the model")
     ap.add_argument("--item-seed", type=int, default=0, help="the generator seed")
     ap.add_argument("--n-sets", type=int, default=10, help=f"sets to generate; each makes {len(DEPTHS)} items")
@@ -138,11 +179,15 @@ def main() -> None:
         build_local_responder,
     )
 
+    try:
+        model, revision = resolve_model(a.model, a.model_revision, fetch_snapshot)
+    except ValueError as error:
+        sys.exit(str(error))
     extra = {EFFORT_FIELD: a.effort}
     max_tokens = caps_for(roster[0])[-1]  # the largest budget, which grows with the list
-    settings = {"model": a.model, "adapter": a.adapter, "temperature": a.temperature, "max_tokens": max_tokens}
-    settings |= {"extra_body": extra, "generated": generated, "seeds": a.seeds}
-    respond = build_local_responder(a.model, a.adapter, temperature=a.temperature, max_tokens=max_tokens, extra=extra)
+    settings = {"model": a.model, "model_revision": revision, "adapter": a.adapter, "temperature": a.temperature}
+    settings |= {"max_tokens": max_tokens, "extra_body": extra, "generated": generated, "seeds": a.seeds}
+    respond = build_local_responder(model, a.adapter, temperature=a.temperature, max_tokens=max_tokens, extra=extra)
     collect_replies(respond, items, a.seeds, out / "replies.jsonl", concurrency=1)
 
     report = settings | build_report(items, load(str(out / "replies.jsonl")), a.seeds)

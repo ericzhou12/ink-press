@@ -58,6 +58,9 @@ python -m competition.state_tracking.evaluate --split dev --model thinkingmachin
     --adapter ADAPTER_DIR --out OUT
 ```
 
+The command loads the base model at the revision above, whatever the Hub repository holds later. Leave
+`--adapter ADAPTER_DIR` out to score the base model the same way.
+
 ## Limits
 
 - This adapter is the run at training seed 0. A second run at seed 2 gives 222 generated tokens with 59 of 60
