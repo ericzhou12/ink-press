@@ -1,0 +1,91 @@
+"""Check a six-question evaluation rehearsal against DEV-EVAL-1, without inference or network access.
+
+Supply a root containing release/ and adapter/ as written by evaluate, both with
+--split dev --n-sets 1 --seeds 0 --expect-sha256 ROSTER. Pass both adapter
+checksum options to evaluate on the second arm. Check the origin and revision of
+the downloaded artifacts separately. These results are a replay of known items.
+"""
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+from .evaluate import ADAPTER_CONFIG, ADAPTER_WEIGHTS, build_report, dump
+from .generator import generate
+from .paired_readout import ARMS, DEV, FIELDS, index_rows, reference
+from .readout import load
+
+ROSTER = "166689c0858e9920af3cb5b7966c326c425066f5463039b3e053b2faf632a67a"
+ADAPTER = {
+    ADAPTER_WEIGHTS: "452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee",
+    ADAPTER_CONFIG: "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+}
+
+
+def audit(root: Path):
+    items = generate("dev", 1, 0)
+    blob = dump(items).encode()
+    archived = load(DEV / "release/items.jsonl")
+    if hashlib.sha256(blob).hexdigest() != ROSTER or items != archived[:6]:
+        raise ValueError("Unexpected development subset")
+    output = {}
+    models = []
+    for name, ref in ARMS.items():
+        folder = root / name
+        if (folder / "items.jsonl").read_bytes() != blob:
+            raise ValueError(f"Different prompts in {name}")
+        rows = load(folder / "replies.jsonl")
+        current = index_rows(items, rows, seeds=[0])
+        if list(current) != [(item["item_id"], 0) for item in items]:
+            raise ValueError(f"Changed reply order in {name}")
+        previous, _ = reference(ref, archived)
+        report = json.loads((folder / "report.json").read_bytes())
+        models.append(report["model"])
+        if name == "adapter":
+            if not isinstance(report["adapter"], str) or not report["adapter"]:
+                raise ValueError("Missing adapter")
+        elif report["adapter"] is not None:
+            raise ValueError("Expected an unmodified release")
+        generated = {
+            "split": "dev",
+            "n_sets": 1,
+            "item_seed": 0,
+            "draft_sentence": False,
+            "length": 12,
+            "n_bins": 4,
+            "roster_sha256": ROSTER,
+            "sha256": ROSTER,
+        }
+        if name == "adapter":
+            generated.update({f"sha256 of {key}": value for key, value in ADAPTER.items()})
+        expected = {
+            "temperature": 0.7,
+            "max_tokens": 768,
+            "extra_body": {"reasoning_effort": "minimal"},
+            "generated": generated,
+            "seeds": [0],
+            **build_report(items, rows, [0]),
+        }
+        actual = {k: report[k] for k in expected}
+        if json.dumps(actual, sort_keys=True) != json.dumps(json.loads(json.dumps(expected)), sort_keys=True):
+            raise ValueError(f"Unexpected settings or inconsistent report for {name}")
+        if any(r["prompt_tokens"] != previous[k]["prompt_tokens"] for k, r in current.items()):
+            raise ValueError(f"Prompt token counts changed for {name}")
+        mismatch = {field: sum(row[field] != previous[k][field] for k, row in current.items()) for field in FIELDS}
+        output[name] = {
+            "correct": round(report["right"] * len(items)),
+            "cutoffs": report["cut_off"],
+            "generated_tokens": sum(r["completion_tokens"] for r in rows),
+            "differences_from_archive": mismatch,
+        }
+    if not isinstance(models[0], str) or not models[0] or models[0] != models[1]:
+        raise ValueError("Expected the same base model for both arms")
+    return output
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    sys.stdout.write(json.dumps(audit(parser.parse_args().root), indent=2) + "\n")
