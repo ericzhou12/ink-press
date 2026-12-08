@@ -35,7 +35,8 @@ The rules ask the page for these things:
 - The data: 2,256 replies the release sampled itself, eight to each of 282 questions, with that score as reward.
 - Why the reward is graded: if a reply earned 1 for a right answer within 768 tokens and 0 otherwise, only 4
   of the 282 questions would have replies that differ in reward, and Halo drops a question whose replies all
-  tie. The graded reward keeps all 282.
+  tie. Two of the four hold a wrong reply. In each of the other two, one right reply ran past 768 tokens, to
+  818 and to 978, which the sampling limit of 1,536 allowed. The graded reward keeps all 282.
 - Halo ranks the eight rewards of a question, so only their order trains the model: shorter right replies
   first, wrong ones last. Any budget from 677 to 1,536 tokens would have given the same training signal on
   these replies. Three of the 2,256 replies are wrong, in two questions, so the signal is almost all length.
@@ -49,9 +50,10 @@ Figure: `budget.png`.
 
 *Your text.*
 
-- One question to open on, `dev-bins-0000::depth-1` at sampling seed 0. Step 11 sets the juniper bin to the
-  ember bin's count and step 12 moves 5 units out of ember, so the answer is 26. Both models answer 26, the
-  release in 330 generated tokens and the adapter in 226. It is an easy case, to sit beside the totals.
+- One question to open on, `dev-bins-0000::depth-1` at sampling seed 0, from `results/paired-dev-1`. Step 11
+  sets the juniper bin to the ember bin's count and step 12 moves 5 units out of ember, so the answer is 26.
+  Both models answer 26, the release in 330 generated tokens and the adapter in 226. It is an easy case, to
+  sit beside the totals.
 - Three sampling seeds on 60 development questions, one submitted training seed, both models in one job. The
   score goes from 0.496 to 0.701. The release is right on 177 of 180 and the adapter on 179, at 387 and 227
   generated tokens, 41% fewer.
@@ -90,8 +92,9 @@ Figure: `transfer.png`.
 - The reward's assignment, tested on those 100 Reasoning Gym questions with the two seed-2 adapters: 99 right at
   323 tokens for short-first and 97 at 470 for permuted, a test fixed in advance and passed.
 - Against supervised training on the best sampled reply, on the same 100: the supervised adapter is right on
-  98 at 419 tokens and the adapter on 95 at 354. The test fixed in advance allowed two fewer right and is missed.
-  This belongs here beside the other results, and it leads the limits.
+  98 at 419 tokens and the adapter on 95 at 354. Four answers are right for the supervised adapter alone and
+  one for the adapter alone. The test fixed in advance allowed two fewer right and is missed. This belongs
+  here beside the other results, and it leads the limits.
 - Beside it, the other loss we measured: on 18 lists of 24 steps, twice the trained length, the release is
   right on 18 at 668 tokens and the adapter on 17 at 351.
 
@@ -124,8 +127,10 @@ Figure: `transfer.png`.
 - No run asked either model for longer or more detailed answers, so compliance with such requests is untested.
   A panel of 44 requests for it is prepared and frozen (`results/detail-1`) and was not run.
 - The reward's check of the answer acted in two of the 282 training questions, so the adapter was trained
-  almost only on length. A hypothesis only, for the Reasoning Gym run of the submitted adapter: its four
-  distinct losses there are shorter wrong replies. Two questions with a wrong reply are too few to show a
+  almost only on length. A hypothesis only, for the Reasoning Gym run of the submitted adapter. On the four
+  questions the supervised adapter has right and it has wrong, its reply stopped on its own and was shorter
+  than the supervised adapter's right one. Three of the four are also its three losses against the release,
+  and there too its reply was the shorter. Two training questions with a wrong reply are too few to show a
   cause, and the seed-2 adapter's one loss was a longer reply.
 - Synthetic graders were tested and never used as a reward or as a grader of the entry.
 

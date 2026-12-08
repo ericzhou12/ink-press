@@ -52,6 +52,10 @@ for 19 of 60 development questions and 20 of 60 held-out ones, all but one of th
 (`prompt-overlap`, the second agent's audit). So these splits test new wording and new full lists of the same
 task, and not operations the model never saw.
 
+One example is the first development question at sampling seed 0 (`paired-dev-1`). Step 11 sets the juniper
+bin to the ember bin's count, which is 26, and step 12 moves 5 units out of ember, so juniper holds 26. Both
+models answer 26, the release in 330 generated tokens and the adapter in 226. It is an easy case.
+
 The score is adapted from OptimalThinkingBench (arXiv 2508.13141), which counts an answer as right only under
 a token threshold and calls that overthinking-adjusted accuracy. Ours is the area under that curve over all
 thresholds up to 768: a right reply earns 1 less its generated tokens over 768 and never less than 0, and a
@@ -67,10 +71,15 @@ training.
    the rewards of a group into rank scores (`quantile_norm`, its default), so only their order enters training:
    shorter right replies first, wrong ones last. On these replies any budget from 677 to 1,536 tokens gives
    the same scores as 768 (`rank-direction-1/reward-resolution.md`, the second agent's audit). Three of the
-   2,256 replies are wrong, in two of the 282 groups, so the signal is almost entirely about length.
+   2,256 replies are wrong, in two of the 282 groups, so the signal is almost entirely about length. A reward
+   of 1 for a right reply within 768 tokens and 0 otherwise would leave two different rewards in only 4 of
+   the 282 groups, and the recipe drops a group whose rewards all tie. Two of the four hold a wrong reply,
+   and in each of the other two one right reply ran to 818 or 978 tokens. The graded score leaves a
+   comparison in all 282 (the same audit).
 3. Train. Halo's `scripts/training/grpo/offline.py` with its DAPO loss on 282 groups, 18 more held out for
    validation: LoRA of rank 16 on the text tower's attention, learning rate 2e-5, one epoch, 71 optimizer
-   steps, seed 0, 33 minutes on one H200 (`e-grpo-1`).
+   steps, seed 0, 33 minutes on one H200 (`e-grpo-1`). The adapter holds 7,716,864 parameters, counted from
+   the submitted file.
 4. Compare. Supervised training on the highest-scoring right reply to each of the same prompts, 72 steps at
    1e-4. This comparison was registered before either adapter was scored.
 
@@ -177,8 +186,8 @@ Outside the task it was trained on:
   tokens, with an interval of 105 to 193, and the test fixed in advance is passed. So the direction of the
   reward moves length off the trained task too. The three answers only the short-first adapter has are
   questions the permuted one ran out of tokens on. Its one loss stopped normally, 81 tokens longer than the
-  permuted adapter's right reply, which is not the pattern of the submitted adapter's losses, each a shorter
-  reply. 85% of the tokens saved are on the 96 questions both get right. Without `binary_alternation` and
+  permuted adapter's right reply. The submitted adapter's losses go the other way: each was shorter than the
+  right reply of the release or of the supervised adapter. 85% of the tokens saved are on the 96 questions both get right. Without `binary_alternation` and
   `string_splitting` it still writes 110 fewer, with an interval of 72 to 156. Without `ab` and
   `string_splitting`, which hold 63% of the saving, the short-first adapter has one fewer right. The study is
   one shuffle at one training seed, on questions used before. It does not show that RL is needed for the saving.
