@@ -61,6 +61,12 @@ python -m competition.state_tracking.evaluate --split dev --model thinkingmachin
 The command loads the base model at the revision above, whatever the Hub repository holds later. Leave
 `--adapter ADAPTER_DIR` out to score the base model the same way.
 
+The command loads the adapter unmerged through Halo's loader, and that is the only way of running it we have
+tested. Halo 1.3.0 does not serve this model's adapters on vLLM: its Inkling 2 page says adapter sync is
+refused for Inkling 2 Mini and that no engine run has served its adapters. Halo's
+`scripts/after_training/merge_peft_adapters.py` merges a LoRA adapter into its base model. We have not run it
+on this adapter.
+
 ## Limits
 
 - This adapter is the run at training seed 0. A second run at seed 2 gives 222 generated tokens with 59 of 60
