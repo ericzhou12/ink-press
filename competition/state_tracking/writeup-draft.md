@@ -155,6 +155,25 @@ Outside the task it was trained on:
   (`crux-o-1`). This is one seed and one pair of models: it does not show equal accuracy, and no supervised
   adapter was run on it.
 
+The budget count on the two outside sets, read back from those saved runs (`transfer-economics`, the second
+agent's analysis, recounted by the first). Each cell is the number of correct answers completed by that many
+generated tokens. CRUXEval-O ran with a 768-token limit and Reasoning Gym with 1,536, and no run was told a
+smaller one:
+
+| Generated tokens | Reasoning Gym release, of 100 | Reasoning Gym adapter, of 100 | CRUXEval-O release, of 64 | CRUXEval-O adapter, of 64 |
+|---|---|---|---|---|
+| 256 | 42 | 45 | 15 | 34 |
+| 384 | 59 | 63 | 39 | 50 |
+| 512 | 64 | 71 | 47 | 56 |
+| 768 | 78 | 87 | 59 | 60 |
+| 1,024 | 90 | 94 | | |
+| 1,536 | 95 | 95 | | |
+
+On Reasoning Gym at 768 tokens the adapter's lead of nine sits in two tasks: `binary_alternation` adds five
+answers and `string_splitting` four, and the other eight tasks together break even. The rows reuse one sample
+of replies, so they are views of it and not separate tests, and they do not measure time or cost at a smaller
+limit.
+
 What changed is how the adapter writes. A typical line is "1 shift 8 juniper->heron: j=19, h=31." On the 54
 common held-out replies, the first numbered segment for 635 of 648 steps holds every updated number, 98.0%
 (`written-updates`). Between the two adapters of the reward comparison that differ only in the reward's
