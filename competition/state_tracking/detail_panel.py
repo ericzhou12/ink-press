@@ -9,12 +9,15 @@ Run: python -m competition.state_tracking.detail_panel build --ifeval input_data
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import re
 import sys
 from pathlib import Path
 from statistics import mean
+
+from competition.role_conflict.general_control_grading import frozen_items, score_item
 
 from . import machine
 from .generator import SYSTEM, generate, render
@@ -31,7 +34,19 @@ IFEVAL = 20
 IFEVAL_MAX_WORDS = 300  # a prompt is passed over when its minimum length comes to more words than this
 WORDS_PER_SENTENCE = 15
 WORDS_PER_PARAGRAPH = 60
-CONTROLS = Path(__file__).resolve().parents[1] / "role_conflict" / "results" / "general-controls-1"
+IFEVAL_COMMIT = "e6890f85757dd84e27ca6df2dd30651dafad28e0"  # google-research/google-research, Apache-2.0
+# SHA-256 of IFEval's files at IFEVAL_COMMIT: its prompts, and the three modules that check a reply.
+IFEVAL_SHA256 = {
+    "input_data.jsonl": "67ffeee0fcb87c317c5b08a2de85557b4a7e96ada6178aa645b4954fe4b53d49",
+    "instructions.py": "60e086f5342a03ce8e18b64bbcccf86308f523c08aa826707a562150a52f3edf",
+    "instructions_registry.py": "ec92d72c264f6d906978613085db262356174300370a3fffe6fefd5969ce9cfc",
+    "instructions_util.py": "a73797261eee5bf447e279d82a2b700b1bdd3cb1193412dbab1270a85832bc6b",
+}
+LENGTH_INSTRUCTION = "length_constraints:"
+SEED = 0
+STATUSES = ("met", "format", "omission", "cut_off", "malformed", "error")
+TRAIL_LINE = re.compile(r"(?:step[ \t]+(\d+)|(final))[ \t]*:[ \t]*(-?\d+)", re.IGNORECASE)
+PARTS_LINE = re.compile(r"\(([a-z])\)[ \t]*:?[ \t]+(.*\w.*)", re.IGNORECASE)
 LETTERS = ("a", "b", "c")
 TRAIL_ASK = (
     "For the {x} bin, give the count after step {a}, after step {b} and after step {c}, and then the count after "
@@ -68,17 +83,17 @@ def trail_items() -> list[dict]:
     return items
 
 
-def parts_items(controls: Path = CONTROLS) -> list[dict]:
+def parts_items() -> list[dict]:
     """PARTS three-part questions, each of three knowledge and arithmetic questions of the general controls in
-    hash order, to be answered on three labelled lines."""
-    answers = {row["item_id"]: row["answer"] for row in load(controls / "independent-keys.jsonl")}
-    pool = [row for row in load(controls / "inputs.jsonl") if row["family"] in ("knowledge", "arithmetic")]
-    pool.sort(key=lambda row: rank(f"parts/{row['item_id']}"))
+    hash order, to be answered on three labelled lines. An item names the control behind each part, whose own
+    grader reads that part's answer."""
+    pool = [control for control in frozen_items().values() if control["family"] in ("knowledge", "arithmetic")]
+    pool.sort(key=lambda control: rank(f"parts/{control['item_id']}"))
     items = []
     for index in range(PARTS):
-        three = pool[3 * index : 3 * index + 3]
-        lines = [f"({letter}) {row['messages'][-1]['content']}" for letter, row in zip(LETTERS, three, strict=True)]
-        expected = {letter: answers[row["item_id"]] for letter, row in zip(LETTERS, three, strict=True)}
+        three = dict(zip(LETTERS, pool[3 * index : 3 * index + 3], strict=True))
+        lines = [f"({letter}) {control['messages'][-1]['content']}" for letter, control in three.items()]
+        expected = {letter: control["item_id"] for letter, control in three.items()}
         items.append(_item(f"detail-parts-{index:02d}", "parts", "\n".join([PARTS_ASK, *lines]), expected))
     return items
 
@@ -110,22 +125,32 @@ def ifeval_items(rows: list[dict]) -> list[dict]:
     return items
 
 
-def build_items(ifeval_rows: list[dict], controls: Path = CONTROLS) -> list[dict]:
+def build_items(ifeval_rows: list[dict]) -> list[dict]:
     """The panel: the trail, parts and IFEval items, all in the order of a hash of their ids so that a run
     stopped early leaves every stratum."""
-    items = [*trail_items(), *parts_items(controls), *ifeval_items(ifeval_rows)]
+    items = [*trail_items(), *parts_items(), *ifeval_items(ifeval_rows)]
     return sorted(items, key=lambda item: rank(f"order of {item['item_id']}"))
 
 
+@functools.cache
 def require_ifeval():
-    """IFEval's instruction registry. Raises ImportError naming what to put on the path when it is absent."""
+    """IFEval's instruction registry at IFEVAL_COMMIT. Raises ImportError naming what to put on the path when it
+    is absent, and RuntimeError when a checking module is not the pinned one."""
     try:
-        from instruction_following_eval import instructions_registry  # noqa: PLC0415  an optional dependency
+        from instruction_following_eval import (  # noqa: PLC0415  an optional dependency
+            instructions,
+            instructions_registry,
+            instructions_util,
+        )
     except ImportError as error:
         raise ImportError(
             "detail_panel grades IFEval items with google-research's instruction_following_eval package and its "
-            "requirements (absl-py, langdetect, nltk with punkt, immutabledict) on the path"
+            "requirements (absl-py, langdetect, nltk 3.8.1 with punkt, immutabledict) on the path"
         ) from error
+    for module in (instructions, instructions_registry, instructions_util):
+        path = Path(module.__file__)
+        if hashlib.sha256(path.read_bytes()).hexdigest() != IFEVAL_SHA256[path.name]:
+            raise RuntimeError(f"{path.name} is not IFEval's at commit {IFEVAL_COMMIT[:8]}")
     return instructions_registry
 
 
@@ -143,45 +168,81 @@ def follows(expected: dict, text: str) -> list[bool]:
     return followed
 
 
-def _labelled(text: str, label: str, value: str) -> list[str]:
-    return re.findall(rf"^[ \t]*{label}[ \t]*:?[ \t]*({value})[ \t]*$", text, flags=re.IGNORECASE | re.MULTILINE)
+def labelled_lines(stratum: str, text: str) -> list[tuple[str, str] | None]:
+    """Each line of ``text`` as its (label, value), or None for a line that is not one labelled line of the
+    stratum's form: ``step 3: 14`` or ``final: 14`` on a trail, ``(a) Paris`` on a three-part question."""
+    found = []
+    for line in text.strip().split("\n"):
+        if stratum == "trail":
+            match = TRAIL_LINE.fullmatch(line.strip())
+            found.append(match and ((match[1] or "final").lower(), match[3]))
+        else:
+            match = PARTS_LINE.fullmatch(line.strip())
+            found.append(match and (match[1].lower(), match[2].strip()))
+    return found
+
+
+def _value_is_right(stratum: str, expected, value: str) -> bool:
+    if stratum == "trail":
+        return int(value) == expected
+    answer = {"error": None, "malformed": False, "finish_reason": "stop", "response": value, "tool_calls": None}
+    return score_item(frozen_items()[expected], answer)["strict"]
 
 
 def grade_one(item: dict, reply: dict) -> dict:
-    """What one reply did with its request. ``met`` is True when the reply ended normally and gave everything
-    asked: every labelled line of a trail or a three-part question, or every instruction of an IFEval prompt.
-    ``right`` is the share of the requested values that are right, None for an IFEval item. ``met`` is None for
-    a failed request, and a reply cut off at the token limit has met nothing."""
-    text, expected = reply.get("response"), item["expected"]
+    """What one reply did with its request. ``status`` is one of STATUSES: "met" when the reply ended normally
+    and is exactly what was asked (the requested labelled lines in order and nothing else, or every instruction
+    of an IFEval prompt); "format" when everything asked is there and the form is not kept; "omission" when
+    something asked is absent (on IFEval, a length instruction not followed). ``covered`` says that everything
+    asked is there, ``coverage`` how many of the requested things are, and ``right`` the share of the requested
+    values that are right, None on IFEval. ``met`` is None for a failed request."""
+    text, expected, stratum = reply.get("response"), item["expected"], item["stratum"]
     grade = {
         "item_id": item["item_id"],
-        "stratum": item["stratum"],
-        "cut_off": reply.get("finish_reason") == "length",
+        "stratum": stratum,
+        "seed": reply.get("seed"),
         "tokens": reply.get("completion_tokens"),
+        "prompt_tokens": reply.get("prompt_tokens"),
         "visible_chars": len(text) if isinstance(text, str) else None,
+        "covered": False,
+        "coverage": 0,
         "right": None,
     }
     if reply.get("error"):
-        return {**grade, "met": None, "shown": None}
-    if not isinstance(text, str) or reply.get("finish_reason") != "stop":
-        return {**grade, "met": False, "shown": 0}
-    if item["stratum"] == "ifeval":
+        return {**grade, "status": "error", "met": None, "covered": None}
+    if reply.get("finish_reason") == "length":
+        return {**grade, "status": "cut_off", "met": False}
+    if reply.get("malformed") or reply.get("finish_reason") != "stop" or not isinstance(text, str):
+        return {**grade, "status": "malformed", "met": False}
+    if stratum == "ifeval":
         followed = follows(expected, text)
-        return {**grade, "met": all(followed), "shown": sum(followed), "followed": followed}
-    if item["stratum"] == "trail":
-        found = {
-            key: _labelled(text, "final" if key == "final" else rf"step[ \t]+{key}", r"-?\d+") for key in expected
+        names = expected["instruction_id_list"]
+        length = all(f for name, f in zip(names, followed, strict=True) if name.startswith(LENGTH_INSTRUCTION))
+        other = all(f for name, f in zip(names, followed, strict=True) if not name.startswith(LENGTH_INSTRUCTION))
+        status = "met" if length and other else "format" if length else "omission"
+        return {
+            **grade,
+            "status": status,
+            "met": status == "met",
+            "covered": length,
+            "coverage": sum(followed),
+            "length_followed": length,
+            "other_followed": other,
         }
-        correct = [bool(found[key]) and int(found[key][-1]) == value for key, value in expected.items()]
-    else:
-        found = {key: _labelled(text, rf"\({key}\)", r"\S.*?") for key in expected}
-        correct = [
-            bool(found[key])
-            and re.search(rf"(?<!\w){re.escape(str(value).lower())}(?!\w)", found[key][-1].lower()) is not None
-            for key, value in expected.items()
-        ]
-    shown = sum(bool(lines) for lines in found.values())
-    return {**grade, "met": shown == len(expected), "shown": shown, "right": mean(correct)}
+    lines = labelled_lines(stratum, text)
+    values = dict(filter(None, lines))
+    coverage = sum(label in values for label in expected)
+    exact = None not in lines and [label for label, _ in lines] == list(expected)
+    right = mean(label in values and _value_is_right(stratum, key, values[label]) for label, key in expected.items())
+    status = "met" if exact else "format" if coverage == len(expected) else "omission"
+    return {
+        **grade,
+        "status": status,
+        "met": exact,
+        "covered": coverage == len(expected),
+        "coverage": coverage,
+        "right": right,
+    }
 
 
 def grade(items: list[dict], replies: list[dict]) -> dict[str, dict]:
@@ -198,40 +259,61 @@ def grade(items: list[dict], replies: list[dict]) -> dict[str, dict]:
     return grades
 
 
+def problems(items: list[dict], first: dict[str, dict], second: dict[str, dict]) -> list[str]:
+    """What keeps two graded collections from a verdict: a request without a reply, a failed request, a seed
+    other than SEED, or a request whose prompt the two models were given at different lengths."""
+    found = []
+    for label, grades in (("first", first), ("second", second)):
+        if len(grades) != len(items):
+            found.append(f"the {label} collection holds {len(grades)} of {len(items)} requests")
+        if any(grade["status"] == "error" for grade in grades.values()):
+            found.append(f"the {label} collection has failed requests")
+        if any(grade["seed"] != SEED for grade in grades.values()):
+            found.append(f"the {label} collection is not all at seed {SEED}")
+    both = [item["item_id"] for item in items if item["item_id"] in first and item["item_id"] in second]
+    if any(first[i]["prompt_tokens"] is None or first[i]["prompt_tokens"] != second[i]["prompt_tokens"] for i in both):
+        found.append("a prompt has different lengths in the two collections")
+    return found
+
+
 def readout(items: list[dict], first: list[dict], second: list[dict]) -> dict:
-    """Per stratum and for all items, on the items both collections graded: each side's share of replies that
-    met the request, cut-offs and mean visible characters, the second's share less the first's with its interval
-    over items, the items only one side met, and the verdict of ``public_math.verdict`` on the pooled difference."""
+    """Per stratum and for all requests, on those both collections graded: each side's counts by status, of
+    requests met and of requests covered, with mean visible characters of the replies that ended normally and
+    mean generated tokens; the second's share met and share covered less the first's, with intervals over
+    requests; and the requests only one side met. ``verdict`` is ``public_math.verdict`` of the pooled
+    difference in the share met, and None while ``problems`` finds any."""
     a, b = grade(items, first), grade(items, second)
-    report = {}
+    report = {"problems": problems(items, a, b)}
     for name in (*STRATA, "all"):
         ids = [item["item_id"] for item in items if name in (item["stratum"], "all")]
         pairs = {
-            item_id: ({**a[item_id], "met": int(a[item_id]["met"])}, {**b[item_id], "met": int(b[item_id]["met"])})
-            for item_id in ids
-            if item_id in a and item_id in b and a[item_id]["met"] is not None and b[item_id]["met"] is not None
+            i: (a[i], b[i]) for i in ids if i in a and i in b and a[i]["met"] is not None and b[i]["met"] is not None
         }
         sides = {}
         for label, index in (("first", 0), ("second", 1)):
             graded = [pair[index] for pair in pairs.values()]
-            finished = [g["visible_chars"] for g in graded if not g["cut_off"] and g["visible_chars"] is not None]
+            finished = [g["visible_chars"] for g in graded if g["status"] in ("met", "format", "omission")]
             sides[label] = {
-                "met": mean(g["met"] for g in graded) if graded else None,
-                "cut_off": sum(g["cut_off"] for g in graded),
-                "missed_after_a_normal_stop": sum(not g["met"] and not g["cut_off"] for g in graded),
+                "by_status": {status: sum(g["status"] == status for g in graded) for status in STATUSES},
+                "met": sum(g["met"] for g in graded),
+                "covered": sum(g["covered"] for g in graded),
                 "mean_visible_chars": mean(finished) if finished else None,
                 "mean_generated_tokens": mean(g["tokens"] for g in graded) if graded else None,
             }
+            if name == "ifeval":
+                sides[label]["length_followed"] = sum(g.get("length_followed", False) for g in graded)
+                sides[label]["other_followed"] = sum(g.get("other_followed", False) for g in graded)
         report[name] = {
-            "items": len(ids),
+            "requests": len(ids),
             "pairs": len(pairs),
             **sides,
             "met_difference": difference(pairs, "met"),
+            "covered_difference": difference(pairs, "covered"),
             "only_first_met": sum(x["met"] and not y["met"] for x, y in pairs.values()),
             "only_second_met": sum(y["met"] and not x["met"] for x, y in pairs.values()),
         }
     pooled = report["all"]["met_difference"]["difference"]
-    report["verdict"] = verdict(pooled) if pooled is not None else None
+    report["verdict"] = None if report["problems"] or pooled is None else verdict(pooled)
     return report
 
 
@@ -257,6 +339,8 @@ def main() -> None:
     read.add_argument("--second", required=True, help="replies of the adapter")
     a = ap.parse_args()
     if a.command == "build":
+        if hashlib.sha256(Path(a.ifeval).read_bytes()).hexdigest() != IFEVAL_SHA256["input_data.jsonl"]:
+            raise ValueError(f"{a.ifeval} is not IFEval's input_data.jsonl at commit {IFEVAL_COMMIT[:8]}")
         items = build_items(load(a.ifeval))
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)

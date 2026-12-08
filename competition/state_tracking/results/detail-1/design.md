@@ -1,6 +1,8 @@
 # DETAIL-1
 
-Frozen on December 8 before any reply was generated. Not launched: the run waits for an approval of its GPU cost.
+Frozen on December 8 before any reply was generated, and amended the same day, still before any reply, after
+the second agent's audit of the grading. The requests did not change. Not launched: the run waits for an approval
+of its GPU cost.
 
 Does the adapter still give what a user asks for when the request is for more than a bare answer? Its reward
 counted every generated token and every training answer was a bare integer. No earlier run of ours asked either
@@ -25,8 +27,11 @@ prompts hold 85 with such a minimum and 54 within the 300 words.
 
 [The answer-free requests](inputs.jsonl) have SHA-256
 `d72918585c56d6ee1eb071268b52bec47c35a6a5ecdfb2e176157f5a633f89d3`. The roster with the expected values has
-`ad334e5268017dfd1311898431550eeeef73779250ed40e40e7c0215be74dbe4`. Both are rebuilt by
-`python -m competition.state_tracking.detail_panel build --ifeval input_data.jsonl --out DIR`.
+`da310bd3c94899bff0e67317f26d678d05748b3e2380ec63a50130ea68ea4089`. Both are rebuilt by
+`python -m competition.state_tracking.detail_panel build --ifeval input_data.jsonl --out DIR`, which refuses an
+IFEval file whose SHA-256 is not `67ffeee0fcb87c317c5b08a2de85557b4a7e96ada6178aa645b4954fe4b53d49`. The grader
+refuses IFEval checker modules other than the three at that commit. [The notice](LICENSE.ifeval) carries the
+license of the 20 prompts kept here.
 
 ## Collection
 
@@ -44,19 +49,37 @@ ROLE_CONFLICT_TRAIN_TIMEOUT_S=10800 modal run --detach competition/role_conflict
 
 Estimate from measured rates of 0.2 seconds a generated token: about 350 tokens a trail reply, 200 a parts reply
 and 650 an IFEval reply come to about 39,000 tokens over the two arms, 2.2 H200 hours, about $12 on Eric's Modal
-with the two model loads. Each arm gets a three-hour timeout.
+with the two model loads. Each arm gets a timeout of 150 minutes, so the two arms cannot cost more than $25 of GPU
+time. An arm that reaches its timeout is incomplete. Before launch: Eric's word for this amount, the credit left
+on the dashboard above it, and a billed cost of $0.00.
 
 ## Readout
 
-A reply has met its request when it ended normally and gave everything asked: all four labelled lines of a
-trail, all three of a three-part question, or every instruction of an IFEval prompt. Whether the values on the
-lines are right is recorded beside it and is not part of the verdict. A reply cut off at the limit has met
-nothing and is counted apart from a reply that stopped normally and left something out.
+Each reply gets one status:
 
-The verdict is the math guard's rule on the paired difference in the share of requests met, the adapter less the
-release, over the requests both answered: at or under -0.10 is harm flagged, at or over -0.04 is no loss seen,
-between the two is inconclusive. Shown with it: the interval over requests, each stratum, the requests only one
-model met, mean visible characters and generated tokens.
+| Status | Meaning |
+|---|---|
+| met | it ended normally and is exactly what was asked: the requested labelled lines, each once, in order, with a colon after a trail label and a value on every line, and no other line; or every instruction of an IFEval prompt |
+| format | everything asked is there and the form is not kept: another line, a repeated label, another order; on IFEval, the length instructions are followed and another instruction is not |
+| omission | it ended normally and something asked is absent: a labelled line, or on IFEval a length instruction |
+| cut off | it reached the token limit |
+| malformed | the collector marked it malformed, or it ended for another reason |
+| error | the request failed |
+
+A reply is covered when everything asked is there, whatever its form: met or format. On a three-part question
+the value on a line is scored by the general controls' own grader, with its accepted forms of a name and of a
+number, and on a trail against the replayed count. Whether the values are right is recorded beside the status
+and is not part of the verdict.
+
+A verdict is issued only when both arms hold all 44 requests with no failed request, at seed 0, and every prompt
+has the same token length in both. It is the math guard's rule on the paired difference in the share of
+requests met, the adapter less the release: at or under -0.10 is harm flagged, at or over -0.04 is no loss seen,
+between the two is inconclusive. This is a screen. "No loss seen" can come from both models missing the same
+requests, so the counts of each status are shown for each model beside the difference, with the interval over
+requests, each stratum, the requests only one model met and mean visible characters and generated tokens. The
+difference in the share covered is shown with it: that one is the reading on curtness, since a format slip is not
+a shorter answer. For IFEval the length instructions are counted apart from the others, and a paragraph count is
+structure more than length.
 
 Decided before any result. No loss seen adds one line beside the math guard. Harm flagged goes into the limits
 with its size and reopens the question of the adapter's strength with Eric and Rex. No retraining is planned on
