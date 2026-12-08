@@ -49,13 +49,31 @@ and the seed-0 adapter at step 71. Count the matching earlier run only once.
   (95% interval 0.1697 to 0.2363, resampling ten sets with all seeds together).
   Three release cutoffs became correct and one previously correct answer became wrong.
   Avoid claiming an accuracy improvement or equivalence.
-- [Figure 1 · Budget](results/writeup-figures/budget.png) — 17 vs 145 correct by
-  256 generated tokens. These are retrospective counts from 768-token runs.
-  Keep wall time descriptive because model order was fixed.
 - [Held-out check](results/heldout-1/README.md) — one seed, 54 common questions.
   Release, sampled-reply SFT and GRPO got 49, 51 and 54 right at 453, 398 and
   250 tokens. Two jobs timed out. Six release and four GRPO replies are missing.
-  Keep missing requests separate from generated answers that hit the cap.
+  Five release and three SFT replies hit the cap and count as wrong. The organizers
+  will draw their own fresh questions.
+- [Figure 1 · Budget](results/writeup-figures/budget.png) — 17 vs 145 correct by
+  256 generated tokens on development. These are retrospective counts from 768-token
+  runs. Keep wall time descriptive because model order was fixed.
+
+### Could we get the same saving without training?
+
+- [Lower reasoning effort](results/effort-screen-2/readout.json) on the 60 development
+  questions at seed 0. At 0.1, 0.05 and 0.02 the release averaged 384, 375 and 368
+  generated tokens, with 58, 59 and 60 correct. GRPO at 0.1 averaged 226 with 59
+  correct. Against 0.02 it gained 0.173 efficiency credit (95% interval 0.134 to
+  0.213) while losing one correct answer. Give the accuracy tradeoff equal billing.
+- [One shorter-draft instruction](results/probe-st-2/readout.json) on the hosted
+  release, seed 0, 1,536-token cap. The plain and modified prompts averaged 383
+  and 398 generated tokens, with 59 and 60 correct out of 60. The added sentence
+  cost 20 prompt tokens. The paired credit change was −0.006 (interval −0.040 to
+  +0.029). This tests one instruction. Other prompting strategies remain open.
+
+**Analysis note** — The [earlier hosted questions](results/probe-st-2/spread_items.jsonl)
+and [later development questions](results/paired-dev-1/release/items.jsonl) reuse all
+60 item IDs but share no identical user prompt. Pair only within each comparison.
 
 **Author space** — [One sentence on what a fixed budget buys and what the observed loss costs.]
 
