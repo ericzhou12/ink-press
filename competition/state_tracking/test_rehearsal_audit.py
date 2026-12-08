@@ -9,6 +9,7 @@ import pytest
 
 from . import evaluate
 from . import rehearsal_audit as check
+from .export_replay import compare_export
 
 
 @pytest.fixture
@@ -152,3 +153,64 @@ def test_preflight_checks_all_inference_files(tmp_path, monkeypatch, change):
         (tmp_path / path).write_text("different")
     with pytest.raises(ValueError):
         check.check_adapter(tmp_path)
+
+
+@pytest.fixture
+def exported(replay):
+    """Simulate the output of a local reload with the adapter's archived responses."""
+    folder = replay / "merged"
+    folder.mkdir()
+    for name in ("items.jsonl", "replies.jsonl"):
+        (folder / name).write_bytes((replay / "adapter" / name).read_bytes())
+    report = json.loads((replay / "release/report.json").read_bytes())
+    report.update(model="/scratch/export", model_revision=None)
+    report.update(evaluate.build_report(check.load(folder / "items.jsonl"), check.load(folder / "replies.jsonl"), [0]))
+    (folder / "report.json").write_text(json.dumps(report))
+    return folder
+
+
+def test_export_drift_is_reported_per_question(exported):
+    result = compare_export(exported.parent, exported, "/scratch/export")
+    assert result["correct"] == [6, 6] and result["generated_tokens"] == [1300, 1300]
+    assert all(not p["changed_fields"] for p in result["pairs"])
+    rows = check.load(exported / "replies.jsonl")
+    old = rows[0]["completion_tokens"]
+    rows[0].update(response=None, finish_reason="length", completion_tokens=768)
+    rows[1]["reasoning"] = "different"
+    (exported / "replies.jsonl").write_text(evaluate.dump(rows))
+    path = exported / "report.json"
+    report = json.loads(path.read_bytes())
+    report.update(evaluate.build_report(check.load(exported / "items.jsonl"), rows, [0]))
+    path.write_text(json.dumps(report))
+    result = compare_export(exported.parent, exported, "/scratch/export")
+    assert result["correct"] == [6, 5] and result["correct_to_wrong"] == 1 and result["wrong_to_correct"] == 0
+    assert result["generated_tokens"] == [1300, 1300 + 768 - old]
+    assert result["cutoffs"] == [0, 1]
+    assert result["pairs"][1]["changed_fields"] == ["reasoning"]
+
+
+@pytest.mark.parametrize("change", ["model", "adapter", "revision", "score", "prompt", "order", "partial", "roster"])
+def test_export_rejects_incomparable_runs(exported, change):
+    path = exported / "report.json"
+    report = json.loads(path.read_bytes())
+    rows = check.load(exported / "replies.jsonl")
+    if change == "model":
+        report["model"] = "/scratch/something-else"
+    elif change == "adapter":
+        report["adapter"] = "/scratch/double-apply"
+    elif change == "revision":
+        del report["model_revision"]
+    elif change == "score":
+        report["mean_credit"] = 0
+    elif change == "prompt":
+        rows[0]["prompt_tokens"] += 1
+    elif change == "order":
+        rows.reverse()
+    elif change == "partial":
+        rows.pop()
+    else:
+        (exported / "items.jsonl").write_bytes(b"")
+    path.write_text(json.dumps(report))
+    (exported / "replies.jsonl").write_text(evaluate.dump(rows))
+    with pytest.raises(ValueError):
+        compare_export(exported.parent, exported, "/scratch/export")
