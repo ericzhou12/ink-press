@@ -14,6 +14,8 @@ tags:
 A LoRA adapter for `thinkingmachines/Inkling-2-Mini`, made for the White Circle Halo Competition, track
 `ft-inkling`. Team lead: @ericzhou12, with @rexziywbang.
 
+Writeup: WRITEUP_ADDRESS
+
 The adapter was trained to shorten what the model writes while it follows a list of updates to a few
 quantities, with reward only for right answers. It was trained with Halo's offline GRPO on replies the release
 sampled itself, rewarded by how few tokens a right answer took. The table gives the counts right beside the

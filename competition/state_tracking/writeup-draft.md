@@ -302,5 +302,21 @@ bash competition/state_tracking/train.sh OUT
 
 ## Open before publishing
 
-The Hugging Face addresses of the adapter and the dataset, the writeup's own address, the post, and
-`run.command` in the manifest.
+The organizers' guide, read again on December 8, asks for these things, and none of them exists yet:
+
+- The adapter public on Hugging Face, and its address in `finetune.checkpoint`.
+- The training dataset public on Hugging Face, and its address in `finetune.dataset`. `stage_dataset.py`
+  writes the folder to upload.
+- The evaluation questions public on Hugging Face too: the guide lists eval sets with the datasets.
+  `stage_eval_sets.py` writes that folder, and `finetune.eval_data` then gains its address.
+- A link to the writeup on the model card and on both dataset cards. Each card holds the marker
+  `WRITEUP_ADDRESS` where the address goes.
+- The writeup on a Hugging Face Space or on Lovable, and its address in `writeup`.
+- The post on X that links the writeup, and its address in `finetune.post`.
+- `run.command` and `run.minutes`. The guide says the 30-minute limit covers everything except retraining and
+  evaluating the model, and the manifest's own comment asks for a command of a few minutes, so the organizers
+  have to say which it is on a fine-tuning track.
+- Trajectories. The guide lists the agent's trajectories among what a fine-tune submission includes. The
+  manifest says a submission without them is still judged and is left out of the tracks that judge how agents
+  were used. The session logs hold one Hugging Face token and one White Circle key, which have to be redacted,
+  and the token rotated, before anything is attached.

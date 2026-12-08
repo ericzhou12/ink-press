@@ -109,7 +109,9 @@ Figure: `transfer.png`.
 - A reward on the answer alone did not make the model track more steps without writing.
 - No run asked either model for longer or more detailed answers, so compliance with such requests is untested.
 - The reward's check of the answer acted in two of the 282 training questions, so the adapter was trained
-  almost only on length. Its off-task losses are shorter wrong replies. That fits, and nothing here tests it.
+  almost only on length. A hypothesis only, for the Reasoning Gym run of the submitted adapter: its four
+  distinct losses there are shorter wrong replies. Two questions with a wrong reply are too few to show a
+  cause, and the seed-2 adapter's one loss was a longer reply.
 - Synthetic graders were tested and never used as a reward or as a grader of the entry.
 
 ## How to reproduce

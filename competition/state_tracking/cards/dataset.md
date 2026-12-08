@@ -15,6 +15,8 @@ tags:
 The training data of a LoRA adapter for `thinkingmachines/Inkling-2-Mini`, made for the White Circle Halo
 Competition, track `ft-inkling`. Team lead: @ericzhou12, with @rexziywbang.
 
+Writeup: WRITEUP_ADDRESS
+
 ## What a row is
 
 A row is one question with eight replies the release gave to it and a reward for each: the shape Halo's
