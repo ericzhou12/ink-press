@@ -96,6 +96,17 @@ python -m competition.state_tracking.verify_public_data \
   --train OWNER/TRAIN TRAIN_COMMIT --eval OWNER/EVAL EVAL_COMMIT --writeup "$WRITEUP_URL"
 ```
 
+## Stage the adapter for upload
+
+The checkpoint directory of the submitted adapter holds more than the Hub needs. This command copies the six
+files that inference loads into a new directory, each checked against the submitted adapter's checksum, and
+adds the [model card](cards/model.md) as `README.md`. It publishes nothing. Omit `--writeup` for a draft.
+
+```bash
+python -m competition.state_tracking.stage_adapter --source CHECKPOINT_DIR --out /scratch/new-adapter \
+    --writeup "$WRITEUP_URL"
+```
+
 ## Check a published adapter before reserving a GPU
 
 Once the adapter is public, replace `OWNER/REPO` and `COMMIT` below with its Hub name
