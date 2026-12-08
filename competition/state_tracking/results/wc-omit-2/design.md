@@ -54,9 +54,11 @@ Fixed in the digest:
 - at most three changes of verdict between the concise and the verbose rendering of one trial, over the 96 such
   pairs.
 
-A pass admits one further step: the policy judges the saved replies of [DETAIL-1](../detail-1/design.md) blind to
-the model, and its verdicts are compared with that panel's exact labels. A fail ends this use of the policy.
-Neither result changes the exact scoring of the submission or adds a reward.
+Added after [the second agent's audit](crossover-audit.md), with the panel and its gate unchanged: a judge that
+flags any item not asked for also gets every trial here right, so a pass counts only together with a pass of
+[WC-VETO-1](../wc-veto-1/design.md). The two then admit one further step, a comparison with reference labels on
+real replies that are made blind to the model and are about omission alone. A fail of either ends this use of the
+policy. Neither result changes the exact scoring of the submission or adds a reward.
 
 ## Status
 
