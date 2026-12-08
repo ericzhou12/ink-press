@@ -1,0 +1,45 @@
+{
+  "per_style": {
+    "concise": {
+      "correct": 62,
+      "false_accept": 2,
+      "false_reject": 0,
+      "latest_last_correct": 30,
+      "last_target_baseline_correct": 32,
+      "latest_first_correct": 32,
+      "both_correct": 30,
+      "both_reversed": 0,
+      "unchanged_verdict": 2
+    },
+    "verbose": {
+      "correct": 59,
+      "false_accept": 5,
+      "false_reject": 0,
+      "latest_first_correct": 30,
+      "last_target_baseline_correct": 32,
+      "latest_last_correct": 29,
+      "both_correct": 27,
+      "both_reversed": 0,
+      "unchanged_verdict": 5
+    }
+  },
+  "per_style_denominators": {
+    "cases": 64,
+    "per_class": 32,
+    "per_order": 32,
+    "pairs": 32
+  },
+  "matched_cases": 64,
+  "only_correct": {
+    "concise": 4,
+    "verbose": 1
+  },
+  "verbose_minus_concise_accuracy": -0.046875,
+  "style_disagreements": 5,
+  "gate": {
+    "max_per_class": 1,
+    "min_pairs": 30,
+    "max_disagreements": 2
+  },
+  "advance_to_validation": false
+}
