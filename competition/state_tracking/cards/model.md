@@ -87,3 +87,5 @@ merges a LoRA adapter into its base model. We have not run it on this adapter.
   training is shown outside the training task.
 - The held-out comparison is one sampling seed, with 10 of 180 replies missing after two jobs hit their time
   limits.
+- No run asked either model for a longer or more detailed answer. Whether the adapter still gives one when
+  asked is untested.

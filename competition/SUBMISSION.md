@@ -85,7 +85,8 @@ at 419 generated tokens and this adapter on 95 at 354, so no advantage of RL ove
 off the trained task. On 18 lists of 24 steps the adapter was right on 17 where the release was right on 18. A
 supervised adapter trained on scratchpads that a program wrote for this task is more efficient than this one on
 it. The pattern of the steps an answer depends on recurs from training for 19 of 60 development and 20 of 60
-held-out questions. The manifest's `limitations` holds the full account.
+held-out questions. No run asked either model for a longer or more detailed answer, so that is untested. The
+manifest's `limitations` holds the full account.
 
 ## Acknowledgment
 
