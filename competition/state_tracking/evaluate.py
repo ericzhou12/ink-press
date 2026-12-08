@@ -72,9 +72,10 @@ def resolve_model(model: str, revision: str | None, download: Callable[[str, str
 
 def fetch_snapshot(repo_id: str, revision: str) -> str:
     """The local directory of ``repo_id`` at ``revision``, downloaded from the Hub where the cache lacks it."""
-    from huggingface_hub import snapshot_download  # noqa: PLC0415  with torch and halo, only in the Halo image
+    from huggingface_hub import constants, snapshot_download  # noqa: PLC0415  only in the Halo image
 
-    return snapshot_download(repo_id=repo_id, revision=revision)
+    # With a commit SHA and no cached file listing, Hub 1.33 otherwise tries /tree even in offline mode.
+    return snapshot_download(repo_id=repo_id, revision=revision, local_files_only=constants.HF_HUB_OFFLINE)
 
 
 def dump(items: list[dict]) -> str:

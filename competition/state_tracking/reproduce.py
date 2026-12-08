@@ -1,0 +1,141 @@
+"""Run the paired development evaluation from the submission checkout in the Halo image.
+
+python -m competition.state_tracking.reproduce OWNER/REPO ADAPTER_COMMIT [--out NEW_DIR]
+The default is 60 questions at three seeds per model. --smoke checks six known questions at one seed.
+A cached run cannot establish public availability or cold download time.
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from . import rehearsal_audit as rehearsal
+from .evaluate import ADAPTER_CONFIG, ADAPTER_WEIGHTS, release_of_recipe
+from .paired_readout import SEEDS, index_rows
+from .readout import load
+
+FULL_ROSTER = "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf"
+
+
+def stage(repo: str, commit: str, folder: Path) -> dict:
+    """Copy only the pinned inference files, even if the Hub snapshot contains other files."""
+    from huggingface_hub import hf_hub_download  # noqa: PLC0415  only needed in the Halo image
+
+    folder.mkdir()
+    for name in rehearsal.ADAPTER | rehearsal.PROCESSOR:
+        source = hf_hub_download(repo_id=repo, revision=commit, filename=name, token=False)
+        shutil.copyfile(source, folder / name)
+    return rehearsal.check_adapter(folder)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("repo", help="public adapter on Hugging Face, OWNER/REPO")
+    parser.add_argument("commit", help="full 40-character adapter commit")
+    parser.add_argument(
+        "--out", type=Path, help="new directory outside this checkout, default a fresh temporary directory"
+    )
+    parser.add_argument("--smoke", action="store_true", help="rehearse only, six questions at seed zero")
+    args = parser.parse_args()
+    if not re.fullmatch(r"[\w-][\w.-]*/[\w-][\w.-]*", args.repo) or not re.fullmatch("[0-9a-f]{40}", args.commit):
+        parser.error("expected OWNER/REPO and a full lowercase Hub commit")
+    model, revision = release_of_recipe()
+    if Path(model).is_dir():
+        parser.error(f"a local directory shadows the pinned base model {model}")
+    started = time.monotonic()
+    parent = Path(__file__).resolve().parents[2]
+    path = args.out if args.out else Path(tempfile.gettempdir())
+    if path.resolve().is_relative_to(parent):
+        parser.error("choose an output location outside the checkout")
+    if args.out:
+        args.out.mkdir(parents=True, exist_ok=False)
+        root = args.out.resolve()
+    else:
+        root = Path(tempfile.mkdtemp(prefix="inkling-dev-")).resolve()
+    mode = "smoke" if args.smoke else "full"
+    sys.stdout.write(f"{mode} evaluation in {root}\n")
+    sys.stdout.flush()
+    os.environ.update(HF_HUB_DISABLE_IMPLICIT_TOKEN="1", HF_HUB_DISABLE_TELEMETRY="1", PYTHONDONTWRITEBYTECODE="1")
+    folder = root / "checkpoint"
+    hashes = stage(args.repo, args.commit, folder)
+    seeds = [0] if args.smoke else SEEDS
+    roster = rehearsal.ROSTER if args.smoke else FULL_ROSTER
+    inputs = {
+        "mode": mode,
+        "base": model,
+        "base_revision": revision,
+        "adapter": args.repo,
+        "adapter_revision": args.commit,
+        "sha256": hashes,
+        "roster_sha256": roster,
+        "seeds": seeds,
+    }
+    (root / "inputs.json").write_text(json.dumps(inputs, indent=2) + "\n")
+    scores = {}
+    # Each process releases its GPU memory before the next model loads.
+    for arm in ("release", "adapter"):
+        out = root / arm
+        command = [
+            sys.executable,
+            "-m",
+            "competition.state_tracking.evaluate",
+            "--out",
+            str(out),
+            "--model",
+            model,
+            "--model-revision",
+            revision,
+            "--split",
+            "dev",
+            "--n-sets",
+            "1" if args.smoke else "10",
+            "--seeds",
+            *map(str, seeds),
+            "--expect-sha256",
+            roster,
+        ]
+        if arm == "adapter":
+            command += [
+                "--adapter",
+                str(folder),
+                "--expect-adapter-sha256",
+                hashes[ADAPTER_WEIGHTS],
+                "--expect-adapter-config-sha256",
+                hashes[ADAPTER_CONFIG],
+            ]
+        subprocess.run(command, check=True)
+        index_rows(load(out / "items.jsonl"), load(out / "replies.jsonl"), seeds=seeds)
+        report = json.loads((out / "report.json").read_text())
+        scores[arm] = report["mean_credit"]
+    comparison = subprocess.check_output(
+        [
+            sys.executable,
+            "-m",
+            "competition.state_tracking.compare",
+            "--first",
+            str(root / "release"),
+            "--second",
+            str(root / "adapter"),
+        ]
+    )
+    paired = json.loads(comparison)
+    if paired["both_graded"] != (6 if args.smoke else 180):
+        raise ValueError("Incomplete paired evaluation")
+    if args.smoke:
+        (root / "audit.json").write_text(json.dumps(rehearsal.audit(root), indent=2) + "\n")
+    (root / "compare.json").write_bytes(comparison)
+    result = {"mode": mode, "mean_credit": scores, "paired": paired, "elapsed_seconds": time.monotonic() - started}
+    summary = json.dumps(result, indent=2) + "\n"
+    (root / "finished.json").write_text(summary)
+    sys.stdout.write(summary)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,10 +1,24 @@
 """Which base model the evaluation command loads: the recipe's pinned revision unless told otherwise."""
 
 import re
+import sys
+from types import SimpleNamespace
 
 import pytest
 
-from .evaluate import release_of_recipe, resolve_model
+from .evaluate import fetch_snapshot, release_of_recipe, resolve_model
+
+
+@pytest.mark.parametrize("offline", [True, False])
+def test_snapshot_respects_offline_mode_for_commit_pins(monkeypatch, offline):
+    def download(*, repo_id, revision, local_files_only):
+        assert (repo_id, revision) == release_of_recipe()
+        assert local_files_only is offline
+        return "snapshot"
+
+    hub = SimpleNamespace(constants=SimpleNamespace(HF_HUB_OFFLINE=offline), snapshot_download=download)
+    monkeypatch.setitem(sys.modules, "huggingface_hub", hub)
+    assert fetch_snapshot(*release_of_recipe()) == "snapshot"
 
 
 def fetch(calls: list):
