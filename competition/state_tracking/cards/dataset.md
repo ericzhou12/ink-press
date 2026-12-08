@@ -44,9 +44,16 @@ There are 282 training rows with 2,256 replies and 18 validation rows with 144.
 
 ## What it is kept apart from
 
-The generator's train, development and held-out splits share no bin name and no sentence. No development
-question shares more than 3% of its word 5-grams with a training question, and no held-out question more than
-0.8%. Neither set repeats a training question.
+The generator's train, development and held-out splits share no bin name and no wording of a step or a
+question. The system message is the same in all three. No development question shares more than 3% of its word
+5-grams with a training question, and no held-out question more than 0.8%, which is that system message.
+Neither set repeats a training question, and none of their questions repeats the full pattern of a training
+question's 12 steps, whatever the bins are called and with the amounts left out.
+
+The pattern of the steps an answer depends on does recur from training: for 19 of the 60 development questions
+and 20 of the 60 held-out ones, all but one of them questions whose answer depends on one or two steps. So the
+two splits test new wording and new full lists of the same task. They do not test operations the model never
+saw (`competition/state_tracking/results/prompt-overlap`).
 
 ## Limits
 

@@ -43,6 +43,8 @@ wrong on one the release had right. The held-out and math rows scored each model
   reply's is 0.
 - Method: Halo 1.3.0, `scripts/training/grpo/offline.py`, DAPO loss, LoRA of rank 16 and alpha 32 on the text
   tower's attention, learning rate 2e-5, one epoch, 71 optimizer steps, seed 0, 33 minutes on one H200.
+- The adapter: 7,716,864 parameters in bf16, on five attention projections in each of the 24 layers. It holds
+  no expert weights.
 - Recipe: `competition/state_tracking/inkling2-mini-offline-grpo-lora.yaml` in the competition repository.
 - To retrain: `bash competition/state_tracking/train.sh OUT`. From a clean checkout this took 27 minutes on one
   H200 and gave these weights byte for byte.
@@ -62,10 +64,9 @@ The command loads the base model at the revision above, whatever the Hub reposit
 `--adapter ADAPTER_DIR` out to score the base model the same way.
 
 The command loads the adapter unmerged through Halo's loader, and that is the only way of running it we have
-tested. Halo 1.3.0 does not serve this model's adapters on vLLM: its Inkling 2 page says adapter sync is
-refused for Inkling 2 Mini and that no engine run has served its adapters. Halo's
-`scripts/after_training/merge_peft_adapters.py` merges a LoRA adapter into its base model. We have not run it
-on this adapter.
+tested. We have tested no server. Halo's Inkling 2 page says that its adapter sync is refused for Inkling 2
+Mini and that no engine run has served Mini's adapters. Halo's `scripts/after_training/merge_peft_adapters.py`
+merges a LoRA adapter into its base model. We have not run it on this adapter.
 
 ## Limits
 

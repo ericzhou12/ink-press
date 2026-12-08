@@ -26,11 +26,16 @@ The rules ask the page for these things:
 *Your text.*
 
 - The task: a list of 12 operations on four bins, then a question about one bin's count.
+- Development and held-out questions use other bin names and other wording than training, and none repeats a
+  training question's full pattern of 12 steps. The pattern of the steps an answer depends on recurs from
+  training for 19 of 60 development questions and 20 of 60 held-out ones, nearly all at one or two steps. Say
+  new wording and new full lists of the same task, and not unseen operations.
 - The score: one for a right answer, less its generated tokens over 768. The idea is adapted from
   OptimalThinkingBench (arXiv 2508.13141), which counts thinking tokens only.
 - The data: 2,256 replies the release sampled itself, eight to each of 282 questions, with that score as reward.
 - The training: Halo 1.3.0, offline GRPO, a LoRA of rank 16, 71 steps, 1,965 seconds on one H200 with the model
-  load.
+  load. The adapter has 7,716,864 parameters on five attention projections in each of the 24 layers, and no
+  expert weights.
 
 ## Results on the trained task
 

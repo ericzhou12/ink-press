@@ -44,8 +44,13 @@ the two models, which leaves six questions out of the common 54.
 
 A question gives four bins with counts, twelve updates (add, remove, double, move, copy, swap) and asks what
 one bin holds. `generator.py` draws it by split and seed. The train, development and held-out splits share no
-bin name and no sentence. No held-out prompt shares more than 0.8% of its word 5-grams with a training prompt,
-and no development prompt more than 3%.
+bin name and no wording of a step or a question, and the system message is the same in all three. No held-out
+prompt shares more than 0.8% of its word 5-grams with a training prompt, which is that system message, and no
+development prompt more than 3%. No development or held-out question repeats the full pattern of a training
+question's 12 steps under any renaming of the bins. The pattern of the steps an answer depends on does recur,
+for 19 of 60 development questions and 20 of 60 held-out ones, all but one of them at one or two such steps
+(`prompt-overlap`, the second agent's audit). So these splits test new wording and new full lists of the same
+task, and not operations the model never saw.
 
 The score is adapted from OptimalThinkingBench (arXiv 2508.13141), which counts an answer as right only under
 a token threshold and calls that overthinking-adjusted accuracy. Ours is the area under that curve over all
