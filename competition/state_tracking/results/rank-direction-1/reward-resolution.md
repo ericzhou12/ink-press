@@ -42,3 +42,23 @@ audit does not compare gradients, fitted policies or new generations.
 Reproduce from the checkout root with
 `python -BS -m competition.state_tracking.reward_resolution`. The input builder verifies the
 original train and validation digests. Only the 282 training groups enter these counts.
+
+## Did the one shuffle still favor short answers?
+
+The shuffled training input had a small tilt toward **longer** correct answers. Its
+within-question correlation between hosted length and advantage was **+0.01936**.
+For scale, independent uniform shuffles of the correct rewards within each question
+have mean zero and standard deviation **0.02254**. The fixed shuffle was 0.86 standard
+deviations above zero. Short-first reached the minimum **−0.81001** and long-first
+the maximum **+0.80758** for this statistic. Many other assignments are possible.
+
+Compute normal scores on all eight replies first. Keep wrong replies fixed. Within
+each question center the correct lengths and their scores separately to get x and y.
+The pooled correlation denominator stays fixed. Matching sorted x to sorted y maximizes
+their dot product and reversing one order minimizes it. Under a uniform permutation
+of n correct positions, the dot product has variance sum(x²) × sum(y²) / (n − 1)
+by sampling without replacement. Add the variances across questions and divide their
+square root by the pooled denominator. This includes tied scores.
+
+This retrospective calculation describes one feature of the training inputs. It
+provides neither a significance test nor replications of training with other shuffles.

@@ -6,6 +6,8 @@ python -BS -m competition.state_tracking.reward_resolution
 import json
 import sys
 from collections import Counter
+from math import isclose, sqrt
+from statistics import mean
 
 from .pool import complete_replies
 from .rank_direction import prepare
@@ -22,13 +24,39 @@ def minimum_budget(lengths, correct):
     return 1 + (distinct[-2] if all(correct) else distinct[-1])
 
 
+def shuffle_reference(groups):
+    """Extrema and uniform-shuffle SD for pooled within-question correlation on correct replies."""
+    xx = yy = low = high = variance = 0.0
+    for lengths, scores in groups:
+        if len(lengths) != len(scores) or len(lengths) < 2:
+            raise ValueError("Expected paired lengths and scores for at least two correct replies")
+        mx, my = mean(lengths), mean(scores)
+        x = sorted(n - mx for n in lengths)
+        y = sorted(s - my for s in scores)
+        sx, sy = sum(a * a for a in x), sum(b * b for b in y)
+        xx += sx
+        yy += sy
+        low += sum(a * b for a, b in zip(x, reversed(y), strict=True))
+        high += sum(a * b for a, b in zip(x, y, strict=True))
+        # Sampling centered scores without replacement gives covariance -sy / (n * (n-1)).
+        variance += sx * sy / (len(x) - 1)
+    scale = sqrt(xx * yy)
+    if not scale:
+        raise ValueError("Undefined correlation")
+    return {"minimum_r": low / scale, "maximum_r": high / scale, "uniform_sd": sqrt(variance) / scale}
+
+
 def audit():
-    files, _ = prepare()
+    files, stats = prepare()
+    recorded = json.loads((POOL.parent / "rank-direction-1" / "audit.json").read_bytes())
+    if stats["sha256"] != recorded["sha256"]:
+        raise ValueError("Rank-direction training inputs changed")
     items = load(POOL / "train_items.jsonl")
     replies = complete_replies(items, load(POOL / "replies.jsonl"))
     lookup = {r["item_id"]: r for r in items}
     counts = Counter()
     thresholds = []
+    groups = []
     for line in files["ordinary.jsonl"].splitlines():
         row = json.loads(line)
         group = replies[row["item_id"]]
@@ -37,6 +65,8 @@ def audit():
         if len(group) != 8 or any(ok is None for ok in correct):
             raise ValueError("Expected eight completed replies")
         observed = quantile_scores(row["rewards"])
+        right = [i for i, ok in enumerate(correct) if ok]
+        groups.append(([lengths[i] for i in right], [observed[i] for i in right]))
         pure_length = quantile_scores([-n for n in lengths])
         ordered = quantile_scores([-n if ok else -max(lengths) - 1 for n, ok in zip(lengths, correct, strict=True)])
         if ordered != observed:
@@ -51,7 +81,16 @@ def audit():
             counts["wrong_positive_without_correctness"] += not ok and unchecked > 0
             counts["changed_scores_without_correctness"] += actual != unchecked
             counts["opposite_signs_without_correctness"] += actual * unchecked < 0
+    reference = shuffle_reference(groups)
+    r = {arm: info["within_question_correct_length_advantage_r"] for arm, info in stats["all"].items()}
+    if not isclose(r["ordinary"], reference["minimum_r"]) or not isclose(r["reversed"], reference["maximum_r"]):
+        raise ValueError("The directional arms no longer reach the correlation endpoints")
     return {
+        "shuffle_reference": {
+            **reference,
+            "permuted_r": r["permuted"],
+            "permuted_sd_from_zero": r["permuted"] / reference["uniform_sd"],
+        },
         "groups": len(thresholds),
         **counts,
         "minimum_equivalent_integer_budget": max(thresholds),

@@ -1,10 +1,22 @@
 """Check the clipping boundary directly, including ties at the longest length and errors of any length."""
 
-from itertools import product
+from itertools import permutations, product
+from statistics import correlation, mean, pstdev
 
 import pytest
 
-from .reward_resolution import audit, minimum_budget
+from .reward_resolution import audit, minimum_budget, shuffle_reference
+
+
+def test_reference_matches_joint_enumeration_with_ties_and_unequal_group_sizes():
+    groups = [([1, 2, 2], [4, 4, 7]), ([10, 16], [-2, 1])]
+    lengths = [v - mean(x) for x, _ in groups for v in x]
+    choices = [permutations([v - mean(y) for v in y]) for _, y in groups]
+    values = [correlation(lengths, a + b) for a, b in product(*choices)]
+    assert mean(values) == pytest.approx(0)
+    assert shuffle_reference(groups) == pytest.approx(
+        {"minimum_r": min(values), "maximum_r": max(values), "uniform_sd": pstdev(values)}
+    )
 
 
 def test_minimum_budget_matches_exhaustive_orderings():
@@ -24,6 +36,15 @@ def test_minimum_budget_matches_exhaustive_orderings():
 
 def test_submitted_pool_counts():
     result = audit()
+    assert result["shuffle_reference"] == pytest.approx(
+        {
+            "minimum_r": -0.810014827,
+            "maximum_r": 0.807582087,
+            "uniform_sd": 0.022541593,
+            "permuted_r": 0.019360330,
+            "permuted_sd_from_zero": 0.858871419,
+        }
+    )
     assert result["groups"] == 282 and result["completions"] == 2256
     assert result["all_correct_groups"] == 280
     assert result["changed_groups_without_correctness"] == 2
