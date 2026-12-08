@@ -145,6 +145,17 @@ Outside the task it was trained on:
   it writes as much as the release, and on `spell_backward` more, with one answer lost on each. On 20 more
   questions from two tasks where one constant answer is often right, kept apart, it is right on 20 against 17,
   at 491 tokens against 630. The tasks were chosen where the release already answers well.
+  The supervised adapter then answered the same 120 questions (`gym-sft-1`, collected by the second agent and
+  graded by the first). On the 100 it is right on 98 at 419 tokens. The RL adapter is 65 tokens shorter, with
+  an interval of 24 to 105, and right on three fewer, where the test fixed in advance allowed two. So that test
+  for an RL advantage is not passed: off the trained task, RL's shorter replies come with more wrong answers
+  than supervised training gives. Four questions are right for the supervised adapter alone and one for the RL
+  adapter alone. Without `binary_alternation` and `string_splitting` the difference is 32 tokens and its
+  interval includes zero. On the 20 kept apart the RL adapter is right on 20 and the supervised one on 18.
+  The supervised adapter is right on all four questions the release ran out of tokens on, the RL adapter's
+  three among them, and on the three answers the RL adapter lost. So the recovery of cut-off answers is not
+  RL's alone. On the 91 questions all three models get right, the release writes 38,661 tokens, the supervised
+  adapter 35,868 and the RL adapter 29,642.
 - 100 general controls at default effort, 25 each of instruction following, knowledge, arithmetic and tool
   calls (`role_conflict/results/general-controls-1`): both 100 of 100, the adapter at 85 tokens against 104.
 - Predicting what Python code returns, 64 questions of CRUXEval-O at one seed (`crux-o-2`), collected by one
@@ -235,8 +246,14 @@ bash competition/state_tracking/train.sh OUT
   training pool was $0.20.
 - Hugging Face. The model's weights, and the adapter, dataset and this page once published.
 - White Circle and Nebius, on Rex's promotional credits, $0.56 and under a cent: two trials of an automatic
-  judge of written state on synthetic notes. Both missed the reliability bar set for them, so every grade on
-  this page comes from an exact checker, and neither is in our partner tracks.
+  judge of written state on synthetic notes. Both missed the reliability bar set for them.
+- White Circle, on Eric's workspace: two panels of synthetic replies that ask whether a policy notices a
+  requested item left out (`wc-omit-2`, `wc-veto-1`). The policy flagged all 96 replies short of an item in the
+  first panel and 9 of its 96 complete replies, all in one family of requests, where the gate allowed one in
+  each style, so that panel missed its gate. The second panel met its own gate, and the two had to pass
+  together. The usage API counts 289 checked messages and reports a cost of zero; at the rate of the earlier
+  trials that is $0.72 of promotional credit, and the balance was not read. Every grade on this page comes from
+  an exact checker, and White Circle is not in our partner tracks.
 - MIT's ORCD cluster, on Rex's allocation and not a competition partner: the 24-step lists, the clean-checkout
   retrain and the general-task test, each on one H200 with the same Halo image.
 
@@ -248,7 +265,10 @@ bash competition/state_tracking/train.sh OUT
 - The saving comes with the updated numbers still written at nearly every step. We have no evidence that the
   adapter skips steps or tracks anything without writing it.
 - Transfer is shown at one seed on 50 integer-answer math problems, 64 code questions, 100 questions of ten
-  Reasoning Gym tasks and easy controls, for the adapter against the release. None of these runs a supervised adapter, so none shows the transfer is RL's.
+  Reasoning Gym tasks and easy controls, for the adapter against the release. The one supervised control ran on
+  the Reasoning Gym questions and is more accurate than the RL adapter there, 98 right against 95, at 65 more
+  tokens. So off the trained task we show a saving against the release and no advantage of RL over supervised
+  training. The math and code sets ran no supervised adapter.
 - At 24 steps the adapter lost one answer of 18. Lists of 48 steps were measured for the release alone.
 
 ## Open before publishing

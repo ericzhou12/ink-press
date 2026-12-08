@@ -78,7 +78,9 @@ after two jobs hit their time limits. The saving is shorter writing of each step
 updated numbers at nearly every step, and a reward on the answer alone did not make the model track more steps
 without writing. Outside the task, the saving is measured at one seed on 50 integer-answer math problems,
 64 CRUXEval-O code questions, 100 questions of ten Reasoning Gym tasks and 100 easy controls, for the adapter
-against the release only. On 18 lists of 24 steps the adapter wrote 47% fewer tokens and was
+against the release. One supervised control ran, on the Reasoning Gym questions. The supervised adapter is right
+on 98 of 100 at 419 generated tokens and the RL adapter on 95 at 354. Off the trained task the RL adapter is
+therefore shorter and less accurate than supervised training, and no RL advantage is shown. On 18 lists of 24 steps the adapter wrote 47% fewer tokens and was
 right on 17 where the release was right on 18. A supervised adapter trained on scratchpads that a program wrote
 for this task is more efficient than the RL adapter on it.
 
