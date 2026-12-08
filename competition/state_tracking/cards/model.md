@@ -70,7 +70,11 @@ The command loads the base model at the revision above, whatever the Hub reposit
 - The saving is shorter writing of each step. The adapter still writes the updated numbers at nearly every
   step, and it does not track more steps without writing than the release does.
 - Outside the training task the saving is measured at one seed on 50 math problems, 64 code questions, 100
-  questions of ten Reasoning Gym tasks and 100 easy controls, against the release only. It is not a saving on
+  questions of ten Reasoning Gym tasks and 100 easy controls, against the release. It is not a saving on
   every task: on two of the ten it wrote as much or more.
+- On those 100 Reasoning Gym questions an adapter trained by supervised learning on the best sampled reply to
+  each training question is right on 98 at 419 generated tokens, where this one is right on 95 at 354. On this
+  sample this adapter is shorter and less accurate than that one, and no advantage of RL over supervised
+  training is shown outside the training task.
 - The held-out comparison is one sampling seed, with 10 of 180 replies missing after two jobs hit their time
   limits.
