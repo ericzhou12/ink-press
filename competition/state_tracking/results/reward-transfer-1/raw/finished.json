@@ -1,0 +1,84 @@
+{
+  "revision": "2549af4322d0121e6322c66e78d6a7877dca62ee",
+  "base_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "inputs_sha256": "993a4fecfb4c37402c41406dc389ddb68f84821e6f0ba8860c30ae1920cc4d48",
+  "commands": {
+    "ordinary": [
+      "python",
+      "-u",
+      "-m",
+      "competition.role_conflict.replies",
+      "--local-model",
+      "/mnt/halo/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "--items",
+      "/research/output/reward-transfer-1/inputs.jsonl",
+      "--out",
+      "/research/output/reward-transfer-1/ordinary/replies.jsonl",
+      "--seeds",
+      "0",
+      "--temperature",
+      "0.7",
+      "--max-tokens",
+      "1536",
+      "--concurrency",
+      "1",
+      "--retries",
+      "1",
+      "--extra-body",
+      "{\"reasoning_effort\":\"minimal\"}",
+      "--adapter",
+      "/research/adapters/ordinary"
+    ],
+    "permuted": [
+      "python",
+      "-u",
+      "-m",
+      "competition.role_conflict.replies",
+      "--local-model",
+      "/mnt/halo/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "--items",
+      "/research/output/reward-transfer-1/inputs.jsonl",
+      "--out",
+      "/research/output/reward-transfer-1/permuted/replies.jsonl",
+      "--seeds",
+      "0",
+      "--temperature",
+      "0.7",
+      "--max-tokens",
+      "1536",
+      "--concurrency",
+      "1",
+      "--retries",
+      "1",
+      "--extra-body",
+      "{\"reasoning_effort\":\"minimal\"}",
+      "--adapter",
+      "/research/adapters/permuted"
+    ]
+  },
+  "hardware": "H200",
+  "timeout": 29000,
+  "checkpoint_sha256": {
+    "ordinary": {
+      "adapter_config.json": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+      "adapter_model.safetensors": "c932956ada56b8846b71e7f40f3faa07af621944fc5a84d9c30497d17e21100e",
+      "chat_template.jinja": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+      "processor_config.json": "d7350adce18c8be4b607f261c8f0f7eabbf720bb7aaf648a43d4f8372bbacc2d",
+      "tokenizer.json": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+      "tokenizer_config.json": "23fb6a0a9dcbad6f2f799cea038ece2bc33d45e941e7a792e1a4e297388c2047"
+    },
+    "permuted": {
+      "adapter_config.json": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+      "adapter_model.safetensors": "d8483a9da4a4074a5c91d8b32bfa2686c4df4cda9f7a2da891a2d0ee8a4c5612",
+      "chat_template.jinja": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+      "processor_config.json": "d7350adce18c8be4b607f261c8f0f7eabbf720bb7aaf648a43d4f8372bbacc2d",
+      "tokenizer.json": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+      "tokenizer_config.json": "23fb6a0a9dcbad6f2f799cea038ece2bc33d45e941e7a792e1a4e297388c2047"
+    }
+  },
+  "replies_sha256": {
+    "ordinary": "e9422caf2e61ab7e27c6ad9bef523dc7629d5dcef9636194f133c99da5ba5126",
+    "permuted": "d52f68e7e19d2491b9b769be89496aa41c4b98f6a9c01294311a6d616df4a5a9"
+  },
+  "elapsed_seconds": 15648.939972557127
+}
