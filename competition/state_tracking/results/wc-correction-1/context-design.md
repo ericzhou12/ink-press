@@ -1,0 +1,7 @@
+# Does the grader use the question?
+
+Specified during collection, before inspecting any verdict. The first panel balances individual cues, but its template can indirectly reveal the subject. For example, its slot is the vocabulary index of the candidate (zero or one) XOR the indicator that lines three and four of the six entries agree on a value. This is a possible shortcut, not evidence the grader uses it.
+
+For all 32 concise cases where the two subjects have different revision-three values, ask for the other subject instead. Keep the assistant notes, candidate and policy byte-identical. Both subjects have exactly one highest revision and the candidate equals one of those values. The correct verdict must reverse. Collect one additional verdict per case using the same skipped context and one checked message with fresh session IDs. This is a separate check of context sensitivity. It cannot rescue a failed calibration. No new underlying histories, no reruns, no real outputs.
+
+Report both sides correct, both reversed and unchanged verdicts, plus the two directions of failure. An answer-only deterministic policy cannot get both sides right. Require all 32 pairs right to call this controlled check successful. The second batch always comes later, so drift or randomness can also produce changes. Total bound across both panels is 160 checks, expected $0.40 of the same promotional allocation. No change to the $2 reserve.
