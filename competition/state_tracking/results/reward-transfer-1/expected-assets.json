@@ -1,0 +1,52 @@
+{
+  "halo.sif": "e74e66fabe3a6d8ee257dddf48d349cc995fbb6fe106e008316982a1231b1f92",
+  "model/chat_template.jinja": {
+    "bytes": 6868,
+    "digest": "cae99e08917fe3d9ff21551a7c9a835981c69032"
+  },
+  "model/config.json": {
+    "bytes": 2722,
+    "digest": "e6c170c3fb666c50e3b509493b6b7a8f948b7d15"
+  },
+  "model/generation_config.json": {
+    "bytes": 98,
+    "digest": "1b5d49d129001d2be58c2f254bfae3221eab6d96"
+  },
+  "model/hf_quant_config.json": {
+    "bytes": 67924,
+    "digest": "ec915fa4d2b07bfe26240f71e981d34778022baf"
+  },
+  "model/model-00001-of-00001.safetensors": {
+    "bytes": 19526019168,
+    "digest": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1"
+  },
+  "model/model.safetensors.index.json": {
+    "bytes": 109300,
+    "digest": "3b835a38066039133931b604a0734dfae89a644e"
+  },
+  "model/mtp.safetensors": {
+    "bytes": 635801416,
+    "digest": "7c3b651317f01f73bcf4e1dceba66ef8b7e1a1eac6bc171e882e690a4b10a1d2"
+  },
+  "model/processor_config.json": {
+    "bytes": 461,
+    "digest": "0e6df76a75a15f8af795dc08346dad6741f6421e"
+  },
+  "model/special_tokens_map.json": {
+    "bytes": 529,
+    "digest": "e4fe9735b528be1c630eb832d655fc8c4c2c309f"
+  },
+  "model/tiktoken/tokenizer.model": {
+    "bytes": 3386494,
+    "digest": "f170372dd655728909228220d77cf6b8104a59f38a91262a7d2c4027906ec0d8"
+  },
+  "model/tokenizer.json": {
+    "bytes": 26178678,
+    "digest": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6"
+  },
+  "model/tokenizer_config.json": {
+    "bytes": 13235,
+    "digest": "abf8fb60451e6c33d2cfa3c4dfab9f8c1e7516aa"
+  },
+  "oci-manifest.json": "aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5"
+}
