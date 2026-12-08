@@ -6,6 +6,12 @@ Those answers came from different revision histories. We can infer an
 ordering risk already. We cannot say how often a judge would accept both
 answers to the same question with the same evidence.
 
+Before collection, we expect most inversions to come from two accepted
+answers because every correct longer answer passed the earlier check.
+If the judge rejects the longer correct answer in at least half of the
+inversions, that prediction fails. With no inversions it remains untested.
+The primary measure and the fixtures are unchanged.
+
 ## One primary measure
 
 Count how often a short stale answer strictly outranks a
