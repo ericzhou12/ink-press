@@ -34,6 +34,19 @@ def test_invalid_article_link_is_refused(url):
         dataset.contents(url)
 
 
+@pytest.mark.parametrize("field", ["?token", "?a=1&X-Amz-Signature", "#access_token", "#/page?api%5Fkey", "?sig"])
+def test_card_rejects_access_parameters_without_printing_the_value(field):
+    sample = "example-only"
+    with pytest.raises(ValueError, match="without access") as caught:
+        dataset.contents(f"https://example.org/article{field}={sample}")
+    assert sample not in str(caught.value)
+
+
+def test_public_article_can_still_link_to_a_section():
+    url = "https://example.org/article?lang=en#token-budget"
+    assert url.encode() in dataset.contents(url)["README.md"]
+
+
 def test_bundle_is_exact_and_never_overwrites(tmp_path, files):
     folder = tmp_path / "candidate"
     dataset.stage(folder, files)

@@ -1,9 +1,20 @@
 """Fill the article address in a local Halo model or dataset card. No network access."""
 
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
 PLACEHOLDER = "WRITEUP_ADDRESS"
+
+
+def _has_access_parameter(part: str) -> bool:
+    """Catch common signed links and preview credentials, including parameters in a fragment route."""
+    for name, _ in parse_qsl(part.replace("?", "&")):
+        key = name.casefold().replace("-", "_")
+        if key in {"token", "signature", "sig", "api_key", "apikey", "password", "auth"}:
+            return True
+        if key.endswith(("_token", "_signature", "_api_key")):
+            return True
+    return False
 
 
 def render_card(path: Path, writeup: str | None) -> str:
@@ -22,4 +33,6 @@ def render_card(path: Path, writeup: str | None) -> str:
         or any(c.isspace() or not c.isprintable() for c in writeup)
     ):
         raise ValueError("Supply a single public HTTPS writeup address")
+    if _has_access_parameter(url.query) or _has_access_parameter(url.fragment):
+        raise ValueError("Use the public HTTPS article address without access tokens or signatures")
     return card.replace(PLACEHOLDER, writeup)

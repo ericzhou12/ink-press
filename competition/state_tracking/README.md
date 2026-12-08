@@ -69,6 +69,9 @@ uses the Halo image's `datasets` library to infer the splits and compare every f
 original training rows. The third stages the evaluation questions in a separate directory.
 These commands publish nothing. For a draft, omit `--writeup` everywhere. For a release
 candidate, set `WRITEUP_URL` to the public article address and use it on all three commands.
+Copy the address from a signed-out browser. All three cards print it verbatim. The staging
+commands reject common token and signature parameters, but cannot tell whether a preview
+link grants private access.
 
 ```bash
 python -BS -m competition.state_tracking.stage_dataset --out /scratch/new-dataset --writeup "$WRITEUP_URL"
