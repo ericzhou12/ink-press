@@ -20,9 +20,9 @@ SECRETS = {
     "Nebius key": "v1." + "C" * 160 + "." + "D" * 128,
     "AWS key id": "AKIA" + "ABCD1234" * 2,
     "Modal token": "ak-" + "m0dal" * 5,
-    "event join link": "luma.com/join/g-4AbCdEfGh",
+    "event join link": "luma.com/" + "join/g-4AbCdEfGh",
     "email address": "first.last+tag@mail.example.org",
-    "private key": "-----BEGIN OPENSSH PRIVATE KEY-----\nabc\ndef\n-----END OPENSSH PRIVATE KEY-----",
+    "private key": "-----BEGIN OPENSSH " + "PRIVATE KEY-----\nabc\ndef\n-----END OPENSSH " + "PRIVATE KEY-----",
 }
 
 
