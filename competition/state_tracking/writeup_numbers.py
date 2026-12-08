@@ -1,0 +1,314 @@
+"""The numbers the writeup may quote, each tied to the audited result file and field it is read from.
+
+Run: python -m competition.state_tracking.writeup_numbers   (checks every number against its file, prints the sheet)
+"""
+
+import json
+import sys
+from functools import cache
+from pathlib import Path
+from typing import NamedTuple
+
+RESULTS = Path(__file__).parent / "results"
+SHEET = Path(__file__).with_name("writeup-numbers.md")
+DEV = ("paired-dev-1/audit.json", "pooled")
+HELD = ("heldout-1/readout.json", "common_items")
+RANK = ("rank-direction-1/readout.json",)
+GYM = ("gym-transfer-1/readout.json", "primary_100")
+CRUX = ("crux-o-2/readout.json", "readout")
+MATH = ("math-guard-1/readout.json",)
+REWARD = ("reward-transfer-1/readout.json", "primary_100")
+SFT = ("gym-sft-1/readout.json", "primary_100")
+BUDGET = ("dev-budget-frontier/summary.json",)
+LENGTH = ("mit-length-1/readout.json", "pooled")
+WRITTEN = ("written-updates/readout.json", "heldout-1", "first", "arms", "e-grpo-1")
+CLAIMS = (
+    "1. Trained task, three sampling seeds on 60 questions, one training seed",
+    "2. Held-out questions of the trained task, one sampling seed",
+    "3. The reward's assignment sets the length on the task, training seed 2",
+    "4. Off the task, the adapter against the release, one seed each",
+    "5. Off the task, the reward's assignment moves length, training seed 2",
+    "6. Against supervised training",
+    "7. What guards against a wider reading",
+)
+
+
+class Number(NamedTuple):
+    """One quotable number: the claim it belongs to, what it is, where it is stored (a file under results/, then
+    the keys down to it) and how it is shown, which is the stored value rounded to ``digits``."""
+
+    claim: int
+    label: str
+    source: tuple
+    shown: float | int | bool
+    digits: int = 0
+
+
+class Saving(NamedTuple):
+    """A percentage the writeup may quote for tokens saved: one less the first stored value over the second."""
+
+    claim: int
+    label: str
+    less: tuple
+    more: tuple
+    percent: int
+
+
+NUMBERS = (
+    Number(1, "release, right of 180", (*DEV, "release", "right_count"), 177),
+    Number(1, "adapter, right of 180", (*DEV, "adapter", "right_count"), 179),
+    Number(1, "release, score", (*DEV, "release", "mean_credit"), 0.496, 3),
+    Number(1, "adapter, score", (*DEV, "adapter", "mean_credit"), 0.701, 3),
+    Number(1, "score difference, paired", (*DEV, "paired", "difference"), 0.205, 3),
+    Number(1, "score difference, interval low", (*DEV, "paired", "interval", 0), 0.1697, 4),
+    Number(1, "score difference, interval high", (*DEV, "paired", "interval", 1), 0.2363, 4),
+    Number(1, "release, mean generated tokens", (*DEV, "release", "mean_generated_tokens"), 387.13, 2),
+    Number(1, "adapter, mean generated tokens", (*DEV, "adapter", "mean_generated_tokens"), 226.62, 2),
+    Number(2, "questions all three models answered", (*HELD, "release", "graded"), 54),
+    Number(2, "release, right of 54", (*HELD, "release", "exact"), 49),
+    Number(2, "supervised adapter, right of 54", (*HELD, "sft", "exact"), 51),
+    Number(2, "adapter, right of 54", (*HELD, "grpo", "exact"), 54),
+    Number(2, "release, mean generated tokens", (*HELD, "release", "generated_tokens_mean"), 453),
+    Number(2, "supervised adapter, mean generated tokens", (*HELD, "sft", "generated_tokens_mean"), 398),
+    Number(2, "adapter, mean generated tokens", (*HELD, "grpo", "generated_tokens_mean"), 250),
+    Number(
+        2,
+        "adapter less release, score",
+        ("heldout-1/readout.json", "paired", "grpo_vs_release", "difference"),
+        0.2635,
+        4,
+    ),
+    Number(3, "questions", (*RANK, "triplets"), 60),
+    Number(3, "short-first, right", (*RANK, "arms", "ordinary", "right"), 59),
+    Number(3, "permuted, right", (*RANK, "arms", "permuted", "right"), 59),
+    Number(3, "reversed, right", (*RANK, "arms", "reversed", "right"), 46),
+    Number(3, "short-first, mean generated tokens", (*RANK, "arms", "ordinary", "mean_tokens"), 222),
+    Number(3, "permuted, mean generated tokens", (*RANK, "arms", "permuted", "mean_tokens"), 393),
+    Number(3, "reversed, mean generated tokens", (*RANK, "arms", "reversed", "mean_tokens"), 594),
+    Number(
+        3,
+        "short-first less permuted, score",
+        (*RANK, "differences", "ordinary_minus_permuted", "credit", "difference"),
+        0.2104,
+        4,
+    ),
+    Number(
+        3, "its interval, low", (*RANK, "differences", "ordinary_minus_permuted", "credit", "interval", 0), 0.1598, 4
+    ),
+    Number(
+        3, "its interval, high", (*RANK, "differences", "ordinary_minus_permuted", "credit", "interval", 1), 0.2635, 4
+    ),
+    Number(4, "Reasoning Gym: release, right of 100", (*GYM, "release_right"), 95),
+    Number(4, "Reasoning Gym: adapter, right of 100", (*GYM, "adapter_right"), 95),
+    Number(4, "Reasoning Gym: right for the release alone", (*GYM, "only_release_right"), 3),
+    Number(4, "Reasoning Gym: right for the adapter alone", (*GYM, "only_adapter_right"), 3),
+    Number(4, "Reasoning Gym: release, mean generated tokens", (*GYM, "release_tokens"), 471),
+    Number(4, "Reasoning Gym: adapter, mean generated tokens", (*GYM, "adapter_tokens"), 354),
+    Number(4, "Reasoning Gym: token difference", (*GYM, "token_difference"), -117),
+    Number(4, "Reasoning Gym: its interval, low", (*GYM, "token_difference_interval", 0), -175),
+    Number(4, "Reasoning Gym: its interval, high", (*GYM, "token_difference_interval", 1), -65),
+    Number(4, "CRUXEval-O: questions", (*CRUX, "arms", "release", "graded"), 64),
+    Number(4, "CRUXEval-O: release, right", (*CRUX, "arms", "release", "correct"), 59),
+    Number(4, "CRUXEval-O: adapter, right", (*CRUX, "arms", "grpo", "correct"), 60),
+    Number(4, "CRUXEval-O: release, mean generated tokens", (*CRUX, "arms", "release", "generated_tokens"), 389),
+    Number(4, "CRUXEval-O: adapter, mean generated tokens", (*CRUX, "arms", "grpo", "generated_tokens"), 288),
+    Number(4, "Math: problems", (*MATH, "release", "all", "graded"), 50),
+    Number(4, "Math: release, share right", (*MATH, "release", "all", "right"), 0.9, 2),
+    Number(4, "Math: adapter, share right", (*MATH, "e-grpo-1", "all", "right"), 0.92, 2),
+    Number(4, "Math: release, mean generated tokens", (*MATH, "release", "all", "mean_generated_tokens"), 665),
+    Number(4, "Math: adapter, mean generated tokens", (*MATH, "e-grpo-1", "all", "mean_generated_tokens"), 537),
+    Number(5, "short-first, right of 100", (*REWARD, "ordinary_right"), 99),
+    Number(5, "permuted, right of 100", (*REWARD, "permuted_right"), 97),
+    Number(5, "short-first, mean generated tokens", (*REWARD, "ordinary_tokens"), 323),
+    Number(5, "permuted, mean generated tokens", (*REWARD, "permuted_tokens"), 470),
+    Number(5, "token difference", (*REWARD, "token_difference"), -147),
+    Number(5, "its interval, low", (*REWARD, "token_difference_interval", 0), -193),
+    Number(5, "its interval, high", (*REWARD, "token_difference_interval", 1), -105),
+    Number(5, "short-first, right within 768 tokens", (*REWARD, "right_within_768_tokens", "ordinary"), 95),
+    Number(5, "permuted, right within 768 tokens", (*REWARD, "right_within_768_tokens", "permuted"), 83),
+    Number(5, "registered test passed", (*REWARD, "passed"), True),
+    Number(
+        6,
+        "held-out pairs with the supervised adapter",
+        ("heldout-1/readout.json", "paired", "grpo_vs_sft", "both_graded"),
+        56,
+    ),
+    Number(
+        6,
+        "held-out: adapter less supervised, score",
+        ("heldout-1/readout.json", "paired", "grpo_vs_sft", "difference"),
+        0.1893,
+        4,
+    ),
+    Number(
+        6, "held-out: its interval, low", ("heldout-1/readout.json", "paired", "grpo_vs_sft", "interval", 0), 0.1395, 4
+    ),
+    Number(
+        6,
+        "held-out: its interval, high",
+        ("heldout-1/readout.json", "paired", "grpo_vs_sft", "interval", 1),
+        0.2469,
+        4,
+    ),
+    Number(6, "Reasoning Gym: adapter, right of 100", (*SFT, "grpo_right"), 95),
+    Number(6, "Reasoning Gym: supervised adapter, right of 100", (*SFT, "sft_right"), 98),
+    Number(6, "Reasoning Gym: right for the supervised adapter alone", (*SFT, "only_sft_right"), 4),
+    Number(6, "Reasoning Gym: right for the adapter alone", (*SFT, "only_grpo_right"), 1),
+    Number(6, "Reasoning Gym: supervised adapter, mean generated tokens", (*SFT, "sft_tokens"), 419),
+    Number(6, "Reasoning Gym: token difference, adapter less supervised", (*SFT, "token_difference"), -65),
+    Number(6, "Reasoning Gym: its interval, low", (*SFT, "token_difference_interval", 0), -105),
+    Number(6, "Reasoning Gym: its interval, high", (*SFT, "token_difference_interval", 1), -24),
+    Number(6, "Reasoning Gym: registered test passed", (*SFT, "passed"), False),
+    Number(
+        6,
+        "development, right within 256 tokens of 180: release",
+        (*BUDGET, "release_comparison", "baseline", "correct_at_cap", "256"),
+        17,
+    ),
+    Number(
+        6,
+        "development, right within 256 tokens of 180: adapter",
+        (*BUDGET, "release_comparison", "grpo", "correct_at_cap", "256"),
+        145,
+    ),
+    Number(
+        6,
+        "development seed 0, right within 256 of 60: best-reply supervised",
+        (*BUDGET, "sft_comparison_seed_zero", "baseline", "correct_at_cap", "256"),
+        9,
+    ),
+    Number(
+        6,
+        "development seed 0, right within 256 of 60: scratchpad supervised",
+        (*BUDGET, "scratchpad_comparisons_seed_zero", "c1-sft-2", "baseline", "correct_at_cap", "256"),
+        58,
+    ),
+    Number(
+        6,
+        "development seed 0, right within 256 of 60: adapter",
+        (*BUDGET, "sft_comparison_seed_zero", "grpo", "correct_at_cap", "256"),
+        48,
+    ),
+    Number(7, "24-step lists: release, right of 18", (*LENGTH, "release", "right"), 18),
+    Number(7, "24-step lists: adapter, right of 18", (*LENGTH, "adapter", "right"), 17),
+    Number(7, "24-step lists: release, mean generated tokens", (*LENGTH, "release", "mean_tokens"), 668),
+    Number(7, "24-step lists: adapter, mean generated tokens", (*LENGTH, "adapter", "mean_tokens"), 351),
+    Number(7, "held-out steps with every updated number written", (*WRITTEN, "all", "hits"), 635),
+    Number(7, "held-out steps", (*WRITTEN, "all", "steps"), 648),
+    Number(
+        7,
+        "steps the answer does not depend on, with every updated number written",
+        (*WRITTEN, "off_path", "hits"),
+        299,
+    ),
+    Number(7, "steps the answer does not depend on", (*WRITTEN, "off_path", "steps"), 308),
+)
+SAVINGS = (
+    Saving(
+        1,
+        "fewer generated tokens, adapter against release",
+        (*DEV, "adapter", "mean_generated_tokens"),
+        (*DEV, "release", "mean_generated_tokens"),
+        41,
+    ),
+    Saving(4, "Reasoning Gym: fewer generated tokens", (*GYM, "adapter_tokens"), (*GYM, "release_tokens"), 25),
+    Saving(
+        4,
+        "CRUXEval-O: fewer generated tokens",
+        (*CRUX, "arms", "grpo", "generated_tokens"),
+        (*CRUX, "arms", "release", "generated_tokens"),
+        26,
+    ),
+    Saving(
+        4,
+        "Math: fewer generated tokens",
+        (*MATH, "e-grpo-1", "all", "mean_generated_tokens"),
+        (*MATH, "release", "all", "mean_generated_tokens"),
+        19,
+    ),
+    Saving(
+        5,
+        "fewer generated tokens, short-first against permuted",
+        (*REWARD, "ordinary_tokens"),
+        (*REWARD, "permuted_tokens"),
+        31,
+    ),
+    Saving(
+        7,
+        "24-step lists: fewer generated tokens",
+        (*LENGTH, "adapter", "mean_tokens"),
+        (*LENGTH, "release", "mean_tokens"),
+        47,
+    ),
+)
+
+
+@cache
+def _file(name: str) -> dict:
+    return json.loads((RESULTS / name).read_text())
+
+
+def stored(source: tuple):
+    """The value at ``source``: a file under results/, then the keys and list indices down to the value."""
+    value = _file(source[0])
+    for key in source[1:]:
+        value = value[key]
+    return value
+
+
+def mismatches() -> list[str]:
+    """One line for every number or saving that is not what its file holds after rounding."""
+    wrong = []
+    for number in NUMBERS:
+        value = stored(number.source)
+        found = value if isinstance(value, bool) else round(value, number.digits)
+        if found != number.shown or isinstance(found, bool) != isinstance(number.shown, bool):
+            wrong.append(f"claim {number.claim}, {number.label}: shown {number.shown}, stored {value}")
+    for saving in SAVINGS:
+        percent = round(100 * (1 - stored(saving.less) / stored(saving.more)))
+        if percent != saving.percent:
+            wrong.append(f"claim {saving.claim}, {saving.label}: shown {saving.percent}%, stored {percent}%")
+    return wrong
+
+
+def _where(source: tuple) -> str:
+    return f"`{source[0]}` → `{'.'.join(str(key) for key in source[1:])}`"
+
+
+def sheet() -> str:
+    """The sheet as markdown: per claim, each number as shown and the file and field it is read from."""
+    lines = [
+        "# Numbers for the writeup",
+        "",
+        "Written by `python -m competition.state_tracking.writeup_numbers`, which first checks every value against",
+        "its file under `competition/state_tracking/results/`. Do not edit by hand. A number is shown rounded; the",
+        "file holds the full value.",
+    ]
+    for index, claim in enumerate(CLAIMS, 1):
+        lines += ["", f"## {claim}", "", "| Number | Shown | Read from |", "|---|---:|---|"]
+        for number in NUMBERS:
+            if number.claim == index:
+                shown = (
+                    {True: "yes", False: "no"}.get(number.shown, number.shown)
+                    if isinstance(number.shown, bool)
+                    else number.shown
+                )
+                lines.append(f"| {number.label} | {shown} | {_where(number.source)} |")
+        for saving in SAVINGS:
+            if saving.claim == index:
+                lines.append(
+                    f"| {saving.label} | {saving.percent}% | one less {_where(saving.less)} over {_where(saving.more)} |"
+                )
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    wrong = mismatches()
+    if wrong:
+        sys.exit("\n".join(["Numbers that differ from their files:", *wrong]))
+    SHEET.write_text(sheet())
+    sys.stdout.write(f"{len(NUMBERS)} numbers and {len(SAVINGS)} savings match their files -> {SHEET.name}\n")
+
+
+if __name__ == "__main__":
+    main()

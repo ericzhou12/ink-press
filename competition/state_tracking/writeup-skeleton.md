@@ -1,0 +1,130 @@
+# Writeup skeleton
+
+For Eric and Rex. The competition rules say the writeup is the participants' text, so every paragraph below is
+empty. Each section lists the facts it can use. Every number is in [the numbers sheet](writeup-numbers.md) with
+the file it is read from, and [the facts draft](writeup-draft.md) holds the longer account. The three figures are
+in [results/writeup-figures](results/writeup-figures/README.md).
+
+The rules ask the page for these things:
+
+- the line `Team lead: @ericzhou12`, if Eric is the lead;
+- a section called "Platforms used", with what ran on each platform and how much;
+- every third-party model and dataset with its version;
+- how to reproduce the result;
+- a public address on a Hugging Face Space or on Lovable, readable without signing in.
+
+## Title and summary
+
+*Your text.*
+
+- Inkling 2 Mini, post-trained with Halo's offline GRPO, answers a state-tracking task in fewer generated tokens.
+- The reward gives a right answer more the fewer tokens it took, and a wrong answer nothing.
+
+## What we did and why
+
+*Your text.*
+
+- The task: a list of 12 operations on four bins, then a question about one bin's count.
+- The score: one for a right answer, less its generated tokens over 768. The idea is adapted from
+  OptimalThinkingBench (arXiv 2508.13141), which counts thinking tokens only.
+- The data: 2,256 replies the release sampled itself, eight to each of 282 questions, with that score as reward.
+- The training: Halo 1.3.0, offline GRPO, a LoRA of rank 16, 71 steps, 33 minutes on one H200.
+
+## Results on the trained task
+
+Figure: `budget.png`.
+
+*Your text.*
+
+- Three sampling seeds on 60 development questions, one submitted training seed, both models in one job. The
+  score goes from 0.496 to 0.701. The release is right on 177 of 180 and the adapter on 179, at 387 and 227
+  generated tokens, 41% fewer.
+- Held-out questions at one sampling seed, with 10 of 180 replies missing after two jobs timed out. On the 54
+  questions all three models answered, the release is right on 49, the supervised adapter on 51 and the adapter
+  on 54, at 453, 398 and 250 tokens. Every held-out answer the release and the supervised adapter lost was a
+  cutoff.
+- Within 256 tokens the adapter has 145 of 180 answers right and the release 17. These thresholds are applied
+  after generation.
+
+## Why the reward is the cause
+
+Figure: `rewards.png`.
+
+*Your text.*
+
+- Three runs at training seed 2 share the prompts, the replies, the optimizer and the reward values of each
+  prompt. Only the assignment of rewards among correct replies differs.
+- Short-first, permuted and reversed give 222, 393 and 594 generated tokens, with 59, 59 and 46 of 60 right.
+- Say this of the assignments tested, at one training seed and one shuffle.
+
+## Off the trained task
+
+Figure: `transfer.png`.
+
+*Your text.*
+
+- Against the release at one seed each: Reasoning Gym 95 and 95 right of 100 at 471 and 354 tokens, CRUXEval-O
+  59 and 60 of 64 at 389 and 288, math 45 and 46 of 50 at 665 and 537. Give the counts. They do not show equal
+  accuracy: on Reasoning Gym three answers changed in each direction.
+- The reward's assignment, tested on those 100 Reasoning Gym questions with the two seed-2 adapters: 99 right at
+  323 tokens for short-first and 97 at 470 for permuted, a test fixed in advance and passed.
+- Against supervised training on the best sampled reply, on the same 100: the supervised adapter is right on
+  98 at 419 tokens and the adapter on 95 at 354. The test fixed in advance allowed two fewer right and is missed.
+  This belongs here beside the other results, and it leads the limits.
+
+## Against supervised training
+
+*Your text.*
+
+- Two supervised adapters, kept apart. One was trained on the best sampled reply to each question. The other
+  was trained on scratchpads a program wrote for this task.
+- On the task the adapter is ahead of the first on the 56 held-out pairs, by 0.189 in score.
+- The second is ahead of the adapter within 256 tokens at seed 0, 58 to 48 of 60. It needs a program that
+  writes the scratchpads, which is why it is not the one submitted.
+- Off the task no advantage over the first is shown, as above.
+
+## Limits
+
+*Your text.*
+
+- Lead with the tradeoff against supervised training off the task.
+- Stability over training seeds is not known. Seed 2 was studied for the reward comparison, and on Reasoning Gym
+  its short-first adapter is right on 99 of 100 where the submitted one is right on 95. Nobody registered that
+  comparison.
+- On 18 lists of 24 steps the adapter is right on 17 and the release on 18, at 351 and 668 tokens.
+- The adapter still writes the updated numbers: on 635 of 648 held-out steps, and on 299 of the 308 steps the
+  answer does not depend on. So this is shorter writing of every step, and not tracking only what matters.
+- A reward on the answer alone did not make the model track more steps without writing.
+- No run asked either model for longer or more detailed answers, so compliance with such requests is untested.
+- Synthetic graders were tested and never used as a reward or as a grader of the entry.
+
+## How to reproduce
+
+*Your text.*
+
+- Train: `bash competition/state_tracking/train.sh OUT`. From a clean checkout on one H200 it took 27 minutes and
+  gave the submitted weights byte for byte.
+- Score: `python -m competition.state_tracking.evaluate --split dev --out OUT --adapter ADAPTER_DIR`, and the same
+  without `--adapter` for the base model. Each call needs a fresh `OUT`. The base model loads at the revision the
+  recipe pins.
+
+## Third-party models and data
+
+*Your text.*
+
+- `thinkingmachines/Inkling-2-Mini` at revision `fcd43a4241eb71e9f56f5f4d4bb125438cc613d9`.
+- Halo 1.3.0, image `public.ecr.aws/whitecircle/halo:hopper-1.3.0`.
+- Reasoning Gym 0.1.25, Apache-2.0. CRUXEval at `190faf16`, MIT. MATH-500 and GSM8K for the math check.
+- The score's idea: OptimalThinkingBench, arXiv 2508.13141.
+
+## Platforms used
+
+*Your text.* The amounts are in the draft's platform list and in `results/platform-evidence`.
+
+- Modal: training of the submitted adapter and most scoring, on H200 with the public Halo image.
+- OpenRouter: sampling the hosted release for the training pool and the probes.
+- Hugging Face: the model's weights, and the adapter, the dataset and this page once published.
+- MIT's ORCD cluster, not a competition partner: several collections on one H200.
+- White Circle and Nebius: trials of automatic graders on synthetic text, none used for a grade.
+
+Team lead: @ericzhou12

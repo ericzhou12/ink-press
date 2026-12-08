@@ -1,0 +1,128 @@
+# Numbers for the writeup
+
+Written by `python -m competition.state_tracking.writeup_numbers`, which first checks every value against
+its file under `competition/state_tracking/results/`. Do not edit by hand. A number is shown rounded; the
+file holds the full value.
+
+## 1. Trained task, three sampling seeds on 60 questions, one training seed
+
+| Number | Shown | Read from |
+|---|---:|---|
+| release, right of 180 | 177 | `paired-dev-1/audit.json` → `pooled.release.right_count` |
+| adapter, right of 180 | 179 | `paired-dev-1/audit.json` → `pooled.adapter.right_count` |
+| release, score | 0.496 | `paired-dev-1/audit.json` → `pooled.release.mean_credit` |
+| adapter, score | 0.701 | `paired-dev-1/audit.json` → `pooled.adapter.mean_credit` |
+| score difference, paired | 0.205 | `paired-dev-1/audit.json` → `pooled.paired.difference` |
+| score difference, interval low | 0.1697 | `paired-dev-1/audit.json` → `pooled.paired.interval.0` |
+| score difference, interval high | 0.2363 | `paired-dev-1/audit.json` → `pooled.paired.interval.1` |
+| release, mean generated tokens | 387.13 | `paired-dev-1/audit.json` → `pooled.release.mean_generated_tokens` |
+| adapter, mean generated tokens | 226.62 | `paired-dev-1/audit.json` → `pooled.adapter.mean_generated_tokens` |
+| fewer generated tokens, adapter against release | 41% | one less `paired-dev-1/audit.json` → `pooled.adapter.mean_generated_tokens` over `paired-dev-1/audit.json` → `pooled.release.mean_generated_tokens` |
+
+## 2. Held-out questions of the trained task, one sampling seed
+
+| Number | Shown | Read from |
+|---|---:|---|
+| questions all three models answered | 54 | `heldout-1/readout.json` → `common_items.release.graded` |
+| release, right of 54 | 49 | `heldout-1/readout.json` → `common_items.release.exact` |
+| supervised adapter, right of 54 | 51 | `heldout-1/readout.json` → `common_items.sft.exact` |
+| adapter, right of 54 | 54 | `heldout-1/readout.json` → `common_items.grpo.exact` |
+| release, mean generated tokens | 453 | `heldout-1/readout.json` → `common_items.release.generated_tokens_mean` |
+| supervised adapter, mean generated tokens | 398 | `heldout-1/readout.json` → `common_items.sft.generated_tokens_mean` |
+| adapter, mean generated tokens | 250 | `heldout-1/readout.json` → `common_items.grpo.generated_tokens_mean` |
+| adapter less release, score | 0.2635 | `heldout-1/readout.json` → `paired.grpo_vs_release.difference` |
+
+## 3. The reward's assignment sets the length on the task, training seed 2
+
+| Number | Shown | Read from |
+|---|---:|---|
+| questions | 60 | `rank-direction-1/readout.json` → `triplets` |
+| short-first, right | 59 | `rank-direction-1/readout.json` → `arms.ordinary.right` |
+| permuted, right | 59 | `rank-direction-1/readout.json` → `arms.permuted.right` |
+| reversed, right | 46 | `rank-direction-1/readout.json` → `arms.reversed.right` |
+| short-first, mean generated tokens | 222 | `rank-direction-1/readout.json` → `arms.ordinary.mean_tokens` |
+| permuted, mean generated tokens | 393 | `rank-direction-1/readout.json` → `arms.permuted.mean_tokens` |
+| reversed, mean generated tokens | 594 | `rank-direction-1/readout.json` → `arms.reversed.mean_tokens` |
+| short-first less permuted, score | 0.2104 | `rank-direction-1/readout.json` → `differences.ordinary_minus_permuted.credit.difference` |
+| its interval, low | 0.1598 | `rank-direction-1/readout.json` → `differences.ordinary_minus_permuted.credit.interval.0` |
+| its interval, high | 0.2635 | `rank-direction-1/readout.json` → `differences.ordinary_minus_permuted.credit.interval.1` |
+
+## 4. Off the task, the adapter against the release, one seed each
+
+| Number | Shown | Read from |
+|---|---:|---|
+| Reasoning Gym: release, right of 100 | 95 | `gym-transfer-1/readout.json` → `primary_100.release_right` |
+| Reasoning Gym: adapter, right of 100 | 95 | `gym-transfer-1/readout.json` → `primary_100.adapter_right` |
+| Reasoning Gym: right for the release alone | 3 | `gym-transfer-1/readout.json` → `primary_100.only_release_right` |
+| Reasoning Gym: right for the adapter alone | 3 | `gym-transfer-1/readout.json` → `primary_100.only_adapter_right` |
+| Reasoning Gym: release, mean generated tokens | 471 | `gym-transfer-1/readout.json` → `primary_100.release_tokens` |
+| Reasoning Gym: adapter, mean generated tokens | 354 | `gym-transfer-1/readout.json` → `primary_100.adapter_tokens` |
+| Reasoning Gym: token difference | -117 | `gym-transfer-1/readout.json` → `primary_100.token_difference` |
+| Reasoning Gym: its interval, low | -175 | `gym-transfer-1/readout.json` → `primary_100.token_difference_interval.0` |
+| Reasoning Gym: its interval, high | -65 | `gym-transfer-1/readout.json` → `primary_100.token_difference_interval.1` |
+| CRUXEval-O: questions | 64 | `crux-o-2/readout.json` → `readout.arms.release.graded` |
+| CRUXEval-O: release, right | 59 | `crux-o-2/readout.json` → `readout.arms.release.correct` |
+| CRUXEval-O: adapter, right | 60 | `crux-o-2/readout.json` → `readout.arms.grpo.correct` |
+| CRUXEval-O: release, mean generated tokens | 389 | `crux-o-2/readout.json` → `readout.arms.release.generated_tokens` |
+| CRUXEval-O: adapter, mean generated tokens | 288 | `crux-o-2/readout.json` → `readout.arms.grpo.generated_tokens` |
+| Math: problems | 50 | `math-guard-1/readout.json` → `release.all.graded` |
+| Math: release, share right | 0.9 | `math-guard-1/readout.json` → `release.all.right` |
+| Math: adapter, share right | 0.92 | `math-guard-1/readout.json` → `e-grpo-1.all.right` |
+| Math: release, mean generated tokens | 665 | `math-guard-1/readout.json` → `release.all.mean_generated_tokens` |
+| Math: adapter, mean generated tokens | 537 | `math-guard-1/readout.json` → `e-grpo-1.all.mean_generated_tokens` |
+| Reasoning Gym: fewer generated tokens | 25% | one less `gym-transfer-1/readout.json` → `primary_100.adapter_tokens` over `gym-transfer-1/readout.json` → `primary_100.release_tokens` |
+| CRUXEval-O: fewer generated tokens | 26% | one less `crux-o-2/readout.json` → `readout.arms.grpo.generated_tokens` over `crux-o-2/readout.json` → `readout.arms.release.generated_tokens` |
+| Math: fewer generated tokens | 19% | one less `math-guard-1/readout.json` → `e-grpo-1.all.mean_generated_tokens` over `math-guard-1/readout.json` → `release.all.mean_generated_tokens` |
+
+## 5. Off the task, the reward's assignment moves length, training seed 2
+
+| Number | Shown | Read from |
+|---|---:|---|
+| short-first, right of 100 | 99 | `reward-transfer-1/readout.json` → `primary_100.ordinary_right` |
+| permuted, right of 100 | 97 | `reward-transfer-1/readout.json` → `primary_100.permuted_right` |
+| short-first, mean generated tokens | 323 | `reward-transfer-1/readout.json` → `primary_100.ordinary_tokens` |
+| permuted, mean generated tokens | 470 | `reward-transfer-1/readout.json` → `primary_100.permuted_tokens` |
+| token difference | -147 | `reward-transfer-1/readout.json` → `primary_100.token_difference` |
+| its interval, low | -193 | `reward-transfer-1/readout.json` → `primary_100.token_difference_interval.0` |
+| its interval, high | -105 | `reward-transfer-1/readout.json` → `primary_100.token_difference_interval.1` |
+| short-first, right within 768 tokens | 95 | `reward-transfer-1/readout.json` → `primary_100.right_within_768_tokens.ordinary` |
+| permuted, right within 768 tokens | 83 | `reward-transfer-1/readout.json` → `primary_100.right_within_768_tokens.permuted` |
+| registered test passed | yes | `reward-transfer-1/readout.json` → `primary_100.passed` |
+| fewer generated tokens, short-first against permuted | 31% | one less `reward-transfer-1/readout.json` → `primary_100.ordinary_tokens` over `reward-transfer-1/readout.json` → `primary_100.permuted_tokens` |
+
+## 6. Against supervised training
+
+| Number | Shown | Read from |
+|---|---:|---|
+| held-out pairs with the supervised adapter | 56 | `heldout-1/readout.json` → `paired.grpo_vs_sft.both_graded` |
+| held-out: adapter less supervised, score | 0.1893 | `heldout-1/readout.json` → `paired.grpo_vs_sft.difference` |
+| held-out: its interval, low | 0.1395 | `heldout-1/readout.json` → `paired.grpo_vs_sft.interval.0` |
+| held-out: its interval, high | 0.2469 | `heldout-1/readout.json` → `paired.grpo_vs_sft.interval.1` |
+| Reasoning Gym: adapter, right of 100 | 95 | `gym-sft-1/readout.json` → `primary_100.grpo_right` |
+| Reasoning Gym: supervised adapter, right of 100 | 98 | `gym-sft-1/readout.json` → `primary_100.sft_right` |
+| Reasoning Gym: right for the supervised adapter alone | 4 | `gym-sft-1/readout.json` → `primary_100.only_sft_right` |
+| Reasoning Gym: right for the adapter alone | 1 | `gym-sft-1/readout.json` → `primary_100.only_grpo_right` |
+| Reasoning Gym: supervised adapter, mean generated tokens | 419 | `gym-sft-1/readout.json` → `primary_100.sft_tokens` |
+| Reasoning Gym: token difference, adapter less supervised | -65 | `gym-sft-1/readout.json` → `primary_100.token_difference` |
+| Reasoning Gym: its interval, low | -105 | `gym-sft-1/readout.json` → `primary_100.token_difference_interval.0` |
+| Reasoning Gym: its interval, high | -24 | `gym-sft-1/readout.json` → `primary_100.token_difference_interval.1` |
+| Reasoning Gym: registered test passed | no | `gym-sft-1/readout.json` → `primary_100.passed` |
+| development, right within 256 tokens of 180: release | 17 | `dev-budget-frontier/summary.json` → `release_comparison.baseline.correct_at_cap.256` |
+| development, right within 256 tokens of 180: adapter | 145 | `dev-budget-frontier/summary.json` → `release_comparison.grpo.correct_at_cap.256` |
+| development seed 0, right within 256 of 60: best-reply supervised | 9 | `dev-budget-frontier/summary.json` → `sft_comparison_seed_zero.baseline.correct_at_cap.256` |
+| development seed 0, right within 256 of 60: scratchpad supervised | 58 | `dev-budget-frontier/summary.json` → `scratchpad_comparisons_seed_zero.c1-sft-2.baseline.correct_at_cap.256` |
+| development seed 0, right within 256 of 60: adapter | 48 | `dev-budget-frontier/summary.json` → `sft_comparison_seed_zero.grpo.correct_at_cap.256` |
+
+## 7. What guards against a wider reading
+
+| Number | Shown | Read from |
+|---|---:|---|
+| 24-step lists: release, right of 18 | 18 | `mit-length-1/readout.json` → `pooled.release.right` |
+| 24-step lists: adapter, right of 18 | 17 | `mit-length-1/readout.json` → `pooled.adapter.right` |
+| 24-step lists: release, mean generated tokens | 668 | `mit-length-1/readout.json` → `pooled.release.mean_tokens` |
+| 24-step lists: adapter, mean generated tokens | 351 | `mit-length-1/readout.json` → `pooled.adapter.mean_tokens` |
+| held-out steps with every updated number written | 635 | `written-updates/readout.json` → `heldout-1.first.arms.e-grpo-1.all.hits` |
+| held-out steps | 648 | `written-updates/readout.json` → `heldout-1.first.arms.e-grpo-1.all.steps` |
+| steps the answer does not depend on, with every updated number written | 299 | `written-updates/readout.json` → `heldout-1.first.arms.e-grpo-1.off_path.hits` |
+| steps the answer does not depend on | 308 | `written-updates/readout.json` → `heldout-1.first.arms.e-grpo-1.off_path.steps` |
+| 24-step lists: fewer generated tokens | 47% | one less `mit-length-1/readout.json` → `pooled.adapter.mean_tokens` over `mit-length-1/readout.json` → `pooled.release.mean_tokens` |
