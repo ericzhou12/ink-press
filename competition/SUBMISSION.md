@@ -19,7 +19,7 @@ We post-trained Inkling 2 Mini with Halo's offline GRPO so that it follows a lis
 quantities in fewer generated tokens and stays right. The training data is 2,256 replies the release sampled
 itself to 282 questions, and the reward is a published efficiency score: a right answer earns more the fewer
 tokens it took. The study is under `competition/state_tracking`. It holds a task generator whose train, development and
-held-out splits share no bin name and no sentence template. It also holds the reward and scorers, the recipe,
+held-out splits share no bin name and no wording of a step or a question. It also holds the reward and scorers, the recipe,
 the eval command and every raw result. It uses the model loader and reply collector of `competition/role_conflict`, an
 earlier project of ours in the same repository. Nothing in `halo/` is changed. Take the 54 held-out
 questions that the release, the adapter and a supervised adapter all answered. The adapter is right on 54 at
@@ -83,7 +83,10 @@ on 98 of 100 at 419 generated tokens and the RL adapter on 95 at 354. On this sa
 the RL adapter is therefore shorter and less accurate than the supervised one, and no advantage of RL over
 supervised training is shown off the trained task. On 18 lists of 24 steps the adapter wrote 47% fewer tokens and was
 right on 17 where the release was right on 18. A supervised adapter trained on scratchpads that a program wrote
-for this task is more efficient than the RL adapter on it.
+for this task is more efficient than the RL adapter on it. The development and held-out questions use other
+bin names and other wording than training and share its system message. None repeats a training question's full
+12 steps. The pattern of the steps an answer depends on recurs from training for 19 of 60 development and 20 of
+60 held-out questions. Both sets test new wording and new full lists of the same task.
 
 ## Acknowledgment
 

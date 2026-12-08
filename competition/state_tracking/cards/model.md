@@ -23,7 +23,7 @@ tokens for each test.
 
 | | Release | With this adapter |
 |---|---|---|
-| Held-out questions, unseen bin names and sentences, one sampling seed, the 54 answered by all three models scored | 49 right, 453 generated tokens | 54 right, 250 tokens |
+| Held-out questions, other bin names and other wording of steps and questions, one sampling seed, the 54 answered by all three models scored | 49 right, 453 generated tokens | 54 right, 250 tokens |
 | Development questions, three sampling seeds, 180 replies each, both models in one job | 177 right, 387 tokens | 179 right, 227 tokens |
 | 50 public math problems at default effort (MATH-500 and GSM8K, integer answers), one seed | 45 right, 665 tokens | 46 right, 537 tokens |
 | 64 CRUXEval-O questions (what a Python function returns), one seed | 59 right, 389 tokens | 60 right, 288 tokens |

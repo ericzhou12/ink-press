@@ -62,7 +62,11 @@ training.
 
 1. Sample. The hosted release answered 300 training questions eight times each at minimal reasoning effort
    and temperature 0.7: 2,400 replies, 2,397 right, 331 tokens on average (`pool-st-1`).
-2. Reward. Each reply gets its score above. A prompt's eight replies are one group.
+2. Reward. Each reply gets its score above. A prompt's eight replies are one group. Halo's offline GRPO turns
+   the rewards of a group into rank scores (`quantile_norm`, its default), so only their order enters training:
+   shorter right replies first, wrong ones last. On these replies any budget from 677 to 1,536 tokens gives
+   the same scores as 768 (`rank-direction-1/reward-resolution.md`, the second agent's audit). Three of the
+   2,256 replies are wrong, in two of the 282 groups, so the signal is almost entirely about length.
 3. Train. Halo's `scripts/training/grpo/offline.py` with its DAPO loss on 282 groups, 18 more held out for
    validation: LoRA of rank 16 on the text tower's attention, learning rate 2e-5, one epoch, 71 optimizer
    steps, seed 0, 33 minutes on one H200 (`e-grpo-1`).

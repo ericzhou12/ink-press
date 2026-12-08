@@ -33,6 +33,9 @@ The rules ask the page for these things:
 - The score: one for a right answer, less its generated tokens over 768. The idea is adapted from
   OptimalThinkingBench (arXiv 2508.13141), which counts thinking tokens only.
 - The data: 2,256 replies the release sampled itself, eight to each of 282 questions, with that score as reward.
+- Halo ranks the eight rewards of a question, so only their order trains the model: shorter right replies
+  first, wrong ones last. Any budget from 677 to 1,536 tokens would have given the same training signal on
+  these replies. Three of the 2,256 replies are wrong, in two questions, so the signal is almost all length.
 - The training: Halo 1.3.0, offline GRPO, a LoRA of rank 16, 71 steps, 1,965 seconds on one H200 with the model
   load. The adapter has 7,716,864 parameters on five attention projections in each of the 24 layers, and no
   expert weights.
@@ -105,6 +108,8 @@ Figure: `transfer.png`.
   shows the adapter tracks only what matters.
 - A reward on the answer alone did not make the model track more steps without writing.
 - No run asked either model for longer or more detailed answers, so compliance with such requests is untested.
+- The reward's check of the answer acted in two of the 282 training questions, so the adapter was trained
+  almost only on length. Its off-task losses are shorter wrong replies. That fits, and nothing here tests it.
 - Synthetic graders were tested and never used as a reward or as a grader of the entry.
 
 ## How to reproduce

@@ -28,7 +28,9 @@ offline GRPO trains on.
 | `reasoning_effort` | `minimal`, the effort the replies were sampled at |
 | `item_id` | the question's id in the generator |
 
-There are 282 training rows with 2,256 replies and 18 validation rows with 144.
+There are 282 training rows with 2,256 replies and 18 validation rows with 144. The repository holds them as
+`train.jsonl` and `validation.jsonl`. Halo's training script reads the validation rows as its local `test` split.
+Neither file is a split the adapter is evaluated on.
 
 ## How it was made
 
