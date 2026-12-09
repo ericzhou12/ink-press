@@ -404,6 +404,12 @@ bash competition/state_tracking/train.sh OUT
   before it there was no retry and no grading.
 - The saving comes with the updated numbers still written at nearly every step. We have no evidence that the
   adapter skips steps or tracks anything without writing it.
+- A written count can be wrong while the answer is right. On `dev-bins-0003::depth-4` all three of the
+  adapter's replies answer 15, which is right, and write 6 for a bin that holds 27 after a swap of two equal
+  bins. Its one wrong answer of the 180 is the same kind of slip: on `dev-bins-0001::depth-2` it writes 22 at
+  a swap where the bin it takes from holds 27. On both questions the release has the counts right in all three
+  replies, and four of those six replies stop to recheck at that step. These are two questions picked out after
+  the fact (`paired-dev-1`; the second agent found them and the first checked them against the simulator).
 - Transfer is shown at one seed on 50 integer-answer math problems, 64 code questions, 100 questions of ten
   Reasoning Gym tasks and easy controls, for the adapter against the release. The supervised adapter trained
   on the best sampled replies was compared off the task once, on the Reasoning Gym questions, and is more

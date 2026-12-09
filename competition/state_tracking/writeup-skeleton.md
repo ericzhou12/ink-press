@@ -171,6 +171,12 @@ Figure: `transfer.png`.
   writing, and on 299 of the 308 arithmetic updates the answer does not depend on. This count shows the numbers
   are there. It does not check that each is tied to the right bin. So the saving is shorter writing, and nothing
   shows the adapter tracks only what matters.
+- A written count can be wrong while the answer is right. On `dev-bins-0003::depth-4` all three of the
+  adapter's replies answer 15, which is right, and write 6 for a bin that holds 27 after a swap of two equal
+  bins. Its one wrong answer of the 180 is the same kind of slip: on `dev-bins-0001::depth-2` it writes 22 at
+  a swap where the bin it takes from holds 27. On both questions the release has the counts right in all
+  three replies, and four of those six replies stop to recheck at that step. Two questions, picked out after the fact
+  (`results/paired-dev-1`; the second agent found them, the first checked them against the simulator).
 - A separate adapter, trained with a reward on the answer alone, did not track more steps without writing than
   the release. The submitted adapter was not tested without writing.
 - IFEval was measured once, at minimal effort. On 80 of its prompts the release meets every
@@ -193,22 +199,30 @@ Figure: `transfer.png`.
 
 ## What was fixed in advance and what was looked at afterwards
 
-*Your text.* A reader should be able to tell the two kinds apart, so say it once, in one place.
+*Your text.* A reader should be able to tell the kinds apart, so say it once, in one place.
 
-- Fixed before any reply, each with a `design.md` in its folder: the headline on the development questions
-  (`paired-dev-1`), the held-out comparison (`heldout-1`), the reward comparison (`rank-direction-1`), the three
-  comparisons off the task (`gym-transfer-1`, `crux-o-2`, `math-guard-1`), the two tests on Reasoning Gym
-  (`gym-sft-1`, missed, and `reward-transfer-1`, passed), the lists of 24 steps (`mit-length-1`), the three
-  training seeds (`seed-stability-1`), the two-count panel (`two-sources-1`), IFEval (`ifeval-1`), the easy
-  controls (`general-controls-1`) and the effort screen (`effort-screen-2`).
+- Fixed before the run that gave the data, with a `design.md` in its folder: the development score at
+  sampling seed 0 and then at seeds 1 and 2 (`dev-eval-1`), the held-out comparison (`heldout-1`), the reward
+  comparison (`rank-direction-1`), the comparisons off the task (`gym-transfer-1`, `crux-o-2`, `math-guard-1`),
+  the lists of 24 steps (`mit-length-1`), the three training seeds (`seed-stability-1`), the two-count panel
+  (`two-sources-1`), IFEval's requests and rule (`ifeval-1`) and the easy controls
+  (`role_conflict/results/general-controls-1`).
+- Fixed in advance on questions that had already been used: the headline's same-job run (`paired-dev-1`),
+  registered as a repeat after the three-seed score of `dev-eval-1` was known; the supervised arm on Reasoning
+  Gym (`gym-sft-1`, missed) and the reward comparison there (`reward-transfer-1`, passed), both on questions
+  the entry had been scored on; the effort screen (`effort-screen-2`).
+- Fixed during collection, before any reply or grade was read: the seed of IFEval's language detector, the
+  plan of its paired audit (the word totals on the 73 prompts both finished and the split by cutoffs), and the
+  dropping of the supervised arm from `crux-o-2`.
 - Looked at afterwards, on replies already collected: the questions with new arithmetic
-  (`arithmetic-transfer`), the errors a caller can see and the bound on the missing replies
-  (`transfer-economics`), request time and the lengths that do not overlap (`paired-dev-1`), the written steps
-  (`written-updates`), the thresholds within 256 tokens (`dev-budget-frontier`), the reading of the seed check
-  as a fresh draw, and seed 2 beside seed 0 on Reasoning Gym.
+  (`arithmetic-transfer`); the errors a caller can see and the bound on the missing replies
+  (`transfer-economics`); the 60-second threshold and the lengths that do not overlap (`paired-dev-1`, where
+  mean time a reply was planned); the median and the five largest cuts of the IFEval audit; the written steps
+  (`written-updates`) and the named pairs; the thresholds within 256 tokens (`dev-budget-frontier`); the
+  comparison of the fresh draw's lead with the development lead; and seed 2 beside seed 0 on Reasoning Gym.
 - A calculation on weights with no model run: the BF16 merge (`adapter-geometry`).
-- Fixed in advance and not completed: `detail-1`, preempted; `xrd-transfer-1`, closed at its pilot; and
-  `gym-seed-3`, which waits for its one run.
+- Fixed in advance and not completed: `detail-1`, preempted; `xrd-transfer-1`, which ran its pilot and failed
+  its gate; and `gym-seed-3`, which waits for its one run.
 
 ## How to reproduce
 
