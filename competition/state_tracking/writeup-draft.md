@@ -1,4 +1,4 @@
-# Inkling 2 Mini tracks state in fewer tokens after one offline RL run
+# Inkling 2 Mini follows a list of updates in 41% fewer generated tokens after offline GRPO
 
 Draft of December 7 for Eric and Rex to rewrite in their own words. The rules make the writeup the
 participants' text. Every number below comes from a readout under `results/`, named beside it.
@@ -24,8 +24,9 @@ right on three questions where the release's reply was cut off at the 768-token 
 release had right. So the claim is fewer tokens with about as many answers right inside the budget, and
 not that the adapter is more accurate or that it never loses an answer.
 
-What these numbers rest on: one training run at one seed; three sampling seeds on the same 60 development
-questions; one sampling seed on held-out. The development questions were scored twice, each model in its own
+What these numbers rest on: the adapter of one training run, at training seed 0; three sampling seeds on the
+same 60 development questions; one sampling seed on held-out. Runs at two other training seeds are compared
+under Results. The development questions were scored twice, each model in its own
 H200 job and then both in one job, and all 360 replies came out the same across the two
 runs: the same text, reasoning, finish reason and token counts. Retraining from a clean checkout gave the adapter's weights again, byte for byte (`mit-rehearse-1`). Two held-out jobs hit their time limits and were not rerun: ten replies are missing across
 the two models, which leaves six questions out of the common 54.
