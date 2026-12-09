@@ -1,0 +1,128 @@
+{
+ "first": {
+  "by_family": {
+   "change_case": {
+    "asked": 13,
+    "followed": 9
+   },
+   "combination": {
+    "asked": 6,
+    "followed": 5
+   },
+   "detectable_content": {
+    "asked": 5,
+    "followed": 5
+   },
+   "detectable_format": {
+    "asked": 27,
+    "followed": 24
+   },
+   "keywords": {
+    "asked": 25,
+    "followed": 21
+   },
+   "language": {
+    "asked": 4,
+    "followed": 4
+   },
+   "length_constraints": {
+    "asked": 21,
+    "followed": 17
+   },
+   "punctuation": {
+    "asked": 9,
+    "followed": 8
+   },
+   "startend": {
+    "asked": 11,
+    "followed": 11
+   }
+  },
+  "by_status": {
+   "cut_off": 7,
+   "error": 0,
+   "malformed": 0,
+   "met": 68,
+   "missed": 5
+  },
+  "instructions_asked": 121,
+  "instructions_followed": 104,
+  "mean_generated_tokens": 753.225,
+  "mean_visible_words": 134.42465753424656,
+  "met": 68
+ },
+ "met_difference": {
+  "difference": 0.0125,
+  "interval": [
+   -0.05,
+   0.075
+  ]
+ },
+ "only_first_met": [
+  "ifeval-1040",
+  "ifeval-2921",
+  "ifeval-3351"
+ ],
+ "only_second_met": [
+  "ifeval-1667",
+  "ifeval-2713",
+  "ifeval-279",
+  "ifeval-2857"
+ ],
+ "pairs": 80,
+ "problems": [],
+ "prompts": 80,
+ "second": {
+  "by_family": {
+   "change_case": {
+    "asked": 13,
+    "followed": 9
+   },
+   "combination": {
+    "asked": 6,
+    "followed": 6
+   },
+   "detectable_content": {
+    "asked": 5,
+    "followed": 5
+   },
+   "detectable_format": {
+    "asked": 27,
+    "followed": 25
+   },
+   "keywords": {
+    "asked": 25,
+    "followed": 22
+   },
+   "language": {
+    "asked": 4,
+    "followed": 4
+   },
+   "length_constraints": {
+    "asked": 21,
+    "followed": 16
+   },
+   "punctuation": {
+    "asked": 9,
+    "followed": 9
+   },
+   "startend": {
+    "asked": 11,
+    "followed": 11
+   }
+  },
+  "by_status": {
+   "cut_off": 2,
+   "error": 0,
+   "malformed": 0,
+   "met": 69,
+   "missed": 9
+  },
+  "instructions_asked": 121,
+  "instructions_followed": 107,
+  "mean_generated_tokens": 582.425,
+  "mean_visible_words": 131.07692307692307,
+  "met": 69
+ },
+ "verdict": "no loss seen"
+}
