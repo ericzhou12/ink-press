@@ -62,6 +62,10 @@ Figure: `budget.png`.
 - Three sampling seeds on 60 development questions, one submitted training seed, both models in one job. The
   score goes from 0.496 to 0.701. The release is right on 177 of 180 and the adapter on 179, at 387 and 227
   generated tokens, 41% fewer.
+- The lengths do not overlap on any question. On each of the 60 the longest of the adapter's three replies is
+  shorter than the shortest of the release's three, by 4 tokens at the least and 96 at the median. Taking
+  those extremes the adapter still writes 28% fewer tokens. This rules out a lucky pairing of sampling seeds on
+  these draws and nothing more (recounted from `results/paired-dev-1`; the second agent found it).
 - Held-out questions at one sampling seed, with 10 replies missing, 6 of the release's 60 and 4 of the
   adapter's 60, after two jobs timed out. On the 54 questions all three models answered, the release is right
   on 49, the supervised adapter on 51 and the adapter on 54, at 453, 398 and 250 tokens. Every held-out answer

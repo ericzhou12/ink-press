@@ -24,6 +24,12 @@ right on three questions where the release's reply was cut off at the 768-token 
 release had right. So the claim is fewer tokens with about as many answers right inside the budget, and
 not that the adapter is more accurate or that it never loses an answer.
 
+The lengths do not overlap on any question. On each of the 60 development questions the longest of the
+adapter's three replies is shorter than the shortest of the release's three, by 4 tokens at the least and 96 at
+the median. Taking those extremes the adapter still writes 28% fewer tokens (the second agent's check,
+recounted by the first from `paired-dev-1`). This rules out a lucky pairing of sampling seeds on these draws
+and nothing more.
+
 In time the saving is smaller than in tokens. The job ran one request at a time on one H200 with the adapter
 unmerged. A reply took 69.7 seconds for the release and 47.7 for the adapter, 32% less elapsed time. Request
 time over generated tokens is 211 ms for the adapter and 180 for the release. That figure includes reading the
