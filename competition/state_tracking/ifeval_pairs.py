@@ -20,6 +20,18 @@ from .panel_worker import ARMS, IFEVAL, requests
 ROOT = Path(__file__).parent / "results/ifeval-1"
 REVISION = "3767e4432e2d0c8268b9de2754192256badfc1e9"
 KINDS = ("normal", "cut_off", "malformed")
+# Frozen counts in results/ifeval-1/design.md. No individual prompt rules or answer keys.
+INSTRUCTIONS = {
+    "detectable_format": 27,
+    "keywords": 25,
+    "length_constraints": 21,
+    "change_case": 13,
+    "startend": 11,
+    "punctuation": 9,
+    "combination": 6,
+    "detectable_content": 5,
+    "language": 4,
+}
 
 
 def parse(blob):
@@ -128,6 +140,38 @@ def compare(ids, first, second, report):
     }
 
 
+def check_instructions(result):
+    """Check the secondary instruction table without reapplying any checker to model text."""
+    groups = result["by_family"]
+    if type(groups) is not dict or groups.keys() != INSTRUCTIONS.keys():
+        raise ValueError("Instruction families differ from the registered panel")
+    total = 0
+    for name, expected in INSTRUCTIONS.items():
+        counts = groups[name]
+        if (
+            type(counts) is not dict
+            or counts.keys() != {"asked", "followed"}
+            or any(type(n) is not int for n in counts.values())
+            or counts["asked"] != expected
+            or not 0 <= counts["followed"] <= expected
+        ):
+            raise ValueError("Invalid instruction family counts")
+        total += counts["followed"]
+    asked = sum(INSTRUCTIONS.values())
+    if (
+        type(result["instructions_asked"]) is not int
+        or result["instructions_asked"] != asked
+        or type(result["instructions_followed"]) is not int
+        or result["instructions_followed"] != total
+    ):
+        raise ValueError("Instruction totals disagree with family counts")
+    # Every prompt has at least one rule. Passing requires all of them, and a miss
+    # requires at least one failed rule. Cutoffs and malformed replies follow none.
+    met = result["met"]
+    if total < met or asked - total < IFEVAL.count - met or (not met and not result["by_status"]["missed"] and total):
+        raise ValueError("Instruction counts inconsistent with prompt outcomes")
+
+
 def audit(root, report):
     ids = requests(IFEVAL, (root / "inputs.jsonl").read_bytes())
     receipt = parse((root / "receipt.json").read_bytes())
@@ -146,7 +190,10 @@ def audit(root, report):
         if hashlib.sha256(blob).hexdigest() != receipt["grader_sha256"][path.name]:
             raise ValueError("Changed grading export")
         arms.append([parse(line) for line in blob.splitlines()])
-    return compare(ids, *arms, report)
+    result = compare(ids, *arms, report)
+    for key in ("first", "second"):
+        check_instructions(report[key])
+    return result
 
 
 if __name__ == "__main__":
