@@ -191,6 +191,25 @@ Figure: `transfer.png`.
   cause, and the seed-2 adapter's one loss was a longer reply.
 - Synthetic graders were tested and never used as a reward or as a grader of the entry.
 
+## What was fixed in advance and what was looked at afterwards
+
+*Your text.* A reader should be able to tell the two kinds apart, so say it once, in one place.
+
+- Fixed before any reply, each with a `design.md` in its folder: the headline on the development questions
+  (`paired-dev-1`), the held-out comparison (`heldout-1`), the reward comparison (`rank-direction-1`), the three
+  comparisons off the task (`gym-transfer-1`, `crux-o-2`, `math-guard-1`), the two tests on Reasoning Gym
+  (`gym-sft-1`, missed, and `reward-transfer-1`, passed), the lists of 24 steps (`mit-length-1`), the three
+  training seeds (`seed-stability-1`), the two-count panel (`two-sources-1`), IFEval (`ifeval-1`), the easy
+  controls (`general-controls-1`) and the effort screen (`effort-screen-2`).
+- Looked at afterwards, on replies already collected: the questions with new arithmetic
+  (`arithmetic-transfer`), the errors a caller can see and the bound on the missing replies
+  (`transfer-economics`), request time and the lengths that do not overlap (`paired-dev-1`), the written steps
+  (`written-updates`), the thresholds within 256 tokens (`dev-budget-frontier`), the reading of the seed check
+  as a fresh draw, and seed 2 beside seed 0 on Reasoning Gym.
+- A calculation on weights with no model run: the BF16 merge (`adapter-geometry`).
+- Fixed in advance and not completed: `detail-1`, preempted; `xrd-transfer-1`, closed at its pilot; and
+  `gym-seed-3`, which waits for its one run.
+
 ## How to reproduce
 
 *Your text.*
