@@ -1,0 +1,428 @@
+{
+  "three_decoding_seeds": {
+    "depth": {
+      "1": {
+        "n": 30,
+        "correct": [
+          30,
+          30
+        ],
+        "common_correct": 30,
+        "mean_generated": [
+          363.8,
+          225.9
+        ],
+        "percent_saved": 37.91,
+        "percent_saved_common": 37.91
+      },
+      "2": {
+        "n": 30,
+        "correct": [
+          29,
+          29
+        ],
+        "common_correct": 28,
+        "mean_generated": [
+          392.5,
+          226.2
+        ],
+        "percent_saved": 42.37,
+        "percent_saved_common": 40.3
+      },
+      "4": {
+        "n": 30,
+        "correct": [
+          29,
+          30
+        ],
+        "common_correct": 29,
+        "mean_generated": [
+          408.47,
+          223.67
+        ],
+        "percent_saved": 45.24,
+        "percent_saved_common": 43.78
+      },
+      "6": {
+        "n": 30,
+        "correct": [
+          30,
+          30
+        ],
+        "common_correct": 30,
+        "mean_generated": [
+          377.9,
+          222.87
+        ],
+        "percent_saved": 41.02,
+        "percent_saved_common": 41.02
+      },
+      "8": {
+        "n": 30,
+        "correct": [
+          29,
+          30
+        ],
+        "common_correct": 29,
+        "mean_generated": [
+          387.53,
+          226.17
+        ],
+        "percent_saved": 41.64,
+        "percent_saved_common": 39.92
+      },
+      "10": {
+        "n": 30,
+        "correct": [
+          30,
+          30
+        ],
+        "common_correct": 30,
+        "mean_generated": [
+          392.6,
+          234.9
+        ],
+        "percent_saved": 40.17,
+        "percent_saved_common": 40.17
+      }
+    },
+    "deep_minus_shallow_saved_tokens": 19.8,
+    "set_bootstrap_95_interval": [
+      -1.6,
+      42.53
+    ],
+    "positive_of_sets": [
+      7,
+      10
+    ],
+    "leave_one_set_out": [
+      12.11,
+      14.74,
+      17.89,
+      18.96,
+      19.63,
+      21.44,
+      21.67,
+      22.15,
+      23.59,
+      25.81
+    ]
+  },
+  "three_training_seeds": {
+    "seed0": {
+      "depth": {
+        "1": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            406.17,
+            252.17
+          ],
+          "percent_saved": 37.92,
+          "percent_saved_common": 37.92
+        },
+        "2": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            436.83,
+            234.5
+          ],
+          "percent_saved": 46.32,
+          "percent_saved_common": 46.32
+        },
+        "4": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            381.5,
+            239.5
+          ],
+          "percent_saved": 37.22,
+          "percent_saved_common": 37.22
+        },
+        "6": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            358.33,
+            230.33
+          ],
+          "percent_saved": 35.72,
+          "percent_saved_common": 35.72
+        },
+        "8": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            374,
+            239
+          ],
+          "percent_saved": 36.1,
+          "percent_saved_common": 36.1
+        },
+        "10": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            368.83,
+            236
+          ],
+          "percent_saved": 36.01,
+          "percent_saved_common": 36.01
+        }
+      },
+      "deep_minus_shallow_saved_tokens": -21.17,
+      "set_bootstrap_95_interval": [
+        -76.5,
+        17
+      ],
+      "positive_of_sets": [
+        2,
+        6
+      ],
+      "leave_one_set_out": [
+        -31.4,
+        -29.8,
+        -25.2,
+        -24.2,
+        -21.8,
+        5.4
+      ]
+    },
+    "seed2": {
+      "depth": {
+        "1": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            406.17,
+            256.67
+          ],
+          "percent_saved": 36.81,
+          "percent_saved_common": 36.81
+        },
+        "2": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            436.83,
+            233.5
+          ],
+          "percent_saved": 46.55,
+          "percent_saved_common": 46.55
+        },
+        "4": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            381.5,
+            222.67
+          ],
+          "percent_saved": 41.63,
+          "percent_saved_common": 41.63
+        },
+        "6": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            358.33,
+            230.5
+          ],
+          "percent_saved": 35.67,
+          "percent_saved_common": 35.67
+        },
+        "8": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            374,
+            236.17
+          ],
+          "percent_saved": 36.85,
+          "percent_saved_common": 36.85
+        },
+        "10": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            368.83,
+            229
+          ],
+          "percent_saved": 37.91,
+          "percent_saved_common": 37.91
+        }
+      },
+      "deep_minus_shallow_saved_tokens": -9.67,
+      "set_bootstrap_95_interval": [
+        -57.67,
+        33.33
+      ],
+      "positive_of_sets": [
+        3,
+        6
+      ],
+      "leave_one_set_out": [
+        -20.4,
+        -20.2,
+        -16.4,
+        -8,
+        -3.4,
+        10.4
+      ]
+    },
+    "seed3": {
+      "depth": {
+        "1": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            406.17,
+            239.33
+          ],
+          "percent_saved": 41.08,
+          "percent_saved_common": 41.08
+        },
+        "2": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            436.83,
+            232.83
+          ],
+          "percent_saved": 46.7,
+          "percent_saved_common": 46.7
+        },
+        "4": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            381.5,
+            225.5
+          ],
+          "percent_saved": 40.89,
+          "percent_saved_common": 40.89
+        },
+        "6": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            358.33,
+            232.5
+          ],
+          "percent_saved": 35.12,
+          "percent_saved_common": 35.12
+        },
+        "8": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            374,
+            228
+          ],
+          "percent_saved": 39.04,
+          "percent_saved_common": 39.04
+        },
+        "10": {
+          "n": 6,
+          "correct": [
+            6,
+            6
+          ],
+          "common_correct": 6,
+          "mean_generated": [
+            368.83,
+            244.83
+          ],
+          "percent_saved": 33.62,
+          "percent_saved_common": 33.62
+        }
+      },
+      "deep_minus_shallow_saved_tokens": -42.83,
+      "set_bootstrap_95_interval": [
+        -86,
+        -5.83
+      ],
+      "positive_of_sets": [
+        1,
+        6
+      ],
+      "leave_one_set_out": [
+        -56,
+        -48.8,
+        -44.8,
+        -43,
+        -40.2,
+        -24.2
+      ]
+    }
+  }
+}
