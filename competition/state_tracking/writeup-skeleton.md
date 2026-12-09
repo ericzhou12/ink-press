@@ -135,6 +135,10 @@ Figure: `transfer.png`.
 *Your text.*
 
 - Lead with the tradeoff against supervised training off the task.
+- The adapter's errors are harder to see. On the 100 Reasoning Gym questions each model is wrong on 5. Four of
+  the release's five are cutoffs, which a caller can detect and retry. Four of the adapter's five ended
+  normally with a wrong answer (`results/transfer-economics/cutoffs.md`, the second agent's replay of the
+  archived replies).
 - The task is narrower than its name. Each answer follows one starting count, and no question makes a model
   combine two tracked counts. A panel that asks for the sum of two bins is frozen and not yet collected
   (`results/two-sources-1`).
@@ -170,6 +174,10 @@ Figure: `transfer.png`.
 - Score: `python -m competition.state_tracking.evaluate --split dev --out OUT --adapter ADAPTER_DIR`, and the same
   without `--adapter` for the base model. Each call needs a fresh `OUT`. The base model loads at the revision the
   recipe pins.
+- Keep the adapter unmerged, as the command does. In the second agent's simulation on two samples of the base
+  weights, storing a merge in BF16 rounded 76% to 77% of the changed entries back to the base value, with a
+  cosine of 0.71 to 0.72 between what was left and the intended update. In FP32 the update survives. No merged model
+  was generated from or scored (`results/adapter-geometry/rounding.md`).
 
 ## Third-party models and data
 

@@ -48,7 +48,8 @@ python -m competition.state_tracking.evaluate --split dev --model thinkingmachin
 `ADAPTER_DIR` holds the adapter's files, and leaving out `--adapter ADAPTER_DIR` scores the base model. Each
 call needs a fresh `OUT` directory. One GPU. In the headline job the three seeds took 3.5 hours of requests for
 the release and 2.4 for the adapter on an H200, and `--n-sets 1 --seeds 0` scores six questions. `--seeds`
-names sampling seeds, and `--item-seed` draws new questions.
+names sampling seeds, and `--item-seed` draws new questions. The command loads the adapter unmerged. Do not
+score a merge stored in BF16: in our simulation that rounds 76% to 77% of the adapter's changed entries away.
 
 ```bash
 bash competition/state_tracking/train.sh OUT
@@ -82,8 +83,8 @@ nothing about accuracy. The held-out comparison is one sampling seed with 10 of 
 Reasoning Gym questions a supervised adapter is right on 98 at 419 generated tokens and this adapter on 95 at
 354, so no advantage of RL over supervised training is shown off the trained task. On 18 lists of 24 steps
 the adapter was right on 17 where the release was right on 18. A panel of 44 requests for a longer or more
-detailed answer was preempted when the release had answered 22 and the adapter none, so that is untested. The
-manifest's `limitations` holds the full account.
+detailed answer was preempted before the adapter replied, so that is untested. The manifest's `limitations`
+holds the full account.
 
 ## Acknowledgment
 

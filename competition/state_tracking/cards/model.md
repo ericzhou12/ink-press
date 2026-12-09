@@ -70,10 +70,18 @@ tested. We have tested no server. Halo's Inkling 2 page says that its adapter sy
 Mini and that no engine run has served Mini's adapters. Halo's `scripts/after_training/merge_peft_adapters.py`
 merges a LoRA adapter into its base model. We have not run it on this adapter.
 
+Keep the adapter unmerged. Its updates are small beside the precision of BF16 weights. In a simulation on two
+samples of the base weights, storing the merged weights in BF16 rounded 76% to 77% of the changed entries back
+to the base value, and what was left had a cosine of 0.71 to 0.72 with the intended update. Stored in FP32 the update
+survives. No merged model was generated from or scored.
+
 ## Limits
 
 - The task is narrower than tracking several quantities. Every answer depends on one starting count, which a
   model follows through moves, copies and swaps. No question asks it to combine two tracked counts.
+- Its wrong answers are harder to see than the release's. On 100 Reasoning Gym questions each model is wrong on
+  5. Four of the release's five are replies cut off at the token limit, which a caller can detect. Four of the
+  adapter's five ended normally with a wrong answer.
 - This adapter is the run at training seed 0. A second run at seed 2 gives 222 generated tokens with 59 of 60
   right at sampling seed 0, where this one gives 226 with 59. On 36 new questions the runs at seeds 0, 2 and 3
   are right on all 36, as the release is, and write 38%, 39% and 40% fewer tokens than it. Only seed 3 was

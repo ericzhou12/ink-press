@@ -131,6 +131,11 @@ file holds the full value.
 | that separate adapter: share right without writing at 4 steps, less the release | -0.02 | `silent-rl-1/readout.json` → `paired_difference_in_share_right.grpo minus release.4.difference` |
 | that separate adapter: the same at 6 steps | -0.01 | `silent-rl-1/readout.json` → `paired_difference_in_share_right.grpo minus release.6.difference` |
 | adapter less the release at reasoning effort 0.02, score | 0.1727 | `effort-screen-2/readout.json` → `paired_difference_in_credit.e-grpo-1 at minimal minus release at 0.02.difference` |
+| BF16 merge, first sample: share of changed entries rounded away | 0.77 | `adapter-geometry/rounding.json` → `groups.all.zero_fraction` |
+| BF16 merge, first sample: cosine with the intended update | 0.72 | `adapter-geometry/rounding.json` → `groups.all.cosine` |
+| BF16 merge, second sample: share of changed entries rounded away | 0.76 | `adapter-geometry/rounding-check.json` → `groups.all.zero_fraction` |
+| BF16 merge, second sample: cosine with the intended update | 0.71 | `adapter-geometry/rounding-check.json` → `groups.all.cosine` |
+| FP32 merge, second sample: changed entries rounded away | 105 | `adapter-geometry/rounding-check.json` → `groups.fp32_control.rounded_to_zero` |
 | training and validation questions the arithmetic audit read | 300 | `arithmetic-transfer/readout.json` → `reference_prompts` |
 | distinct sequences of arithmetic among them | 141 | `arithmetic-transfer/readout.json` → `unique_reference_paths` |
 | held-out questions with a sequence none of them has | 25 | `arithmetic-transfer/readout.json` → `heldout_vs_release.absent.eligible_prompts` |

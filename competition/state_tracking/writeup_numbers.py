@@ -24,6 +24,8 @@ LENGTH = ("mit-length-1/readout.json", "pooled")
 WRITTEN = ("written-updates/readout.json", "heldout-1", "first", "arms", "e-grpo-1")
 STABLE = ("seed-stability-1/readout.json",)
 NOVEL = ("arithmetic-transfer/readout.json",)
+ROUNDING = ("adapter-geometry/rounding.json", "groups", "all")
+ROUNDING_CHECK = ("adapter-geometry/rounding-check.json", "groups")
 LADDER = ("probe-st-2/readout.json", "request_2_ladder")
 CONTROLS = ("../../role_conflict/results/general-controls-1/paired_e-grpo-1.json",)
 CLAIMS = (
@@ -243,6 +245,26 @@ NUMBERS += (
         ),
         0.1727,
         4,
+    ),
+    Number(
+        7, "BF16 merge, first sample: share of changed entries rounded away", (*ROUNDING, "zero_fraction"), 0.77, 2
+    ),
+    Number(7, "BF16 merge, first sample: cosine with the intended update", (*ROUNDING, "cosine"), 0.72, 2),
+    Number(
+        7,
+        "BF16 merge, second sample: share of changed entries rounded away",
+        (*ROUNDING_CHECK, "all", "zero_fraction"),
+        0.76,
+        2,
+    ),
+    Number(
+        7, "BF16 merge, second sample: cosine with the intended update", (*ROUNDING_CHECK, "all", "cosine"), 0.71, 2
+    ),
+    Number(
+        7,
+        "FP32 merge, second sample: changed entries rounded away",
+        (*ROUNDING_CHECK, "fp32_control", "rounded_to_zero"),
+        105,
     ),
     Number(7, "training and validation questions the arithmetic audit read", (*NOVEL, "reference_prompts"), 300),
     Number(7, "distinct sequences of arithmetic among them", (*NOVEL, "unique_reference_paths"), 141),

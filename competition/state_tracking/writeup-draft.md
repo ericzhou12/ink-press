@@ -337,6 +337,14 @@ bash competition/state_tracking/train.sh OUT
 
 ## Limits
 
+- The adapter's errors are harder to see. On the 100 Reasoning Gym questions each model is wrong on 5. Four of
+  the release's five are cutoffs at 1,536 tokens, which a caller can detect and retry, and four of the
+  adapter's five ended normally with a wrong answer (`transfer-economics/cutoffs.md`, the second agent's replay
+  of the archived replies, chosen after the counts were known).
+- A merged checkpoint is not this model unless it is kept in FP32. In a simulation on two samples of the base
+  weights, storing the merge in BF16 rounded 76% to 77% of the changed entries back to the base value, with a
+  cosine of 0.71 to 0.72 between what was left and the intended update (`adapter-geometry/rounding.md`). Every result
+  here loads the adapter unmerged. No merged model was generated from or scored.
 - The task is narrower than its name. Each answer follows one starting count through the list, and no question
   makes a model combine two tracked counts. A panel that asks for the sum of two bins is frozen and not yet
   collected (`two-sources-1`).
