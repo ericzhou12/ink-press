@@ -1,0 +1,187 @@
+{
+  "receipt": {
+    "revision": "489ecb29b75d255764f5d92067ee85baf459c82e",
+    "jobs": {
+      "reference": "32291469",
+      "replication": "32291481"
+    },
+    "receipt_sha256": {
+      "reference": "1ba729a698a10415b557215209abc58fb274bd53abef9413fb4be72696c71df8",
+      "replication": "23c8354d074ef30fd534bb002a5ed831c26cece2b7b0db05e127b6a233077676"
+    },
+    "arms": [
+      "release",
+      "seed0",
+      "seed2",
+      "seed3"
+    ],
+    "requests_per_arm": 36,
+    "prompt_tokens_per_arm": 10499
+  },
+  "common_successes": 36,
+  "arms": {
+    "release": {
+      "correct": 36,
+      "cutoffs": 0,
+      "malformed": 0,
+      "tool_calls": 0,
+      "tokens": 13954,
+      "mean_tokens": 387.6111111111111,
+      "common_tokens": 13954,
+      "mean_common_tokens": 387.6111111111111,
+      "mean_credit": 0.4952980324074074
+    },
+    "seed0": {
+      "correct": 36,
+      "cutoffs": 0,
+      "malformed": 0,
+      "tool_calls": 0,
+      "tokens": 8589,
+      "mean_tokens": 238.58333333333334,
+      "common_tokens": 8589,
+      "mean_common_tokens": 238.58333333333334,
+      "mean_credit": 0.6893446180555556
+    },
+    "seed2": {
+      "correct": 36,
+      "cutoffs": 0,
+      "malformed": 0,
+      "tool_calls": 0,
+      "tokens": 8451,
+      "mean_tokens": 234.75,
+      "common_tokens": 8451,
+      "mean_common_tokens": 234.75,
+      "mean_credit": 0.6943359375
+    },
+    "seed3": {
+      "correct": 36,
+      "cutoffs": 0,
+      "malformed": 0,
+      "tool_calls": 0,
+      "tokens": 8418,
+      "mean_tokens": 233.83333333333334,
+      "common_tokens": 8418,
+      "mean_common_tokens": 233.83333333333334,
+      "mean_credit": 0.6955295138888888
+    }
+  },
+  "vs_release": {
+    "seed0": {
+      "gains": 0,
+      "losses": 0,
+      "fraction_saved": 0.3844775691557976,
+      "common_fraction_saved": 0.3844775691557976,
+      "credit_change": 0.19404658564814814,
+      "credit_interval": [
+        0.16923466435185186,
+        0.2220413773148148
+      ],
+      "failed_conditions": []
+    },
+    "seed2": {
+      "gains": 0,
+      "losses": 0,
+      "fraction_saved": 0.39436720653576035,
+      "common_fraction_saved": 0.39436720653576035,
+      "credit_change": 0.1990379050925926,
+      "credit_interval": [
+        0.17357494212962962,
+        0.23437499999999997
+      ],
+      "failed_conditions": []
+    },
+    "seed3": {
+      "gains": 0,
+      "losses": 0,
+      "fraction_saved": 0.3967321198222732,
+      "common_fraction_saved": 0.3967321198222732,
+      "credit_change": 0.20023148148148148,
+      "credit_interval": [
+        0.17578125,
+        0.2300347222222222
+      ],
+      "failed_conditions": []
+    }
+  },
+  "descriptive_sets": {
+    "ss1-dev-bins-0000": {
+      "tokens": {
+        "release": 2540,
+        "seed0": 1565,
+        "seed2": 1606,
+        "seed3": 1598
+      },
+      "fraction_saved": {
+        "seed0": 0.3838582677165354,
+        "seed2": 0.36771653543307087,
+        "seed3": 0.37086614173228344
+      }
+    },
+    "ss1-dev-bins-0001": {
+      "tokens": {
+        "release": 1932,
+        "seed0": 1174,
+        "seed2": 1152,
+        "seed3": 1155
+      },
+      "fraction_saved": {
+        "seed0": 0.39233954451345754,
+        "seed2": 0.40372670807453415,
+        "seed3": 0.40217391304347827
+      }
+    },
+    "ss1-dev-bins-0002": {
+      "tokens": {
+        "release": 2235,
+        "seed0": 1437,
+        "seed2": 1465,
+        "seed3": 1467
+      },
+      "fraction_saved": {
+        "seed0": 0.35704697986577183,
+        "seed2": 0.34451901565995524,
+        "seed3": 0.3436241610738255
+      }
+    },
+    "ss1-dev-bins-0003": {
+      "tokens": {
+        "release": 2304,
+        "seed0": 1588,
+        "seed2": 1529,
+        "seed3": 1467
+      },
+      "fraction_saved": {
+        "seed0": 0.3107638888888889,
+        "seed2": 0.3363715277777778,
+        "seed3": 0.36328125
+      }
+    },
+    "ss1-dev-bins-0004": {
+      "tokens": {
+        "release": 2699,
+        "seed0": 1554,
+        "seed2": 1433,
+        "seed3": 1481
+      },
+      "fraction_saved": {
+        "seed0": 0.42423119673953313,
+        "seed2": 0.46906261578362357,
+        "seed3": 0.45127825120414966
+      }
+    },
+    "ss1-dev-bins-0005": {
+      "tokens": {
+        "release": 2244,
+        "seed0": 1271,
+        "seed2": 1266,
+        "seed3": 1250
+      },
+      "fraction_saved": {
+        "seed0": 0.4336007130124777,
+        "seed2": 0.4358288770053476,
+        "seed3": 0.44295900178253117
+      }
+    }
+  },
+  "consistent_on_sample": true
+}

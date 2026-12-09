@@ -200,7 +200,7 @@ does not run, state the gap. Preserve every closed comparison.
 | Open question | Evidence needed before adding a result | Space for the outcome |
 |---|---|---|
 | Does brevity hurt explicit requests for detail? | [DETAIL-1](results/detail-1/launch.md) ended when MIT reclaimed the GPU. | Closed without a verdict. The release produced 22 of 44 replies and the adapter produced none. No matched pairs. |
-| How stable is the effect across training seeds? | Matched independent training runs and a common fresh evaluation. The three headline seeds vary sampling only. | **Open.** [Seeds, paired spread, losses, interpretation.] |
+| Do the savings persist across training seeds? | [Seeds 0, 2 and 3](results/seed-stability-1/) saved 38.45%, 39.44% and 39.67% on 36 fresh questions in six matched sets. All four models got 36/36. | Only seed 3 was newly trained. One decoding seed, accuracy at ceiling. Keep this separate from the headline. |
 | Can a judge reliably detect intermediate mistakes? | Optional appendix only. [Synthetic controls](results/rank-direction-1/snapshot-audit.md) exposed a 384/384 shortcut. Require a stronger blinded comparison and separate false accepts and rejects. | **Offline design only.** [Evidence beyond a simple parser, or omit.] |
 
 Explicit requests for detailed answers remain an open limitation. The short-answer
