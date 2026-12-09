@@ -30,8 +30,6 @@ seeds 0, 1 and 2: a right reply earns 1 minus its generated tokens over 768, and
 Halo image, at temperature 0.7 and minimal reasoning effort, three sampling seeds each, training seed 0
 (`results/paired-dev-1`).
 
-- Credit at sampling seeds 0, 1 and 2: 0.5004, 0.4955 and 0.4919 for the release; 0.6938, 0.7029 and 0.7061
-  for the adapter.
 - Mean generated tokens over 180 replies: 387.1 for the release, 226.6 for the adapter.
 - Right answers of 180: 177 and 179. Replies cut off at 768 tokens: 3 and 0.
 - Mean seconds a reply in the same job: 69.7 and 47.7.
@@ -77,8 +75,8 @@ in the manifest is not set yet.
 ## Limits
 
 Every answer of the task depends on one starting count, so it never asks a model to combine two tracked counts.
-The adapter submitted is training seed 0. On 36 new questions three training seeds, one trained for the
-check, write 38%, 39% and 40% fewer tokens than the release. All four are right on all 36, so the check says
+The adapter submitted is training seed 0. Three training seeds, one trained for the check, write 38%, 39% and
+40% fewer tokens than the release on 36 new questions that every model answers right, so that check says
 nothing about accuracy. The held-out comparison is one sampling seed with 10 of 180 replies missing. On 100
 Reasoning Gym questions a supervised adapter is right on 98 at 419 generated tokens and this adapter on 95 at
 354, so no advantage of RL over supervised training is shown off the trained task. On 18 lists of 24 steps
