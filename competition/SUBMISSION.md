@@ -18,21 +18,24 @@ update this file in the same commit as the manifest, and state no number here th
 We post-trained Inkling 2 Mini with Halo's offline GRPO so that it follows a list of updates to a few
 quantities in fewer generated tokens and stays right. The training data is 2,256 replies the release sampled
 itself to 282 questions, and the reward adapts a published efficiency score: a right answer earns more the fewer
-tokens it took. The study is under `competition/state_tracking`, with the task generator, the reward and
-scorers, the recipe, the eval command and the results. It uses the model loader and reply collector of
-`competition/role_conflict`, an earlier project of ours in the same repository. Nothing in `halo/` is changed.
+tokens it took. The study is under `competition/state_tracking` and uses the model loader and reply collector
+of `competition/role_conflict`. Nothing in `halo/` is changed.
 
 ## Result
 
-The headline number is the mean efficiency credit on the eval command's 60 development questions at sampling
-seeds 0, 1 and 2: a right reply earns 1 minus its generated tokens over 768, and a wrong or cut-off reply earns
-0. The release scores 0.4959 and the adapter 0.7009. Both were measured in one job on one H200, in the public
-Halo image, at temperature 0.7 and minimal reasoning effort, three sampling seeds each, training seed 0
-(`results/paired-dev-1`).
+Mean efficiency credit on the eval command's 60 development questions: a right reply earns 1 minus its
+generated tokens over 768, and a wrong or cut-off reply earns 0. One H200, public Halo image `hopper-1.3.0`,
+both models in one job, three sampling seeds, temperature 0.7, minimal reasoning effort, training seed 0
+(`results/paired-dev-1`). Figures are rounded against the adapter, and the manifest holds them in full.
 
-- Mean generated tokens over 180 replies: 387.1 for the release, 226.6 for the adapter.
-- Right answers of 180: 177 and 179. Replies cut off at 768 tokens: 3 and 0.
-- Mean seconds a reply in the same job: 69.7 and 47.7.
+| Point | Release | Adapter |
+|---|---|---|
+| Mean credit, the headline | 0.4960 | 0.7009 |
+| Credit at sampling seeds 0, 1, 2 | 0.5005, 0.4955, 0.4919 | 0.6937, 0.7028, 0.7060 |
+| Mean generated tokens, 180 replies | 387.1 | 226.7 |
+| Right answers of 180 | 177 | 179 |
+| Replies cut off at 768 tokens | 3 | 0 |
+| Mean seconds a reply | 69.7 | 47.8 |
 
 The adapter was wrong on one question the release had right, and right on three where the release was cut off.
 
@@ -43,46 +46,32 @@ python -m competition.state_tracking.evaluate --split dev --model thinkingmachin
     --adapter ADAPTER_DIR
 ```
 
-`ADAPTER_DIR` holds the adapter's files, and leaving out `--adapter ADAPTER_DIR` scores the base model. Each
-call needs a fresh `OUT` directory. One GPU. In the headline job the three seeds took 3.5 hours of requests for
-the release and 2.4 for the adapter on an H200, and `--n-sets 1 --seeds 0` scores six questions. `--seeds`
-names sampling seeds, and `--item-seed` draws new questions. The command loads the adapter unmerged. Do not
-score a merge stored in BF16: in our simulation that rounds 76% to 77% of the adapter's changed entries away.
-
-```bash
-bash competition/state_tracking/train.sh OUT
-```
-
-This retrains the adapter from the pool saved in the repository: 27 minutes on one H200 from a clean checkout,
-and the weights it gave match the submitted adapter's byte for byte (`results/mit-rehearse-1`). `run.command`
-in the manifest is not set yet.
+One H200. Leave out `--adapter ADAPTER_DIR` to score the base model, and keep the adapter unmerged. The three
+seeds took 3.5 hours of requests for the release and 2.4 for the adapter. `run.command` in the manifest is not
+set yet: it will run both models from the public adapter. `bash competition/state_tracking/train.sh OUT`
+retrains the adapter in 27 minutes and gave the submitted weights byte for byte.
 
 ## What it builds on
 
-- OptimalThinkingBench, [arXiv 2508.13141](https://arxiv.org/abs/2508.13141): the efficiency score.
-- ThinkPrune, [arXiv 2504.01296](https://arxiv.org/abs/2504.01296), and Training Language Models to Reason
-  Efficiently, [arXiv 2502.04463](https://arxiv.org/abs/2502.04463): rewarding a right answer for its brevity.
-- Entity Tracking in Language Models, [arXiv 2305.02363](https://arxiv.org/abs/2305.02363), and LEGO,
-  [arXiv 2206.04301](https://arxiv.org/abs/2206.04301): the task design.
-- Chain of Draft, [arXiv 2502.18600](https://arxiv.org/abs/2502.18600): the prompt-only comparison.
+- [OptimalThinkingBench](https://arxiv.org/abs/2508.13141): the efficiency score.
+- [ThinkPrune](https://arxiv.org/abs/2504.01296) and
+  [Training Language Models to Reason Efficiently](https://arxiv.org/abs/2502.04463): rewarding brevity.
+- [Entity Tracking in Language Models](https://arxiv.org/abs/2305.02363) and
+  [LEGO](https://arxiv.org/abs/2206.04301): the task design.
+- [Chain of Draft](https://arxiv.org/abs/2502.18600): the prompt-only comparison.
 - Test sets: [MATH-500](https://huggingface.co/datasets/HuggingFaceH4/MATH-500),
-  [GSM8K](https://huggingface.co/datasets/openai/gsm8k),
-  [CRUXEval](https://github.com/facebookresearch/cruxeval) and Reasoning Gym 0.1.25,
-  [arXiv 2505.24760](https://arxiv.org/abs/2505.24760).
+  [GSM8K](https://huggingface.co/datasets/openai/gsm8k), [CRUXEval](https://github.com/facebookresearch/cruxeval)
+  and [Reasoning Gym 0.1.25](https://arxiv.org/abs/2505.24760).
 - [IFEval](https://github.com/google-research/google-research/tree/master/instruction_following_eval): prompts
   of two panels on instruction following, the first preempted before any reply was graded.
 
 ## Limits
 
-- The task is narrow: every answer depends on one starting count. On a separate panel of 80 questions that ask
-  for the sum of two bins, 40 of them from two starting counts, the adapter is right on all 80 and the release
-  on 77.
-- The adapter submitted is training seed 0. Seeds 0, 2 and 3 write 38%, 39% and 40% fewer tokens than the
-  release on 36 new questions that every model answers right, which says nothing about accuracy.
-- The held-out comparison is one sampling seed with 10 replies missing, 6 of the release's 60 and 4 of the
-  adapter's 60.
-- Off the trained task no advantage of RL over supervised training is shown: on 100 Reasoning Gym questions a
-  supervised adapter is right on 98 at 419 generated tokens and this adapter on 95 at 354.
+- Every answer of the task depends on one starting count.
+- One training seed is submitted, and the held-out comparison is one sampling seed with 10 replies missing, 6
+  of the release's 60 and 4 of the adapter's 60.
+- Off the task no advantage over supervised training is shown: on 100 Reasoning Gym questions a supervised
+  adapter is right on 98 at 419 generated tokens and this adapter on 95 at 354.
 - On 18 lists of 24 steps the adapter was right on 17 where the release was right on 18.
 - On 80 IFEval prompts at minimal effort the release meets every instruction on 68 and the adapter on 69, which
   is one sample and not evidence of no harm.
