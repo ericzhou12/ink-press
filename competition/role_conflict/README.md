@@ -513,7 +513,7 @@ Still to settle, in order:
 3. The document cases (`document_cases.py`), a second test of unseen wording. They have not been run on a model.
 4. Held-out items. None has been generated, and no claim here is a held-out result.
 5. General ability beyond 20 default-effort requests and the 24 utility controls, and the adapter's own task
-   with reasoning on. A check of 100 requests is written and not yet run (`results/general-controls-1/`). Cached generation matched a full forward on every direct answer checked and differed
+   with reasoning on. A check of 100 easy requests ran at default effort (`results/general-controls-1/`): the release and the adapter each pass all 100 by the second agent's grader, which is a ceiling on easy requests and no more. Cached generation matched a full forward on every direct answer checked and differed
    somewhere in 4 or 5 of 21 free-running 24-token generations, for the adapter and the release alike. That gap
    is not sized.
 6. One training seed. No second run of the recipe has been made.

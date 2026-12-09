@@ -1,6 +1,6 @@
 # Inkling 2 Mini follows a list of updates in 41% fewer generated tokens after offline GRPO
 
-Draft of December 7 for Eric and Rex to rewrite in their own words. The rules make the writeup the
+Facts draft for Eric and Rex to rewrite in their own words. The rules make the writeup the
 participants' text. Every number below comes from a readout under `results/`, named beside it.
 
 Team lead: @ericzhou12. Team: @ericzhou12 and @rexziywbang. Track: `ft-inkling`. Model:
@@ -28,8 +28,10 @@ What these numbers rest on: the adapter of one training run, at training seed 0;
 same 60 development questions; one sampling seed on held-out. Runs at two other training seeds are compared
 under Results. The development questions were scored twice, each model in its own
 H200 job and then both in one job, and all 360 replies came out the same across the two
-runs: the same text, reasoning, finish reason and token counts. Retraining from a clean checkout gave the adapter's weights again, byte for byte (`mit-rehearse-1`). Two held-out jobs hit their time limits and were not rerun: ten replies are missing across
-the two models, which leaves six questions out of the common 54.
+runs: the same text, reasoning, finish reason and token counts. Retraining from a clean checkout gave the
+adapter's weights again, byte for byte (`mit-rehearse-1`). Two held-out jobs hit their time limits and were
+not rerun. The release is missing 6 of its 60 replies and the adapter 4, and the 54 questions compared are
+the ones every model answered. All five of the release's misses there are replies cut off at 768 tokens.
 
 ## Why this task
 
@@ -149,8 +151,8 @@ supervised training on the best sampled reply the adapter leads from 165 to 582 
 answer behind from 630 up. Supervised training on scratchpads a program wrote is ahead of it at 256 tokens, 58
 to 48. The program writes that adapter's training targets and is not used when it answers, but a task needs
 such a program before the adapter can be trained, which is the reason it is not the one we submit. What we
-claim is the gain over the release and over supervised training on the model's own replies, and that the
-reward's direction sets the length. We do not claim RL beats targets written by a program.
+claim, on the trained task, is the gain over the release and over supervised training on the model's own
+replies, and that the reward's direction sets the length. We do not claim RL beats targets written by a program.
 
 None of the three effort settings we tested does the same. The release at reasoning effort 0.1, which is the
 level named minimal, 0.05 and 0.02 writes 384, 375 and 368 tokens on the development questions at seed 0, with
@@ -214,7 +216,9 @@ Outside the task it was trained on:
   Both RL adapters answered at MIT and the supervised one on Modal. The missed test against the supervised
   adapter stands, and the adapter we submit stays the first: it is the one every other result here measures.
 - 100 general controls at default effort, 25 each of instruction following, knowledge, arithmetic and tool
-  calls (`role_conflict/results/general-controls-1`): both 100 of 100, the adapter at 85 tokens against 104.
+  calls (`role_conflict/results/general-controls-1`): both 100 of 100 by the second agent's grader, the adapter
+  at 85 tokens against 104. The compact supervised adapter passes all 100 too. These requests are easy, so
+  this is a ceiling.
 - Predicting what Python code returns, 64 questions of CRUXEval-O at one seed (`crux-o-2`), collected by one
   agent without the answers and graded by the other: the adapter is right on 60 at 288 generated tokens, the
   release on 59 at 389, 26% fewer. Both got 58 right, the adapter two more and the release one more. The
@@ -265,8 +269,9 @@ what the model computed with, or that nothing is computed without being written.
 
 ```bash
 # score a model: the one eval command, 60 development questions at seeds 0, 1 and 2
-python -m competition.state_tracking.evaluate --split dev --model SNAPSHOT --out OUT/release
-python -m competition.state_tracking.evaluate --split dev --model SNAPSHOT --out OUT/adapter --adapter ADAPTER
+python -m competition.state_tracking.evaluate --split dev --model thinkingmachines/Inkling-2-Mini --out OUT/release
+python -m competition.state_tracking.evaluate --split dev --model thinkingmachines/Inkling-2-Mini --out OUT/adapter \
+    --adapter ADAPTER_DIR
 python -m competition.state_tracking.compare --first OUT/release --second OUT/adapter
 ```
 
@@ -335,9 +340,9 @@ bash competition/state_tracking/train.sh OUT
 - The saving comes with the updated numbers still written at nearly every step. We have no evidence that the
   adapter skips steps or tracks anything without writing it.
 - Transfer is shown at one seed on 50 integer-answer math problems, 64 code questions, 100 questions of ten
-  Reasoning Gym tasks and easy controls, for the adapter against the release. The one supervised control ran on
-  the Reasoning Gym questions and is more accurate than the RL adapter there, 98 right against 95, at 65 more
-  tokens. So off the trained task we show a saving against the release and no advantage of RL over supervised
+  Reasoning Gym tasks and easy controls, for the adapter against the release. The supervised adapter trained
+  on the best sampled replies was compared off the task once, on the Reasoning Gym questions, and is more
+  accurate than the RL adapter there, 98 right against 95, at 65 more tokens. So off the trained task we show a saving against the release and no advantage of RL over supervised
   training. The reward comparison on the same questions shows that the reward's direction moves length there,
   at one training seed. The math and code sets ran neither control.
 - At 24 steps the adapter lost one answer of 18. Lists of 48 steps were measured for the release alone.

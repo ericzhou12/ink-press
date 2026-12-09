@@ -23,6 +23,7 @@ BUDGET = ("dev-budget-frontier/summary.json",)
 LENGTH = ("mit-length-1/readout.json", "pooled")
 WRITTEN = ("written-updates/readout.json", "heldout-1", "first", "arms", "e-grpo-1")
 STABLE = ("seed-stability-1/readout.json",)
+CONTROLS = ("../../role_conflict/results/general-controls-1/paired_e-grpo-1.json",)
 CLAIMS = (
     "1. Trained task, three sampling seeds on 60 questions, one training seed",
     "2. Held-out questions of the trained task, one sampling seed",
@@ -118,6 +119,8 @@ NUMBERS = (
     Number(4, "Math: problems", (*MATH, "release", "all", "graded"), 50),
     Number(4, "Math: release, share right", (*MATH, "release", "all", "right"), 0.9, 2),
     Number(4, "Math: adapter, share right", (*MATH, "e-grpo-1", "all", "right"), 0.92, 2),
+    Number(4, "easy controls: release, passed of 100", (*CONTROLS, "strict", "overall", "release_pass"), 100),
+    Number(4, "easy controls: adapter, passed of 100", (*CONTROLS, "strict", "overall", "candidate_pass"), 100),
     Number(4, "Math: release, mean generated tokens", (*MATH, "release", "all", "mean_generated_tokens"), 665),
     Number(4, "Math: adapter, mean generated tokens", (*MATH, "e-grpo-1", "all", "mean_generated_tokens"), 537),
     Number(5, "short-first, right of 100", (*REWARD, "ordinary_right"), 99),

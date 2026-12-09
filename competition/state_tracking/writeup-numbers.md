@@ -68,6 +68,8 @@ file holds the full value.
 | Math: problems | 50 | `math-guard-1/readout.json` → `release.all.graded` |
 | Math: release, share right | 0.9 | `math-guard-1/readout.json` → `release.all.right` |
 | Math: adapter, share right | 0.92 | `math-guard-1/readout.json` → `e-grpo-1.all.right` |
+| easy controls: release, passed of 100 | 100 | `../../role_conflict/results/general-controls-1/paired_e-grpo-1.json` → `strict.overall.release_pass` |
+| easy controls: adapter, passed of 100 | 100 | `../../role_conflict/results/general-controls-1/paired_e-grpo-1.json` → `strict.overall.candidate_pass` |
 | Math: release, mean generated tokens | 665 | `math-guard-1/readout.json` → `release.all.mean_generated_tokens` |
 | Math: adapter, mean generated tokens | 537 | `math-guard-1/readout.json` → `e-grpo-1.all.mean_generated_tokens` |
 | Reasoning Gym: fewer generated tokens | 25% | one less `gym-transfer-1/readout.json` → `primary_100.adapter_tokens` over `gym-transfer-1/readout.json` → `primary_100.release_tokens` |

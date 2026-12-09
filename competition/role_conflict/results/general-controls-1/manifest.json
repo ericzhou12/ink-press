@@ -86,5 +86,29 @@
     "seconds": 1706
    }
   }
+ },
+ "grades": {
+  "what": "The output of the second agent's grader on the saved replies, each adapter against the release. Run by the collecting agent on 2026-12-09 with the grader unchanged, so that the counts the texts quote have a file.",
+  "command": "python -m competition.role_conflict.general_control_grading --release release_replies.jsonl --candidate ADAPTER_replies.jsonl > paired_ADAPTER.json",
+  "grader_last_changed": "584e231f",
+  "passed_of_100": {
+   "e-grpo-1": {
+    "release": 100,
+    "adapter": 100
+   },
+   "c1-sft-2": {
+    "release": 100,
+    "adapter": 100
+   },
+   "e1": {
+    "release": 100,
+    "adapter": 100
+   }
+  },
+  "files": {
+   "paired_e-grpo-1.json": "bb8a50de4ee498b5af45910f060d677690450d224b534c85074b74b5e15b5eac",
+   "paired_c1-sft-2.json": "bb8a50de4ee498b5af45910f060d677690450d224b534c85074b74b5e15b5eac",
+   "paired_e1.json": "bb8a50de4ee498b5af45910f060d677690450d224b534c85074b74b5e15b5eac"
+  }
  }
 }

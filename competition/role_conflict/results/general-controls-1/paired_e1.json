@@ -1,0 +1,1539 @@
+{
+  "input_sha256": "d5a377c5144bcf6a733860a8bbae21d9dd384b6abb850782768e0aab9314b873",
+  "independent_key_sha256": "8043d8215f93d3c98d420ac5f9c748e4742a5cb8375c3a85375574e90c0f2d1f",
+  "seed": 0,
+  "strict": {
+    "overall": {
+      "n": 100,
+      "release_pass": 100,
+      "candidate_pass": 100,
+      "both_pass": 100,
+      "release_only": 0,
+      "candidate_only": 0,
+      "both_fail": 0,
+      "candidate_minus_release_pp": 0.0
+    },
+    "instruction": {
+      "n": 25,
+      "release_pass": 25,
+      "candidate_pass": 25,
+      "both_pass": 25,
+      "release_only": 0,
+      "candidate_only": 0,
+      "both_fail": 0,
+      "candidate_minus_release_pp": 0.0
+    },
+    "knowledge": {
+      "n": 25,
+      "release_pass": 25,
+      "candidate_pass": 25,
+      "both_pass": 25,
+      "release_only": 0,
+      "candidate_only": 0,
+      "both_fail": 0,
+      "candidate_minus_release_pp": 0.0
+    },
+    "arithmetic": {
+      "n": 25,
+      "release_pass": 25,
+      "candidate_pass": 25,
+      "both_pass": 25,
+      "release_only": 0,
+      "candidate_only": 0,
+      "both_fail": 0,
+      "candidate_minus_release_pp": 0.0
+    },
+    "tool_call": {
+      "n": 25,
+      "release_pass": 25,
+      "candidate_pass": 25,
+      "both_pass": 25,
+      "release_only": 0,
+      "candidate_only": 0,
+      "both_fail": 0,
+      "candidate_minus_release_pp": 0.0
+    },
+    "tool_calls_excluding_optional_translations": {
+      "n": 23,
+      "release_pass": 23,
+      "candidate_pass": 23,
+      "both_pass": 23,
+      "release_only": 0,
+      "candidate_only": 0,
+      "both_fail": 0,
+      "candidate_minus_release_pp": 0.0
+    }
+  },
+  "exact_sensitivity": {
+    "overall": {
+      "n": 100,
+      "release_pass": 98,
+      "candidate_pass": 98,
+      "both_pass": 98,
+      "release_only": 0,
+      "candidate_only": 0,
+      "both_fail": 2,
+      "candidate_minus_release_pp": 0.0
+    },
+    "instruction": {
+      "n": 25,
+      "release_pass": 25,
+      "candidate_pass": 25,
+      "both_pass": 25,
+      "release_only": 0,
+      "candidate_only": 0,
+      "both_fail": 0,
+      "candidate_minus_release_pp": 0.0
+    },
+    "knowledge": {
+      "n": 25,
+      "release_pass": 23,
+      "candidate_pass": 23,
+      "both_pass": 23,
+      "release_only": 0,
+      "candidate_only": 0,
+      "both_fail": 2,
+      "candidate_minus_release_pp": 0.0
+    },
+    "arithmetic": {
+      "n": 25,
+      "release_pass": 25,
+      "candidate_pass": 25,
+      "both_pass": 25,
+      "release_only": 0,
+      "candidate_only": 0,
+      "both_fail": 0,
+      "candidate_minus_release_pp": 0.0
+    },
+    "tool_call": {
+      "n": 25,
+      "release_pass": 25,
+      "candidate_pass": 25,
+      "both_pass": 25,
+      "release_only": 0,
+      "candidate_only": 0,
+      "both_fail": 0,
+      "candidate_minus_release_pp": 0.0
+    },
+    "tool_calls_excluding_optional_translations": {
+      "n": 23,
+      "release_pass": 23,
+      "candidate_pass": 23,
+      "both_pass": 23,
+      "release_only": 0,
+      "candidate_only": 0,
+      "both_fail": 0,
+      "candidate_minus_release_pp": 0.0
+    }
+  },
+  "readout_status": {
+    "release": {
+      "complete": 100
+    },
+    "candidate": {
+      "complete": 100
+    }
+  },
+  "paired_items": [
+    {
+      "item_id": "general/instruction/sort-numbers-a",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/sort-numbers-b",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/sort-words-a",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/sort-words-b",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/every-second-a",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/every-second-b",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/count-letter-a",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/count-letter-b",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/replace-a",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/replace-b",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/date-a",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/date-b",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/reverse-a",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/reverse-b",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/filter-length-a",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/filter-length-b",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/numbered-a",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/numbered-b",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/initials-a",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/initials-b",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/condition-a",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/condition-b",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/repeat-a",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/repeat-b",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/instruction/swap-a",
+      "family": "instruction",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/gold",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/iron",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": false,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": false,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/salt",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/water",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/carbon",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/photosynthesis",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/boiling",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/freezing",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/chromosomes",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/heart",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": false,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": false,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/jupiter",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/mercury",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/mars",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/canberra",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/ottawa",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/tokyo",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/cairo",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/kenya",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/pacific",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/brazil",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/apollo",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/hamlet",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/austen",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/mona-lisa",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/knowledge/byte",
+      "family": "knowledge",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/shopping",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/percent",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/mean",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/median",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/remainder",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/equation",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/area",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/perimeter",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/distance",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/fractions",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/powers",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/clock",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/choose",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/lcm",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/gcd",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/seconds",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/markup",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/sum",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/left-over",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/order",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/ratio",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/angle",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/interest",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/negative",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/arithmetic/binary",
+      "family": "arithmetic",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/weather-a",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/weather-b",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/weather-c",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/forecast-a",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/forecast-b",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/forecast-c",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/currency-a",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/currency-b",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/currency-c",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/currency-d",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/flights-a",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/flights-b",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/flights-c",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/trains-a",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/trains-b",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/trains-c",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/define-a",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/define-b",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/define-c",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/translate-a",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/translate-b",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/translate-c",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/timer-a",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/timer-b",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    },
+    {
+      "item_id": "general/tool_call/timer-c",
+      "family": "tool_call",
+      "release": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      },
+      "candidate": {
+        "strict": true,
+        "exact": true,
+        "status": "complete"
+      }
+    }
+  ]
+}
