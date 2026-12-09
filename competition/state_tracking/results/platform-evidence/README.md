@@ -1,6 +1,6 @@
 # Evidence behind the platform totals
 
-Private reporting ledger as of December 8 ET. The study meters below belong to Rex only. Eric's training and evaluation usage is separate. These figures cover the resources Rex used to test the claims. Eric's workspace covered training the submitted adapter.
+Private reporting ledger as of December 9 ET. The study meters below belong to Rex only. Eric's training and evaluation usage is separate. These figures cover the resources Rex used to test the claims. Eric's workspace covered training the submitted adapter.
 
 | Rex's Modal work | Metered USD | What it established |
 |---|---:|---|
@@ -12,6 +12,8 @@ Private reporting ledger as of December 8 ET. The study meters below belong to R
 The four rows above total **$93.57** after adding the unrounded app costs and rounding once. The held-out row sums the release, GRPO and SFT meters ($7.09329005, $4.77214735 and $7.42627093). The separate heldout-model app is excluded. Interrupted pilots, setup and other usage are outside this subtotal. The workspace billing summary showed $97.38 of application credits applied and $0 billed before the new run. The per-app hourly export and monthly summary can differ. Do not assign the difference to a study or add the subtotal to the workspace total.
 
 [GYM-SFT-1](../gym-sft-1/launch.md) separately used $16.51 of the $25 reservation. It finished all 120 requests with $0 billed to the workspace. The [supervised comparison](../gym-sft-1/paired-audit.md) missed its accuracy requirement. On the 100 primary questions GRPO used 15.5% fewer tokens but answered three fewer correctly. The 20 controls stayed separate.
+
+[TWO-SOURCES-1](../two-sources-1/collection.md) used a further $17.45 of a $26 reservation. The hourly export still showed $17.45155485 at 11:20 UTC on December 9, after the app stopped at 10:50 UTC. The H200 worker spent 11,821 seconds collecting 160 replies. The workspace showed $0 billed. IFEVAL-1 was still running at that reading and is excluded from these study amounts.
 
 ## How long the headline comparison took
 
