@@ -21,7 +21,11 @@ def build():
         previous.extend(load(weight_roster.RESULTS / name))
     if len(rows) != 36 or len({row["set_id"] for row in rows}) != 6:
         raise ValueError("Incomplete roster")
-    for key in (weight_roster.program_key, lambda r: " ".join(r["messages"][1]["content"].split()), lambda r: r["item_id"]):
+    for key in (
+        weight_roster.program_key,
+        lambda r: " ".join(r["messages"][1]["content"].split()),
+        lambda r: r["item_id"],
+    ):
         unique = {key(row) for row in rows}
         if len(unique) != len(rows) or unique.intersection(map(key, previous)):
             raise ValueError("Duplicated prompt, ID or program")
@@ -30,5 +34,5 @@ def build():
 
 if __name__ == "__main__":
     data = weight_roster.project(build())
-    print(hashlib.sha256(data).hexdigest(), file=sys.stderr)
+    sys.stderr.write(hashlib.sha256(data).hexdigest() + "\n")
     sys.stdout.buffer.write(data)
