@@ -1,0 +1,75 @@
+{
+ "what": "Lengths of the hosted release's replies to the 20 pilot prompts, read to size the panel. No reply text is kept and nothing was graded. None of these prompts is in the panel.",
+ "date": "2026-12-09",
+ "serving": "OpenRouter, thinkingmachines/inkling-2-mini, provider pinned to primeintellect/fp4 with fallbacks off, temperature 0.7, seed 0, a limit of 2,048 generated tokens",
+ "usage_counter_usd": {
+  "before": 2.87694237,
+  "after": 2.88393369
+ },
+ "efforts": {
+  "default": {
+   "replies": 20,
+   "failed_requests": 0,
+   "mean_generated_tokens": 1437.95,
+   "median_generated_tokens": 1452.0,
+   "cut_off_at_2048": 6,
+   "over_1536_tokens": 9,
+   "empty_visible_text": 2,
+   "reasoning_share_of_characters": 0.861,
+   "generated_tokens": {
+    "ifeval-pilot-1897": 939,
+    "ifeval-pilot-2180": 1386,
+    "ifeval-pilot-1738": 1465,
+    "ifeval-pilot-3324": 1936,
+    "ifeval-pilot-1392": 2048,
+    "ifeval-pilot-13": 2048,
+    "ifeval-pilot-2779": 1439,
+    "ifeval-pilot-3256": 1067,
+    "ifeval-pilot-3409": 527,
+    "ifeval-pilot-3540": 1623,
+    "ifeval-pilot-2617": 376,
+    "ifeval-pilot-240": 1284,
+    "ifeval-pilot-3505": 2048,
+    "ifeval-pilot-1069": 2048,
+    "ifeval-pilot-2432": 1002,
+    "ifeval-pilot-3739": 2048,
+    "ifeval-pilot-3130": 1240,
+    "ifeval-pilot-1670": 1651,
+    "ifeval-pilot-2844": 2048,
+    "ifeval-pilot-2100": 536
+   }
+  },
+  "minimal": {
+   "replies": 20,
+   "failed_requests": 0,
+   "mean_generated_tokens": 707.5,
+   "median_generated_tokens": 736.0,
+   "cut_off_at_2048": 0,
+   "over_1536_tokens": 1,
+   "empty_visible_text": 0,
+   "reasoning_share_of_characters": 0.602,
+   "generated_tokens": {
+    "ifeval-pilot-1897": 766,
+    "ifeval-pilot-2180": 721,
+    "ifeval-pilot-1738": 206,
+    "ifeval-pilot-3324": 1065,
+    "ifeval-pilot-1392": 847,
+    "ifeval-pilot-13": 589,
+    "ifeval-pilot-2779": 885,
+    "ifeval-pilot-3256": 949,
+    "ifeval-pilot-3409": 311,
+    "ifeval-pilot-3540": 402,
+    "ifeval-pilot-2617": 340,
+    "ifeval-pilot-240": 356,
+    "ifeval-pilot-3505": 1155,
+    "ifeval-pilot-1069": 1952,
+    "ifeval-pilot-2432": 777,
+    "ifeval-pilot-3739": 241,
+    "ifeval-pilot-3130": 436,
+    "ifeval-pilot-1670": 1025,
+    "ifeval-pilot-2844": 751,
+    "ifeval-pilot-2100": 376
+   }
+  }
+ }
+}
