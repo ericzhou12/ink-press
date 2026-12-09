@@ -1,0 +1,50 @@
+{
+  "training": {
+    "groups": 282,
+    "replies": 2256,
+    "correct": 2253,
+    "correct_at_floor": 2
+  },
+  "one_flag_at_a_time": {
+    "veto": {
+      "interventions": 2251,
+      "interventions_changing_ranks": 1979,
+      "changed_scores": 9952,
+      "positive_to_negative": 1116,
+      "other_sign_flips": 1028,
+      "other_negative_to_positive": 1028,
+      "intervened_on_positive": 1116,
+      "tied_with_existing_zero": 27
+    },
+    "32": {
+      "interventions": 2251,
+      "interventions_changing_ranks": 1708,
+      "changed_scores": 5807,
+      "positive_to_negative": 721,
+      "other_sign_flips": 649,
+      "other_negative_to_positive": 649,
+      "intervened_on_positive": 1116,
+      "tied_with_existing_zero": 0
+    },
+    "8": {
+      "interventions": 2251,
+      "interventions_changing_ranks": 937,
+      "changed_scores": 2259,
+      "positive_to_negative": 189,
+      "other_sign_flips": 172,
+      "other_negative_to_positive": 172,
+      "intervened_on_positive": 1116,
+      "tied_with_existing_zero": 0
+    },
+    "1": {
+      "interventions": 2251,
+      "interventions_changing_ranks": 288,
+      "changed_scores": 598,
+      "positive_to_negative": 2,
+      "other_sign_flips": 0,
+      "other_negative_to_positive": 0,
+      "intervened_on_positive": 1116,
+      "tied_with_existing_zero": 0
+    }
+  }
+}
