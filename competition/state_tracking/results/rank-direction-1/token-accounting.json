@@ -1,0 +1,168 @@
+{
+  "pool": {
+    "train": {
+      "groups": 282,
+      "replies": 2256,
+      "reasoning_tokens": 729594,
+      "correct": 2253,
+      "rank_changes": {
+        "tokens": {
+          "changed_groups": 0,
+          "changed_best_set": 0,
+          "changed_scores": 0,
+          "opposite_signs": 0,
+          "new_zeros": 0,
+          "strict_pair_reversals": 0,
+          "constant_groups": 0
+        },
+        "characters": {
+          "changed_groups": 261,
+          "changed_best_set": 86,
+          "changed_scores": 1184,
+          "opposite_signs": 306,
+          "new_zeros": 10,
+          "strict_pair_reversals": 904,
+          "constant_groups": 0
+        },
+        "fields": {
+          "changed_groups": 280,
+          "changed_best_set": 145,
+          "changed_scores": 1575,
+          "opposite_signs": 532,
+          "new_zeros": 63,
+          "strict_pair_reversals": 1637,
+          "constant_groups": 0
+        },
+        "lines": {
+          "changed_groups": 282,
+          "changed_best_set": 257,
+          "changed_scores": 2046,
+          "opposite_signs": 884,
+          "new_zeros": 290,
+          "strict_pair_reversals": 2191,
+          "constant_groups": 8
+        },
+        "answer_tokens": {
+          "changed_groups": 282,
+          "changed_best_set": 282,
+          "changed_scores": 2228,
+          "opposite_signs": 5,
+          "new_zeros": 2216,
+          "strict_pair_reversals": 0,
+          "constant_groups": 280
+        }
+      }
+    },
+    "validation": {
+      "groups": 18,
+      "replies": 144,
+      "reasoning_tokens": 45256,
+      "correct": 144,
+      "rank_changes": {
+        "tokens": {
+          "changed_groups": 0,
+          "changed_best_set": 0,
+          "changed_scores": 0,
+          "opposite_signs": 0,
+          "new_zeros": 0,
+          "strict_pair_reversals": 0,
+          "constant_groups": 0
+        },
+        "characters": {
+          "changed_groups": 16,
+          "changed_best_set": 7,
+          "changed_scores": 74,
+          "opposite_signs": 8,
+          "new_zeros": 2,
+          "strict_pair_reversals": 42,
+          "constant_groups": 0
+        },
+        "fields": {
+          "changed_groups": 18,
+          "changed_best_set": 8,
+          "changed_scores": 100,
+          "opposite_signs": 27,
+          "new_zeros": 0,
+          "strict_pair_reversals": 87,
+          "constant_groups": 0
+        },
+        "lines": {
+          "changed_groups": 18,
+          "changed_best_set": 16,
+          "changed_scores": 126,
+          "opposite_signs": 61,
+          "new_zeros": 4,
+          "strict_pair_reversals": 120,
+          "constant_groups": 0
+        },
+        "answer_tokens": {
+          "changed_groups": 18,
+          "changed_best_set": 18,
+          "changed_scores": 142,
+          "opposite_signs": 0,
+          "new_zeros": 142,
+          "strict_pair_reversals": 0,
+          "constant_groups": 18
+        }
+      }
+    }
+  },
+  "release_to_entry": {
+    "scheduled": 180,
+    "including_cutoffs_characters": {
+      "first": 184564,
+      "second": 97351,
+      "second_shorter": 180
+    },
+    "joint_stops": 177,
+    "first": {
+      "tokens": 65964,
+      "characters": 177827,
+      "fields": 30687,
+      "lines": 3038
+    },
+    "second": {
+      "tokens": 38638,
+      "characters": 95652,
+      "fields": 17982,
+      "lines": 2779
+    },
+    "second_shorter": {
+      "tokens": 177,
+      "characters": 177,
+      "fields": 175,
+      "lines": 90
+    },
+    "second_more_tokens_per_character": 156,
+    "tokens_per_character_relative_change": 0.08895843136349768
+  },
+  "shuffled_to_short": {
+    "scheduled": 60,
+    "including_cutoffs_characters": {
+      "first": 63444,
+      "second": 31681,
+      "second_shorter": 60
+    },
+    "joint_stops": 59,
+    "first": {
+      "tokens": 22352,
+      "characters": 61156,
+      "fields": 10587,
+      "lines": 984
+    },
+    "second": {
+      "tokens": 12640,
+      "characters": 31184,
+      "fields": 5950,
+      "lines": 934
+    },
+    "second_shorter": {
+      "tokens": 59,
+      "characters": 59,
+      "fields": 59,
+      "lines": 29
+    },
+    "second_more_tokens_per_character": 54,
+    "tokens_per_character_relative_change": 0.10901631547187707
+  }
+}
