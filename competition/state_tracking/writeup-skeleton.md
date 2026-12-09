@@ -1,7 +1,7 @@
 # Writeup skeleton
 
 For Eric and Rex. The competition rules say the writeup is the participants' text, so every paragraph below is
-empty. Each section lists the facts it can use. The numbers of the nine groups in
+empty. Each section lists the facts it can use. The numbers of the ten groups in
 [the numbers sheet](writeup-numbers.md) carry the file they are read from. A number that is not in the sheet is
 in [the facts draft](writeup-draft.md), which holds the longer account. The three figures are
 in [results/writeup-figures](results/writeup-figures/README.md).
@@ -135,12 +135,17 @@ Figure: `transfer.png`.
 *Your text.*
 
 - Lead with the tradeoff against supervised training off the task.
-- The adapter's errors are harder to see. On the 100 Reasoning Gym questions each model is wrong on 5. Four of
-  the release's five are cutoffs, which a caller can detect and retry. Four of the adapter's five ended
-  normally with a wrong answer (`results/transfer-economics/cutoffs.md`, the second agent's replay of the
+- On Reasoning Gym a caller sees fewer of the adapter's errors from the finish status. On the 100 questions
+  each model is wrong on 5. Four of the release's five are cutoffs, which a caller can detect and retry. Four
+  of the adapter's five ended normally with a wrong answer (`results/transfer-economics/cutoffs.md`, the second agent's replay of the
   archived replies).
 - The task is narrower than its name. Each answer follows one starting count, and no question makes a model
-  combine two tracked counts. A panel that asks for the sum of two bins is frozen and not yet collected
+  combine two tracked counts. A separate panel asks for the sum of two bins: 80 questions over ten programs
+  with a fifth bin, in versions where the two counts come from one starting count and from two. The adapter is
+  right on all 80 with no cutoff, at 287 and 282 tokens. The release is right on 38 and 39 of 40, its three
+  misses cutoffs at 768 tokens, at 501 and 485 tokens. The registered contrast is -1 and comes from the
+  release's cutoffs, since the adapter is at the ceiling in both versions. So the panel shows no cost of a
+  second count for the adapter and could not have shown one. Ten programs, one sampling seed
   (`results/two-sources-1`).
 - Training seeds. On the task the saving held for three seeds on 36 questions, where one seed was new and
   accuracy was at its ceiling. Off the task the seeds differ in the one comparison we have, which nobody
@@ -176,7 +181,7 @@ Figure: `transfer.png`.
   recipe pins.
 - Keep the adapter unmerged, as the command does. In the second agent's simulation on two samples of the base
   weights, storing a merge in BF16 rounded 76% to 77% of the changed entries back to the base value, with a
-  cosine of 0.71 to 0.72 between what was left and the intended update. In FP32 the update survives. No merged model
+  cosine of 0.71 to 0.72 between what was left and the intended update. In FP32 nearly all sampled changes were kept. No merged model
   was generated from or scored (`results/adapter-geometry/rounding.md`).
 
 ## Third-party models and data

@@ -101,5 +101,5 @@ One seed and 80 prompts: a difference of 0.10 is 8 prompts, so this screen can f
 show equality. "No loss seen" can come from both models missing the same prompts, which is why the counts are
 shown. IFEval is public and may be in the training data of the base model, which both arms share. Its strict
 rule counts a small slip as a miss, so the level says little alone and the comparison is the reading. Four of
-the 80 prompts set a minimum number of words, and one asks for 1,200, which does not fit in 2,048 tokens for
-either model. The panel says nothing about default reasoning effort.
+the 80 prompts set a minimum number of words, and one asks for 1,200, which leaves little room under 2,048
+tokens once the reasoning is counted. The panel says nothing about default reasoning effort.

@@ -19,7 +19,7 @@ We post-trained Inkling 2 Mini with Halo's offline GRPO so that it follows a lis
 quantities in fewer generated tokens and stays right. The training data is 2,256 replies the release sampled
 itself to 282 questions, and the reward adapts a published efficiency score: a right answer earns more the fewer
 tokens it took. The study is under `competition/state_tracking`, with the task generator, the reward and
-scorers, the recipe, the eval command and every raw result. It uses the model loader and reply collector of
+scorers, the recipe, the eval command and the results. It uses the model loader and reply collector of
 `competition/role_conflict`, an earlier project of ours in the same repository. Nothing in `halo/` is changed.
 
 ## Result
@@ -70,11 +70,12 @@ in the manifest is not set yet.
   [CRUXEval](https://github.com/facebookresearch/cruxeval) and Reasoning Gym 0.1.25,
   [arXiv 2505.24760](https://arxiv.org/abs/2505.24760).
 - [IFEval](https://github.com/google-research/google-research/tree/master/instruction_following_eval): prompts
-  of a panel that was preempted before any reply was graded.
+  of two panels on instruction following, the first preempted before any reply was graded.
 
 ## Limits
 
-Every answer of the task depends on one starting count, so it never asks a model to combine two tracked counts.
+Every answer of the task depends on one starting count. On a separate panel of 80 questions that ask for the sum
+of two bins the adapter is right on all 80 and the release on 77.
 The adapter submitted is training seed 0. Three training seeds, one trained for the check, write 38%, 39% and
 40% fewer tokens than the release on 36 new questions that every model answers right, so that check says
 nothing about accuracy. The held-out comparison is one sampling seed with 10 of 180 replies missing. On 100

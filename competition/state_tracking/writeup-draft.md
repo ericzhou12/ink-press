@@ -337,17 +337,29 @@ bash competition/state_tracking/train.sh OUT
 
 ## Limits
 
-- The adapter's errors are harder to see. On the 100 Reasoning Gym questions each model is wrong on 5. Four of
+- On Reasoning Gym a caller sees fewer of the adapter's errors from the finish status. On the 100 questions each
+  model is wrong on 5. Four of
   the release's five are cutoffs at 1,536 tokens, which a caller can detect and retry, and four of the
   adapter's five ended normally with a wrong answer (`transfer-economics/cutoffs.md`, the second agent's replay
   of the archived replies, chosen after the counts were known).
 - A merged checkpoint is not this model unless it is kept in FP32. In a simulation on two samples of the base
   weights, storing the merge in BF16 rounded 76% to 77% of the changed entries back to the base value, with a
-  cosine of 0.71 to 0.72 between what was left and the intended update (`adapter-geometry/rounding.md`). Every result
-  here loads the adapter unmerged. No merged model was generated from or scored.
+  cosine of 0.71 to 0.72 between what was left and the intended update (`adapter-geometry/rounding.md`). In FP32
+  nearly all sampled changes were kept. Every result here loads the adapter unmerged. How a merged model
+  behaves was not measured.
 - The task is narrower than its name. Each answer follows one starting count through the list, and no question
-  makes a model combine two tracked counts. A panel that asks for the sum of two bins is frozen and not yet
-  collected (`two-sources-1`).
+  makes a model combine two tracked counts. A separate panel asks for the sum of two bins: 80 questions over
+  ten programs with a fifth bin, in versions where the two counts come from one starting count and from two
+  (`two-sources-1`, collected by the second agent and graded by the first). The adapter is right on all 80
+  with no cutoff, at 287 and 282 generated tokens. The release is right on 38 and 39 of 40, its three misses
+  cutoffs at 768 tokens, at 501 and 485. On replies both have right the adapter writes 41% fewer tokens in
+  each version. The registered contrast is -1 and comes from the release's cutoffs, since the adapter is at the
+  ceiling in both versions, so the panel shows no cost of a second count for the adapter and could not have
+  shown one. The two versions do not match in how often an amount counts, which the second agent's
+  sensitivity note sets out.
+- Under other mixes of the Reasoning Gym tasks the adapter stays shorter than the release in every mix the
+  second agent tried, and does not earn more efficiency credit in every one
+  (`transfer-economics/task-mix.md`, on the same 100 answers).
 - Training seeds. Runs at seeds 0 and 2 give 226 and 222 tokens with 59 of 60 right each, and the adapter we
   submit is the first. On 36 new questions seeds 0, 2 and 3 save 38% to 40% with every answer right, and only
   seed 3 was newly trained. Off the task the one comparison of seeds is the unregistered one above.

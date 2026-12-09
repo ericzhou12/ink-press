@@ -193,3 +193,28 @@ file holds the full value.
 | seed 0: fewer generated tokens | 38% | one less `seed-stability-1/readout.json` → `arms.seed0.tokens` over `seed-stability-1/readout.json` → `arms.release.tokens` |
 | seed 2: fewer generated tokens | 39% | one less `seed-stability-1/readout.json` → `arms.seed2.tokens` over `seed-stability-1/readout.json` → `arms.release.tokens` |
 | seed 3: fewer generated tokens | 40% | one less `seed-stability-1/readout.json` → `arms.seed3.tokens` over `seed-stability-1/readout.json` → `arms.release.tokens` |
+
+## 10. Questions that ask for the sum of two bins, ten programs, sampling seed 0
+
+| Number | Shown | Read from |
+|---|---:|---|
+| requests | 80 | `two-sources-1/independent_recount.json` → `requests` |
+| one starting count: adapter, right of 40 | 40 | `two-sources-1/independent_recount.json` → `one_source.adapter.replies_right` |
+| one starting count: release, right of 40 | 38 | `two-sources-1/independent_recount.json` → `one_source.release.replies_right` |
+| two starting counts: adapter, right of 40 | 40 | `two-sources-1/independent_recount.json` → `two_sources.adapter.replies_right` |
+| two starting counts: release, right of 40 | 39 | `two-sources-1/independent_recount.json` → `two_sources.release.replies_right` |
+| one starting count: release, cut off | 2 | `two-sources-1/independent_recount.json` → `one_source.release.cut_off` |
+| two starting counts: release, cut off | 1 | `two-sources-1/independent_recount.json` → `two_sources.release.cut_off` |
+| one starting count: adapter, cut off | 0 | `two-sources-1/independent_recount.json` → `one_source.adapter.cut_off` |
+| two starting counts: adapter, cut off | 0 | `two-sources-1/independent_recount.json` → `two_sources.adapter.cut_off` |
+| one starting count: adapter, mean generated tokens | 287 | `two-sources-1/independent_recount.json` → `one_source.adapter.mean_generated_tokens` |
+| one starting count: release, mean generated tokens | 501 | `two-sources-1/independent_recount.json` → `one_source.release.mean_generated_tokens` |
+| two starting counts: adapter, mean generated tokens | 282 | `two-sources-1/independent_recount.json` → `two_sources.adapter.mean_generated_tokens` |
+| two starting counts: release, mean generated tokens | 485 | `two-sources-1/independent_recount.json` → `two_sources.release.mean_generated_tokens` |
+| one starting count: queries the adapter solved of 10 | 10 | `two-sources-1/independent_recount.json` → `one_source.adapter.queries_solved` |
+| one starting count: queries the release solved of 10 | 8 | `two-sources-1/independent_recount.json` → `one_source.release.queries_solved` |
+| two starting counts: queries the adapter solved of 10 | 10 | `two-sources-1/independent_recount.json` → `two_sources.adapter.queries_solved` |
+| two starting counts: queries the release solved of 10 | 9 | `two-sources-1/independent_recount.json` → `two_sources.release.queries_solved` |
+| one starting count: share of tokens saved where both are right | 0.41 | `two-sources-1/independent_recount.json` → `one_source.token_saving_both_right` |
+| two starting counts: share of tokens saved where both are right | 0.41 | `two-sources-1/independent_recount.json` → `two_sources.token_saving_both_right` |
+| the registered contrast | -1 | `two-sources-1/independent_recount.json` → `contrast` |

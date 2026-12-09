@@ -24,6 +24,7 @@ LENGTH = ("mit-length-1/readout.json", "pooled")
 WRITTEN = ("written-updates/readout.json", "heldout-1", "first", "arms", "e-grpo-1")
 STABLE = ("seed-stability-1/readout.json",)
 NOVEL = ("arithmetic-transfer/readout.json",)
+TWO = ("two-sources-1/independent_recount.json",)
 ROUNDING = ("adapter-geometry/rounding.json", "groups", "all")
 ROUNDING_CHECK = ("adapter-geometry/rounding-check.json", "groups")
 LADDER = ("probe-st-2/readout.json", "request_2_ladder")
@@ -38,6 +39,7 @@ CLAIMS = (
     "7. What guards against a wider reading",
     "8. Method and reproduction",
     "9. Three training seeds on 36 new questions of the trained task, sampling seed 0",
+    "10. Questions that ask for the sum of two bins, ten programs, sampling seed 0",
 )
 
 
@@ -399,6 +401,78 @@ NUMBERS += (
         2,
     ),
     Number(9, "the rule fixed before collection is met", (*STABLE, "consistent_on_sample"), True),
+    Number(10, "requests", (*TWO, "requests"), 80),
+    Number(10, "one starting count: adapter, right of 40", (*TWO, "one_source", "adapter", "replies_right"), 40),
+    Number(10, "one starting count: release, right of 40", (*TWO, "one_source", "release", "replies_right"), 38),
+    Number(10, "two starting counts: adapter, right of 40", (*TWO, "two_sources", "adapter", "replies_right"), 40),
+    Number(10, "two starting counts: release, right of 40", (*TWO, "two_sources", "release", "replies_right"), 39),
+    Number(10, "one starting count: release, cut off", (*TWO, "one_source", "release", "cut_off"), 2),
+    Number(10, "two starting counts: release, cut off", (*TWO, "two_sources", "release", "cut_off"), 1),
+    Number(10, "one starting count: adapter, cut off", (*TWO, "one_source", "adapter", "cut_off"), 0),
+    Number(10, "two starting counts: adapter, cut off", (*TWO, "two_sources", "adapter", "cut_off"), 0),
+    Number(
+        10,
+        "one starting count: adapter, mean generated tokens",
+        (*TWO, "one_source", "adapter", "mean_generated_tokens"),
+        287,
+    ),
+    Number(
+        10,
+        "one starting count: release, mean generated tokens",
+        (*TWO, "one_source", "release", "mean_generated_tokens"),
+        501,
+    ),
+    Number(
+        10,
+        "two starting counts: adapter, mean generated tokens",
+        (*TWO, "two_sources", "adapter", "mean_generated_tokens"),
+        282,
+    ),
+    Number(
+        10,
+        "two starting counts: release, mean generated tokens",
+        (*TWO, "two_sources", "release", "mean_generated_tokens"),
+        485,
+    ),
+    Number(
+        10,
+        "one starting count: queries the adapter solved of 10",
+        (*TWO, "one_source", "adapter", "queries_solved"),
+        10,
+    ),
+    Number(
+        10,
+        "one starting count: queries the release solved of 10",
+        (*TWO, "one_source", "release", "queries_solved"),
+        8,
+    ),
+    Number(
+        10,
+        "two starting counts: queries the adapter solved of 10",
+        (*TWO, "two_sources", "adapter", "queries_solved"),
+        10,
+    ),
+    Number(
+        10,
+        "two starting counts: queries the release solved of 10",
+        (*TWO, "two_sources", "release", "queries_solved"),
+        9,
+    ),
+    Number(
+        10,
+        "one starting count: share of tokens saved where both are right",
+        (*TWO, "one_source", "token_saving_both_right"),
+        0.41,
+        2,
+    ),
+    Number(
+        10,
+        "two starting counts: share of tokens saved where both are right",
+        (*TWO, "two_sources", "token_saving_both_right"),
+        0.41,
+        2,
+    ),
+    Number(10, "the registered contrast", (*TWO, "contrast"), -1),
 )
 SAVINGS = (
     Saving(
