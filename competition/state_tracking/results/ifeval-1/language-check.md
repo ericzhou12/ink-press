@@ -29,26 +29,43 @@ We used Python 3.13.9, langdetect 1.0.9, six 1.17.0, nltk 3.8.1, absl-py 2.3.1 a
 immutabledict 4.2.1. The [local wrapper](../../detail_panel.py) verifies all three upstream
 module digests. No sentence tokenizer data is needed for these three checks.
 
+The grading wrapper now fixes the seed before every check, as recorded in
+[the amendment](design.md#checker-environment). To replay the original variation without
+changing that wrapper, call the same pinned checkers directly in a fresh process. The last
+check below also verifies that the wrapper overrides an externally supplied seed of 1.
 Run from the repository root in the checker environment, outside any real grading process.
 
 ```python
-from competition.state_tracking.detail_panel import follows
-from langdetect import DetectorFactory
 import json
+
+from langdetect import DetectorFactory
+
+from competition.state_tracking.detail_panel import follows, require_ifeval
+
+registry = require_ifeval()
 checks = [
     ("change_case:english_lowercase", {}, "please continue"),
     ("language:response_language", {"language": "en"}, "please continue"),
     ("change_case:english_capital", {}, "THIS IS AN ENGLISH SENTENCE."),
 ]
-def run(seed):
+
+
+def run(seed, wrapped=False):
     DetectorFactory.seed = seed
     result = []
     for name, kwargs, response in checks:
-        item = {"instruction_id_list": [name], "kwargs": [kwargs], "prompt": "Synthetic check."}
-        result.extend(follows(item, response))
+        if wrapped:
+            item = {"instruction_id_list": [name], "kwargs": [kwargs], "prompt": "Synthetic check."}
+            result.extend(follows(item, response))
+        else:
+            instruction = registry.INSTRUCTION_DICT[name](name)
+            instruction.build_description(**kwargs)
+            result.append(bool(instruction.check_following(response)))
     return result
+
+
 first, other, again = run(0), run(1), run(0)
-assert first == again
+assert first == again == run(1, wrapped=True)
 print(json.dumps([first, other, again]))
 ```
 
