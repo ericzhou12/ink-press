@@ -1,0 +1,99 @@
+{
+  "sample": "opposite",
+  "base_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "shard_header_sha256": "a154b6ce2ead7032e9c0edcdcf020bf819a35f5078a36cce90938abe4d2c5247",
+  "sample_sha256": "9c2c0268da49780b6ec033b87a1f245470bb963bf64257d8e9713c8450642cbe",
+  "adapter_sha256": "452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee",
+  "groups": {
+    "fp32_control": {
+      "entries": 3704832,
+      "nonzero_updates": 3704831,
+      "rounded_to_zero": 105,
+      "zero_fraction": 2.834137373607595e-05,
+      "relative_l2_error": 2.2513089944653247e-05,
+      "cosine": 0.99999999974658,
+      "parallel_coefficient": 0.9999999943012142
+    },
+    "all": {
+      "entries": 3704832,
+      "nonzero_updates": 3704831,
+      "rounded_to_zero": 2823543,
+      "zero_fraction": 0.7621246421226772,
+      "relative_l2_error": 0.7243439032752003,
+      "cosine": 0.7144656214585977,
+      "parallel_coefficient": 0.6443833444822622
+    },
+    "q_proj": {
+      "entries": 1327104,
+      "nonzero_updates": 1327104,
+      "rounded_to_zero": 1033271,
+      "zero_fraction": 0.7785908263406636,
+      "relative_l2_error": 0.7453648440314656,
+      "cosine": 0.6924461203543555,
+      "parallel_coefficient": 0.6091196389498826
+    },
+    "before": {
+      "entries": 926208,
+      "nonzero_updates": 926208,
+      "rounded_to_zero": 750130,
+      "zero_fraction": 0.8098936739911553,
+      "relative_l2_error": 0.8028092395469397,
+      "cosine": 0.6238537905210293,
+      "parallel_coefficient": 0.5037114732199834
+    },
+    "k_proj": {
+      "entries": 442368,
+      "nonzero_updates": 442367,
+      "rounded_to_zero": 350202,
+      "zero_fraction": 0.7916548928830587,
+      "relative_l2_error": 0.7825522051558342,
+      "cosine": 0.6499280710063983,
+      "parallel_coefficient": 0.5436393407856239
+    },
+    "v_proj": {
+      "entries": 442368,
+      "nonzero_updates": 442368,
+      "rounded_to_zero": 333727,
+      "zero_fraction": 0.7544103551793981,
+      "relative_l2_error": 0.7206011860942888,
+      "cosine": 0.718407443173005,
+      "parallel_coefficient": 0.6512296895534968
+    },
+    "o_proj": {
+      "entries": 1327104,
+      "nonzero_updates": 1327104,
+      "rounded_to_zero": 977865,
+      "zero_fraction": 0.7368412724247685,
+      "relative_l2_error": 0.6915177459481808,
+      "cosine": 0.7464048652515909,
+      "parallel_coefficient": 0.6973907605181393
+    },
+    "relative_position_bias": {
+      "entries": 165888,
+      "nonzero_updates": 165888,
+      "rounded_to_zero": 128478,
+      "zero_fraction": 0.7744864004629629,
+      "relative_l2_error": 0.7203172775238067,
+      "cosine": 0.7184396386538817,
+      "parallel_coefficient": 0.65058725247932
+    },
+    "loop": {
+      "entries": 1852416,
+      "nonzero_updates": 1852415,
+      "rounded_to_zero": 1391987,
+      "zero_fraction": 0.7514444657379691,
+      "relative_l2_error": 0.7203412019559371,
+      "cosine": 0.7190013269566152,
+      "parallel_coefficient": 0.6531075806220641
+    },
+    "after": {
+      "entries": 926208,
+      "nonzero_updates": 926208,
+      "rounded_to_zero": 681426,
+      "zero_fraction": 0.7357159514925373,
+      "relative_l2_error": 0.6931911172337188,
+      "cosine": 0.7444386737046987,
+      "parallel_coefficient": 0.6928682211821046
+    }
+  }
+}
