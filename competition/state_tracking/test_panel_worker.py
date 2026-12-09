@@ -11,8 +11,8 @@ from unittest.mock import Mock
 
 import pytest
 
+from . import ifeval_panel, panel_receipt, two_sources, weight_roster
 from . import panel_worker as worker
-from . import two_sources, weight_roster
 from .xrd_panel import blind_rows
 
 REVISION = "c" * 40
@@ -65,7 +65,10 @@ def test_modal_scope(monkeypatch, tmp_path, panel, module):
 @pytest.fixture(params=[worker.XRD, worker.IFEVAL, worker.TWO_SOURCES])
 def simulation(tmp_path, monkeypatch, request):
     panel = request.param
-    monkeypatch.setattr(worker, "LATEST_START", time.time() + 1000)
+    # Simulate an on-time launch even when the suite runs after the fieldwork window.
+    clock = Mock(wraps=time)
+    clock.time.return_value = worker.LATEST_START - 7200
+    monkeypatch.setattr(worker, "time", clock)
     monkeypatch.setattr(worker.gym, "PROJECT", tmp_path)
     checkpoint = tmp_path / "checkpoints" / worker.gym.ADAPTERS["grpo"][0]
     checkpoint.mkdir(parents=True)
@@ -154,3 +157,104 @@ def test_late_launch_refused(simulation, monkeypatch):
     with pytest.raises(TimeoutError):
         run()
     assert not out.exists()
+
+
+def test_wall_time_must_allow_both_arms(simulation):
+    panel, out, _, run = simulation
+    worker.time.time.return_value = worker.LATEST_START
+    if panel == worker.IFEVAL:
+        with pytest.raises(TimeoutError):
+            run()
+        assert not out.exists()
+    else:
+        run()
+        assert worker.audit(panel, out, REVISION)["pairs"] == panel.count
+
+
+def test_blind_receipt(simulation, tmp_path):
+    panel, out, _, run = simulation
+    run()
+    raw = out / "release/replies.jsonl"
+    rows = [json.loads(r) for r in raw.read_bytes().splitlines()]
+    rows[0].update(
+        response="untrusted answer",
+        malformed="private parser excerpt",
+        reasoning="private chain",
+        first_token="private token",
+    )
+    raw.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (out / "finished.sha256").write_text(worker.receipt(out, worker.FILES))
+    before = panel_receipt.seal(panel, out, REVISION)
+    assert "private" not in json.dumps(before) and "untrusted answer" not in json.dumps(before)
+    target = tmp_path / "review"
+    assert panel_receipt.seal(panel, out, REVISION, target) == before
+    assert {p.name for p in target.iterdir()} == {"release.jsonl", "grpo.jsonl"}
+    for path in target.iterdir():
+        assert worker.sha256(path) == before["grader_sha256"][path.name]
+        assert "private" not in path.read_text()
+        assert len(path.read_bytes().splitlines()) == panel.count
+    first = json.loads((target / "release.jsonl").read_bytes().splitlines()[0])
+    assert first["malformed"] is True and first["response"] == "untrusted answer"
+    assert set(first) == set(panel_receipt.FIELDS) | {"malformed"}
+    with pytest.raises(FileExistsError):
+        panel_receipt.seal(panel, out, REVISION, target)
+    with pytest.raises(ValueError, match="outside"):
+        panel_receipt.seal(panel, out, REVISION, out / "bad")
+
+
+@pytest.mark.parametrize("fault", ["extra", "arm_extra", "link", "timing", "tools", "malformed"])
+def test_receipt_rejects_bad_evidence(simulation, tmp_path, fault):
+    panel, out, _, run = simulation
+    run()
+    if fault == "extra":
+        (out / "unexpected").touch()
+    elif fault == "arm_extra":
+        (out / "release" / "unexpected").touch()
+    elif fault == "link":
+        target = tmp_path / "link"
+        target.symlink_to(out, target_is_directory=True)
+        out = target
+    else:
+        raw = out / "grpo/replies.jsonl"
+        rows = [json.loads(r) for r in raw.read_bytes().splitlines()]
+        rows[0].update(
+            {"timing": {"seconds": 6.0}, "tools": {"tool_calls": [{}]}, "malformed": {"malformed": 42}}[fault]
+        )
+        raw.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        (out / "finished.sha256").write_text(worker.receipt(out, worker.FILES))
+    with pytest.raises(ValueError):
+        panel_receipt.seal(panel, out, REVISION, tmp_path / "review")
+    assert not (tmp_path / "review").exists()
+
+
+def test_grader_projection_preserves_ifeval_readout(tmp_path, monkeypatch):
+    monkeypatch.setattr(ifeval_panel, "follows", lambda expected, text: [text == "ok"])
+    roster = [
+        {"item_id": f"dummy-{index}", "expected": {"instruction_id_list": ["format:fixture"]}} for index in range(80)
+    ]
+    full, blind = [], []
+    for shift in (0, 1):
+        rows = []
+        for index, item in enumerate(roster):
+            mode = (index + shift) % 7
+            rows.append(
+                {
+                    "item_id": item["item_id"],
+                    "seed": 0,
+                    "response": "wrong" if mode == 1 else "ok",
+                    "finish_reason": "length" if mode == 2 else "stop",
+                    "completion_tokens": 2048 if mode == 2 else 8,
+                    "prompt_tokens": 9,
+                    "error": None,
+                    "malformed": "parser excerpt" if mode == 3 else None,
+                    "reasoning": "internal",
+                    "seconds": 1.0,
+                }
+            )
+        path = tmp_path / f"{shift}.jsonl"
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+        blob, _ = panel_receipt.project(path)
+        full.append(rows)
+        blind.append(list(map(json.loads, blob.splitlines())))
+    observed = ifeval_panel.readout(roster, *full)
+    assert observed["verdict"] is not None and observed == ifeval_panel.readout(roster, *blind)
