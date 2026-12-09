@@ -316,7 +316,12 @@ bash competition/state_tracking/train.sh OUT
 - `thinkingmachines/Inkling-2-Mini` at the revision above; hosted for sampling as
   `thinkingmachines/inkling-2-mini` on OpenRouter, provider `primeintellect/fp4`.
 - Halo 1.3.0, image `public.ecr.aws/whitecircle/halo:hopper-1.3.0`.
-- MATH-500, `HuggingFaceH4/MATH-500` at `6e4ed1a2`; GSM8K, `openai/gsm8k` at `740312ad`.
+- MATH-500, `HuggingFaceH4/MATH-500` at `6e4ed1a2`; GSM8K, `openai/gsm8k` at `740312ad`. Both are used by
+  reference: the repository holds the ids and hashes of the 50 problems and not their text, apart from what the
+  models restate in their saved replies.
+- IFEval, `instruction_following_eval` of `google-research/google-research` at `e6890f85`, Apache-2.0: 80
+  prompts for the instruction-following panel, 20 for its pilot and 20 for the earlier preempted panel, graded
+  by its own checkers.
 - Reasoning Gym 0.1.25, `reasoning-gym` on PyPI, Apache-2.0 (arXiv 2505.24760), for the general-task
   questions and their checkers.
 - CRUXEval, `facebookresearch/cruxeval` at `190faf16`, MIT.

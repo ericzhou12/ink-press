@@ -202,8 +202,8 @@ Figure: `transfer.png`.
   recipe pins.
 - Keep the adapter unmerged, as the command does. In the second agent's simulation on two samples of the base
   weights, storing a merge in BF16 rounded 76% to 77% of the changed entries back to the base value, with a
-  cosine of 0.71 to 0.72 between what was left and the intended update. In FP32 nearly all sampled changes were kept. No merged model
-  was generated from or scored (`results/adapter-geometry/rounding.md`).
+  cosine of 0.71 to 0.72 between what was left and the intended update. In FP32 nearly all sampled changes
+  were kept. No merged model was generated from or scored (`results/adapter-geometry/rounding.md`).
 
 ## Third-party models and data
 
@@ -212,7 +212,11 @@ Figure: `transfer.png`.
 - `thinkingmachines/Inkling-2-Mini` at revision `fcd43a4241eb71e9f56f5f4d4bb125438cc613d9`.
 - Halo 1.3.0, image `public.ecr.aws/whitecircle/halo:hopper-1.3.0`.
 - Reasoning Gym 0.1.25, Apache-2.0. CRUXEval at `190faf16`, MIT.
-- For the math check: `HuggingFaceH4/MATH-500` at `6e4ed1a2` and `openai/gsm8k` at `740312ad`.
+- For the math check: `HuggingFaceH4/MATH-500` at `6e4ed1a2` and `openai/gsm8k` at `740312ad`, used by reference.
+  The repository holds the ids and hashes of the 50 problems and not their text, apart from what the models
+  restate in their saved replies.
+- IFEval, `instruction_following_eval` of `google-research/google-research` at `e6890f85`, Apache-2.0: the
+  prompts of the two instruction-following panels and the checkers that grade them.
 - The training replies were sampled from the release as hosted on OpenRouter, `thinkingmachines/inkling-2-mini`,
   provider `primeintellect/fp4`.
 - One grader trial on Nebius used `Qwen/Qwen3-30B-A3B-Instruct-2507`.
