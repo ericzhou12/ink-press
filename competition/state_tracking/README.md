@@ -67,8 +67,9 @@ separate. The archive cannot independently establish which weights the GPU loade
 Use a new directory outside the checkout. The first command needs only Python. The second
 uses the Halo image's `datasets` library to infer the splits and compare every field with the
 original training rows. The third stages the evaluation questions in a separate directory.
+The fourth loads both evaluation splits and verifies all messages, answers and depths.
 These commands publish nothing. For a draft, omit `--writeup` everywhere. For a release
-candidate, set `WRITEUP_URL` to the public article address and use it on all three commands.
+candidate, set `WRITEUP_URL` to the public article address and use it on all four commands.
 Copy the address from a signed-out browser. All three cards print it verbatim. The staging
 commands reject common token and signature parameters, but cannot tell whether a preview
 link grants private access.
@@ -77,10 +78,17 @@ link grants private access.
 python -BS -m competition.state_tracking.stage_dataset --out /scratch/new-dataset --writeup "$WRITEUP_URL"
 python -B -m competition.state_tracking.stage_dataset --check /scratch/new-dataset --load --writeup "$WRITEUP_URL"
 python -BS -m competition.state_tracking.stage_eval_sets --out /scratch/new-eval --writeup "$WRITEUP_URL"
+python -B -m competition.state_tracking.verify_eval_bundle /scratch/new-eval --load --writeup "$WRITEUP_URL"
 ```
 
 The evaluation card names the development and held-out splits explicitly, with 60 questions
-each. The training directory contains its own card as `README.md`, 282 groups in `train.jsonl` and 18
+each. **Use each row’s `messages` verbatim for inference.** The `program` field
+lets you recompute the answer. JSON serialization sorts its starting bin names,
+so rendering a prompt from the stored program changes the order of the counts
+in the first sentence on all 120 questions. The stored messages preserve the
+original order. The check reports this difference separately from any failure.
+
+The training directory contains its own card as `README.md`, 282 groups in `train.jsonl` and 18
 in `validation.jsonl`. The [training script](train.sh) maps those same validation rows to
 the local key `test`. They come from the training pool and exclude the competition evaluation
 prompts. In a local directory with the card and the original names `grpo_rows.jsonl` and

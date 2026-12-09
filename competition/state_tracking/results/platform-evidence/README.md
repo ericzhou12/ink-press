@@ -29,7 +29,7 @@ The clean retraining command and any future public download have separate clocks
 
 ## MIT Engaging
 
-Each row used one H200 on Rex's research allocation. Times come from different clocks. The worker times omit queueing and some startup work. Keep them separate from scheduler time and from commercial credit totals.
+Each job used one H200 on Rex's research allocation. The seven studies below used eight jobs. The two training-seed jobs started together, so their elapsed times overlap. Times come from different clocks. The worker times omit queueing and some startup work. Keep them separate from scheduler time and from commercial credit totals.
 
 | Study | Time recorded | Scope |
 |---|---:|---|
@@ -38,6 +38,8 @@ Each row used one H200 on Rex's research allocation. Times come from different c
 | [Reasoning Gym](../gym-transfer-1/raw/finished.json) | 15,474 s | Worker time for 120 release and 120 submitted-adapter replies. Both scored 95 of 100 on the primary questions. |
 | [Reward assignment](../reward-transfer-1/raw/finished.json) | 15,649 s | Worker time for 120 replies per seed-2 adapter. On the same 100 primary questions, rewarding shorter correct replies saved 31.2% against shuffled rewards. |
 | [Variable passes](../loop-rewrite-1/raw/run.json) | 1,090 s | Worker time for a separate pilot. All [144 replies](../loop-rewrite-1/independent_grade.json) hit the 64-token cap. The comparison was inconclusive. |
+| [Explicit requests for detail](../detail-1/incomplete/accounting.tsv) | 44 min 30 s | MIT preempted the job after 22 of 44 release replies and before the adapter ran. Zero matched pairs, no grades. |
+| [Training seeds](../seed-stability-1/README.md) | 1 h 7 min 15 s and 1 h 32 min 4 s | Scheduler times for two concurrent one-H200 jobs. The second included [1,964 seconds of training](../seed-stability-1/raw/replication/timing.txt) at seed 3. The three adapters used 38–40% fewer tokens on 36 fresh questions. All four models scored 36/36. |
 
 The [release comparison](../gym-transfer-1/paired-audit.md) and the [reward comparison](../reward-transfer-1/paired-audit.md) used Reasoning Gym 0.1.25. The second changed reward assignment at a fixed training seed. The submitted checkpoint stayed at seed 0.
 
