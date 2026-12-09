@@ -75,6 +75,8 @@ def run_pair(tmp_path, monkeypatch):
 
     def invoke(*options):
         out = tmp_path / "out"
+        # The saved replies retain their request durations. Simulate a clock enclosing both serial arms.
+        monkeypatch.setattr(reproduce, "time", SimpleNamespace(monotonic=iter([0.0, 21600.0]).__next__))
         monkeypatch.setattr(sys, "argv", ["reproduce", REPO, COMMIT, "--out", str(out), *options])
         reproduce.main()
         return out
@@ -214,8 +216,52 @@ def test_paired_command(run_pair, smoke):
         assert result["mean_credit"] == {"release": 0.4959201388888889, "adapter": 0.7009114583333333}
         assert result["paired"]["difference"] == pytest.approx(0.20499131944444446)
         assert not (root / "audit.json").exists()
+        audit = check.audit(root, full=(REPO, COMMIT))
+        assert [audit[arm]["correct"] for arm in ("release", "adapter")] == [177, 179]
+        assert audit["paired"]["both_graded"] == 180
+        assert audit["mean_credit"] == result["mean_credit"]
+        assert all(audit[arm]["differences_from_archive"] == dict.fromkeys(check.FIELDS, 0) for arm in check.ARMS)
     with pytest.raises(FileExistsError):
         run_pair()
+
+
+def test_full_audit_distinguishes_drift_from_inconsistent_evidence(run_pair):
+    root = run_pair()
+    with pytest.raises(ValueError, match="inputs.json"):
+        check.audit(root, full=(REPO, "b" * 40))
+    path = root / "adapter/replies.jsonl"
+    rows = evaluate.load(path)
+    rows[-1]["reasoning"] = "different wording"
+    path.write_text(evaluate.dump(rows))
+    audit = check.audit(root, full=(REPO, COMMIT))
+    assert audit["adapter"]["differences_from_archive"]["reasoning"] == 1
+    # Coordinated edits to both summary files must still disagree with the raw pairs.
+    for name in ("compare.json", "finished.json"):
+        path = root / name
+        data = json.loads(path.read_bytes())
+        data.get("paired", data)["difference"] = 0.0
+        path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="compare.json"):
+        check.audit(root, full=(REPO, COMMIT))
+
+
+def test_full_audit_rejects_stale_summary_and_wrong_seed_order(run_pair):
+    root = run_pair()
+    path = root / "finished.json"
+    data = json.loads(path.read_bytes())
+    path.write_text(json.dumps(data | {"elapsed_seconds": 1.0}))
+    with pytest.raises(ValueError, match="elapsed time"):
+        check.audit(root, full=(REPO, COMMIT))
+    data["mean_credit"]["adapter"] = 1.0
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="finished.json"):
+        check.audit(root, full=(REPO, COMMIT))
+    path = root / "release/replies.jsonl"
+    rows = evaluate.load(path)
+    rows[0], rows[60] = rows[60], rows[0]
+    path.write_text(evaluate.dump(rows))
+    with pytest.raises(ValueError, match="reply order"):
+        check.audit(root, full=(REPO, COMMIT))
 
 
 def test_wrong_processor_stops_before_inference(run_pair, tmp_path):

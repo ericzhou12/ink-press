@@ -163,6 +163,19 @@ the replies and reports. `finished.json` gives the mode, both mean credits, the 
 difference and elapsed time. A rehearsal cannot reproduce the full score, and a cached
 run cannot establish cold download time.
 
+To verify a **completed full run** offline, keep the entire output directory named at
+startup, including its `checkpoint/` folder. Supply the expected adapter name and commit
+from the release record. This command never loads the model or contacts the Hub.
+
+```bash
+python -BS -m competition.state_tracking.rehearsal_audit OUTPUT_DIR --full OWNER/REPO COMMIT
+```
+
+It checks the six files, both rosters, the order of all 360 replies and the recorded
+settings. It rebuilds the scores from the replies and checks that the reported duration
+covers the serial requests. Review `differences_from_archive` even if the scores match.
+A change in wording can leave the grade unchanged. Verify public access separately.
+
 ## What each file owns
 
 | File | What it owns |
