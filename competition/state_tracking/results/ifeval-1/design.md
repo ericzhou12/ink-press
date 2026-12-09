@@ -1,6 +1,8 @@
 # IFEVAL-1
 
-Frozen on December 9 before any reply to the panel was generated. Not launched.
+Frozen on December 9 before any reply to the panel was generated. Amended the same day, before any reply was
+read, to fix the seed of the language detector the checkers call. The requests, the rule and the limits did not
+change. Collection started at 06:39 UTC on December 9.
 
 Does the adapter still follow written instructions about the form of an answer? Its reward counted every
 generated token, and every training answer was a bare integer. The judges run a general check that names
@@ -76,6 +78,18 @@ the tolerance fixed here on this sample, and it is not evidence that there is no
 Shown beside it: the count of each status for each model, the single instructions followed of the 121, the same
 by kind of instruction, mean visible words and mean generated tokens, the prompts only one model met, and the
 interval of the difference over prompts.
+
+## Checker environment
+
+The second agent found, before any reply was read, that 14 of the 80 prompts carry a check of the reply's
+language ([its note](language-check.md)): 7 ask for lowercase English, 3 for uppercase English and 4 name a
+language. IFEval's checkers call `langdetect` for these, and that package draws at random unless its seed is
+set, so one short text can pass on one run and fail on the next. The grader now sets the seed to 0 before
+every check. Unseeded, 12 repeated checks of the stand-in text "please continue" disagreed on two of the
+prompts. Seeded, three fresh processes gave the same 720 verdicts on nine stand-in replies to all 80 prompts.
+
+The replies are graded in an image built from IFEval at the pinned commit with the network off: Python 3.12.16,
+langdetect 1.0.9, nltk 3.8.1 with its punkt data, absl-py 2.1.0 and immutabledict 4.2.0.
 
 Decided before any result. No loss seen replaces "untested" in the limits with the two counts, at minimal
 effort. Harm flagged goes into the limits with its size and to Eric and Rex. Inconclusive is reported as that,

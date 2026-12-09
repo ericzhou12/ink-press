@@ -3,7 +3,7 @@
 import pytest
 
 from . import ifeval_panel
-from .detail_panel import ifeval_items
+from .detail_panel import LANGDETECT_SEED, ifeval_items
 from .ifeval_panel import PILOT, PROMPTS, build_items, family, grade, grade_one, pilot_items, problems, readout
 
 KINDS = ("keywords:existence", "punctuation:no_comma", "change_case:english_lowercase")
@@ -155,3 +155,21 @@ def test_no_verdict_is_read_off_another_roster(tmp_path):
     path.write_text("{}\n")
     with pytest.raises(ValueError, match="not the panel's roster"):
         ifeval_panel.load_roster(str(path))
+
+
+def test_the_language_checks_give_one_verdict_on_every_run():
+    detector = pytest.importorskip("langdetect")
+    pytest.importorskip("instruction_following_eval")
+    detector.DetectorFactory.seed = None
+    item = {
+        "item_id": "ifeval-0",
+        "expected": {
+            "prompt": "Reply in lowercase English.",
+            "instruction_id_list": ["change_case:english_lowercase", "language:response_language"],
+            "kwargs": [{}, {"language": "en"}],
+        },
+    }
+    ambiguous = {"item_id": "ifeval-0", "response": "please continue", "finish_reason": "stop", "error": None}
+    verdicts = {tuple(grade_one(item, ambiguous)["followed"]) for _ in range(40)}
+    assert detector.DetectorFactory.seed == LANGDETECT_SEED == 0
+    assert len(verdicts) == 1, "an unseeded detector reads this text two ways"

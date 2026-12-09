@@ -43,6 +43,7 @@ IFEVAL_SHA256 = {
     "instructions_util.py": "a73797261eee5bf447e279d82a2b700b1bdd3cb1193412dbab1270a85832bc6b",
 }
 LENGTH_INSTRUCTION = "length_constraints:"
+LANGDETECT_SEED = 0  # of the language detector behind IFEval's checks of a reply's language
 ROSTER_SHA256 = "da310bd3c94899bff0e67317f26d678d05748b3e2380ec63a50130ea68ea4089"  # of the roster ``build`` writes from the pinned files
 SEED = 0
 STATUSES = ("met", "format", "omission", "cut_off", "malformed", "error")
@@ -155,9 +156,19 @@ def require_ifeval():
     return instructions_registry
 
 
+def ensure_seeded_language_detection() -> None:
+    """Fix langdetect's seed for this process. IFEval's checks of a reply's language call it, and unseeded it
+    can read one short text two ways on two runs."""
+    from langdetect import DetectorFactory  # noqa: PLC0415  comes with IFEval's requirements, absent elsewhere
+
+    DetectorFactory.seed = LANGDETECT_SEED
+
+
 def follows(expected: dict, text: str) -> list[bool]:
-    """Whether ``text`` follows each instruction of an IFEval item, by IFEval's strict rule."""
+    """Whether ``text`` follows each instruction of an IFEval item, by IFEval's strict rule, with the language
+    detector seeded so that the verdict is the same on every run."""
     registry = require_ifeval()
+    ensure_seeded_language_detection()
     followed = []
     for name, kwargs in zip(expected["instruction_id_list"], expected["kwargs"], strict=True):
         instruction = registry.INSTRUCTION_DICT[name](name)
