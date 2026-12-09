@@ -7,19 +7,17 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-inkling
 - Model: thinkingmachines/Inkling-2-Mini
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
 - Best-use tracks: modal, openrouter
 - Team lead: @ericzhou12
 - Branch of the public fork that holds the final code: work
 
 ## What changed and why
 
-We post-trained Inkling 2 Mini with Halo's offline GRPO so that it follows a list of updates to a few
-quantities in fewer generated tokens and stays right. The training data is 2,256 replies the release sampled
-itself to 282 questions, and the reward adapts a published efficiency score: a right answer earns more the fewer
-tokens it took. The study is under `competition/state_tracking` and uses the model loader and reply collector
-of `competition/role_conflict`. Nothing in `halo/` is changed.
+We post-trained Inkling 2 Mini with Halo's offline GRPO to follow a list of updates to a few quantities in
+fewer generated tokens and stay right. It trained on 2,256 replies the release sampled itself to 282 questions,
+with a reward that pays a right answer more the fewer tokens it took. The study is under
+`competition/state_tracking` and uses the loader and collector of `competition/role_conflict`. Nothing in
+`halo/` is changed.
 
 ## Result
 
@@ -37,7 +35,7 @@ both models in one job, three sampling seeds, temperature 0.7, minimal reasoning
 | Replies cut off at 768 tokens | 3 | 0 |
 | Mean seconds a reply | 69.7 | 47.8 |
 
-The adapter was wrong on one question the release had right, and right on three where the release was cut off.
+The adapter lost one answer the release had and gained three where the release was cut off.
 
 ## How to reproduce
 
@@ -53,17 +51,17 @@ retrains the adapter in 27 minutes and gave the submitted weights byte for byte.
 
 ## What it builds on
 
-- [OptimalThinkingBench](https://arxiv.org/abs/2508.13141): the efficiency score.
-- [ThinkPrune](https://arxiv.org/abs/2504.01296) and
-  [Training Language Models to Reason Efficiently](https://arxiv.org/abs/2502.04463): rewarding brevity.
-- [Entity Tracking in Language Models](https://arxiv.org/abs/2305.02363) and
-  [LEGO](https://arxiv.org/abs/2206.04301): the task design.
-- [Chain of Draft](https://arxiv.org/abs/2502.18600): the prompt-only comparison.
-- Test sets: [MATH-500](https://huggingface.co/datasets/HuggingFaceH4/MATH-500),
-  [GSM8K](https://huggingface.co/datasets/openai/gsm8k), [CRUXEval](https://github.com/facebookresearch/cruxeval)
-  and [Reasoning Gym 0.1.25](https://arxiv.org/abs/2505.24760).
-- [IFEval](https://github.com/google-research/google-research/tree/master/instruction_following_eval): prompts
-  of two panels on instruction following, the first preempted before any reply was graded.
+The efficiency score is [OptimalThinkingBench](https://arxiv.org/abs/2508.13141)'s. Rewarding brevity follows
+[ThinkPrune](https://arxiv.org/abs/2504.01296) and
+[Training Language Models to Reason Efficiently](https://arxiv.org/abs/2502.04463). The task design follows
+[Entity Tracking in Language Models](https://arxiv.org/abs/2305.02363) and
+[LEGO](https://arxiv.org/abs/2206.04301), and the prompt-only comparison
+[Chain of Draft](https://arxiv.org/abs/2502.18600). Test sets:
+[MATH-500](https://huggingface.co/datasets/HuggingFaceH4/MATH-500),
+[GSM8K](https://huggingface.co/datasets/openai/gsm8k), [CRUXEval](https://github.com/facebookresearch/cruxeval),
+[Reasoning Gym 0.1.25](https://arxiv.org/abs/2505.24760) and
+[IFEval](https://github.com/google-research/google-research/tree/master/instruction_following_eval), whose
+prompts two panels use, the first preempted before any reply was graded.
 
 ## Limits
 
@@ -75,8 +73,6 @@ retrains the adapter in 27 minutes and gave the submitted weights byte for byte.
 - On 18 lists of 24 steps the adapter was right on 17 where the release was right on 18.
 - On 80 IFEval prompts at minimal effort the release meets every instruction on 68 and the adapter on 69, which
   is one sample and not evidence of no harm.
-
-The manifest's `limitations` holds the full account.
 
 ## Acknowledgment
 

@@ -228,7 +228,8 @@ Figure: `transfer.png`.
   comparison of the fresh draw's lead with the development lead; and seed 2 beside seed 0 on Reasoning Gym.
 - A calculation on weights with no model run: the BF16 merge (`adapter-geometry`).
 - Fixed in advance and not completed: `detail-1`, preempted; `xrd-transfer-1`, which ran its pilot and failed
-  its gate; and `gym-seed-3`, which waits for its one run.
+  its gate; and `gym-seed-3`, closed without a run when the cluster could not be reached before its launch
+  time.
 
 ## How to reproduce
 
