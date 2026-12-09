@@ -266,6 +266,20 @@ NUMBERS += (
     Number(9, "seed 2, mean generated tokens", (*STABLE, "arms", "seed2", "mean_tokens"), 234.75, 2),
     Number(9, "seed 3, mean generated tokens", (*STABLE, "arms", "seed3", "mean_tokens"), 233.83, 2),
     Number(9, "seed 0 less the release, score", (*STABLE, "vs_release", "seed0", "credit_change"), 0.194, 3),
+    Number(
+        9,
+        "seed 0 less the release, score, interval low",
+        (*STABLE, "vs_release", "seed0", "credit_interval", 0),
+        0.169,
+        3,
+    ),
+    Number(
+        9,
+        "seed 0 less the release, score, interval high",
+        (*STABLE, "vs_release", "seed0", "credit_interval", 1),
+        0.222,
+        3,
+    ),
     Number(9, "seed 2 less the release, score", (*STABLE, "vs_release", "seed2", "credit_change"), 0.199, 3),
     Number(9, "seed 3 less the release, score", (*STABLE, "vs_release", "seed3", "credit_change"), 0.2, 3),
     Number(

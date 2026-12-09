@@ -105,7 +105,10 @@ generated tokens a reply and the three adapters 239, 235 and 234, which is 38%, 
 pairs of seed and set the saving runs from 31% to 47%. The rule fixed before collection asked each adapter for
 at least 20% fewer tokens, fewer tokens on the questions right in every arm and at most one fewer right
 answer, and all three meet it. With every answer right this says nothing about accuracy. The release and
-seed 0 ran in one job and seeds 2 and 3 in another.
+seed 0 ran in one job and seeds 2 and 3 in another. The questions come from a generator seed no earlier run
+used, so for the submitted adapter this is also a fresh draw of the kind the judges score. It leads the release
+by 0.194 in score, with an interval over the six sets of 0.169 to 0.222. The 60 development questions gave
+0.205.
 
 Is it the reward? Three adapters were trained on the same 2,256 replies with the same recipe, at a new
 training seed, and differ only in which right replies earn more (`rank-direction-1`, the second agent's run).
