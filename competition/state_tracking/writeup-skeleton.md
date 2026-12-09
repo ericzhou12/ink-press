@@ -62,15 +62,18 @@ Figure: `budget.png`.
 - Three sampling seeds on 60 development questions, one submitted training seed, both models in one job. The
   score goes from 0.496 to 0.701. The release is right on 177 of 180 and the adapter on 179, at 387 and 227
   generated tokens, 41% fewer.
-- Held-out questions at one sampling seed, with 10 of 180 replies missing after two jobs timed out. On the 54
-  questions all three models answered, the release is right on 49, the supervised adapter on 51 and the adapter
-  on 54, at 453, 398 and 250 tokens. Every held-out answer the release and the supervised adapter lost was a
-  cutoff.
+- Held-out questions at one sampling seed, with 10 replies missing, 6 of the release's 60 and 4 of the
+  adapter's 60, after two jobs timed out. On the 54 questions all three models answered, the release is right
+  on 49, the supervised adapter on 51 and the adapter on 54, at 453, 398 and 250 tokens. Every held-out answer
+  the release and the supervised adapter lost was a cutoff. Whatever the missing replies were, the adapter
+  wrote at least 30% fewer tokens than the release over all 60 questions, with each of its missing replies
+  charged the full 768 tokens and the release's charged none (`results/transfer-economics/missing-budgets.md`).
 - Within 256 tokens the adapter has 145 of 180 answers right and the release 17. These thresholds are applied
   after generation.
 - Time, on one H200 with one request at a time and the adapter unmerged: 69.7 seconds a reply for the release
-  and 47.7 for the adapter, 32% less. The adapter takes more time for each generated token, 211 ms against 180,
-  so the saving in time is smaller than the 41% in tokens. Within 60 seconds of a request 170 of its 180
+  and 47.7 for the adapter, 32% less elapsed time. Request time over generated tokens is 211 ms for the adapter
+  and 180 for the release. That figure includes reading the prompt, so it does not show slower decoding, and
+  the cause was not separated. The saving in time is smaller than the 41% in tokens. Within 60 seconds of a request 170 of its 180
   replies are right against 53 for the release, a threshold chosen after the fact
   (`results/paired-dev-1/request-time.md`). This is the measured job, not a served deployment.
 - Arithmetic the training never showed. With names, amounts and routing dropped, the 300 training and
@@ -87,7 +90,8 @@ Figure: `budget.png`.
   run used. At sampling seed 0 the submitted adapter leads the release on them by 0.194 in score, with an
   interval over the six sets of 0.169 to 0.222. At the same sampling seed the 60 development questions give
   0.193, with an interval of 0.151 to 0.237. The 0.205 of the headline pools three sampling seeds, so do not set
-  it beside these. Every answer is right in both arms, so this lead is all length. These are not the judges'
+  it beside these. On the 36 every answer is right in both arms, so there the lead is all length. On the 60
+  the release is right on 58 and the adapter on 59, so that lead includes an answer. These are not the judges'
   questions and no forecast of their score.
 - Is training needed at all? Two cheaper ways were tried. Lower reasoning effort: at 0.1, 0.05 and 0.02 the
   release writes 384, 375 and 368 tokens with 58, 59 and 60 of 60 right at seed 0, and the adapter, 59 right at
@@ -149,8 +153,9 @@ Figure: `transfer.png`.
   with a fifth bin, in versions where the two counts come from one starting count and from two. The adapter is
   right on all 80 with no cutoff, at 287 and 282 tokens. The release is right on 38 and 39 of 40, its three
   misses cutoffs at 768 tokens, at 501 and 485 tokens. The registered contrast is -1 and comes from the
-  release's cutoffs, since the adapter is at the ceiling in both versions. So the panel shows no cost of a
-  second count for the adapter and could not have shown one. Ten programs, one sampling seed
+  release's cutoffs, since the adapter is at the ceiling in both versions. A miss on the two-count versions
+  alone was possible and none appeared: on those 40 the adapter is right on 40 and the release on 39. Ten
+  programs, one sampling seed
   (`results/two-sources-1`).
 - Training seeds. On the task the saving held for three seeds on 36 questions, where one seed was new and
   accuracy was at its ceiling. Off the task the seeds differ in the one comparison we have, which nobody

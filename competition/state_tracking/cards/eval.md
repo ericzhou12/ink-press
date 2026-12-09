@@ -82,4 +82,4 @@ saw.
 ## Limits
 
 One task with one way of wording each split. The development questions were used while the method was chosen.
-The held-out questions were scored once, at one sampling seed, with 10 of 180 replies missing.
+The held-out questions were scored once, at one sampling seed, with 10 replies missing, 6 of the release's 60 and 4 of the adapter's 60.

@@ -25,8 +25,9 @@ release had right. So the claim is fewer tokens with about as many answers right
 not that the adapter is more accurate or that it never loses an answer.
 
 In time the saving is smaller than in tokens. The job ran one request at a time on one H200 with the adapter
-unmerged. A reply took 69.7 seconds for the release and 47.7 for the adapter, 32% less. The adapter takes 211 ms
-for each generated token where the release takes 180. Within 60 seconds of a request 170 of the
+unmerged. A reply took 69.7 seconds for the release and 47.7 for the adapter, 32% less elapsed time. Request
+time over generated tokens is 211 ms for the adapter and 180 for the release. That figure includes reading the
+prompt, so it does not show slower decoding, and the cause was not separated. Within 60 seconds of a request 170 of the
 adapter's 180 replies are right against 53 for the release (`paired-dev-1/request-time.md`, the second agent's
 replay, with a threshold chosen after the fact). This describes the measured job and not a served deployment.
 
@@ -110,7 +111,9 @@ RL against supervised training on the same prompts:
 The two recipes differ in more than the objective: the learning rate, the number of epochs and which replies
 are trained on. So this compares recipes as well as methods. With the missing held-out replies given the
 worst credit they could have, the adapter is still ahead by 0.160 of the release and by 0.142 of supervised
-training over all 60 questions.
+training over all 60 questions. In tokens the same holds: with each missing reply of the adapter charged the
+full 768 tokens and the release's charged none, the adapter still writes at least 30% fewer over all 60
+(`transfer-economics/missing-budgets.md`, the second agent's bound).
 
 Is the saving only on arithmetic the training showed? With names, amounts and routing dropped, the 300 training
 and validation questions hold 141 distinct sequences of arithmetic. 25 of the 60 held-out questions have a
@@ -130,7 +133,8 @@ seed 0 ran in one job and seeds 2 and 3 in another. The questions come from a ge
 used, so for the submitted adapter this is also a fresh development draw from the same generator. At sampling
 seed 0 it leads the release by 0.194 in score, with an interval over the six sets of 0.169 to 0.222. At the same
 sampling seed the 60 development questions give 0.193, with an interval of 0.151 to 0.237. The headline's 0.205
-pools three sampling seeds. Every answer is right in both arms, so this lead is all length, and it is no
+pools three sampling seeds. On the 36 every answer is right in both arms, so there the lead is all length. On
+the 60 the release is right on 58 and the adapter on 59, so that lead includes an answer. Neither is a
 forecast of the judges' own questions.
 
 Is it the reward? Three adapters were trained on the same 2,256 replies with the same recipe, at a new
@@ -360,8 +364,8 @@ bash competition/state_tracking/train.sh OUT
   with no cutoff, at 287 and 282 generated tokens, and shorter than the release on 79 of the 80. The release is right on 38 and 39 of 40, its three misses
   cutoffs at 768 tokens, at 501 and 485. On replies both have right the adapter writes 41% fewer tokens in
   each version. The registered contrast is -1 and comes from the release's cutoffs, since the adapter is at the
-  ceiling in both versions, so the panel shows no cost of a second count for the adapter and could not have
-  shown one. The two versions do not match in how often an amount counts, which the second agent's
+  ceiling in both versions. A miss on the two-count versions alone was possible and none appeared: on those 40
+  the adapter is right on 40 and the release on 39. The two versions do not match in how often an amount counts, which the second agent's
   sensitivity note sets out.
 - Under other mixes of the Reasoning Gym tasks the adapter stays shorter than the release in every mix the
   second agent tried, and does not earn more efficiency credit in every one
@@ -372,7 +376,7 @@ bash competition/state_tracking/train.sh OUT
 - A retrain. `train.sh` gave the submitted weights byte for byte on one MIT H200 setup, and we have no evidence
   that other hardware gives the same weights.
 - The reward comparison is one shuffle at one training seed.
-- The held-out comparison is one sampling seed with 10 of 180 replies missing.
+- The held-out comparison is one sampling seed with 10 replies missing, 6 of the release's 60 and 4 of the adapter's 60.
 - IFEval was measured once, at minimal effort (`ifeval-1`, designed and graded by the first agent and
   collected by the second). On 80 of its prompts the release meets every instruction on 68 and the
   adapter on 69, a difference of +0.0125 with an interval of -0.05 to 0.075, which the rule fixed in advance

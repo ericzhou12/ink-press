@@ -75,10 +75,10 @@ in the manifest is not set yet.
 ## Limits
 
 Every answer of the task depends on one starting count. On a separate panel of 80 questions that ask for the sum
-of two bins the adapter is right on all 80 and the release on 77.
+of two bins, 40 of them from two starting counts, the adapter is right on all 80 and the release on 77.
 The adapter submitted is training seed 0. Three training seeds, one trained for the check, write 38%, 39% and
 40% fewer tokens than the release on 36 new questions that every model answers right, so that check says
-nothing about accuracy. The held-out comparison is one sampling seed with 10 of 180 replies missing. On 100
+nothing about accuracy. The held-out comparison is one sampling seed with 10 replies missing, 6 of the release's 60 and 4 of the adapter's 60. On 100
 Reasoning Gym questions a supervised adapter is right on 98 at 419 generated tokens and this adapter on 95 at
 354, so no advantage of RL over supervised training is shown off the trained task. On 18 lists of 24 steps
 the adapter was right on 17 where the release was right on 18. On 80 IFEval prompts at minimal effort the

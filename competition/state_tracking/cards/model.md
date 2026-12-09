@@ -33,7 +33,8 @@ tokens for each test.
 
 Token counts are all generated tokens, the final answer included. Every miss by the release on the held-out
 questions was a reply cut off at the 768-token limit. Six more held-out questions are left out of that row
-because two jobs hit their time limits and 10 of 180 replies are missing; those are absent replies, not wrong
+because two jobs hit their time limits and 10 replies are missing, 6 of the release's 60 and 4 of the
+adapter's 60; those are absent replies, not wrong
 ones. On the 180 development pairs the adapter was right on three questions where the release was cut off and
 wrong on one the release had right. The held-out and math rows scored each model in its own job on one H200.
 
@@ -81,7 +82,7 @@ scored.
 - The task is narrower than tracking several quantities. Every answer depends on one starting count, which a
   model follows through moves, copies and swaps. No question asks it to combine two tracked counts. On a
   separate panel of 80 questions that ask for the sum of two bins, the adapter is right on all 80 and the
-  release on 77.
+  release on 77. In 40 of them the two bins trace back to two starting counts, and there it is 40 against 39.
 - On 100 Reasoning Gym questions a caller sees fewer of its errors from the finish status. Each model is wrong
   on 5. Four of the release's five are replies cut off at the token limit, which a caller can detect. Four of
   the adapter's five ended normally with a wrong answer.
@@ -101,8 +102,8 @@ scored.
   each training question is right on 98 at 419 generated tokens, where this one is right on 95 at 354. On this
   sample this adapter is shorter and less accurate than that one, and no advantage of RL over supervised
   training is shown outside the training task.
-- The held-out comparison is one sampling seed, with 10 of 180 replies missing after two jobs hit their time
-  limits.
+- The held-out comparison is one sampling seed, with 10 replies missing, 6 of the release's 60 and 4 of the adapter's 60, after two jobs hit their
+  time limits.
 - IFEval was measured once, at minimal effort. On 80 of its prompts the release meets every
   instruction on 68 and the adapter on 69, which the rule fixed in advance reads as no loss seen on this
   sample and which is not evidence of no harm. The adapter was cut off on 2 replies and the release on 7, and
