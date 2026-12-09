@@ -27,6 +27,22 @@ input checks and model loading. The [inner timer](../paired-dev-1/progress.log) 
 the input checks and reports 21,252 seconds. These timings describe the staged evaluation.
 The clean retraining command and any future public download have separate clocks.
 
+### What a six-question rehearsal measures
+
+The [paired wrapper](../../reproduce.py) creates a fresh temporary directory on each
+invocation when `--out` is omitted. Two offline replays of the default invocation
+using archived replies and a simulated Hub each produced 180 pairs and the reported
+mean credits of 0.49592 and 0.70091. A third invocation with `--smoke` produced six
+pairs and mean credits of 0.42122 and 0.71788. Each invocation used a separate directory.
+This checks command behavior with existing data. A public download and GPU run still
+need their own timing.
+
+For the six [rehearsal questions](../../rehearsal_audit.py), filter each linked reply
+file above to the first six development item IDs at sampling seed 0. Those requests
+took 479.39 seconds for the release and 268.43 for the adapter, or 12.46 minutes in
+total within the original job. This subtotal excludes startup. It describes just one
+set of questions at one seed and cannot supply the duration or score of the full evaluation.
+
 ## MIT Engaging
 
 Each job used one H200 on Rex's research allocation. The seven studies below used eight jobs. The two training-seed jobs started together, so their elapsed times overlap. Times come from different clocks. The worker times omit queueing and some startup work. Keep them separate from scheduler time and from commercial credit totals.
