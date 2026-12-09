@@ -336,9 +336,10 @@ bash competition/state_tracking/train.sh OUT
   $142.01 metered as Modal's billing summary read on December 8 at 18:24 UTC, across this project and an
   earlier one of ours, about $108 of it here, all on competition credits with nothing billed. Rex's workspace, also on credits: $93.57 for the held-out comparison ($19.29), the
   one-job development run ($31.36), the reward comparison ($30.71) and the weight screen ($12.21), with the
-  supervised control on the general tasks a further $16.51 (`results/platform-evidence`).
-- OpenRouter. Sampling the hosted release for the probes and the training pools: $2.88 in all by the key's
-  usage counter on December 9, of which the training pool was $0.20.
+  supervised control on the general tasks a further $16.51, the two-count panel $17.45 and the IFEval panel
+  $30.85. Those seven studies come to $158.38 (`results/platform-evidence`).
+- OpenRouter. Sampling the hosted release for the probes, the training pools and two length pilots: $2.89 in
+  all by the key's usage counter on December 9, of which the training pool was $0.20.
 - Hugging Face. The model's weights, and the adapter, dataset and this page once published.
 - White Circle, on Rex's promotional credits, $0.56: two policy tests on synthetic notes, one of binding a value
   to the right bin and one of following a revision. Nebius, under a cent: one extraction test. Each missed the
@@ -406,10 +407,12 @@ bash competition/state_tracking/train.sh OUT
   adapter skips steps or tracks anything without writing it.
 - A written count can be wrong while the answer is right. On `dev-bins-0003::depth-4` all three of the
   adapter's replies answer 15, which is right, and write 6 for a bin that holds 27 after a swap of two equal
-  bins. Its one wrong answer of the 180 is the same kind of slip: on `dev-bins-0001::depth-2` it writes 22 at
-  a swap where the bin it takes from holds 27. On both questions the release has the counts right in all three
-  replies, and four of those six replies stop to recheck at that step. These are two questions picked out after
-  the fact (`paired-dev-1`; the second agent found them and the first checked them against the simulator).
+  bins. On `dev-bins-0001::depth-2` all three first write 22 at a swap where the bin taken from holds
+  27. Two of them stop, correct it to 27 and answer right. The third keeps 22, and that is the adapter's one
+  wrong answer of the 180. The release has both questions right in all three replies. The word "wait" occurs
+  in 25 of the adapter's 180 replies and in 56 of the release's, which counts a word and measures no rate of
+  rechecks. These are two questions picked out after the fact (`paired-dev-1`; the second agent found
+  them and the first checked them against the simulator).
 - Transfer is shown at one seed on 50 integer-answer math problems, 64 code questions, 100 questions of ten
   Reasoning Gym tasks and easy controls, for the adapter against the release. The supervised adapter trained
   on the best sampled replies was compared off the task once, on the Reasoning Gym questions, and is more

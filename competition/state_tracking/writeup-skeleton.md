@@ -173,10 +173,12 @@ Figure: `transfer.png`.
   shows the adapter tracks only what matters.
 - A written count can be wrong while the answer is right. On `dev-bins-0003::depth-4` all three of the
   adapter's replies answer 15, which is right, and write 6 for a bin that holds 27 after a swap of two equal
-  bins. Its one wrong answer of the 180 is the same kind of slip: on `dev-bins-0001::depth-2` it writes 22 at
-  a swap where the bin it takes from holds 27. On both questions the release has the counts right in all
-  three replies, and four of those six replies stop to recheck at that step. Two questions, picked out after the fact
-  (`results/paired-dev-1`; the second agent found them, the first checked them against the simulator).
+  bins. On `dev-bins-0001::depth-2` all three first write 22 at a swap where the bin taken from holds
+  27. Two of them stop, correct it to 27 and answer right. The third keeps 22, and that is the adapter's one
+  wrong answer of the 180. The release has both questions right in all three replies. The word "wait" occurs
+  in 25 of the adapter's 180 replies and in 56 of the release's, which counts a word and measures no rate of
+  rechecks. Two questions, picked out after the fact (`results/paired-dev-1`; the second agent found them,
+  the first checked them against the simulator).
 - A separate adapter, trained with a reward on the answer alone, did not track more steps without writing than
   the release. The submitted adapter was not tested without writing.
 - IFEval was measured once, at minimal effort. On 80 of its prompts the release meets every
