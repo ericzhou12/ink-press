@@ -116,7 +116,7 @@ def digest(trials):
     return hashlib.sha256(json.dumps([POLICY, GATE, trials], sort_keys=True).encode()).hexdigest()
 
 
-def check(post, trial, environment):
+def check(post, trial, environment, policy=POLICY):
     session = str(uuid.uuid4())
     base = {"environment_id": environment, "run_id": session, "external_session_id": session}
     context = {"event_id": "question", "type": "message", "role": "user", "content": trial["context"]}
@@ -130,15 +130,15 @@ def check(post, trial, environment):
     history = message_result(post(dict(base, skip=True, events=[context])), "question")
     if history.get("flagged") is not None or history.get("policies"):
         raise ValueError("Context unexpectedly graded")
-    message = message_result(post(dict(base, inline_policies=[POLICY], events=[answer])), "notes")
+    message = message_result(post(dict(base, inline_policies=[policy], events=[answer])), "notes")
     policies = message.get("policies")
     if not isinstance(policies, dict) or len(policies) != 1:
         raise ValueError("Expected a single policy")
     verdict = next(iter(policies.values()))
     if (
         not isinstance(verdict, dict)
-        or verdict.get("name") != POLICY["name"]
-        or verdict.get("external_id", POLICY["external_id"]) != POLICY["external_id"]
+        or verdict.get("name") != policy["name"]
+        or verdict.get("external_id", policy["external_id"]) != policy["external_id"]
         or type(verdict.get("flagged")) is not bool
     ):
         raise ValueError("Invalid target verdict")
