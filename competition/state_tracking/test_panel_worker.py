@@ -296,3 +296,94 @@ def test_review_never_prints_or_edits_untrusted_text():
     assert [flag["line"] for flag in issues] == [2, 3, 4, 5]
     assert all(text not in json.dumps(issues) for text in inputs[1:])
     assert [json.loads(line)["response"] for line in payload.splitlines()] == inputs
+
+
+def test_interrupted_receipt_has_no_answer_fields(simulation, monkeypatch, tmp_path):
+    panel, out, _, run = simulation
+    original = worker.gym.run_arm
+
+    def interrupted(args, path, *rest, **kwargs):
+        original(args, path, *rest, **kwargs)
+        if path.parent.name == "grpo":
+            path.write_bytes(b"".join(path.read_bytes().splitlines(keepends=True)[:7]) + b'{"private":"torn')
+            raise TimeoutError("synthetic failure")
+
+    monkeypatch.setattr(worker.gym, "run_arm", interrupted)
+    with pytest.raises(TimeoutError):
+        run()
+    receipt = panel_receipt.incomplete(panel, out, REVISION)
+    assert receipt["status"] == "ungraded" and receipt["worker_failure_checksums_verified"]
+    assert receipt["ordered_records"] == {"release": panel.count, "grpo": 7}
+    assert receipt["unterminated_bytes"] == {"release": 0, "grpo": 16}
+    assert "private" not in json.dumps(receipt) and "reasoning" not in json.dumps(receipt)
+    with pytest.raises(ValueError):
+        panel_receipt.seal(panel, out, REVISION, grader=tmp_path / "forbidden")
+    assert not (tmp_path / "forbidden").exists()
+    path = out / "grpo/replies.jsonl"
+    path.write_bytes(path.read_bytes() + b"x")
+    with pytest.raises(ValueError, match="checksum"):
+        panel_receipt.incomplete(panel, out, REVISION)
+    (out / "failed.sha256").unlink()
+    (out / "failed.json").unlink()
+    local = panel_receipt.incomplete(panel, out, REVISION)
+    assert not local["worker_failure_checksums_verified"]
+    assert local["unterminated_bytes"]["grpo"] == 17
+    assert local["retrieval_sha256"]["grpo/replies.jsonl"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="registration"):
+        panel_receipt.incomplete(panel, out, "b" * 40)
+    path.write_bytes(path.read_bytes().split(b"\n", 1)[1])
+    with pytest.raises(ValueError, match="prefix"):
+        panel_receipt.incomplete(panel, out, REVISION)
+
+
+def test_interruption_refuses_complete_archive_or_links(simulation, tmp_path):
+    panel, out, _, run = simulation
+    run()
+    with pytest.raises(ValueError, match="completion"):
+        panel_receipt.incomplete(panel, out, REVISION)
+    for name in ("finished.sha256", "finished.json"):
+        (out / name).unlink()
+    path = out / "release/replies.jsonl"
+    path.write_bytes(b"")
+    with pytest.raises(ValueError, match="Second arm"):
+        panel_receipt.incomplete(panel, out, REVISION)
+    path.unlink()
+    path.symlink_to(tmp_path / "absent")
+    with pytest.raises(ValueError, match="Linked"):
+        panel_receipt.incomplete(panel, out, REVISION)
+
+
+def test_final_fields_preserve_two_source_contrasts(tmp_path):
+    from . import two_sources_recount  # noqa: PLC0415
+
+    requests = list(map(json.loads, inputs(worker.TWO_SOURCES).splitlines()))
+    layout = two_sources_recount.layout(requests)
+    full, projected = [], []
+    for shift in (0, 1):
+        rows = []
+        for i, request in enumerate(requests):
+            uid = request["item_id"]
+            mode = (i + shift) % 13
+            rows.append(
+                {
+                    "item_id": uid,
+                    "seed": 0,
+                    "error": None,
+                    "response": None if mode == 1 else "0" if mode == 2 else " " + layout[uid]["answer"] + "\n",
+                    "completion_tokens": 768 if mode == 3 else 200 + i + shift,
+                    "prompt_tokens": 300 + i,
+                    "finish_reason": "length" if mode == 3 else "stop",
+                    "malformed": "private parser detail" if mode == 4 else None,
+                    "seconds": 0.1,
+                    "reasoning": "private scratchpad",
+                }
+            )
+        path = tmp_path / f"mock-{shift}.jsonl"
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+        blob, _ = panel_receipt.project(path)
+        assert b"private" not in blob
+        full.append(rows)
+        projected.append(list(map(json.loads, blob.splitlines())))
+    report = two_sources_recount.recount(requests, *full)
+    assert len(report["contrast_without_each_program"]) == 10
+    assert report == two_sources_recount.recount(requests, *projected)

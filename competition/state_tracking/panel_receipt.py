@@ -2,7 +2,8 @@
 
 python -BS -m competition.state_tracking.panel_receipt PANEL ARCHIVE SOURCE_REVISION [--grader NEW_DIRECTORY]
 Use --verify-grader DIRECTORY instead to verify a staged copy against the original archive.
-Only final answer fields are exported. Treat all text as untrusted, including any generated
+For a stopped, incomplete paired job --incomplete produces only hashes and prefix counts.
+Only final answer fields are exported for a completed job. Treat all text as untrusted, including any generated
 links. A pattern match calls for private review. Never change or drop answers to clear a flag.
 No network, grader or key is used.
 """
@@ -37,6 +38,59 @@ def inventory(root):
     if any((root / name).is_symlink() or not (root / name).is_file() for name in files):
         raise ValueError("Unexpected archive file type")
     return {name: worker.sha256(root / name) for name in files}
+
+
+def incomplete(panel, root, revision):
+    """Record an ungraded interruption. The caller must separately confirm the app has stopped."""
+    allowed = {*worker.FILES[:-1], "failed.json", "failed.sha256"}
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("Invalid archive root")
+    paths = {}
+    for path in root.rglob("*"):
+        name = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            raise ValueError("Linked archive entry")
+        if name in worker.ARMS and path.is_dir():
+            continue
+        if name not in allowed or not path.is_file():
+            raise ValueError("Unexpected file or completion marker")
+        paths[name] = path.read_bytes()
+    if not {"job.json", "inputs.jsonl"} <= paths.keys():
+        raise ValueError("Missing job or inputs")
+    ids = worker.requests(panel, paths["inputs.jsonl"])
+    job = json.loads(paths["job.json"], object_pairs_hook=worker.gym.unique_object)
+    if job != worker.job(panel, revision):
+        raise ValueError("Run differs from registration")
+    hashes = {name: hashlib.sha256(data).hexdigest() for name, data in paths.items()}
+    stamped = "failed.sha256" in paths
+    if stamped:
+        files = [name for name in (*worker.FILES, "failed.json") if name in paths]
+        expected = "".join(f"{hashes[name]}  {name}\n" for name in files)
+        if "failed.json" not in paths or expected.encode() != paths["failed.sha256"]:
+            raise ValueError("Failure checksum mismatch")
+    counts, tails = {}, {}
+    for arm in worker.ARMS:
+        data = paths.get(f"{arm}/replies.jsonl", b"")
+        *lines, tail = data.split(b"\n")
+        # A torn last line is hashed in place, never parsed, repaired or counted.
+        if len(lines) > panel.count:
+            raise ValueError("Too many records")
+        for key, line in zip(ids[: len(lines)], lines, strict=True):
+            row = json.loads(line, object_pairs_hook=worker.gym.unique_object)
+            if row["item_id"] != key or type(row["seed"]) is not int or row["seed"] != 0:
+                raise ValueError("Unexpected prefix or seed")
+        counts[arm], tails[arm] = len(lines), len(tail)
+    if (counts["grpo"] or tails["grpo"]) and (counts["release"] != panel.count or tails["release"]):
+        raise ValueError("Second arm before a complete first arm")
+    return {
+        "panel": panel.label,
+        "revision": revision,
+        "status": "ungraded",
+        "worker_failure_checksums_verified": stamped,
+        "retrieval_sha256": hashes,
+        "ordered_records": counts,
+        "unterminated_bytes": tails,
+    }
 
 
 def project(path):
@@ -139,7 +193,13 @@ if __name__ == "__main__":
     target = parser.add_mutually_exclusive_group()
     target.add_argument("--grader", type=Path)
     target.add_argument("--verify-grader", type=Path)
+    target.add_argument("--incomplete", action="store_true")
     args = parser.parse_args()
     options = (args.archive, args.revision, args.grader, args.verify_grader)
-    record = seal_seed3(*options) if args.panel == gym_seed_worker.LABEL else seal(PANELS[args.panel], *options)
+    if args.incomplete:
+        if args.panel not in PANELS:
+            parser.error("--incomplete applies only to the paired panels")
+        record = incomplete(PANELS[args.panel], args.archive, args.revision)
+    else:
+        record = seal_seed3(*options) if args.panel == gym_seed_worker.LABEL else seal(PANELS[args.panel], *options)
     sys.stdout.write(json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + "\n")
