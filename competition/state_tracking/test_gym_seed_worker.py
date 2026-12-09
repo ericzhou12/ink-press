@@ -2,13 +2,14 @@
 
 import hashlib
 import json
-import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from . import gym_seed_worker as worker
 from . import gym_transfer_worker as gym
+from . import panel_receipt
 
 REV = "a" * 40
 HERE = Path(__file__).parent / "results"
@@ -54,13 +55,15 @@ def simulation(tmp_path, monkeypatch):
     for key in worker.WEIGHTS:
         (adapter / key).write_bytes(key.encode())
         monkeypatch.setitem(worker.WEIGHTS, key, hashlib.sha256(key.encode()).hexdigest())
+    clock = iter(range(10, 1000, 5))
+    monkeypatch.setattr(worker, "time", SimpleNamespace(monotonic=lambda: next(clock)))
     monkeypatch.setattr(worker, "OUTPUT", root)
     monkeypatch.setattr(worker, "ADAPTER", adapter)
     monkeypatch.setattr(gym, "INPUT", REQUESTS)
     monkeypatch.setattr(gym, "verify_host", lambda: None)
 
     def simulate(args, path, started, *, timeout, label):
-        assert label == "gym-seed-3" and timeout == 11900 and started <= time.monotonic()
+        assert label == "gym-seed-3" and timeout == 11900 and started == 10
         assert args == worker.record(REV)["commands"]["seed3"]
         path.write_text("".join(json.dumps(r) + "\n" for r in rows))
 
@@ -105,3 +108,28 @@ def test_incomplete_or_invalid_never_seals(simulation, mutation):
     assert not (root / "finished.sha256").exists()
     with pytest.raises(ValueError, match="inventory"):
         worker.audit(root, REV)
+
+
+def test_seed3_final_answers_only(simulation, tmp_path):
+    rows, root = simulation
+    rows[0]["reasoning"] = "private scratch data"
+    rows[1]["response"] = "fictional@example.org"
+    worker.measure(REV)
+    dest = tmp_path / "review"
+    report = panel_receipt.seal_seed3(root, REV, grader=dest)
+    assert report == panel_receipt.seal_seed3(root, REV, verify=dest)
+    assert report["review_flags"] == [{"file": "seed3.jsonl", "line": 2, "category": "email address"}]
+    assert "fictional" not in json.dumps(report)
+    blob = (dest / "seed3.jsonl").read_text()
+    assert "private scratch data" not in blob and len(blob.splitlines()) == 120
+    assert json.loads(blob.splitlines()[1])["response"] == rows[1]["response"]
+
+
+def test_seed3_reject_impossible_timing(simulation, tmp_path):
+    rows, root = simulation
+    rows[0]["seconds"] = 6
+    worker.measure(REV)
+    dest = tmp_path / "review"
+    with pytest.raises(ValueError, match="timing"):
+        panel_receipt.seal_seed3(root, REV, grader=dest)
+    assert not dest.exists()

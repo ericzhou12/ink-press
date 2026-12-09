@@ -258,3 +258,41 @@ def test_grader_projection_preserves_ifeval_readout(tmp_path, monkeypatch):
         blind.append(list(map(json.loads, blob.splitlines())))
     observed = ifeval_panel.readout(roster, *full)
     assert observed["verdict"] is not None and observed == ifeval_panel.readout(roster, *blind)
+
+
+def test_recheck_grader_copy(simulation, tmp_path):
+    panel, out, _, run = simulation
+    run()
+    dest = tmp_path / "final"
+    record = panel_receipt.seal(panel, out, REVISION, grader=dest)
+    assert not record["review_flags"]
+    assert record == panel_receipt.seal(panel, out, REVISION, verify=dest)
+    file = dest / "grpo.jsonl"
+    original = file.read_bytes()
+    file.write_bytes(original + b" ")
+    with pytest.raises(ValueError, match="differs"):
+        panel_receipt.seal(panel, out, REVISION, verify=dest)
+    file.unlink()
+    alias = tmp_path / "external"
+    alias.write_bytes(original)
+    file.symlink_to(alias)
+    with pytest.raises(ValueError, match="differs"):
+        panel_receipt.seal(panel, out, REVISION, verify=dest)
+    (dest / "private.json").touch()
+    with pytest.raises(ValueError, match="inventory"):
+        panel_receipt.seal(panel, out, REVISION, verify=dest)
+
+
+def test_review_never_prints_or_edits_untrusted_text():
+    inputs = [
+        None,
+        "fictional@example.org",
+        "https://example.test/doc?token=synthetic",
+        "<think>example",
+        "/home/demo/a",
+    ]
+    payload = b"".join((json.dumps({"response": text}) + "\n").encode() for text in inputs)
+    issues = panel_receipt.inspect({"release.jsonl": payload})
+    assert [flag["line"] for flag in issues] == [2, 3, 4, 5]
+    assert all(text not in json.dumps(issues) for text in inputs[1:])
+    assert [json.loads(line)["response"] for line in payload.splitlines()] == inputs
