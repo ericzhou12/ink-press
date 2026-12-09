@@ -17,7 +17,10 @@ file holds the full value.
 | score difference, interval high | 0.2363 | `paired-dev-1/audit.json` → `pooled.paired.interval.1` |
 | release, mean generated tokens | 387.13 | `paired-dev-1/audit.json` → `pooled.release.mean_generated_tokens` |
 | adapter, mean generated tokens | 226.62 | `paired-dev-1/audit.json` → `pooled.adapter.mean_generated_tokens` |
+| release, mean seconds a reply | 69.75 | `paired-dev-1/audit.json` → `pooled.release.mean_seconds` |
+| adapter, mean seconds a reply | 47.73 | `paired-dev-1/audit.json` → `pooled.adapter.mean_seconds` |
 | fewer generated tokens, adapter against release | 41% | one less `paired-dev-1/audit.json` → `pooled.adapter.mean_generated_tokens` over `paired-dev-1/audit.json` → `pooled.release.mean_generated_tokens` |
+| fewer seconds a reply, adapter against release | 32% | one less `paired-dev-1/audit.json` → `pooled.adapter.mean_seconds` over `paired-dev-1/audit.json` → `pooled.release.mean_seconds` |
 
 ## 2. Held-out questions of the trained task, one sampling seed
 

@@ -76,6 +76,8 @@ NUMBERS = (
     Number(1, "score difference, interval high", (*DEV, "paired", "interval", 1), 0.2363, 4),
     Number(1, "release, mean generated tokens", (*DEV, "release", "mean_generated_tokens"), 387.13, 2),
     Number(1, "adapter, mean generated tokens", (*DEV, "adapter", "mean_generated_tokens"), 226.62, 2),
+    Number(1, "release, mean seconds a reply", (*DEV, "release", "mean_seconds"), 69.75, 2),
+    Number(1, "adapter, mean seconds a reply", (*DEV, "adapter", "mean_seconds"), 47.73, 2),
     Number(2, "questions all three models answered", (*HELD, "release", "graded"), 54),
     Number(2, "release, right of 54", (*HELD, "release", "exact"), 49),
     Number(2, "supervised adapter, right of 54", (*HELD, "sft", "exact"), 51),
@@ -513,6 +515,13 @@ SAVINGS = (
         (*DEV, "adapter", "mean_generated_tokens"),
         (*DEV, "release", "mean_generated_tokens"),
         41,
+    ),
+    Saving(
+        1,
+        "fewer seconds a reply, adapter against release",
+        (*DEV, "adapter", "mean_seconds"),
+        (*DEV, "release", "mean_seconds"),
+        32,
     ),
     Saving(4, "Reasoning Gym: fewer generated tokens", (*GYM, "adapter_tokens"), (*GYM, "release_tokens"), 25),
     Saving(

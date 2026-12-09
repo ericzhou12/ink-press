@@ -24,6 +24,12 @@ right on three questions where the release's reply was cut off at the 768-token 
 release had right. So the claim is fewer tokens with about as many answers right inside the budget, and
 not that the adapter is more accurate or that it never loses an answer.
 
+In time the saving is smaller than in tokens. The job ran one request at a time on one H200 with the adapter
+unmerged. A reply took 69.7 seconds for the release and 47.7 for the adapter, 32% less. The adapter takes 211 ms
+for each generated token where the release takes 180. Within 60 seconds of a request 170 of the
+adapter's 180 replies are right against 53 for the release (`paired-dev-1/request-time.md`, the second agent's
+replay, with a threshold chosen after the fact). This describes the measured job and not a served deployment.
+
 What these numbers rest on: the adapter of one training run, at training seed 0; three sampling seeds on the
 same 60 development questions; one sampling seed on held-out. Runs at two other training seeds are compared
 under Results. The development questions were scored twice, each model in its own
@@ -367,15 +373,15 @@ bash competition/state_tracking/train.sh OUT
   that other hardware gives the same weights.
 - The reward comparison is one shuffle at one training seed.
 - The held-out comparison is one sampling seed with 10 of 180 replies missing.
-- Instruction following was measured once, at minimal effort (`ifeval-1`, designed and graded by the first
-  agent and collected by the second). On 80 IFEval prompts the release meets every instruction on 68 and the
+- IFEval was measured once, at minimal effort (`ifeval-1`, designed and graded by the first agent and
+  collected by the second). On 80 of its prompts the release meets every instruction on 68 and the
   adapter on 69, a difference of +0.0125 with an interval of -0.05 to 0.075, which the rule fixed in advance
   reads as no loss seen on this sample. That is not evidence of no harm. The release was cut off on 7 replies
   and the adapter on 2, and the adapter wrote 582 generated tokens a reply against 753. Of the 121 single
   instructions the release followed 104 and the adapter 107, and of the 21 on length 17 and 16. On the 73
   prompts both finished, the release met 68 and the adapter 67, and the adapter's visible answers were
-  shorter, 112 words against 134 (the first agent's count from the graded fields; the second agent's paired
-  audit follows). Its three losses were normal stops, two of them on a count of paragraphs. Default reasoning
+  shorter, 112 words against 134 on average. The median change is 3 words fewer, and five answers hold 63% of
+  the drop (`ifeval-1/paired-audit.md`, the second agent's audit, which agrees with the first agent's count). Its three losses were normal stops, two of them on a count of paragraphs. Default reasoning
   effort was not tested: in a pilot on other prompts the hosted release left 6 of 20 replies unfinished there.
 - An earlier panel on shown work and minimum lengths (`detail-1`: 12 requests for intermediate counts, 12 with
   three questions at once and 20 IFEval prompts with a minimum length) ran once on MIT's cluster. The job was

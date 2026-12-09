@@ -103,7 +103,7 @@ scored.
   training is shown outside the training task.
 - The held-out comparison is one sampling seed, with 10 of 180 replies missing after two jobs hit their time
   limits.
-- Instruction following was measured once, at minimal effort. On 80 IFEval prompts the release meets every
+- IFEval was measured once, at minimal effort. On 80 of its prompts the release meets every
   instruction on 68 and the adapter on 69, which the rule fixed in advance reads as no loss seen on this
   sample and which is not evidence of no harm. The adapter was cut off on 2 replies and the release on 7, and
   the adapter's visible answers were shorter where both finished. Default reasoning effort was not tested.

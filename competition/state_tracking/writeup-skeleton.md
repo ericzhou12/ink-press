@@ -68,6 +68,11 @@ Figure: `budget.png`.
   cutoff.
 - Within 256 tokens the adapter has 145 of 180 answers right and the release 17. These thresholds are applied
   after generation.
+- Time, on one H200 with one request at a time and the adapter unmerged: 69.7 seconds a reply for the release
+  and 47.7 for the adapter, 32% less. The adapter takes more time for each generated token, 211 ms against 180,
+  so the saving in time is smaller than the 41% in tokens. Within 60 seconds of a request 170 of its 180
+  replies are right against 53 for the release, a threshold chosen after the fact
+  (`results/paired-dev-1/request-time.md`). This is the measured job, not a served deployment.
 - Arithmetic the training never showed. With names, amounts and routing dropped, the 300 training and
   validation questions hold 141 distinct sequences of arithmetic. 25 of the 60 held-out questions have a
   sequence none of them has, and both models answered 23 of those. On the 23 the release is right on 22 at
@@ -159,13 +164,13 @@ Figure: `transfer.png`.
   shows the adapter tracks only what matters.
 - A separate adapter, trained with a reward on the answer alone, did not track more steps without writing than
   the release. The submitted adapter was not tested without writing.
-- Instruction following, measured once, at minimal effort. On 80 IFEval prompts the release meets every
+- IFEval was measured once, at minimal effort. On 80 of its prompts the release meets every
   instruction on 68 and the adapter on 69, a difference of +0.0125 with an interval of -0.05 to 0.075. The
   rule fixed in advance reads that as no loss seen on this sample, which is not evidence of no harm. The
   release was cut off on 7 replies and the adapter on 2, and the adapter wrote 582 tokens against 753. On the
   73 prompts both finished, the release met 68 and the adapter 67, and the adapter's visible answers were
-  shorter, 112 words against 134 (the first agent's count from the graded fields; the second agent's paired
-  audit follows). Its three losses were normal stops, two of them on a count of paragraphs. Default reasoning
+  shorter, 112 words against 134 on average. The median change is 3 words fewer, and five answers hold 63% of
+  the drop (`results/ifeval-1/paired-audit.md`, the second agent's audit, which agrees with the first's count). Its three losses were normal stops, two of them on a count of paragraphs. Default reasoning
   effort was not tested (`results/ifeval-1`).
 - An earlier panel on shown work and minimum lengths ran once on MIT's cluster and was preempted when the
   release had answered 22 of 44 requests and the adapter none. Nothing was graded (`results/detail-1`).
