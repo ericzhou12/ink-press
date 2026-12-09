@@ -66,6 +66,10 @@ Figure: `budget.png`.
   shorter than the shortest of the release's three, by 4 tokens at the least and 96 at the median. Taking
   those extremes the adapter still writes 28% fewer tokens. This rules out a lucky pairing of sampling seeds on
   these draws and nothing more (recounted from `results/paired-dev-1`; the second agent found it).
+- The saving is less writing and not cheaper encoding. On all 180 pairs the adapter's reasoning has fewer
+  characters. On the 177 where both replies finished its characters fall 46% and its reasoning tokens 41%,
+  because 100 characters cost it 40.4 tokens against 37.1 for the release
+  (`results/rank-direction-1/token-accounting.md`, the second agent's audit, recounted by the first).
 - Held-out questions at one sampling seed, with 10 replies missing, 6 of the release's 60 and 4 of the
   adapter's 60, after two jobs timed out. On the 54 questions all three models answered, the release is right
   on 49, the supervised adapter on 51 and the adapter on 54, at 453, 398 and 250 tokens. Every held-out answer

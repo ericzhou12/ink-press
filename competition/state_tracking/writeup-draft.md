@@ -30,6 +30,11 @@ the median. Taking those extremes the adapter still writes 28% fewer tokens (the
 recounted by the first from `paired-dev-1`). This rules out a lucky pairing of sampling seeds on these draws
 and nothing more.
 
+The saving is less writing and not cheaper encoding. On all 180 pairs the adapter's reasoning has fewer
+characters. On the 177 pairs where both replies finished, its characters fall 46% and its reasoning tokens 41%,
+because 100 characters cost it 40.4 tokens against 37.1 for the release (`rank-direction-1/token-accounting.md`,
+the second agent's audit, recounted by the first).
+
 In time the saving is smaller than in tokens. The job ran one request at a time on one H200 with the adapter
 unmerged. A reply took 69.7 seconds for the release and 47.7 for the adapter, 32% less elapsed time. Request
 time over generated tokens is 211 ms for the adapter and 180 for the release. That figure includes reading the
