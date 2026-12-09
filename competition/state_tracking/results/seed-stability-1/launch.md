@@ -18,3 +18,27 @@ file checks. A local export reconstructed 282 training groups and 18 validation
 groups with the original SHA-256 digests. The allocated workers check the
 image and base model separately before loading. No job consumes another job's
 output. There are no results in this record.
+
+## Before scoring
+
+Both jobs started at 18:25:17 Eastern on the same node. The reference and
+replication pairs still ran in different jobs. A separate [seed 0 retrain](../mit-rehearse-1/)
+reproduced the submitted weights byte for byte on an H200. This does not show
+that retraining on other hardware gives identical weights.
+
+Run the offline receipt check on a directory holding only the downloaded
+`reference/` and `replication/` records. To check just one finished job,
+append `--mode reference` or `--mode replication`. Keep the report outside
+both directories. A single job cannot establish the comparison.
+
+```bash
+python -BS -m competition.state_tracking.seed_stability_audit RAW_DIRECTORY
+```
+
+The check compares the reported checkpoint digests with the archived pins.
+It does not download or rehash the new weights. Preserve the raw commit before
+grading. Alongside the registered interval, show token savings for each of the six
+matched sets as descriptive context. Each set has six distinct programs with the
+same starting counts, operation types and amounts, but different bin assignments.
+This reporting choice was recorded during collection, before grading. It changes
+none of the registered conditions.
