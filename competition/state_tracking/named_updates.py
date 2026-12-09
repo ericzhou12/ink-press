@@ -174,7 +174,8 @@ def disagreements(items, arms, seeds, mode):
     return {"matched": matched, "disagreements": notes}
 
 
-def analyze():
+def archives():
+    """Return verified development rosters and indexed replies without grading them."""
     items, jobs = layouts()
     paired = dict(zip(("release", "adapter"), jobs["single_job"], strict=True))
     manifest = (ROOT / "sha256.json").read_bytes()
@@ -196,6 +197,11 @@ def analyze():
         name: index_rows(fresh, load(study / folder / f"{name}.jsonl"), seeds=(0,))
         for name, folder in seed_recount.ARMS.items()
     }
+    return items, paired, rank, fresh, arms
+
+
+def analyze():
+    items, paired, rank, fresh, arms = archives()
     return {
         "paired_dev": summarize(items, paired, SEEDS),
         "paired_checks": {mode: disagreements(items, paired, SEEDS, mode) for mode in ("full", "ledger")},

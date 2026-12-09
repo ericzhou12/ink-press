@@ -1,0 +1,846 @@
+{
+  "fresh_release_vs_seed": {
+    "seed0": {
+      "broad": {
+        "by_set": {
+          "ss1-dev-bins-0000": [
+            6,
+            4
+          ],
+          "ss1-dev-bins-0001": [
+            4,
+            0
+          ],
+          "ss1-dev-bins-0002": [
+            4,
+            3
+          ],
+          "ss1-dev-bins-0003": [
+            5,
+            3
+          ],
+          "ss1-dev-bins-0004": [
+            5,
+            3
+          ],
+          "ss1-dev-bins-0005": [
+            4,
+            3
+          ]
+        },
+        "terms": [
+          {
+            "?": 52,
+            "actually": 4,
+            "check": 5,
+            "wait": 14
+          },
+          {
+            "?": 15,
+            "actually": 3,
+            "wait": 11
+          }
+        ],
+        "totals": {
+          "aligned_replies": 36,
+          "both_stopped": 36,
+          "first_flagged": 28,
+          "first_flagged_if_both_stopped": 28,
+          "first_marked_lines": 33,
+          "first_mentions": 75,
+          "first_tokens": 13954,
+          "neither": 7,
+          "pairs": 36,
+          "saved": 5365,
+          "saved_neither": 929,
+          "second_flagged": 16,
+          "second_flagged_if_both_stopped": 16,
+          "second_marked_lines": 16,
+          "second_mentions": 29,
+          "second_tokens": 8589,
+          "shared_cue": 15,
+          "shared_marked_lines": 13
+        }
+      },
+      "explicit": {
+        "by_set": {
+          "ss1-dev-bins-0000": [
+            4,
+            3
+          ],
+          "ss1-dev-bins-0001": [
+            0,
+            0
+          ],
+          "ss1-dev-bins-0002": [
+            3,
+            3
+          ],
+          "ss1-dev-bins-0003": [
+            0,
+            0
+          ],
+          "ss1-dev-bins-0004": [
+            2,
+            2
+          ],
+          "ss1-dev-bins-0005": [
+            4,
+            3
+          ]
+        },
+        "terms": [
+          {
+            "wait": 14
+          },
+          {
+            "wait": 11
+          }
+        ],
+        "totals": {
+          "aligned_replies": 36,
+          "both_stopped": 36,
+          "first_flagged": 13,
+          "first_flagged_if_both_stopped": 13,
+          "first_marked_lines": 14,
+          "first_mentions": 14,
+          "first_tokens": 13954,
+          "neither": 22,
+          "pairs": 36,
+          "saved": 5365,
+          "saved_neither": 3332,
+          "second_flagged": 11,
+          "second_flagged_if_both_stopped": 11,
+          "second_marked_lines": 11,
+          "second_mentions": 11,
+          "second_tokens": 8589,
+          "shared_cue": 10,
+          "shared_marked_lines": 10
+        }
+      }
+    },
+    "seed2": {
+      "broad": {
+        "by_set": {
+          "ss1-dev-bins-0000": [
+            6,
+            3
+          ],
+          "ss1-dev-bins-0001": [
+            4,
+            0
+          ],
+          "ss1-dev-bins-0002": [
+            4,
+            3
+          ],
+          "ss1-dev-bins-0003": [
+            5,
+            2
+          ],
+          "ss1-dev-bins-0004": [
+            5,
+            1
+          ],
+          "ss1-dev-bins-0005": [
+            4,
+            4
+          ]
+        },
+        "terms": [
+          {
+            "?": 52,
+            "actually": 4,
+            "check": 5,
+            "wait": 14
+          },
+          {
+            "?": 15,
+            "actually": 5,
+            "wait": 11
+          }
+        ],
+        "totals": {
+          "aligned_replies": 36,
+          "both_stopped": 36,
+          "first_flagged": 28,
+          "first_flagged_if_both_stopped": 28,
+          "first_marked_lines": 33,
+          "first_mentions": 75,
+          "first_tokens": 13954,
+          "neither": 8,
+          "pairs": 36,
+          "saved": 5503,
+          "saved_neither": 1059,
+          "second_flagged": 13,
+          "second_flagged_if_both_stopped": 13,
+          "second_marked_lines": 14,
+          "second_mentions": 31,
+          "second_tokens": 8451,
+          "shared_cue": 13,
+          "shared_marked_lines": 12
+        }
+      },
+      "explicit": {
+        "by_set": {
+          "ss1-dev-bins-0000": [
+            4,
+            3
+          ],
+          "ss1-dev-bins-0001": [
+            0,
+            0
+          ],
+          "ss1-dev-bins-0002": [
+            3,
+            3
+          ],
+          "ss1-dev-bins-0003": [
+            0,
+            0
+          ],
+          "ss1-dev-bins-0004": [
+            2,
+            1
+          ],
+          "ss1-dev-bins-0005": [
+            4,
+            3
+          ]
+        },
+        "terms": [
+          {
+            "wait": 14
+          },
+          {
+            "wait": 11
+          }
+        ],
+        "totals": {
+          "aligned_replies": 36,
+          "both_stopped": 36,
+          "first_flagged": 13,
+          "first_flagged_if_both_stopped": 13,
+          "first_marked_lines": 14,
+          "first_mentions": 14,
+          "first_tokens": 13954,
+          "neither": 22,
+          "pairs": 36,
+          "saved": 5503,
+          "saved_neither": 3376,
+          "second_flagged": 10,
+          "second_flagged_if_both_stopped": 10,
+          "second_marked_lines": 11,
+          "second_mentions": 11,
+          "second_tokens": 8451,
+          "shared_cue": 9,
+          "shared_marked_lines": 9
+        }
+      }
+    },
+    "seed3": {
+      "broad": {
+        "by_set": {
+          "ss1-dev-bins-0000": [
+            6,
+            3
+          ],
+          "ss1-dev-bins-0001": [
+            4,
+            0
+          ],
+          "ss1-dev-bins-0002": [
+            4,
+            3
+          ],
+          "ss1-dev-bins-0003": [
+            5,
+            2
+          ],
+          "ss1-dev-bins-0004": [
+            5,
+            2
+          ],
+          "ss1-dev-bins-0005": [
+            4,
+            3
+          ]
+        },
+        "terms": [
+          {
+            "?": 52,
+            "actually": 4,
+            "check": 5,
+            "wait": 14
+          },
+          {
+            "?": 14,
+            "actually": 4,
+            "wait": 10
+          }
+        ],
+        "totals": {
+          "aligned_replies": 36,
+          "both_stopped": 36,
+          "first_flagged": 28,
+          "first_flagged_if_both_stopped": 28,
+          "first_marked_lines": 33,
+          "first_mentions": 75,
+          "first_tokens": 13954,
+          "neither": 7,
+          "pairs": 36,
+          "saved": 5536,
+          "saved_neither": 906,
+          "second_flagged": 13,
+          "second_flagged_if_both_stopped": 13,
+          "second_marked_lines": 14,
+          "second_mentions": 28,
+          "second_tokens": 8418,
+          "shared_cue": 12,
+          "shared_marked_lines": 11
+        }
+      },
+      "explicit": {
+        "by_set": {
+          "ss1-dev-bins-0000": [
+            4,
+            3
+          ],
+          "ss1-dev-bins-0001": [
+            0,
+            0
+          ],
+          "ss1-dev-bins-0002": [
+            3,
+            3
+          ],
+          "ss1-dev-bins-0003": [
+            0,
+            0
+          ],
+          "ss1-dev-bins-0004": [
+            2,
+            1
+          ],
+          "ss1-dev-bins-0005": [
+            4,
+            3
+          ]
+        },
+        "terms": [
+          {
+            "wait": 14
+          },
+          {
+            "wait": 10
+          }
+        ],
+        "totals": {
+          "aligned_replies": 36,
+          "both_stopped": 36,
+          "first_flagged": 13,
+          "first_flagged_if_both_stopped": 13,
+          "first_marked_lines": 14,
+          "first_mentions": 14,
+          "first_tokens": 13954,
+          "neither": 22,
+          "pairs": 36,
+          "saved": 5536,
+          "saved_neither": 3408,
+          "second_flagged": 10,
+          "second_flagged_if_both_stopped": 10,
+          "second_marked_lines": 10,
+          "second_mentions": 10,
+          "second_tokens": 8418,
+          "shared_cue": 9,
+          "shared_marked_lines": 9
+        }
+      }
+    }
+  },
+  "lotus_step_9": [
+    {
+      "cue_between": false,
+      "first_labeled_count": 22,
+      "last_labeled_count": 22,
+      "reported": 22,
+      "seed": 0
+    },
+    {
+      "cue_between": true,
+      "first_labeled_count": 22,
+      "last_labeled_count": 27,
+      "reported": 27,
+      "seed": 1
+    },
+    {
+      "cue_between": true,
+      "first_labeled_count": 22,
+      "last_labeled_count": 27,
+      "reported": 27,
+      "seed": 2
+    }
+  ],
+  "permuted_vs_short": {
+    "broad": {
+      "by_set": {
+        "dev-bins-0000": [
+          5,
+          1
+        ],
+        "dev-bins-0001": [
+          5,
+          3
+        ],
+        "dev-bins-0002": [
+          0,
+          0
+        ],
+        "dev-bins-0003": [
+          5,
+          2
+        ],
+        "dev-bins-0004": [
+          2,
+          0
+        ],
+        "dev-bins-0005": [
+          3,
+          0
+        ],
+        "dev-bins-0006": [
+          2,
+          1
+        ],
+        "dev-bins-0007": [
+          3,
+          0
+        ],
+        "dev-bins-0008": [
+          6,
+          1
+        ],
+        "dev-bins-0009": [
+          3,
+          1
+        ]
+      },
+      "terms": [
+        {
+          "?": 89,
+          "actually": 1,
+          "check": 7,
+          "double-check": 3,
+          "verify": 1,
+          "wait": 20
+        },
+        {
+          "?": 11,
+          "actually": 1,
+          "check": 2,
+          "hold on": 1,
+          "wait": 7
+        }
+      ],
+      "totals": {
+        "aligned_replies": 56,
+        "both_stopped": 59,
+        "first_flagged": 34,
+        "first_flagged_if_both_stopped": 33,
+        "first_marked_lines": 37,
+        "first_mentions": 121,
+        "first_tokens": 23592,
+        "neither": 26,
+        "pairs": 60,
+        "saved": 10259,
+        "saved_neither": 3053,
+        "second_flagged": 9,
+        "second_flagged_if_both_stopped": 9,
+        "second_marked_lines": 9,
+        "second_mentions": 22,
+        "second_tokens": 13333,
+        "shared_cue": 9,
+        "shared_marked_lines": 7
+      }
+    },
+    "explicit": {
+      "by_set": {
+        "dev-bins-0000": [
+          2,
+          0
+        ],
+        "dev-bins-0001": [
+          3,
+          1
+        ],
+        "dev-bins-0002": [
+          0,
+          0
+        ],
+        "dev-bins-0003": [
+          4,
+          2
+        ],
+        "dev-bins-0004": [
+          0,
+          0
+        ],
+        "dev-bins-0005": [
+          0,
+          0
+        ],
+        "dev-bins-0006": [
+          1,
+          1
+        ],
+        "dev-bins-0007": [
+          2,
+          0
+        ],
+        "dev-bins-0008": [
+          3,
+          1
+        ],
+        "dev-bins-0009": [
+          3,
+          1
+        ]
+      },
+      "terms": [
+        {
+          "double-check": 3,
+          "verify": 1,
+          "wait": 20
+        },
+        {
+          "hold on": 1,
+          "wait": 7
+        }
+      ],
+      "totals": {
+        "aligned_replies": 56,
+        "both_stopped": 59,
+        "first_flagged": 18,
+        "first_flagged_if_both_stopped": 17,
+        "first_marked_lines": 16,
+        "first_mentions": 24,
+        "first_tokens": 23592,
+        "neither": 41,
+        "pairs": 60,
+        "saved": 10259,
+        "saved_neither": 5571,
+        "second_flagged": 6,
+        "second_flagged_if_both_stopped": 6,
+        "second_marked_lines": 7,
+        "second_mentions": 8,
+        "second_tokens": 13333,
+        "shared_cue": 5,
+        "shared_marked_lines": 6
+      }
+    }
+  },
+  "release_vs_grpo": {
+    "broad": {
+      "by_set": {
+        "dev-bins-0000": [
+          12,
+          2
+        ],
+        "dev-bins-0001": [
+          16,
+          9
+        ],
+        "dev-bins-0002": [
+          4,
+          0
+        ],
+        "dev-bins-0003": [
+          14,
+          6
+        ],
+        "dev-bins-0004": [
+          8,
+          0
+        ],
+        "dev-bins-0005": [
+          8,
+          1
+        ],
+        "dev-bins-0006": [
+          11,
+          5
+        ],
+        "dev-bins-0007": [
+          7,
+          2
+        ],
+        "dev-bins-0008": [
+          8,
+          1
+        ],
+        "dev-bins-0009": [
+          12,
+          7
+        ]
+      },
+      "terms": [
+        {
+          "?": 214,
+          "actually": 9,
+          "check": 29,
+          "wait": 64
+        },
+        {
+          "?": 41,
+          "actually": 3,
+          "check": 4,
+          "wait": 26
+        }
+      ],
+      "totals": {
+        "aligned_replies": 169,
+        "both_stopped": 177,
+        "first_flagged": 100,
+        "first_flagged_if_both_stopped": 97,
+        "first_marked_lines": 110,
+        "first_mentions": 316,
+        "first_tokens": 69684,
+        "neither": 75,
+        "pairs": 180,
+        "saved": 28893,
+        "saved_neither": 8801,
+        "second_flagged": 33,
+        "second_flagged_if_both_stopped": 33,
+        "second_marked_lines": 33,
+        "second_mentions": 74,
+        "second_tokens": 40791,
+        "shared_cue": 28,
+        "shared_marked_lines": 22
+      }
+    },
+    "explicit": {
+      "by_set": {
+        "dev-bins-0000": [
+          2,
+          0
+        ],
+        "dev-bins-0001": [
+          6,
+          5
+        ],
+        "dev-bins-0002": [
+          3,
+          0
+        ],
+        "dev-bins-0003": [
+          11,
+          6
+        ],
+        "dev-bins-0004": [
+          0,
+          0
+        ],
+        "dev-bins-0005": [
+          4,
+          1
+        ],
+        "dev-bins-0006": [
+          7,
+          3
+        ],
+        "dev-bins-0007": [
+          7,
+          2
+        ],
+        "dev-bins-0008": [
+          5,
+          1
+        ],
+        "dev-bins-0009": [
+          11,
+          7
+        ]
+      },
+      "terms": [
+        {
+          "wait": 64
+        },
+        {
+          "wait": 26
+        }
+      ],
+      "totals": {
+        "aligned_replies": 169,
+        "both_stopped": 177,
+        "first_flagged": 56,
+        "first_flagged_if_both_stopped": 54,
+        "first_marked_lines": 52,
+        "first_mentions": 64,
+        "first_tokens": 69684,
+        "neither": 119,
+        "pairs": 180,
+        "saved": 28893,
+        "saved_neither": 17474,
+        "second_flagged": 25,
+        "second_flagged_if_both_stopped": 25,
+        "second_marked_lines": 25,
+        "second_mentions": 26,
+        "second_tokens": 40791,
+        "shared_cue": 20,
+        "shared_marked_lines": 19
+      }
+    }
+  },
+  "without_examples": {
+    "broad": {
+      "by_set": {
+        "dev-bins-0000": [
+          12,
+          2
+        ],
+        "dev-bins-0001": [
+          14,
+          7
+        ],
+        "dev-bins-0002": [
+          4,
+          0
+        ],
+        "dev-bins-0003": [
+          11,
+          6
+        ],
+        "dev-bins-0004": [
+          8,
+          0
+        ],
+        "dev-bins-0005": [
+          8,
+          1
+        ],
+        "dev-bins-0006": [
+          11,
+          5
+        ],
+        "dev-bins-0007": [
+          7,
+          2
+        ],
+        "dev-bins-0008": [
+          8,
+          1
+        ],
+        "dev-bins-0009": [
+          12,
+          7
+        ]
+      },
+      "terms": [
+        {
+          "?": 204,
+          "actually": 8,
+          "check": 27,
+          "wait": 58
+        },
+        {
+          "?": 38,
+          "actually": 3,
+          "check": 4,
+          "wait": 24
+        }
+      ],
+      "totals": {
+        "aligned_replies": 163,
+        "both_stopped": 171,
+        "first_flagged": 95,
+        "first_flagged_if_both_stopped": 92,
+        "first_marked_lines": 103,
+        "first_mentions": 297,
+        "first_tokens": 67084,
+        "neither": 74,
+        "pairs": 174,
+        "saved": 27744,
+        "saved_neither": 8644,
+        "second_flagged": 31,
+        "second_flagged_if_both_stopped": 31,
+        "second_marked_lines": 31,
+        "second_mentions": 69,
+        "second_tokens": 39340,
+        "shared_cue": 26,
+        "shared_marked_lines": 21
+      }
+    },
+    "explicit": {
+      "by_set": {
+        "dev-bins-0000": [
+          2,
+          0
+        ],
+        "dev-bins-0001": [
+          5,
+          3
+        ],
+        "dev-bins-0002": [
+          3,
+          0
+        ],
+        "dev-bins-0003": [
+          8,
+          6
+        ],
+        "dev-bins-0004": [
+          0,
+          0
+        ],
+        "dev-bins-0005": [
+          4,
+          1
+        ],
+        "dev-bins-0006": [
+          7,
+          3
+        ],
+        "dev-bins-0007": [
+          7,
+          2
+        ],
+        "dev-bins-0008": [
+          5,
+          1
+        ],
+        "dev-bins-0009": [
+          11,
+          7
+        ]
+      },
+      "terms": [
+        {
+          "wait": 58
+        },
+        {
+          "wait": 24
+        }
+      ],
+      "totals": {
+        "aligned_replies": 163,
+        "both_stopped": 171,
+        "first_flagged": 52,
+        "first_flagged_if_both_stopped": 50,
+        "first_marked_lines": 47,
+        "first_mentions": 58,
+        "first_tokens": 67084,
+        "neither": 118,
+        "pairs": 174,
+        "saved": 27744,
+        "saved_neither": 17317,
+        "second_flagged": 23,
+        "second_flagged_if_both_stopped": 23,
+        "second_marked_lines": 23,
+        "second_mentions": 24,
+        "second_tokens": 39340,
+        "shared_cue": 19,
+        "shared_marked_lines": 18
+      }
+    }
+  }
+}

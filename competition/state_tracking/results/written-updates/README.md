@@ -156,3 +156,57 @@ simulator value first and the extracted value second.
 ```sh
 python -BS -m competition.state_tracking.named_updates | cmp - competition/state_tracking/results/written-updates/named.json
 ```
+
+## When Inkling wrote `Wait`
+
+The only wrong GRPO answer in the 180 development attempts came from a
+question with a particularly simple solution. Lotus starts at 27 and Birch
+at 22. Step 2 swaps them. Birch keeps 27 while the list changes Lotus to
+78. Step 9 swaps them back. Nothing else changes Lotus, so the answer is
+its starting count. A correct final answer alone would say little about
+the intervening work.
+
+On **all three draws**, the first count labeled Lotus on the step 9 line
+was 22. On draws 1 and 2 the model then wrote `Wait`, recorded 27 on that
+line and returned 27. On draw 0 it left 22 and returned 22. These are
+three attempts at one question selected after seeing the result.
+
+### How much did the model save on pairs without a checking phrase?
+
+In the [paired comparison](../paired-dev-1/), 119 of 180 pairs had
+no explicit checking phrase in either reasoning field. Those pairs accounted
+for **17,474 of 28,893 tokens saved (60.5%)**. This groups whole replies.
+It cannot measure the cost of checking or say why one reply was shorter.
+
+We chose the phrases after inspecting the Lotus and Krill examples. We
+searched for standalone `wait`, `recheck`, `double-check`, `check again`,
+`let me check`, `verify` and `hold on`, ignoring case. Only `wait` appeared
+in this comparison. Twenty pairs contained it in both replies, 36 only in
+the release and five only in GRPO. Nine sets had more such release replies
+and one tied. In the 169 pairs with two ordered passes through steps 1 to 12,
+19 step positions had a phrase on both sides, of 52 marked positions for the
+release and 25 for GRPO.
+
+| Comparison | Paired attempts | Replies with a phrase, first → second | Mentions per 1,000 generated tokens |
+|---|---:|---:|---:|
+| Release → GRPO | 180 | 56 → 25 | 0.92 → 0.64 |
+| Exclude both examples | 174 | 52 → 23 | 0.86 → 0.61 |
+| Shuffled → short-first reward, training seed 2 | 60 | 18 → 6 | 1.02 → 0.60 |
+| Fresh questions, release → training seed 0 | 36 | 13 → 11 | 1.00 → 1.28 |
+| Same fresh questions, release → training seed 2 | 36 | 13 → 10 | 1.00 → 1.30 |
+| Same fresh questions, release → training seed 3 | 36 | 13 → 10 | 1.00 → 1.19 |
+
+Among the 177 original pairs where both replies stopped normally, the count
+was 54 versus 25. Including question marks and the words `check`, `checking`,
+`actually`, `oops`, `correction` and `recalculate` raises the full counts to
+100 versus 33. Under that broader rule, the 75 pairs with neither marker
+account for just 30.5% of the saving. On the fresh questions the direction
+per thousand tokens reverses for all three training seeds under the original
+rule. Wording and reply length both matter. These counts cannot tell us how
+often the model actually checked its work or whether RL suppressed corrections.
+
+Reproduce [the phrase counts and the selected example](cues.json) locally.
+
+```sh
+python -BS -m competition.state_tracking.recheck_cues | cmp - competition/state_tracking/results/written-updates/cues.json
+```
