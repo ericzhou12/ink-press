@@ -20,7 +20,13 @@ the full load that dequantizes the experts before a bf16 save.
 Use the same pinned offline cache and Halo image. Record the input and output hashes,
 merge log and exit status. Use a fresh, absolute scratch path for the standalone model and
 a separate new directory for the merged evaluation. Check the export has the expected
-loop configuration, no remaining packed quantization config and no adapter sidecar.
+loop configuration and no remaining packed quantization config. Reject a top-level
+`adapter_config.json` or adapter weights at the model root. Halo's
+[full merge](../../halo/checkpoint/tools/adapter_merge.py) deliberately records the
+original PEFT configuration under
+[`original_adapter_config/`](../../halo/checkpoint/format.py). Preserve that nested
+provenance file when checking the output. A recursive ban on `adapter_config.json`
+would incorrectly reject this export.
 Evaluate once with the same six development items, item and sampling seeds zero,
 temperature 0.7, minimal effort, and the same 768-token cap. Pass the merged directory
 as the model, with no adapter, and verify the roster hash before inference. No retries,
