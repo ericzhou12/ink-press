@@ -62,6 +62,25 @@ with the [CRUX-O-2 report](results/crux-o-2/readout.json). It never executes the
 programs or writes the key. The [incomplete pilot](results/crux-o-1/README.md) stays
 separate. The archive cannot independently establish which weights the GPU loaded.
 
+## Prepare the model and both datasets together
+
+With the article address and checkpoint in hand, use a **new directory outside the checkout**
+for all three local copies. The [staging command](stage_release.py) checks the six pinned
+inference files, the Apache license, the three cards and the four data splits. It prints
+14 file hashes. Keep that receipt outside the staging directory. No command here publishes
+anything or loads the model.
+
+```bash
+python -BS -m competition.state_tracking.stage_release --source CHECKPOINT_DIR --out NEW_ROOT --writeup "$WRITEUP_URL"
+python -B -m competition.state_tracking.stage_release --check NEW_ROOT --writeup "$WRITEUP_URL" --load
+```
+
+The second command uses the Halo image's Datasets library to check how a reader will load
+the rows. Expect 282 training groups, 18 validation groups, 60 development questions and
+60 held-out questions. Each subdirectory has its own destination. `adapter/` is the model,
+`training/` is the training dataset and `evaluation/` is the evaluation dataset. Keep the
+parent private. The checks below also work on one component at a time or on local drafts.
+
 ## Check the training and evaluation datasets locally
 
 Use a new directory outside the checkout. The first command needs only Python. The second
