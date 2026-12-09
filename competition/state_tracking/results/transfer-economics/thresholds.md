@@ -39,7 +39,8 @@ numerator as the [full charge for errors](../reward-transfer-1/sensitivity.md).
 
 This argument concerns scores that reward correct answers. It does not cover
 a separate penalty for a confidently wrong answer, actual latency or a cost
-charged for every token spent on failures.
+charged for every token spent on failures. The [failure cost analysis](failure-cost.md)
+counts all generated tokens and varies the penalties for cutoffs and wrong answers.
 
 ## Where it stops holding
 
