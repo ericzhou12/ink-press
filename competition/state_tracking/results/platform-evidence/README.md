@@ -15,6 +15,12 @@ The four rows above total **$93.57** after adding the unrounded app costs and ro
 
 [TWO-SOURCES-1](../two-sources-1/collection.md) used a further $17.45 of a $26 reservation. The hourly export still showed $17.45155485 at 11:20 UTC on December 9, after the app stopped at 10:50 UTC. The H200 worker spent 11,821 seconds collecting 160 replies. The workspace showed $0 billed. IFEVAL-1 was still running at that reading and is excluded from these study amounts.
 
+[IFEVAL-1](../ifeval-1/collection.md) ran on one H200 for 20,907 seconds of worker time,
+collecting 160 replies. The app stopped at 12:28:43 UTC on December 9. Its hourly meter
+went from $30.84233587 just after shutdown to $30.84629143 at 12:30 UTC, or **$30.85**
+against the $45 reservation. The workspace still showed $0 billed. This reading
+includes seven hourly buckets and can change as metering settles.
+
 ## How long the headline comparison took
 
 On the single H200 in [PAIRED-DEV-1](../paired-dev-1/job.json), summing the `seconds` field

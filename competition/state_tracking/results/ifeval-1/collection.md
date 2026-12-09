@@ -48,3 +48,19 @@ After confirming the app has stopped, preserve any incomplete archive privately.
 The receipt distinguishes worker checksums from local retrieval hashes alone. Any final
 line missing its newline is hashed as received and its byte count reported separately.
 No repair, retry, paired subset, grading export or score is allowed for an incomplete job.
+
+## Completed collection
+
+The IFEval app stopped at 12:28:43 UTC on December 9. The worker took
+20,907.33 seconds to collect 80 replies per model. Both arms completed
+within their allowances. The [receipt](receipt.json) and grading copies for
+the [release](grader/release.jsonl) and [adapter](grader/grpo.jsonl) were
+pushed at `78a06daf` before grading. The originals remain private outside Git.
+
+Both models received all 80 registered requests in order with identical
+prompt token counts. The worker's terminal checksums matched, no failed
+requests were recorded and the final fields matched a second extraction
+byte for byte. The review scan flagged no rows. We checked the files on
+the private branch against the local copies before handing off the panel.
+The [platform ledger](../platform-evidence/README.md) records the cost.
+This record makes no claim about how many instructions the models followed.
