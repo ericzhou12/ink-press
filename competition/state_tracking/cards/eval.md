@@ -27,7 +27,8 @@ Writeup: WRITEUP_ADDRESS
 ## What a row is
 
 A row is one question: four bins with counts, twelve updates (add, remove, double, move, copy, swap) and a
-question about one bin's count.
+question about one bin's count. Every answer depends on one starting count, which has to be followed through
+the moves, copies and swaps. No question asks for two tracked counts to be combined.
 
 | Field | What it holds |
 |---|---|

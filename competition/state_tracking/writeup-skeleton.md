@@ -26,6 +26,11 @@ The rules ask the page for these things:
 *Your text.*
 
 - The task: a list of 12 operations on four bins, then a question about one bin's count.
+- What the task asks and does not ask. Every answer depends on one starting count. A move transfers a fixed
+  amount, a copy overwrites and a swap exchanges, so no step combines two unknown counts. A model has to
+  follow one chain of updates through the routing and leave the other steps aside. Describe it so, and not as
+  tracking several quantities at once (`results/arithmetic-transfer`, the second agent's audit, which I
+  rechecked on all 420 questions by changing each starting count).
 - Development and held-out questions use other bin names and other wording than training, and none repeats a
   training question's full pattern of 12 steps. The pattern of the steps an answer depends on recurs from
   training for 19 of 60 development questions and 20 of 60 held-out ones, nearly all at one or two steps. Say
@@ -63,6 +68,11 @@ Figure: `budget.png`.
   cutoff.
 - Within 256 tokens the adapter has 145 of 180 answers right and the release 17. These thresholds are applied
   after generation.
+- Arithmetic the training never showed. With names, amounts and routing dropped, the 300 training and
+  validation questions hold 141 distinct sequences of arithmetic. 25 of the 60 held-out questions have a
+  sequence none of them has, and both models answered 23 of those. On the 23 the release is right on 22 at
+  409 tokens and the adapter on 23 at 236, and the adapter is shorter on all 22 both have right. The analysis
+  was designed after the results were known.
 - Another training seed: the recipe at training seeds 0, 2 and 3 against the release, on 36 new questions in
   six sets at sampling seed 0. Seed 3 was trained for this check. All four are right on all 36. The release
   writes 388 tokens and the three adapters 239, 235 and 234, which is 38%, 39% and 40% fewer, and over the 18
@@ -125,6 +135,9 @@ Figure: `transfer.png`.
 *Your text.*
 
 - Lead with the tradeoff against supervised training off the task.
+- The task is narrower than its name. Each answer follows one starting count, and no question makes a model
+  combine two tracked counts. A panel that asks for the sum of two bins is frozen and not yet collected
+  (`results/two-sources-1`).
 - Training seeds. On the task the saving held for three seeds on 36 questions, where one seed was new and
   accuracy was at its ceiling. Off the task the seeds differ in the one comparison we have, which nobody
   registered: on Reasoning Gym the seed-2 adapter is right on 99 of 100 where the submitted one is right on 95.

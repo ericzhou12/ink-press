@@ -72,6 +72,8 @@ merges a LoRA adapter into its base model. We have not run it on this adapter.
 
 ## Limits
 
+- The task is narrower than tracking several quantities. Every answer depends on one starting count, which a
+  model follows through moves, copies and swaps. No question asks it to combine two tracked counts.
 - This adapter is the run at training seed 0. A second run at seed 2 gives 222 generated tokens with 59 of 60
   right at sampling seed 0, where this one gives 226 with 59. On 36 new questions the runs at seeds 0, 2 and 3
   are right on all 36, as the release is, and write 38%, 39% and 40% fewer tokens than it. Only seed 3 was

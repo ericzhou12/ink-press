@@ -23,6 +23,7 @@ BUDGET = ("dev-budget-frontier/summary.json",)
 LENGTH = ("mit-length-1/readout.json", "pooled")
 WRITTEN = ("written-updates/readout.json", "heldout-1", "first", "arms", "e-grpo-1")
 STABLE = ("seed-stability-1/readout.json",)
+NOVEL = ("arithmetic-transfer/readout.json",)
 LADDER = ("probe-st-2/readout.json", "request_2_ladder")
 CONTROLS = ("../../role_conflict/results/general-controls-1/paired_e-grpo-1.json",)
 CLAIMS = (
@@ -243,6 +244,35 @@ NUMBERS += (
         0.1727,
         4,
     ),
+    Number(7, "training and validation questions the arithmetic audit read", (*NOVEL, "reference_prompts"), 300),
+    Number(7, "distinct sequences of arithmetic among them", (*NOVEL, "unique_reference_paths"), 141),
+    Number(
+        7,
+        "held-out questions with a sequence none of them has",
+        (*NOVEL, "heldout_vs_release", "absent", "eligible_prompts"),
+        25,
+    ),
+    Number(7, "of those, answered by both models", (*NOVEL, "heldout_vs_release", "absent", "matched"), 23),
+    Number(7, "release, right of those 23", (*NOVEL, "heldout_vs_release", "absent", "comparison", "right"), 22),
+    Number(7, "adapter, right of those 23", (*NOVEL, "heldout_vs_release", "absent", "grpo", "right"), 23),
+    Number(
+        7,
+        "release, mean generated tokens on those 23",
+        (*NOVEL, "heldout_vs_release", "absent", "comparison", "mean_tokens"),
+        409,
+    ),
+    Number(
+        7,
+        "adapter, mean generated tokens on those 23",
+        (*NOVEL, "heldout_vs_release", "absent", "grpo", "mean_tokens"),
+        236,
+    ),
+    Number(
+        7,
+        "questions both have right on which the adapter is shorter",
+        (*NOVEL, "heldout_vs_release", "absent", "joint_shorter"),
+        22,
+    ),
     Number(
         7,
         "reward comparison: replies whose text could be compared",
@@ -384,6 +414,13 @@ SAVINGS = (
         (*LENGTH, "adapter", "mean_tokens"),
         (*LENGTH, "release", "mean_tokens"),
         47,
+    ),
+    Saving(
+        7,
+        "held-out questions with new arithmetic: fewer generated tokens",
+        (*NOVEL, "heldout_vs_release", "absent", "grpo", "mean_tokens"),
+        (*NOVEL, "heldout_vs_release", "absent", "comparison", "mean_tokens"),
+        42,
     ),
     Saving(
         9,

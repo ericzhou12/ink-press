@@ -131,11 +131,21 @@ file holds the full value.
 | that separate adapter: share right without writing at 4 steps, less the release | -0.02 | `silent-rl-1/readout.json` → `paired_difference_in_share_right.grpo minus release.4.difference` |
 | that separate adapter: the same at 6 steps | -0.01 | `silent-rl-1/readout.json` → `paired_difference_in_share_right.grpo minus release.6.difference` |
 | adapter less the release at reasoning effort 0.02, score | 0.1727 | `effort-screen-2/readout.json` → `paired_difference_in_credit.e-grpo-1 at minimal minus release at 0.02.difference` |
+| training and validation questions the arithmetic audit read | 300 | `arithmetic-transfer/readout.json` → `reference_prompts` |
+| distinct sequences of arithmetic among them | 141 | `arithmetic-transfer/readout.json` → `unique_reference_paths` |
+| held-out questions with a sequence none of them has | 25 | `arithmetic-transfer/readout.json` → `heldout_vs_release.absent.eligible_prompts` |
+| of those, answered by both models | 23 | `arithmetic-transfer/readout.json` → `heldout_vs_release.absent.matched` |
+| release, right of those 23 | 22 | `arithmetic-transfer/readout.json` → `heldout_vs_release.absent.comparison.right` |
+| adapter, right of those 23 | 23 | `arithmetic-transfer/readout.json` → `heldout_vs_release.absent.grpo.right` |
+| release, mean generated tokens on those 23 | 409 | `arithmetic-transfer/readout.json` → `heldout_vs_release.absent.comparison.mean_tokens` |
+| adapter, mean generated tokens on those 23 | 236 | `arithmetic-transfer/readout.json` → `heldout_vs_release.absent.grpo.mean_tokens` |
+| questions both have right on which the adapter is shorter | 22 | `arithmetic-transfer/readout.json` → `heldout_vs_release.absent.joint_shorter` |
 | reward comparison: replies whose text could be compared | 56 | `rank-direction-1/text.json` → `counts.included` |
 | of those, replies whose text after the step numbers is shorter | 56 | `rank-direction-1/text.json` → `counts.body_shorter` |
 | generated tokens saved over those pairs | 8562 | `rank-direction-1/text.json` → `counts.paired_saving` |
 | of which in the text after the step numbers | 6579 | `rank-direction-1/text.json` → `counts.body_saving` |
 | 24-step lists: fewer generated tokens | 47% | one less `mit-length-1/readout.json` → `pooled.adapter.mean_tokens` over `mit-length-1/readout.json` → `pooled.release.mean_tokens` |
+| held-out questions with new arithmetic: fewer generated tokens | 42% | one less `arithmetic-transfer/readout.json` → `heldout_vs_release.absent.grpo.mean_tokens` over `arithmetic-transfer/readout.json` → `heldout_vs_release.absent.comparison.mean_tokens` |
 
 ## 8. Method and reproduction
 

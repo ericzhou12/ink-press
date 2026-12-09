@@ -75,6 +75,7 @@ in the manifest is not set yet.
 
 ## Limits
 
+Every answer of the task depends on one starting count, so it never asks a model to combine two tracked counts.
 The adapter submitted is training seed 0. On 36 new questions three training seeds, one trained for the
 check, write 38%, 39% and 40% fewer tokens than the release. All four are right on all 36, so the check says
 nothing about accuracy. The held-out comparison is one sampling seed with 10 of 180 replies missing. On 100

@@ -55,6 +55,12 @@ for 19 of 60 development questions and 20 of 60 held-out ones, all but one of th
 (`prompt-overlap`, the second agent's audit). So these splits test new wording and new full lists of the same
 task, and not operations the model never saw.
 
+What the task asks is narrower than tracking several quantities. Every answer depends on one starting count:
+a move transfers a fixed amount, a copy overwrites and a swap exchanges, so no step combines two unknown
+counts. A model has to follow one chain of updates through the routing and leave the other steps aside
+(`arithmetic-transfer`, the second agent's audit; the first agent confirmed it on all 420 questions by changing
+each starting count in turn).
+
 One example is the first development question at sampling seed 0 (`paired-dev-1`). Step 11 sets the juniper
 bin to the ember bin's count, which is 26, and step 12 moves 5 units out of ember, so juniper holds 26. Both
 models answer 26, the release in 330 generated tokens and the adapter in 226. It is an easy case.
@@ -99,6 +105,12 @@ The two recipes differ in more than the objective: the learning rate, the number
 are trained on. So this compares recipes as well as methods. With the missing held-out replies given the
 worst credit they could have, the adapter is still ahead by 0.160 of the release and by 0.142 of supervised
 training over all 60 questions.
+
+Is the saving only on arithmetic the training showed? With names, amounts and routing dropped, the 300 training
+and validation questions hold 141 distinct sequences of arithmetic. 25 of the 60 held-out questions have a
+sequence that none of them has, and both models answered 23 of those. On the 23 the release is right on 22 at
+409 generated tokens and the adapter on 23 at 236, 42% fewer, and the adapter is shorter on all 22 that both
+have right (`arithmetic-transfer`, an analysis the second agent designed after the results were known).
 
 Does another training seed give the same saving? The submitted recipe at training seeds 0, 2 and 3 was scored
 against the release on 36 new development questions, six sets, at sampling seed 0 (`seed-stability-1`, collected
@@ -325,6 +337,9 @@ bash competition/state_tracking/train.sh OUT
 
 ## Limits
 
+- The task is narrower than its name. Each answer follows one starting count through the list, and no question
+  makes a model combine two tracked counts. A panel that asks for the sum of two bins is frozen and not yet
+  collected (`two-sources-1`).
 - Training seeds. Runs at seeds 0 and 2 give 226 and 222 tokens with 59 of 60 right each, and the adapter we
   submit is the first. On 36 new questions seeds 0, 2 and 3 save 38% to 40% with every answer right, and only
   seed 3 was newly trained. Off the task the one comparison of seeds is the unregistered one above.
