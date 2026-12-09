@@ -1,9 +1,12 @@
 """Tests for the name-aware reading of archived pairs."""
 
+import json
+from pathlib import Path
+
 import pytest
 
 from .binding_probe import rows
-from .named_updates import count, events, read_pair
+from .named_updates import analyze, count, disagreements, events, read_ledger, read_pair
 
 NAMES = ("amber", "birch", "cobalt", "dune")
 
@@ -79,3 +82,63 @@ def test_keep_stale_duplicates_ties_and_missing_layouts_distinct():
     assert result["swap"]["layout"] == result["move"]["layout"] == 1
     assert result["swap"]["outside_exact"] == 1
     assert result["move"]["reversed"] == 1
+
+
+def test_ledger_uses_the_written_result_and_abstains_on_conflicts():
+    line = "Shift 3 units out of amber into birch: A=8-3=5, B=21+3=24. State A5 B24 C10 D7."
+    assert read_pair(line, NAMES, compact=True) is None
+    assert read_ledger(line, NAMES) == {"amber": 5, "birch": 24, "cobalt": 10, "dune": 7}
+    assert read_ledger("amber 5, birch 24. amber 7.", NAMES) == {"birch": 24}
+    assert read_ledger("amber 5 -> 7, birch 24 -> 22.", NAMES) == {"amber": 7, "birch": 22}
+    assert read_ledger("amber=19+5=23, birch=1.2", NAMES) == {"amber": 23}
+    assert read_ledger("amber7, A11, B12", NAMES) == {"birch": 12}
+    assert read_ledger("A=7, B=3", (*NAMES, "ash")) == {"birch": 3}
+
+
+def test_ledger_recovers_synthetic_pairs_and_keeps_unmentioned_bins_missing():
+    for row in rows():
+        _, note, _, query = row["messages"][1]["content"].splitlines()
+        names = query.split(", ")
+        ledger = read_ledger(note, names)
+        assert [ledger.get(n) for n in names] == row["expected"]
+
+
+@pytest.mark.parametrize("query, changes", [("amber", False), ("birch", False), ("cobalt", True)])
+def test_exact_continuation_from_a_single_written_update(query, changes):
+    # After swapping, amber holds 7. Copy that to cobalt and then overwrite amber.
+    swap = {"kind": "swap", "bins": ["amber", "birch"]}
+    copy = {"kind": "copy", "bins": ["cobalt", "amber"]}
+    overwrite = {"kind": "copy", "bins": ["amber", "dune"]}
+    filler = {"kind": "add", "bins": ["dune"], "amount": 1}
+    item = {
+        "query": query,
+        "item_id": "q",
+        "program": {
+            "start": dict(zip(NAMES, [5, 7, 2, 3], strict=True)),
+            "operations": [swap, copy, overwrite] + [filler] * 9,
+        },
+    }
+    text = "1. amber 8, birch 5.\n" + "\n".join(f"{i}. other" for i in range(2, 13))
+    arms = {
+        a: {("q", 0): {"reasoning": v, "response": "8"}}
+        for a, v in (("wrong", text), ("right", text.replace("8,", "7,")))
+    }
+    result = disagreements([item], arms, [0], "ledger")
+    assert result["matched"]["both_readable"] == result["matched"]["right_both_readable_exact"] == 1
+    assert result["matched"]["wrong_both_readable_exact"] == 0
+    assert result["disagreements"]["right"] == []
+    [event] = result["disagreements"]["wrong"]
+    assert event["different_counts"] == {"amber": [7, 8]}
+    assert event["changed_final_bins"] == ["cobalt"]
+    assert event["changes_query"] is changes
+    assert event["reported_matches_continuation"] is changes
+
+
+def test_replay_named_updates():
+    report = analyze()
+    rows = report["paired_checks"]["ledger"]
+    assert rows["matched"]["both_readable"] == 644
+    assert len(rows["disagreements"]["adapter"]) == 11
+    assert sum(row["changes_query"] for row in rows["disagreements"]["adapter"]) == 1
+    summary = Path(__file__).parent / "results" / "written-updates" / "named.json"
+    assert json.dumps(report, indent=2, sort_keys=True) + "\n" == summary.read_text()

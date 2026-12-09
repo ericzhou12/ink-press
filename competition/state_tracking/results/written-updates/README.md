@@ -1,13 +1,13 @@
 # Which updates still appear in shorter replies?
 
-On the 54 shared held-out questions, offline GRPO used **44.7% fewer generated tokens**
+On the 54 shared held-out questions, offline GRPO used 44.7% fewer generated tokens
 than the release. Yet it still wrote the expected numbers for **299 of 308 arithmetic
-updates that could not affect the requested answer** in the check below. This is consistent
-with compressing a written record of nearly the entire list. It gives little support to the
-idea that the adapter saves tokens by skipping irrelevant steps.
+updates that could not affect the requested answer** in the check below. The shorter replies
+retain a numerical record of nearly the entire list. Skipping irrelevant steps
+would have left many more gaps.
 
-This is an exploratory analysis of existing seed-zero replies. We developed the parser after
-reading examples. It changes no benchmark grade or selection rule. The [held-out runs](../heldout-1/README.md)
+We explored existing seed-zero replies and developed the parser after reading
+examples. The check changes no benchmark grade or selection rule. The [held-out runs](../heldout-1/README.md)
 had two timeouts, leaving nine complete sets in common. We kept all saved cutoffs in those
 sets. The [development run](../dev-eval-1/design.md) has ten complete sets.
 
@@ -56,7 +56,7 @@ still gives 285/308 for held-out GRPO outside the answer path.
 
 Some replies repeat the problem before solving it. Allowing any single segment for a
 given step raises held-out coverage to 622/648 for the release, 641/648 for supervised
-training and 638/648 for GRPO. That changes the ordering. The robust observation is that
+training and 638/648 for GRPO. That changes the ordering. Across both checks,
 short replies retain extensive numerical detail. The parser cannot establish which bin
 a number belongs to, how the model computed it, or whether writing it was necessary.
 It cannot replace a randomized reward control.
@@ -68,4 +68,91 @@ From the repository root, the command checks the archived inputs and emits the
 
 ```sh
 python -m competition.state_tracking.written_updates | cmp - competition/state_tracking/results/written-updates/readout.json
+```
+
+## Can a right answer hide a wrong count?
+
+Yes. On development question `dev-bins-0003::depth-4`, the last step swaps Krill
+and Fjord. All three GRPO replies gave the correct answer for Indigo, **15**.
+All three also recorded **6** for Krill, which held **27**. Two used simple
+full-name pairs and one added more text after the pair. These are three draws
+on one deliberately selected example. The model never received a second question
+about Krill.
+
+This follow-up looks for both bin names **and** their counts after a move or
+swap. A swap is especially useful because the correct numbers would still
+appear if both assignments were backwards. We used [the same 180 development
+attempts per model](../paired-dev-1/), without selecting on final correctness.
+The 828 two-bin steps included 42 with identical resulting counts. The other
+786 distinguish which bin holds which value. Each step recurs at three sampling
+seeds, and many steps share a response. They are not independent trials.
+
+### The choice of reader changes the comparison
+
+Each entry counts steps where the reader recovers both simulator values by name.
+The first two rows keep the same steps and vary only the reading rule.
+
+| Reading rule | Steps | Release | GRPO |
+|---|---:|---:|---:|
+| Simple pair at the end of a numbered line, full names | 724 | 218 | 566 |
+| Also allow equations, initials and longer lists anywhere on that line | 724 | 673 | 676 |
+| Restrict the second row to steps where both models give two readable assignments | 644 | 643 | 635 |
+
+Both models had a single sequence of lines numbered 1 through 12 for the
+724 steps above. Across **all 786** steps, including unreadable layouts, the
+first rule recovered 220 and 590 pairs. Allowing initials and joined labels
+at line ends gave 288 and 700. The broader rule recovered 677 and 731,
+including 224 and 263 of the 291 unequal swaps. A failed extraction can mean
+the answer used a different notation. The 644-step subset depends on how both
+models wrote. It cannot establish a change in the underlying error rate.
+
+The same caution applies to the [reward experiment](../rank-direction-1/).
+Among the 240 eligible steps with a numbered pass in both arms, the broad
+reader recovered 228 pairs under shuffled rewards and 220 under short-first
+rewards. On the [separate 36-question roster](../seed-stability-1/), the
+release and training seeds 0, 2 and 3 gave 28, 94, 101 and 80 simple pairs
+of 118. The broader reader gave 114, 115, 118 and 116. Shorter solutions
+frequently used a compact pair of assignments. The apparent advantage in
+recording state largely vanishes when the reader understands more formats.
+
+### What would the written errors change?
+
+For each discrepancy, start with the simulator state immediately after that
+step, substitute just the two written counts and apply the remaining operations
+exactly. Reset to the reference state for each check. This tests the consequence
+of a local discrepancy, even when the same error appeared on an earlier line.
+
+- Across all 786 steps the broad reader found 11 discrepancies in eight GRPO
+  replies on five questions. All changed at least one final bin in this replay.
+  Ten left the requested bin unchanged. The one that changed it was step 9 of
+  `dev-bins-0001::depth-2`, sampling seed 0. The recorded Lotus count was 22
+  instead of 27. Exact continuation gave 22, the actual wrong final answer.
+- The narrow full-name rule alone identified eight of those discrepancies in
+  six replies, including Lotus.
+  The broad reader found one release discrepancy, a reversed swap outside the
+  requested count. There were 108 unreadable steps for the release and 44 for
+  GRPO. A written count can also be tentative or corrected elsewhere.
+
+This text check cannot measure hidden state, establish that
+a written step caused a model answer, or predict how the model would answer
+a different query. It changes no grade. A useful next test would fix the
+updates and ask separately about each possible final bin.
+
+### Audit the reading rules
+
+We examined notation patterns from the reward experiment before fixing the
+[first two readers](../../named_updates.py) in `293a25f3`. We added the broader
+reader after seeing the format gap. It extracts literal counts and written
+equation results without evaluating the text. For each name it keeps only a
+single distinct recognized value. The simulator plays no role in choosing a
+value. A [synthetic check](../../test_named_updates.py) recovered all 56
+[controlled notes](../binding-probe-1/), including missing assignments. Those
+fixtures cannot validate every form of natural writing.
+
+Reproduce the [counts and discrepancy list](named.json) from the checkout root
+with the standard library. The two numbers for each discrepancy give the
+simulator value first and the extracted value second.
+
+```sh
+python -BS -m competition.state_tracking.named_updates | cmp - competition/state_tracking/results/written-updates/named.json
 ```

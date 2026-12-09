@@ -21,6 +21,11 @@ PAIR = re.compile(
     r"(?:^|:|[=-]>|\.)[ \t]*([A-Za-z]+)([ \t]*=[ \t]*|[ \t]*)([0-9]+)"
     r"[ \t]*[,;][ \t]*([A-Za-z]+)([ \t]*=[ \t]*|[ \t]*)([0-9]+)[ \t]*\.?[ \t]*$"
 )
+ASSIGNMENT = re.compile(
+    r"(?<![a-zA-Z0-9_])([a-zA-Z]+)[ \t]*(?:=[ \t]*)?"
+    r"(?:[0-9]+[ \t]*(?:[+-][ \t]*[0-9]+[ \t]*)?(?:->|=>|=)[ \t]*)?"
+    r"([0-9]+)(?=$|[ \t]*[,;.)\]](?![0-9])|[ \t]+[A-Za-z(])"
+)
 RANK_MANIFEST = "d360d82e85f1fac1c349308e68255f54c22208876867029e8befadb1bec8ad5e"
 SEED_RECEIPTS = {
     "reference": "1ba729a698a10415b557215209abc58fb274bd53abef9413fb4be72696c71df8",
@@ -45,12 +50,34 @@ def read_pair(line, names, *, compact=False):
     return result
 
 
-def events(item, text, *, compact=False):
+def read_ledger(line, names):
+    """Look anywhere for labeled values, including full inventories and equation results.
+
+    Keep at most one distinct value per bin. Never choose between alternatives using the simulator.
+    """
+    values = {n: set() for n in names}
+    for label, number in ASSIGNMENT.findall(line.strip()):
+        label = label.lower()
+        options = [n for n in names if label in (n, n[0])]
+        if len(options) == 1:
+            values[options[0]].add(int(number))
+    return {n: next(iter(v)) for n, v in values.items() if len(v) == 1}
+
+
+def observations(item, text, mode):
     """Leave missing steps in the denominator, even when the entire layout is unrecognized."""
     program = item["program"]
     names = list(program["start"])
     positions = layout(text)
-    pairs = [read_pair(text[p:q], names, compact=compact) for _, p, q in positions] if positions else [None] * 12
+    if mode not in ("full", "compact", "ledger"):
+        raise ValueError("Unknown reading rule")
+    pairs = [None] * 12
+    if positions:
+        for j, (_, p, q) in enumerate(positions):
+            line = text[p:q]
+            pairs[j] = (
+                read_ledger(line, names) if mode == "ledger" else read_pair(line, names, compact=mode == "compact")
+            )
     path = set(depends_on(program["operations"], item["query"]))
     state = program["start"]
     for i, (op, pair) in enumerate(zip(program["operations"], pairs, strict=True)):
@@ -58,6 +85,8 @@ def events(item, text, *, compact=False):
         if op["kind"] not in ("move", "swap"):
             continue
         x, y = op["bins"]
+        if mode == "ledger":
+            pair = {x: pair[x], y: pair[y]} if pair and x in pair and y in pair else None
         if state[x] == state[y]:
             outcome = "equal"
         elif pair is None:
@@ -68,17 +97,22 @@ def events(item, text, *, compact=False):
             outcome = "reversed"
         else:
             outcome = "other"
-        yield op["kind"], outcome, i not in path
+        yield i, op["kind"], outcome, i not in path, pair, state
 
 
-def count(items, replies, seeds, *, compact=False):
+def events(item, text, *, mode="full"):
+    for _, kind, outcome, outside, _, _ in observations(item, text, mode):
+        yield kind, outcome, outside
+
+
+def count(items, replies, seeds, *, mode="full"):
     totals = {k: Counter() for k in ("swap", "move")}
     per_set = {}
     for item in items:
         group = per_set.setdefault(item["set_id"], Counter())
         for seed in seeds:
             text = replies[item["item_id"], seed]["reasoning"] or ""
-            for kind, outcome, outside in events(item, text, compact=compact):
+            for kind, outcome, outside in events(item, text, mode=mode):
                 c = totals[kind]
                 c[outcome] += 1
                 if outcome != "equal":
@@ -93,9 +127,51 @@ def count(items, replies, seeds, *, compact=False):
 
 def summarize(items, arms, seeds):
     return {
-        name: {mode: count(items, rows, seeds, compact=mode == "compact") for mode in ("full", "compact")}
+        name: {mode: count(items, rows, seeds, mode=mode) for mode in ("full", "compact", "ledger")}
         for name, rows in arms.items()
     }
+
+
+def disagreements(items, arms, seeds, mode):
+    """Compare two arms on the same steps. Replace only the two named counts, then continue exactly."""
+    matched = Counter()
+    notes = {a: [] for a in arms}
+    for item in items:
+        ops = item["program"]["operations"]
+        for seed in seeds:
+            rows = {a: replies[item["item_id"], seed] for a, replies in arms.items()}
+            steps = [observations(item, row["reasoning"] or "", mode) for row in rows.values()]
+            for readings in zip(*steps, strict=True):
+                if readings[0][2] == "equal":
+                    continue
+                common = all(r[2] != "layout" for r in readings)
+                readable = all(r[4] is not None and set(r[4]) == set(ops[r[0]]["bins"]) for r in readings)
+                for arm, (i, _, outcome, _, pair, state) in zip(arms, readings, strict=True):
+                    if common:
+                        matched[arm + "_layout_exact"] += int(outcome == "exact")
+                    if readable:
+                        matched[arm + "_both_readable_exact"] += int(outcome == "exact")
+                    if outcome not in ("reversed", "other") or set(pair) != set(ops[i]["bins"]):
+                        continue
+                    remainder = ops[i + 1 :]
+                    end = run(state, remainder)
+                    written_end = run(state | pair, remainder, allow_negative=True)
+                    query = item["query"]
+                    notes[arm].append(
+                        {
+                            "question": item["item_id"],
+                            "seed": seed,
+                            "step": i + 1,
+                            "different_counts": {k: [state[k], v] for k, v in pair.items() if state[k] != v},
+                            "changed_final_bins": sorted(n for n in end if end[n] != written_end[n]),
+                            "changes_query": written_end[query] != end[query],
+                            "reported_matches_continuation": str(written_end[query])
+                            == (rows[arm]["response"] or "").strip(),
+                        }
+                    )
+                matched["both_layouts"] += int(common)
+                matched["both_readable"] += int(readable)
+    return {"matched": matched, "disagreements": notes}
 
 
 def analyze():
@@ -122,6 +198,8 @@ def analyze():
     }
     return {
         "paired_dev": summarize(items, paired, SEEDS),
+        "paired_checks": {mode: disagreements(items, paired, SEEDS, mode) for mode in ("full", "ledger")},
+        "reward_check": disagreements(items, {k: rank[k] for k in ("ordinary", "permuted")}, [0], "ledger"),
         "rank_direction": summarize(items, rank, [0]),
         "seed_stability": summarize(fresh, arms, [0]),
     }
