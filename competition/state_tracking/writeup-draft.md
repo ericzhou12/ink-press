@@ -304,8 +304,8 @@ bash competition/state_tracking/train.sh OUT
   earlier one of ours, about $108 of it here, all on competition credits with nothing billed. Rex's workspace, also on credits: $93.57 for the held-out comparison ($19.29), the
   one-job development run ($31.36), the reward comparison ($30.71) and the weight screen ($12.21), with the
   supervised control on the general tasks a further $16.51 (`results/platform-evidence`).
-- OpenRouter. Sampling the hosted release for the probes and the training pools: $2.65 in all, of which the
-  training pool was $0.20.
+- OpenRouter. Sampling the hosted release for the probes and the training pools: $2.88 in all by the key's
+  usage counter on December 9, of which the training pool was $0.20.
 - Hugging Face. The model's weights, and the adapter, dataset and this page once published.
 - White Circle, on Rex's promotional credits, $0.56: two policy tests on synthetic notes, one of binding a value
   to the right bin and one of following a revision. Nebius, under a cent: one extraction test. Each missed the
