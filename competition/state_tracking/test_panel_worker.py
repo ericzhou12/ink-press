@@ -1,29 +1,39 @@
-"""Offline checks of the blind paired collectors and its run receipts."""
+"""Offline checks of the blind paired collectors and their run receipts."""
 
 import hashlib
 import json
 import runpy
 import sys
 import time
+from functools import lru_cache
 from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
 
 from . import panel_worker as worker
+from . import two_sources, weight_roster
 from .xrd_panel import blind_rows
 
 REVISION = "c" * 40
 
 
-def inputs():
+@lru_cache
+def inputs(panel):
+    if panel == worker.TWO_SOURCES:
+        return weight_roster.project(two_sources.build())
+    if panel == worker.IFEVAL:
+        return Path(panel.filename).read_bytes()
     return "".join(json.dumps(r, sort_keys=True) + "\n" for r in blind_rows()).encode()
 
 
-@pytest.mark.parametrize("panel,module", [(worker.XRD, "xrd"), (worker.IFEVAL, "ifeval")])
+@pytest.mark.parametrize(
+    "panel,module", [(worker.XRD, "xrd"), (worker.IFEVAL, "ifeval"), (worker.TWO_SOURCES, "two_sources")]
+)
 def test_modal_scope(monkeypatch, tmp_path, panel, module):
     source = tmp_path / "inputs.jsonl"
-    source.write_bytes(inputs())
+    source.write_bytes(inputs(panel))
+    monkeypatch.setenv("HALO_TWO_SOURCES_INPUT", str(source))
     monkeypatch.setenv("HALO_XRD_INPUT", str(source))
     modal = Mock()
     modal.App.return_value.function.return_value = lambda f: f
@@ -41,14 +51,18 @@ def test_modal_scope(monkeypatch, tmp_path, panel, module):
     assert options["env"]["HF_HUB_OFFLINE"] == "1"
     mounts = [str(call.args[0]) for call in image.add_local_file.call_args_list]
     assert [name for name in mounts if not name.endswith(".py")] == [
-        str(source.resolve() if panel == worker.XRD else Path(panel.filename).resolve())
+        str(source.resolve() if panel != worker.IFEVAL else Path(panel.filename).resolve())
     ]
     assert not any(
-        "xrd_panel" in name or "ifeval_panel" in name or Path(name).name.startswith("test_") for name in mounts
+        Path(name).name == "two_sources.py"
+        or "xrd_panel" in name
+        or "ifeval_panel" in name
+        or Path(name).name.startswith("test_")
+        for name in mounts
     )
 
 
-@pytest.fixture(params=[worker.XRD, worker.IFEVAL])
+@pytest.fixture(params=[worker.XRD, worker.IFEVAL, worker.TWO_SOURCES])
 def simulation(tmp_path, monkeypatch, request):
     panel = request.param
     monkeypatch.setattr(worker, "LATEST_START", time.time() + 1000)
@@ -59,7 +73,7 @@ def simulation(tmp_path, monkeypatch, request):
         (checkpoint / name).write_bytes(name.encode())
         monkeypatch.setitem(worker.WEIGHTS, name, hashlib.sha256(name.encode()).hexdigest())
     monkeypatch.setattr(worker.gym, "verify_host", lambda: None)
-    data = inputs() if panel == worker.XRD else Path(panel.filename).read_bytes()
+    data = inputs(panel)
     ids = worker.requests(panel, data)
     assert len(ids) == panel.count
     out = tmp_path / "evals" / panel.label
@@ -100,7 +114,7 @@ def test_immutable_collection(simulation):
     with pytest.raises(ValueError, match="registration"):
         worker.audit(panel, out, "f" * 40)
     with pytest.raises(ValueError, match="Unregistered"):
-        worker.requests(panel, inputs() + b"\n")
+        worker.requests(panel, inputs(panel) + b"\n")
 
 
 def test_no_inference_on_bad_processor(simulation):

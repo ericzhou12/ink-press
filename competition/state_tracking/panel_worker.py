@@ -1,4 +1,4 @@
-"""Collect two fixed panels without access to the generator, answers or grader."""
+"""Collect fixed panels without access to the generator, answers or grader."""
 
 import hashlib
 import json
@@ -27,6 +27,9 @@ class Panel:
 
 
 XRD = Panel("xrd-transfer-1", "80c971226365effa6e273e5c3a482f9c74c85e2805b6c56ef8dedf390e4e5abe", 96, 768, 18500)
+TWO_SOURCES = Panel(
+    "two-sources-1", "05ac800ffddf7b78f0f0fb88a0b255424a4dba32317b910aa6c9f166c9793be2", 80, 768, 14400
+)
 IFEVAL = Panel(
     "ifeval-1", "f8bee169305ec547caad8d0a53a8845090a09d1aca369f6b6055e6be90b8de30", 80, 2048, 24600, (13500, 11000)
 )
@@ -39,7 +42,7 @@ FILES = ("inputs.jsonl", "job.json", "release/replies.jsonl", "grpo/replies.json
 def requests(panel: Panel, data: bytes) -> list[str]:
     if hashlib.sha256(data).hexdigest() != panel.digest:
         raise ValueError("Unregistered prompts")
-    if panel not in (XRD, IFEVAL):
+    if panel not in (XRD, IFEVAL, TWO_SOURCES):
         raise ValueError("Unrecognized panel")
     rows = [json.loads(line, object_pairs_hook=gym.unique_object) for line in data.splitlines()]
     ids = []
@@ -53,10 +56,10 @@ def requests(panel: Panel, data: bytes) -> list[str]:
             raise ValueError("Invalid user message")
         if panel == IFEVAL and not re.fullmatch(r"ifeval-[0-9]+", row["item_id"]):
             raise ValueError("Invalid IFEval ID")
-        if panel == XRD and row["item_id"] != hashlib.sha256(user["content"].encode()).hexdigest()[:24]:
+        if panel != IFEVAL and row["item_id"] != hashlib.sha256(user["content"].encode()).hexdigest()[:24]:
             raise ValueError("Prompt ID mismatch")
         ids.append(row["item_id"])
-    if len(ids) != panel.count or len(set(ids)) != panel.count or (panel == XRD and ids != sorted(ids)):
+    if len(ids) != panel.count or len(set(ids)) != panel.count or (panel != IFEVAL and ids != sorted(ids)):
         raise ValueError("Incomplete or unordered roster")
     return ids
 

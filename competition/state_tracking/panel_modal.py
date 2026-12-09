@@ -43,7 +43,8 @@ def configure(panel, module):
 
     if modal.is_local():
         image = image.add_local_dir("halo", "/workspace/halo", ignore=["**/__pycache__/**", "**/*.pyc"])
-        source_path = Path(os.environ["HALO_XRD_INPUT"] if panel == worker.XRD else panel.filename).resolve()
+        paths = {worker.XRD: "HALO_XRD_INPUT", worker.TWO_SOURCES: "HALO_TWO_SOURCES_INPUT"}
+        source_path = Path(os.environ[paths[panel]] if panel in paths else panel.filename).resolve()
         worker.requests(panel, source_path.read_bytes())
         image = image.add_local_file(source_path, f"/workspace/{panel.filename}")
 
