@@ -6,7 +6,7 @@ from statistics import mean
 
 import pytest
 
-from .gym_pairs import CONTROLS, HEAVY, compare, describe, interval
+from .gym_pairs import CONTROLS, HEAVY, compare, describe, interval, side_by_side
 
 TASKS = ("ab", "chain_sum", "count_bits", "binary_alternation", "string_splitting", *CONTROLS)
 
@@ -63,3 +63,19 @@ def test_the_registered_test_needs_a_saving_and_at_most_two_fewer_right():
     first["q000"]["right"] = True
     with pytest.raises(ValueError, match="one graded reply"):
         compare(task, first, second, ("a", "b"))
+
+
+def test_several_arms_are_set_side_by_side_with_their_shared_successes():
+    ids = [f"q{i}" for i in range(10)]
+    arms = {
+        "release": {i: {"right": n != 0, "tokens": 400, "cut_off": n == 0} for n, i in enumerate(ids)},
+        "seed0": {i: {"right": n != 1, "tokens": 200 + 10 * n, "cut_off": False} for n, i in enumerate(ids)},
+        "seed3": {i: {"right": True, "tokens": 300, "cut_off": False} for i in ids},
+    }
+    report = side_by_side(ids, arms)
+    assert report["questions"] == 10 and report["right_in_every_arm"] == 8
+    assert report["arms"]["release"] == {"right": 9, "cut_off": 1, "wrong_after_a_normal_stop": 0, "mean_tokens": 400}
+    assert report["arms"]["seed0"]["wrong_after_a_normal_stop"] == 1 and report["arms"]["seed0"]["cut_off"] == 0
+    assert report["mean_tokens_where_every_arm_is_right"]["seed0"] == mean(200 + 10 * n for n in range(2, 10))
+    none = side_by_side(ids[:2], arms)
+    assert none["right_in_every_arm"] == 0 and none["mean_tokens_where_every_arm_is_right"]["seed3"] is None

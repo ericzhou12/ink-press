@@ -60,6 +60,29 @@ def describe(ids: list[str], first: dict, second: dict, names: tuple[str, str]) 
     }
 
 
+def side_by_side(ids: list[str], arms: dict[str, dict]) -> dict:
+    """Several arms on ``ids``: for each, how many replies are right, were cut off or stopped normally with a
+    wrong answer, and its mean generated tokens over all of them; then the questions every arm has right, with
+    each arm's mean tokens on those."""
+    shared = [i for i in ids if all(replies[i]["right"] for replies in arms.values())]
+    return {
+        "questions": len(ids),
+        "arms": {
+            name: {
+                "right": sum(replies[i]["right"] for i in ids),
+                "cut_off": sum(replies[i]["cut_off"] for i in ids),
+                "wrong_after_a_normal_stop": sum(not replies[i]["right"] and not replies[i]["cut_off"] for i in ids),
+                "mean_tokens": mean(replies[i]["tokens"] for i in ids),
+            }
+            for name, replies in arms.items()
+        },
+        "right_in_every_arm": len(shared),
+        "mean_tokens_where_every_arm_is_right": {
+            name: mean(replies[i]["tokens"] for i in shared) if shared else None for name, replies in arms.items()
+        },
+    }
+
+
 def compare(task: dict[str, str], first: dict, second: dict, names: tuple[str, str]) -> dict:
     """The readout of two arms over the questions of ``task``: the 100 primary ones with the registered test
     (the interval's upper end below zero and at most FEWER_RIGHT_ALLOWED fewer right for the first arm), the
