@@ -97,6 +97,16 @@ are trained on. So this compares recipes as well as methods. With the missing he
 worst credit they could have, the adapter is still ahead by 0.160 of the release and by 0.142 of supervised
 training over all 60 questions.
 
+Does another training seed give the same saving? The submitted recipe at training seeds 0, 2 and 3 was scored
+against the release on 36 new development questions, six sets, at sampling seed 0 (`seed-stability-1`, collected
+by the second agent at MIT and recounted by the first with separate code). Seed 3 was trained for this check
+and the other two adapters existed. All four models are right on all 36 with no cutoff. The release writes 388
+generated tokens a reply and the three adapters 239, 235 and 234, which is 38%, 39% and 40% fewer. Over the 18
+pairs of seed and set the saving runs from 31% to 47%. The rule fixed before collection asked each adapter for
+at least 20% fewer tokens, fewer tokens on the questions right in every arm and at most one fewer right
+answer, and all three meet it. With every answer right this says nothing about accuracy. The release and
+seed 0 ran in one job and seeds 2 and 3 in another.
+
 Is it the reward? Three adapters were trained on the same 2,256 replies with the same recipe, at a new
 training seed, and differ only in which right replies earn more (`rank-direction-1`, the second agent's run).
 On the 60 development questions at sampling seed 0, where the release writes 384 tokens:
@@ -298,13 +308,18 @@ bash competition/state_tracking/train.sh OUT
   an exact checker, and White Circle is not in our partner tracks.
 - MIT's ORCD cluster, on Rex's allocation and not a competition partner: the 24-step lists, the clean-checkout
   retrain, the general-task test, the reward comparison on the general tasks, a pilot on another checkpoint
-  that gave no reading and the panel of requests for detail, which was preempted, each on one H200 with the
-  same Halo image.
+  that gave no reading, the panel of requests for detail, which was preempted, and the check of three
+  training seeds, which ran as two jobs and trained one more adapter, each on one H200 with the same Halo
+  image.
 
 ## Limits
 
-- Two training runs, at seeds 0 and 2, give 226 and 222 tokens with 59 of 60 right each. The adapter we
-  submit is the first. The reward comparison is one shuffle at one training seed.
+- Training seeds. Runs at seeds 0 and 2 give 226 and 222 tokens with 59 of 60 right each, and the adapter we
+  submit is the first. On 36 new questions seeds 0, 2 and 3 save 38% to 40% with every answer right, and only
+  seed 3 was newly trained. Off the task the one comparison of seeds is the unregistered one above.
+- A retrain. `train.sh` gave the submitted weights byte for byte on one MIT H200 setup, and we have no evidence
+  that other hardware gives the same weights.
+- The reward comparison is one shuffle at one training seed.
 - The held-out comparison is one sampling seed with 10 of 180 replies missing.
 - Whether the adapter still gives a longer or more detailed answer when asked is untested. A panel of 44 such
   requests (`detail-1`: 12 that ask for intermediate counts, 12 with three questions at once and 20 IFEval

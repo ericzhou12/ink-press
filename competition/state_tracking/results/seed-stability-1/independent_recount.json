@@ -1,0 +1,104 @@
+{
+ "arms": {
+  "release": {
+   "cut_off": 0,
+   "mean_credit": 0.4952980324074074,
+   "mean_tokens": 387.6111111111111,
+   "right": 36
+  },
+  "seed0": {
+   "cut_off": 0,
+   "mean_credit": 0.6893446180555556,
+   "mean_tokens": 238.58333333333334,
+   "right": 36
+  },
+  "seed2": {
+   "cut_off": 0,
+   "mean_credit": 0.6943359375,
+   "mean_tokens": 234.75,
+   "right": 36
+  },
+  "seed3": {
+   "cut_off": 0,
+   "mean_credit": 0.6955295138888888,
+   "mean_tokens": 233.83333333333334,
+   "right": 36
+  }
+ },
+ "consistent_on_this_sample": true,
+ "questions": 36,
+ "replies_sha256": {
+  "release": "ea3a100f6c0478685113577d5b282ae7c299bffafdff812f7d9e696fec19bed9",
+  "seed0": "9d7097e78c3a8b9042ed2685e0958af56c958466db0e2a41fa236b985f423ac9",
+  "seed2": "e1c529ad5ad3115a9118013c501907ce7bb88a232b5fe2f1bd63bf70b43036aa",
+  "seed3": "fa4fb794ea2d4d6c48529c5a17b144878409c3b78f40681bb70a3cb595ead3e7"
+ },
+ "right_in_all_four": 36,
+ "run": "SEED-STABILITY-1",
+ "seeds": {
+  "seed0": {
+   "credit_change": 0.19404658564814814,
+   "credit_change_interval": [
+    0.16923466435185186,
+    0.2220413773148148
+   ],
+   "failed_conditions": [],
+   "gains": [],
+   "losses": [],
+   "net_fewer_right": 0,
+   "token_saving": 0.3844775691557976,
+   "token_saving_all_four_right": 0.38447756915579767,
+   "token_saving_by_set": {
+    "ss1-dev-bins-0000": 0.3838582677165354,
+    "ss1-dev-bins-0001": 0.39233954451345754,
+    "ss1-dev-bins-0002": 0.35704697986577183,
+    "ss1-dev-bins-0003": 0.31076388888888884,
+    "ss1-dev-bins-0004": 0.42423119673953313,
+    "ss1-dev-bins-0005": 0.4336007130124777
+   }
+  },
+  "seed2": {
+   "credit_change": 0.1990379050925926,
+   "credit_change_interval": [
+    0.17357494212962962,
+    0.23437499999999997
+   ],
+   "failed_conditions": [],
+   "gains": [],
+   "losses": [],
+   "net_fewer_right": 0,
+   "token_saving": 0.39436720653576035,
+   "token_saving_all_four_right": 0.3943672065357604,
+   "token_saving_by_set": {
+    "ss1-dev-bins-0000": 0.3677165354330708,
+    "ss1-dev-bins-0001": 0.40372670807453415,
+    "ss1-dev-bins-0002": 0.34451901565995524,
+    "ss1-dev-bins-0003": 0.3363715277777778,
+    "ss1-dev-bins-0004": 0.4690626157836235,
+    "ss1-dev-bins-0005": 0.43582887700534756
+   }
+  },
+  "seed3": {
+   "credit_change": 0.20023148148148148,
+   "credit_change_interval": [
+    0.17578125,
+    0.2300347222222222
+   ],
+   "failed_conditions": [],
+   "gains": [],
+   "losses": [],
+   "net_fewer_right": 0,
+   "token_saving": 0.3967321198222732,
+   "token_saving_all_four_right": 0.3967321198222732,
+   "token_saving_by_set": {
+    "ss1-dev-bins-0000": 0.3708661417322835,
+    "ss1-dev-bins-0001": 0.40217391304347827,
+    "ss1-dev-bins-0002": 0.34362416107382554,
+    "ss1-dev-bins-0003": 0.36328125,
+    "ss1-dev-bins-0004": 0.45127825120414966,
+    "ss1-dev-bins-0005": 0.4429590017825312
+   }
+  }
+ },
+ "sets": 6
+}

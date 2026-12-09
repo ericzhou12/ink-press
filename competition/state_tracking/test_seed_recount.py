@@ -1,10 +1,12 @@
 """The recount of SEED-STABILITY-1: its roster, its grade of one reply, its interval and the three conditions of
 the registered rule."""
 
+import json
+
 import pytest
 
 from . import budgets, readout
-from .seed_recount import ARMS, BUDGET, DRAWS, SEEDS, arm, interval, recount, roster, score
+from .seed_recount import ARMS, BUDGET, DRAWS, SEEDS, STUDY, arm, interval, recount, roster, score
 
 
 def reply(item: dict, tokens: int, right: bool = True, **changed) -> dict:
@@ -129,3 +131,23 @@ def test_longer_replies_on_the_shared_right_answers_miss_the_rule_even_with_a_sa
     seed3 = recount(items, replies)["seeds"]["seed3"]
     assert seed3["token_saving"] > 0.2 and seed3["token_saving_all_four_right"] < 0
     assert "no fewer tokens on the questions right in all four arms" in seed3["failed_conditions"]
+
+
+def test_the_committed_recount_is_the_raw_replies_and_agrees_with_the_registered_readout():
+    replies = {name: readout.load(STUDY / "raw" / job / f"{name}.jsonl") for name, job in ARMS.items()}
+    mine = json.loads((STUDY / "independent_recount.json").read_text())
+    assert recount(roster(), replies) == {key: value for key, value in mine.items() if key != "replies_sha256"}
+    registered = json.loads((STUDY / "readout.json").read_text())
+    assert mine["consistent_on_this_sample"] is registered["consistent_on_sample"] is True
+    assert mine["right_in_all_four"] == registered["common_successes"] == 36
+    for name in ARMS:
+        ours, theirs = mine["arms"][name], registered["arms"][name]
+        assert (ours["right"], ours["cut_off"]) == (theirs["correct"], theirs["cutoffs"])
+        assert (ours["mean_tokens"], ours["mean_credit"]) == (theirs["mean_tokens"], theirs["mean_credit"])
+    for name in SEEDS:
+        ours, theirs = mine["seeds"][name], registered["vs_release"][name]
+        assert (len(ours["gains"]), len(ours["losses"])) == (theirs["gains"], theirs["losses"])
+        assert ours["token_saving"] == pytest.approx(theirs["fraction_saved"], abs=1e-12)
+        assert ours["credit_change"] == theirs["credit_change"]
+        assert ours["credit_change_interval"] == theirs["credit_interval"]
+        assert ours["failed_conditions"] == theirs["failed_conditions"] == []

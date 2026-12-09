@@ -22,6 +22,7 @@ SFT = ("gym-sft-1/readout.json", "primary_100")
 BUDGET = ("dev-budget-frontier/summary.json",)
 LENGTH = ("mit-length-1/readout.json", "pooled")
 WRITTEN = ("written-updates/readout.json", "heldout-1", "first", "arms", "e-grpo-1")
+STABLE = ("seed-stability-1/readout.json",)
 CLAIMS = (
     "1. Trained task, three sampling seeds on 60 questions, one training seed",
     "2. Held-out questions of the trained task, one sampling seed",
@@ -31,6 +32,7 @@ CLAIMS = (
     "6. Against supervised training",
     "7. What guards against a wider reading",
     "8. Method and reproduction",
+    "9. Three training seeds on 36 new questions of the trained task, sampling seed 0",
 )
 
 
@@ -255,6 +257,32 @@ NUMBERS += (
     Number(
         8, "the retrained weights are the submitted ones", ("mit-rehearse-1/readout.json", "identical_weights"), True
     ),
+    Number(9, "release, right of 36", (*STABLE, "arms", "release", "correct"), 36),
+    Number(9, "seed 0, the submitted adapter, right of 36", (*STABLE, "arms", "seed0", "correct"), 36),
+    Number(9, "seed 2, right of 36", (*STABLE, "arms", "seed2", "correct"), 36),
+    Number(9, "seed 3, trained for this check, right of 36", (*STABLE, "arms", "seed3", "correct"), 36),
+    Number(9, "release, mean generated tokens", (*STABLE, "arms", "release", "mean_tokens"), 387.61, 2),
+    Number(9, "seed 0, mean generated tokens", (*STABLE, "arms", "seed0", "mean_tokens"), 238.58, 2),
+    Number(9, "seed 2, mean generated tokens", (*STABLE, "arms", "seed2", "mean_tokens"), 234.75, 2),
+    Number(9, "seed 3, mean generated tokens", (*STABLE, "arms", "seed3", "mean_tokens"), 233.83, 2),
+    Number(9, "seed 0 less the release, score", (*STABLE, "vs_release", "seed0", "credit_change"), 0.194, 3),
+    Number(9, "seed 2 less the release, score", (*STABLE, "vs_release", "seed2", "credit_change"), 0.199, 3),
+    Number(9, "seed 3 less the release, score", (*STABLE, "vs_release", "seed3", "credit_change"), 0.2, 3),
+    Number(
+        9,
+        "smallest share of tokens a seed saved on one set",
+        (*STABLE, "descriptive_sets", "ss1-dev-bins-0003", "fraction_saved", "seed0"),
+        0.31,
+        2,
+    ),
+    Number(
+        9,
+        "largest share of tokens a seed saved on one set",
+        (*STABLE, "descriptive_sets", "ss1-dev-bins-0004", "fraction_saved", "seed2"),
+        0.47,
+        2,
+    ),
+    Number(9, "the rule fixed before collection is met", (*STABLE, "consistent_on_sample"), True),
 )
 SAVINGS = (
     Saving(
@@ -292,6 +320,27 @@ SAVINGS = (
         (*LENGTH, "adapter", "mean_tokens"),
         (*LENGTH, "release", "mean_tokens"),
         47,
+    ),
+    Saving(
+        9,
+        "seed 0: fewer generated tokens",
+        (*STABLE, "arms", "seed0", "tokens"),
+        (*STABLE, "arms", "release", "tokens"),
+        38,
+    ),
+    Saving(
+        9,
+        "seed 2: fewer generated tokens",
+        (*STABLE, "arms", "seed2", "tokens"),
+        (*STABLE, "arms", "release", "tokens"),
+        39,
+    ),
+    Saving(
+        9,
+        "seed 3: fewer generated tokens",
+        (*STABLE, "arms", "seed3", "tokens"),
+        (*STABLE, "arms", "release", "tokens"),
+        40,
     ),
 )
 

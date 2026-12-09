@@ -1,7 +1,7 @@
 # Writeup skeleton
 
 For Eric and Rex. The competition rules say the writeup is the participants' text, so every paragraph below is
-empty. Each section lists the facts it can use. The numbers of the eight groups in
+empty. Each section lists the facts it can use. The numbers of the nine groups in
 [the numbers sheet](writeup-numbers.md) carry the file they are read from. A number that is not in the sheet is
 in [the facts draft](writeup-draft.md), which holds the longer account. The three figures are
 in [results/writeup-figures](results/writeup-figures/README.md).
@@ -63,6 +63,11 @@ Figure: `budget.png`.
   cutoff.
 - Within 256 tokens the adapter has 145 of 180 answers right and the release 17. These thresholds are applied
   after generation.
+- Another training seed: the recipe at training seeds 0, 2 and 3 against the release, on 36 new questions in
+  six sets at sampling seed 0. Seed 3 was trained for this check. All four are right on all 36. The release
+  writes 388 tokens and the three adapters 239, 235 and 234, which is 38%, 39% and 40% fewer, and over the 18
+  pairs of seed and set the saving runs from 31% to 47%. A rule fixed in advance is met. With every answer
+  right it says nothing about accuracy.
 - Is training needed at all? Two cheaper ways were tried. Lower reasoning effort: at 0.1, 0.05 and 0.02 the
   release writes 384, 375 and 368 tokens with 58, 59 and 60 of 60 right at seed 0, and the adapter, 59 right at
   226 tokens, leads the lowest by 0.173 in score. One sentence asking for a minimal draft: on the hosted
@@ -114,9 +119,11 @@ Figure: `transfer.png`.
 *Your text.*
 
 - Lead with the tradeoff against supervised training off the task.
-- Stability over training seeds is not known. Seed 2 was studied for the reward comparison, and on Reasoning Gym
-  its short-first adapter is right on 99 of 100 where the submitted one is right on 95. Nobody registered that
-  comparison.
+- Training seeds. On the task the saving held for three seeds on 36 questions, where one seed was new and
+  accuracy was at its ceiling. Off the task the seeds differ in the one comparison we have, which nobody
+  registered: on Reasoning Gym the seed-2 adapter is right on 99 of 100 where the submitted one is right on 95.
+- A retrain. `train.sh` gave the submitted weights byte for byte on one MIT H200 setup. We have no evidence
+  that other hardware gives the same weights.
 - On 18 lists of 24 steps the adapter is right on 17 and the release on 18, at 351 and 668 tokens.
 - The adapter still writes its steps. On 635 of 648 held-out steps the expected counts are present in the
   writing, and on 299 of the 308 arithmetic updates the answer does not depend on. This count shows the numbers
@@ -170,9 +177,10 @@ Figure: `transfer.png`.
 - Modal: training of the submitted adapter and most scoring, on H200 with the public Halo image.
 - OpenRouter: sampling the hosted release for the training pool and the probes.
 - Hugging Face: the model's weights, and the adapter, the dataset and this page once published.
-- MIT's ORCD cluster, not a competition partner: six collections on one H200, which are the 24-step lists,
-  the clean retrain, the general-task test, the reward comparison on it, a pilot that gave no reading and the
-  panel of requests for detail, which was preempted.
+- MIT's ORCD cluster, not a competition partner: seven collections on one H200 each, which are the 24-step
+  lists, the clean retrain, the general-task test, the reward comparison on it, a pilot that gave no reading,
+  the panel of requests for detail, which was preempted, and the check of three training seeds, which ran as
+  two jobs and trained one more adapter.
 - White Circle and Nebius: trials of automatic graders on synthetic text, none used for a grade.
 
 Team lead: @ericzhou12

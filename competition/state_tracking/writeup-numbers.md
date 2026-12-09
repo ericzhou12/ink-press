@@ -141,3 +141,25 @@ file holds the full value.
 | seconds of the training job with the model load | 1965 | `e-grpo-1/manifest.json` → `observed.seconds_whole_job_with_model_load` |
 | seconds of the training command from a clean checkout | 1599 | `mit-rehearse-1/readout.json` → `training_command_seconds` |
 | the retrained weights are the submitted ones | yes | `mit-rehearse-1/readout.json` → `identical_weights` |
+
+## 9. Three training seeds on 36 new questions of the trained task, sampling seed 0
+
+| Number | Shown | Read from |
+|---|---:|---|
+| release, right of 36 | 36 | `seed-stability-1/readout.json` → `arms.release.correct` |
+| seed 0, the submitted adapter, right of 36 | 36 | `seed-stability-1/readout.json` → `arms.seed0.correct` |
+| seed 2, right of 36 | 36 | `seed-stability-1/readout.json` → `arms.seed2.correct` |
+| seed 3, trained for this check, right of 36 | 36 | `seed-stability-1/readout.json` → `arms.seed3.correct` |
+| release, mean generated tokens | 387.61 | `seed-stability-1/readout.json` → `arms.release.mean_tokens` |
+| seed 0, mean generated tokens | 238.58 | `seed-stability-1/readout.json` → `arms.seed0.mean_tokens` |
+| seed 2, mean generated tokens | 234.75 | `seed-stability-1/readout.json` → `arms.seed2.mean_tokens` |
+| seed 3, mean generated tokens | 233.83 | `seed-stability-1/readout.json` → `arms.seed3.mean_tokens` |
+| seed 0 less the release, score | 0.194 | `seed-stability-1/readout.json` → `vs_release.seed0.credit_change` |
+| seed 2 less the release, score | 0.199 | `seed-stability-1/readout.json` → `vs_release.seed2.credit_change` |
+| seed 3 less the release, score | 0.2 | `seed-stability-1/readout.json` → `vs_release.seed3.credit_change` |
+| smallest share of tokens a seed saved on one set | 0.31 | `seed-stability-1/readout.json` → `descriptive_sets.ss1-dev-bins-0003.fraction_saved.seed0` |
+| largest share of tokens a seed saved on one set | 0.47 | `seed-stability-1/readout.json` → `descriptive_sets.ss1-dev-bins-0004.fraction_saved.seed2` |
+| the rule fixed before collection is met | yes | `seed-stability-1/readout.json` → `consistent_on_sample` |
+| seed 0: fewer generated tokens | 38% | one less `seed-stability-1/readout.json` → `arms.seed0.tokens` over `seed-stability-1/readout.json` → `arms.release.tokens` |
+| seed 2: fewer generated tokens | 39% | one less `seed-stability-1/readout.json` → `arms.seed2.tokens` over `seed-stability-1/readout.json` → `arms.release.tokens` |
+| seed 3: fewer generated tokens | 40% | one less `seed-stability-1/readout.json` → `arms.seed3.tokens` over `seed-stability-1/readout.json` → `arms.release.tokens` |

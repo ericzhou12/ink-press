@@ -74,7 +74,8 @@ in the manifest is not set yet.
 
 ## Limits
 
-The adapter submitted is training seed 0, and stability over training seeds is not known. The held-out
+The adapter submitted is training seed 0. On 36 new questions three training seeds, one trained for the
+check, are right on all 36 and write 38%, 39% and 40% fewer tokens than the release. The held-out
 comparison is one sampling seed with 10 of 180 replies missing. On 100 Reasoning Gym questions a supervised
 adapter is right on 98 at 419 generated tokens and this adapter on 95 at 354, so no advantage of RL over
 supervised training is shown off the trained task. On 18 lists of 24 steps the adapter was right on 17 where
