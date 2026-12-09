@@ -95,3 +95,9 @@ No new generation or external grading was performed for this note.
 
 Reproduce the numerical checks with
 `python -m pytest -q competition/state_tracking/test_transfer_economics.py`.
+
+## December 9 follow-up
+
+The [reward control](../reward-transfer-1/paired-audit.md) is complete on the same
+100 primary questions. The [threshold analysis](thresholds.md) asks whether
+changing the scoring curve or dropping whole tasks reverses the comparison.
