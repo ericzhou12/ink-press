@@ -1,0 +1,306 @@
+{
+  "development": {
+    "all": {
+      "counts": {
+        "adapter/0": {
+          "distinct": 167,
+          "last": 173,
+          "missing": 0,
+          "swapped": 0
+        },
+        "adapter/1": {
+          "distinct": 155,
+          "last": 160,
+          "missing": 11,
+          "swapped": 0
+        },
+        "adapter/2": {
+          "distinct": 164,
+          "last": 166,
+          "missing": 0,
+          "swapped": 0
+        },
+        "ordinary/0": {
+          "distinct": 167,
+          "last": 171,
+          "missing": 0,
+          "swapped": 0
+        },
+        "permuted/0": {
+          "distinct": 161,
+          "last": 123,
+          "missing": 5,
+          "swapped": 0
+        },
+        "release/0": {
+          "distinct": 163,
+          "last": 127,
+          "missing": 1,
+          "swapped": 0
+        },
+        "release/1": {
+          "distinct": 156,
+          "last": 132,
+          "missing": 0,
+          "swapped": 0
+        },
+        "release/2": {
+          "distinct": 160,
+          "last": 123,
+          "missing": 0,
+          "swapped": 0
+        },
+        "reversed/0": {
+          "distinct": 136,
+          "last": 65,
+          "missing": 3,
+          "swapped": 0
+        },
+        "sampled_sft/0": {
+          "distinct": 162,
+          "last": 152,
+          "missing": 2,
+          "swapped": 0
+        }
+      },
+      "lines": 227,
+      "pairs": 175,
+      "questions": 60,
+      "sets": 10
+    },
+    "first_per_set": {
+      "counts": {
+        "adapter/0": {
+          "distinct": 8,
+          "last": 8,
+          "missing": 0,
+          "swapped": 0
+        },
+        "adapter/1": {
+          "distinct": 7,
+          "last": 7,
+          "missing": 1,
+          "swapped": 0
+        },
+        "adapter/2": {
+          "distinct": 8,
+          "last": 8,
+          "missing": 0,
+          "swapped": 0
+        },
+        "ordinary/0": {
+          "distinct": 8,
+          "last": 8,
+          "missing": 0,
+          "swapped": 0
+        },
+        "permuted/0": {
+          "distinct": 8,
+          "last": 5,
+          "missing": 0,
+          "swapped": 0
+        },
+        "release/0": {
+          "distinct": 8,
+          "last": 5,
+          "missing": 0,
+          "swapped": 0
+        },
+        "release/1": {
+          "distinct": 7,
+          "last": 5,
+          "missing": 0,
+          "swapped": 0
+        },
+        "release/2": {
+          "distinct": 8,
+          "last": 4,
+          "missing": 0,
+          "swapped": 0
+        },
+        "reversed/0": {
+          "distinct": 8,
+          "last": 2,
+          "missing": 0,
+          "swapped": 0
+        },
+        "sampled_sft/0": {
+          "distinct": 8,
+          "last": 5,
+          "missing": 0,
+          "swapped": 0
+        }
+      },
+      "lines": 16,
+      "pairs": 8,
+      "questions": 16,
+      "sets": 8
+    },
+    "strict": {
+      "counts": {
+        "adapter/0": {
+          "distinct": 31,
+          "last": 31,
+          "missing": 0,
+          "swapped": 0
+        },
+        "adapter/1": {
+          "distinct": 26,
+          "last": 25,
+          "missing": 4,
+          "swapped": 0
+        },
+        "adapter/2": {
+          "distinct": 31,
+          "last": 30,
+          "missing": 0,
+          "swapped": 0
+        },
+        "ordinary/0": {
+          "distinct": 31,
+          "last": 31,
+          "missing": 0,
+          "swapped": 0
+        },
+        "permuted/0": {
+          "distinct": 33,
+          "last": 25,
+          "missing": 0,
+          "swapped": 0
+        },
+        "release/0": {
+          "distinct": 30,
+          "last": 25,
+          "missing": 0,
+          "swapped": 0
+        },
+        "release/1": {
+          "distinct": 32,
+          "last": 29,
+          "missing": 0,
+          "swapped": 0
+        },
+        "release/2": {
+          "distinct": 30,
+          "last": 22,
+          "missing": 0,
+          "swapped": 0
+        },
+        "reversed/0": {
+          "distinct": 28,
+          "last": 11,
+          "missing": 0,
+          "swapped": 0
+        },
+        "sampled_sft/0": {
+          "distinct": 31,
+          "last": 27,
+          "missing": 0,
+          "swapped": 0
+        }
+      },
+      "lines": 47,
+      "pairs": 33,
+      "questions": 32,
+      "sets": 8
+    }
+  },
+  "seed_stability": {
+    "all": {
+      "counts": {
+        "release/0": {
+          "distinct": 95,
+          "last": 75,
+          "missing": 0,
+          "swapped": 0
+        },
+        "seed0/0": {
+          "distinct": 95,
+          "last": 97,
+          "missing": 0,
+          "swapped": 0
+        },
+        "seed2/0": {
+          "distinct": 95,
+          "last": 97,
+          "missing": 0,
+          "swapped": 0
+        },
+        "seed3/0": {
+          "distinct": 95,
+          "last": 95,
+          "missing": 0,
+          "swapped": 0
+        }
+      },
+      "lines": 125,
+      "pairs": 102,
+      "questions": 36,
+      "sets": 6
+    },
+    "first_per_set": {
+      "counts": {
+        "release/0": {
+          "distinct": 5,
+          "last": 4,
+          "missing": 0,
+          "swapped": 0
+        },
+        "seed0/0": {
+          "distinct": 5,
+          "last": 4,
+          "missing": 0,
+          "swapped": 0
+        },
+        "seed2/0": {
+          "distinct": 5,
+          "last": 4,
+          "missing": 0,
+          "swapped": 0
+        },
+        "seed3/0": {
+          "distinct": 5,
+          "last": 4,
+          "missing": 0,
+          "swapped": 0
+        }
+      },
+      "lines": 12,
+      "pairs": 6,
+      "questions": 12,
+      "sets": 6
+    },
+    "strict": {
+      "counts": {
+        "release/0": {
+          "distinct": 30,
+          "last": 19,
+          "missing": 0,
+          "swapped": 0
+        },
+        "seed0/0": {
+          "distinct": 30,
+          "last": 28,
+          "missing": 0,
+          "swapped": 0
+        },
+        "seed2/0": {
+          "distinct": 30,
+          "last": 29,
+          "missing": 0,
+          "swapped": 0
+        },
+        "seed3/0": {
+          "distinct": 30,
+          "last": 28,
+          "missing": 0,
+          "swapped": 0
+        }
+      },
+      "lines": 32,
+      "pairs": 31,
+      "questions": 22,
+      "sets": 6
+    }
+  }
+}
