@@ -40,6 +40,11 @@ question about one bin's count.
 
 There are 60 development questions and 60 held-out ones: ten sets a split, one question a depth in each set.
 
+Send `messages` to the model as they are, and use `program` to compute the answer. The files store every
+object with its keys in alphabetical order, so the starting counts of `program` are not in the order the
+question lists them. A question rebuilt from `program` names the starting bins in another order in its first
+line, on all 120 rows, and is then a prompt no result here used.
+
 ## How it was made
 
 `competition/state_tracking/generator.py` in the competition repository draws both files at seed 0. The
