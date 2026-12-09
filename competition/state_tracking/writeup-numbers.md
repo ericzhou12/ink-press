@@ -157,6 +157,9 @@ file holds the full value.
 | seed 0 less the release, score | 0.194 | `seed-stability-1/readout.json` → `vs_release.seed0.credit_change` |
 | seed 0 less the release, score, interval low | 0.169 | `seed-stability-1/readout.json` → `vs_release.seed0.credit_interval.0` |
 | seed 0 less the release, score, interval high | 0.222 | `seed-stability-1/readout.json` → `vs_release.seed0.credit_interval.1` |
+| the 60 development questions at sampling seed 0: adapter less the release, score | 0.193 | `paired-dev-1/audit.json` → `by_seed.0.paired.difference` |
+| the 60 development questions at sampling seed 0: interval low | 0.151 | `paired-dev-1/audit.json` → `by_seed.0.paired.interval.0` |
+| the 60 development questions at sampling seed 0: interval high | 0.237 | `paired-dev-1/audit.json` → `by_seed.0.paired.interval.1` |
 | seed 2 less the release, score | 0.199 | `seed-stability-1/readout.json` → `vs_release.seed2.credit_change` |
 | seed 3 less the release, score | 0.2 | `seed-stability-1/readout.json` → `vs_release.seed3.credit_change` |
 | smallest share of tokens a seed saved on one set | 0.31 | `seed-stability-1/readout.json` → `descriptive_sets.ss1-dev-bins-0003.fraction_saved.seed0` |

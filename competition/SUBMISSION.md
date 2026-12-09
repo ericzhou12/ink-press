@@ -47,7 +47,8 @@ python -m competition.state_tracking.evaluate --split dev --model thinkingmachin
 
 `ADAPTER_DIR` holds the adapter's files, and leaving out `--adapter ADAPTER_DIR` scores the base model. Each
 call needs a fresh `OUT` directory. One GPU. In the headline job the three seeds took 3.5 hours of requests for
-the release and 2.4 for the adapter on an H200, and `--n-sets 1 --seeds 0` scores six questions.
+the release and 2.4 for the adapter on an H200, and `--n-sets 1 --seeds 0` scores six questions. `--seeds`
+names sampling seeds, and `--item-seed` draws new questions.
 
 ```bash
 bash competition/state_tracking/train.sh OUT

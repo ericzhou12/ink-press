@@ -280,6 +280,27 @@ NUMBERS += (
         0.222,
         3,
     ),
+    Number(
+        9,
+        "the 60 development questions at sampling seed 0: adapter less the release, score",
+        ("paired-dev-1/audit.json", "by_seed", "0", "paired", "difference"),
+        0.193,
+        3,
+    ),
+    Number(
+        9,
+        "the 60 development questions at sampling seed 0: interval low",
+        ("paired-dev-1/audit.json", "by_seed", "0", "paired", "interval", 0),
+        0.151,
+        3,
+    ),
+    Number(
+        9,
+        "the 60 development questions at sampling seed 0: interval high",
+        ("paired-dev-1/audit.json", "by_seed", "0", "paired", "interval", 1),
+        0.237,
+        3,
+    ),
     Number(9, "seed 2 less the release, score", (*STABLE, "vs_release", "seed2", "credit_change"), 0.199, 3),
     Number(9, "seed 3 less the release, score", (*STABLE, "vs_release", "seed3", "credit_change"), 0.2, 3),
     Number(

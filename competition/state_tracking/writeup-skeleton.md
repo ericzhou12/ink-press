@@ -68,9 +68,12 @@ Figure: `budget.png`.
   writes 388 tokens and the three adapters 239, 235 and 234, which is 38%, 39% and 40% fewer, and over the 18
   pairs of seed and set the saving runs from 31% to 47%. A rule fixed in advance is met. With every answer
   right it says nothing about accuracy.
-- A fresh draw, which is what the judges will score. Those 36 questions come from a generator seed no earlier
-  run used. On them the submitted adapter leads the release by 0.194 in score, with an interval over the six
-  sets of 0.169 to 0.222. On the 60 development questions the lead is 0.205. It is one sampling seed.
+- A fresh development draw from the same generator. Those 36 questions come from a generator seed no earlier
+  run used. At sampling seed 0 the submitted adapter leads the release on them by 0.194 in score, with an
+  interval over the six sets of 0.169 to 0.222. At the same sampling seed the 60 development questions give
+  0.193, with an interval of 0.151 to 0.237. The 0.205 of the headline pools three sampling seeds, so do not set
+  it beside these. Every answer is right in both arms, so this lead is all length. These are not the judges'
+  questions and no forecast of their score.
 - Is training needed at all? Two cheaper ways were tried. Lower reasoning effort: at 0.1, 0.05 and 0.02 the
   release writes 384, 375 and 368 tokens with 58, 59 and 60 of 60 right at seed 0, and the adapter, 59 right at
   226 tokens, leads the lowest by 0.173 in score. One sentence asking for a minimal draft: on the hosted

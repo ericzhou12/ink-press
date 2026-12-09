@@ -57,7 +57,8 @@ python -m competition.state_tracking.evaluate --split dev --out OUT --adapter AD
 Its `--expect-sha256` option takes a file's checksum and stops if the generator gives other questions:
 `90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf` for the development file and
 `40d9c78867e71568f1ed0cbcaa015e6deb07cb993c577c14ac1d966ff9629433` for the held-out one. `--item-seed` draws
-new questions of the same kind.
+new questions of the same kind. `--seeds` sets the sampling seeds of the replies and leaves the questions as
+they are.
 
 ## How a reply is scored
 
