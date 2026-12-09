@@ -1,0 +1,20 @@
+{
+  "elapsed_seconds": 20907.328390592997,
+  "grader_sha256": {
+    "grpo.jsonl": "f8392cb1c41558c99baf73f33bd0f3189ce250ab81c4a27cf6c3f091df61afe3",
+    "release.jsonl": "66ecf33b60a92f72e45aec65b245e9d05fdc910471107c8de4a4a2b80d210cd1"
+  },
+  "inputs_sha256": "f8bee169305ec547caad8d0a53a8845090a09d1aca369f6b6055e6be90b8de30",
+  "pairs": 80,
+  "panel": "ifeval-1",
+  "raw_sha256": {
+    "finished.json": "fbff5b7a43839dc3652160322fe9cbd25ba1955d7a2da886c578e546df3c54c5",
+    "finished.sha256": "78e3dd9beabcfc06a7c42a1db19ba5caf749229cb86ee1c48ad8627d7bfb87c6",
+    "grpo/replies.jsonl": "f7280f09786e6fde315c031394bba5a67a465be75b8975b3274479edf82437fe",
+    "inputs.jsonl": "f8bee169305ec547caad8d0a53a8845090a09d1aca369f6b6055e6be90b8de30",
+    "job.json": "f6b8188c126d12c71e1aac45304d3410886d90159d04727480c34123e973dab8",
+    "release/replies.jsonl": "a8c8f9a74645560c03b19909fcb060ed2a4a2959e0d3aa31d109b7188c2c71c2"
+  },
+  "review_flags": [],
+  "revision": "3767e4432e2d0c8268b9de2754192256badfc1e9"
+}
