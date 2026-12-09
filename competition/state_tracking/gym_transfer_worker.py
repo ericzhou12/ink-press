@@ -96,7 +96,7 @@ def command(arm: str, out: Path) -> list[str]:
     return args
 
 
-def check_replies(path: Path, ids: list[str]) -> list[int]:
+def check_replies(path: Path, ids: list[str], *, cap: int = 1536) -> list[int]:
     rows = [json.loads(line, object_pairs_hook=unique_object) for line in path.read_bytes().splitlines()]
     if [r["item_id"] for r in rows] != ids:
         raise ValueError("Incomplete or mismatched collection")
@@ -112,9 +112,9 @@ def check_replies(path: Path, ids: list[str]) -> list[int]:
         if type(row["prompt_tokens"]) is not int or row["prompt_tokens"] < 1:
             raise ValueError("Invalid prompt count")
         count, finish = row["completion_tokens"], row["finish_reason"]
-        if type(count) is not int or not 0 < count <= 1536 or finish not in ("stop", "length"):
+        if type(count) is not int or not 0 < count <= cap or finish not in ("stop", "length"):
             raise ValueError("Invalid completion metadata")
-        if finish == "length" and count != 1536:
+        if finish == "length" and count != cap:
             raise ValueError("Unexpected cutoff")
         if type(row["seconds"]) not in (float, int) or not math.isfinite(row["seconds"]) or row["seconds"] <= 0:
             raise ValueError("Invalid time")
@@ -125,20 +125,20 @@ def local_commit():
     """Each reply is already flushed to the mounted filesystem by the writer."""
 
 
-def run_arm(args, path, started, commit=local_commit):
-    if time.monotonic() - started >= TIMEOUT - 120:
+def run_arm(args, path, started, commit=local_commit, *, timeout=TIMEOUT, label=LABEL, count=COUNT):
+    if time.monotonic() - started >= timeout - 120:
         raise TimeoutError("No collection time remaining")
     with subprocess.Popen(args, cwd="/workspace") as process:
         try:
             while process.poll() is None:
-                remaining = TIMEOUT - 120 - (time.monotonic() - started)
+                remaining = timeout - 120 - (time.monotonic() - started)
                 if remaining <= 0:
                     raise TimeoutError("Saving incomplete raw replies before deadline")
                 try:
                     process.wait(timeout=min(60, remaining))
                 except subprocess.TimeoutExpired:
                     n = path.read_bytes().count(b"\n") if path.exists() else 0
-                    sys.stdout.write(f"{LABEL} {path.parent.name} {n}/{COUNT}\n")
+                    sys.stdout.write(f"{label} {path.parent.name} {n}/{count}\n")
                     sys.stdout.flush()
                     commit()
         finally:
