@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halo state: Inkling 2 Mini in fewer tokens</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-1: #ffffff;
+  --surface-2: #f5f5f4;
+  --line: #e2e2e0;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --series-1: #257de0;
+  --series-2: #f47230;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-1: #191919;
+    --surface-2: #232323;
+    --line: #363636;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --series-1: #338ced;
+    --series-2: #e76624;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--surface-1); color: var(--text-primary);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 20px; margin: 48px 0 12px; }
+p { margin: 0 0 12px; }
+.meta, .note, figcaption, .axis { color: var(--text-secondary); font-size: 14px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 24px 0 0; }
+.tile { background: var(--surface-2); border-radius: 8px; padding: 14px 16px; }
+.tile .label { color: var(--text-secondary); font-size: 14px; }
+.tile .pair { display: flex; gap: 18px; margin-top: 6px; align-items: baseline; }
+.tile .value { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .who { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.s1 { background: var(--series-1); }
+.s2 { background: var(--series-2); }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 8px 0 16px; }
+.controls label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-secondary); }
+select, button {
+  font: inherit; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px;
+}
+button { cursor: pointer; }
+button.primary { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+button:focus-visible, select:focus-visible, tr:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+pre {
+  margin: 0; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.question { background: var(--surface-2); border-radius: 8px; padding: 14px 16px; }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 12px; }
+.panel { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+.panel header { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.panel .progress { margin: 6px 0 10px; font-size: 14px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.panel .reply { min-height: 220px; max-height: 420px; overflow: auto; }
+.answer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 15px; min-height: 36px; }
+.answer strong { font-variant-numeric: tabular-nums; }
+.bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 20px; }
+.chart h3 { font-size: 15px; margin: 0 0 8px; font-weight: 600; }
+.row { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 8px; margin-bottom: 2px; }
+.row .name { font-size: 13px; color: var(--text-secondary); }
+.track { position: relative; height: 16px; }
+.bar { position: absolute; left: 0; top: 0; height: 16px; border-radius: 0 4px 4px 0; min-width: 2px; }
+.track .tip { position: absolute; top: -2px; font-size: 13px; padding-left: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin: 4px 0 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; color: var(--text-secondary); padding: 6px 8px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface-1); }
+td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tbody tr { cursor: pointer; }
+tbody tr:hover, tbody tr[aria-selected="true"] { background: var(--surface-2); }
+.scroll { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.mini { position: relative; height: 10px; min-width: 120px; }
+.mini .bar { height: 10px; border-radius: 0 3px 3px 0; }
+figure { margin: 0 0 28px; }
+figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #ffffff; }
+#tooltip {
+  position: fixed; pointer-events: none; z-index: 10; display: none; max-width: 260px;
+  background: var(--text-primary); color: var(--surface-1); font-size: 13px; padding: 6px 9px; border-radius: 6px;
+}
+a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Inkling 2 Mini, with and without a token-saving adapter</h1>
+  <p class="meta">White Circle Halo Competition, track <code>ft-inkling</code>. Team lead: @ericzhou12, with @rexziywbang.
+  A LoRA adapter for <code>thinkingmachines/Inkling-2-Mini</code>, trained with Halo's offline GRPO.</p>
+  <p class="note">This page replays recorded replies. No model runs here. The writeup is in preparation.</p>
+
+  <section aria-label="Headline numbers">
+    <div class="tiles" id="tiles"></div>
+    <p class="note" style="margin-top:10px">60 development questions at three sampling seeds, 180 replies a model, both models in one job on one H200
+    (<code>results/paired-dev-1</code>). A reply is right when it states the exact number after a normal stop within 768 generated tokens.</p>
+  </section>
+
+  <section aria-label="Replay">
+    <h2>Replay one question</h2>
+    <div class="controls">
+      <label>Question <select id="question"></select></label>
+      <label>Sampling seed <select id="seed"><option>0</option><option>1</option><option>2</option></select></label>
+      <label>Speed <select id="speed"><option value="10">10 times recorded</option><option value="30" selected>30 times recorded</option><option value="90">90 times recorded</option></select></label>
+      <button class="primary" id="play">Play</button>
+      <button id="finish">Show whole replies</button>
+    </div>
+    <div class="question"><pre id="prompt"></pre></div>
+    <div class="legend" style="margin-top:14px">
+      <span><i class="swatch s1"></i>Release, the model as published</span>
+      <span><i class="swatch s2"></i>Adapter, the release with our LoRA</span>
+    </div>
+    <div class="panels">
+      <article class="panel" id="panel-release">
+        <header><i class="swatch s1"></i>Release</header>
+        <div class="progress" aria-live="off"></div>
+        <pre class="reply" tabindex="0"></pre>
+        <div class="answer"></div>
+      </article>
+      <article class="panel" id="panel-adapter">
+        <header><i class="swatch s2"></i>Adapter</header>
+        <div class="progress" aria-live="off"></div>
+        <pre class="reply" tabindex="0"></pre>
+        <div class="answer"></div>
+      </article>
+    </div>
+    <p class="note" style="margin-top:10px">Each reply is revealed at a constant rate over its recorded request time, so the replay shows
+    how long a reply took and not when each word was written. The text is the model's reasoning, then its answer.</p>
+    <div class="bars">
+      <div class="chart"><h3>Generated tokens, this question</h3><div id="bar-tokens"></div><div class="axis">Scale ends at the limit of 768 tokens.</div></div>
+      <div class="chart"><h3>Seconds for the request, this question</h3><div id="bar-seconds"></div><div class="axis">One request at a time on one H200.</div></div>
+    </div>
+  </section>
+
+  <section aria-label="All questions">
+    <h2>All 60 questions at this sampling seed</h2>
+    <p class="note">Select a row to replay it. Depth is the number of the twelve updates the answer depends on.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Question</th><th>Depth</th><th>Release tokens</th><th>Adapter tokens</th><th>Release</th><th>Adapter</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+  <section aria-label="Figures">
+    <h2>Figures</h2>
+    <figure><img src="budget.png" alt="Correct answers by generated-token threshold for the release and the adapter.">
+      <figcaption>At 256 tokens, 145 of 180 adapter replies and 17 release replies were correct. By the 768-token limit the counts were 179 and 177.</figcaption></figure>
+    <figure><img src="rewards.png" alt="Mean reply length under three assignments of the same rewards.">
+      <figcaption>Preferring shorter, shuffling and preferring longer correct replies gave mean lengths of 222, 393 and 594 tokens, with 59, 59 and 46 correct out of 60. Training seed 2, sampling seed 0.</figcaption></figure>
+    <figure><img src="transfer.png" alt="Generated tokens and correct answers by task for the release, the adapter and a supervised adapter.">
+      <figcaption>Correct counts for the release and the adapter were 49 and 54 of 54 on held-out questions, 95 and 95 of 100 on Reasoning Gym, 59 and 60 of 64 on CRUXEval-O, and 45 and 46 of 50 on math. A supervised adapter, run on two rows, had 51 of 54 at 398 tokens and 98 of 100 at 419.</figcaption></figure>
+  </section>
+
+  <p class="note">Source: the 360 replies of <code>competition/state_tracking/results/paired-dev-1</code> in the competition repository, unchanged.</p>
+</main>
+<div id="tooltip" role="status"></div>
+<script>
+"use strict";
+const $ = (selector, root = document) => root.querySelector(selector);
+const ARMS = [["release", "Release", "s1"], ["adapter", "Adapter", "s2"]];
+let data, timer = null, clock = 0;
+
+const tooltip = $("#tooltip");
+function hint(node, text) {
+  node.addEventListener("mousemove", (event) => {
+    tooltip.textContent = text; tooltip.style.display = "block";
+    tooltip.style.left = Math.min(event.clientX + 12, window.innerWidth - 270) + "px";
+    tooltip.style.top = event.clientY + 14 + "px";
+  });
+  node.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
+  node.title = text;
+}
+
+function tile(label, release, adapter) {
+  const node = document.createElement("div");
+  node.className = "tile";
+  node.innerHTML = `<div class="label"></div><div class="pair">
+    <div><div class="value"></div><div class="who"><i class="swatch s1"></i>Release</div></div>
+    <div><div class="value"></div><div class="who"><i class="swatch s2"></i>Adapter</div></div></div>`;
+  $(".label", node).textContent = label;
+  const values = node.querySelectorAll(".value");
+  values[0].textContent = release; values[1].textContent = adapter;
+  return node;
+}
+
+function current() {
+  const question = data.questions[Number($("#question").value)];
+  return { question, replies: question.replies[$("#seed").value] };
+}
+
+function outcome(reply) {
+  if (reply.cut_off) return "⏱ cut off";
+  return reply.right ? "✓ right" : "✗ wrong";
+}
+
+function verdict(reply) {
+  return reply.cut_off ? "⏱ cut off at the token limit" : outcome(reply);
+}
+
+function bars(target, field, unit, scale) {
+  const { replies } = current();
+  target.replaceChildren();
+  for (const [arm, name, swatch] of ARMS) {
+    const value = replies[arm][field];
+    const row = document.createElement("div");
+    row.className = "row";
+    const width = Math.min(100, 100 * value / scale);
+    row.innerHTML = `<div class="name"></div><div class="track"><div class="bar ${swatch}"></div><div class="tip"></div></div>`;
+    $(".name", row).textContent = name;
+    $(".bar", row).style.width = `calc(${width}% * 0.82)`;
+    $(".tip", row).style.left = `calc(${width}% * 0.82)`;
+    const shown = field === "seconds" ? value.toFixed(1) : String(value);
+    $(".tip", row).textContent = shown;
+    hint($(".track", row), `${name}: ${shown} ${unit}`);
+    target.append(row);
+  }
+}
+
+function paint(fraction) {
+  const { replies } = current();
+  for (const [arm] of ARMS) {
+    const reply = replies[arm], panel = $(`#panel-${arm}`);
+    const part = Math.min(1, fraction(reply));
+    const text = reply.reasoning;
+    $(".reply", panel).textContent = text.slice(0, Math.floor(part * text.length));
+    $(".progress", panel).textContent =
+      `${Math.floor(part * reply.tokens)} of ${reply.tokens} tokens · ${(part * reply.seconds).toFixed(1)} of ${reply.seconds.toFixed(1)} s`;
+    const answer = $(".answer", panel);
+    answer.replaceChildren();
+    if (part >= 1) {
+      const strong = document.createElement("strong");
+      strong.textContent = reply.answer === null ? "no answer" : reply.answer;
+      answer.append("Answer: ", strong, ` · ${verdict(reply)}`);
+      $(".reply", panel).scrollTop = $(".reply", panel).scrollHeight;
+    }
+  }
+}
+
+function stop() { if (timer) cancelAnimationFrame(timer); timer = null; $("#play").textContent = "Play"; }
+
+function play() {
+  if (timer) { stop(); return; }
+  const { replies } = current();
+  const longest = Math.max(...ARMS.map(([arm]) => replies[arm].seconds));
+  if (clock >= longest) clock = 0;
+  $("#play").textContent = "Pause";
+  let last = performance.now();
+  const step = (now) => {
+    clock += (now - last) / 1000 * Number($("#speed").value); last = now;
+    paint((reply) => clock / reply.seconds);
+    if (clock >= longest) { stop(); return; }
+    timer = requestAnimationFrame(step);
+  };
+  timer = requestAnimationFrame(step);
+}
+
+function show(whole) {
+  stop(); clock = 0;
+  const { question } = current();
+  $("#prompt").textContent = question.question;
+  paint(() => (whole ? 1 : 0));
+  bars($("#bar-tokens"), "tokens", "generated tokens", data.cap);
+  const { replies } = current();
+  bars($("#bar-seconds"), "seconds", "seconds", Math.max(...ARMS.map(([arm]) => replies[arm].seconds)));
+  table();
+}
+
+function table() {
+  const seed = $("#seed").value, body = $("#rows"), chosen = Number($("#question").value);
+  body.replaceChildren();
+  data.questions.forEach((question, index) => {
+    const row = document.createElement("tr");
+    row.tabIndex = 0;
+    row.setAttribute("aria-selected", String(index === chosen));
+    const replies = question.replies[seed];
+    const cells = [question.label, String(question.depth)];
+    for (const text of cells) { const cell = document.createElement("td"); cell.textContent = text; row.append(cell); }
+    for (const [arm, name, swatch] of ARMS) {
+      const cell = document.createElement("td");
+      const width = Math.min(100, 100 * replies[arm].tokens / data.cap);
+      cell.innerHTML = `<div style="display:flex;align-items:center;gap:8px"><span style="width:34px;text-align:right"></span><div class="mini" style="flex:1"><div class="bar ${swatch}" style="width:${width}%"></div></div></div>`;
+      $("span", cell).textContent = replies[arm].tokens;
+      hint(cell, `${name}: ${replies[arm].tokens} generated tokens`);
+      row.append(cell);
+    }
+    for (const [arm] of ARMS) { const cell = document.createElement("td"); cell.textContent = outcome(replies[arm]); cell.title = verdict(replies[arm]); row.append(cell); }
+    const choose = () => { $("#question").value = String(index); show(false); $("#prompt").scrollIntoView({ behavior: "smooth", block: "center" }); };
+    row.addEventListener("click", choose);
+    row.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); choose(); } });
+    body.append(row);
+  });
+}
+
+async function start() {
+  data = await (await fetch("data.json")).json();
+  const { release, adapter } = data.summary;
+  $("#tiles").append(
+    tile("Right answers of 180", release.right, adapter.right),
+    tile("Mean generated tokens a reply", release.tokens.toFixed(0), adapter.tokens.toFixed(0)),
+    tile("Mean seconds a reply", release.seconds.toFixed(1), adapter.seconds.toFixed(1)),
+    tile("Mean efficiency credit, 0 to 1", release.credit.toFixed(3), adapter.credit.toFixed(3)),
+  );
+  data.questions.forEach((question, index) => {
+    const option = document.createElement("option");
+    option.value = String(index); option.textContent = `${question.label}, depth ${question.depth}`;
+    $("#question").append(option);
+  });
+  $("#question").addEventListener("change", () => show(false));
+  $("#seed").addEventListener("change", () => show(false));
+  $("#play").addEventListener("click", play);
+  $("#finish").addEventListener("click", () => show(true));
+  show(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+start();
+</script>
+</body>
+</html>
