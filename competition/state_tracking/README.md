@@ -130,7 +130,9 @@ python -m competition.state_tracking.verify_public_data \
 
 The checkpoint directory of the submitted adapter holds more than the Hub needs. This command copies the six
 files that inference loads into a new directory, each checked against the submitted adapter's checksum, and
-adds the [model card](cards/model.md) as `README.md`. It publishes nothing. Omit `--writeup` for a draft.
+adds the [model card](cards/model.md) as `README.md` and [Apache 2.0 text](../../APACHE-2.0.txt) as `LICENSE`.
+This produces the same eight files as the combined staging command. It publishes nothing.
+Omit `--writeup` for a draft.
 
 ```bash
 python -m competition.state_tracking.stage_adapter --source CHECKPOINT_DIR --out /scratch/new-adapter \
@@ -152,10 +154,10 @@ python -m competition.state_tracking.reproduce OWNER/REPO COMMIT --check-public 
 For the final release, add `--writeup "$WRITEUP_URL"` to that command. The unversioned
 model link must then point to `COMMIT`, and its README must match the [model card](cards/model.md)
 with the article address filled in. Check the private repository's file list before
-making it public. The final check requires the six inference files and the card,
-allowing only optional `.gitattributes`, `LICENSE` and `LICENSE.md` alongside them.
-It checks the current revision only. It cannot detect files in earlier commits.
-The receipt records the card digest separately.
+making it public. The final check compares all eight files to the staged release, including
+the exact `LICENSE` bytes. The only optional extra is `.gitattributes`. It checks the current
+revision only. It cannot detect files in earlier commits. The receipt lists the card and
+license digests separately from the six inference hashes.
 Omit this option for an earlier weights-only check. Neither check opens the article.
 
 The verified files are in `new-check/checkpoint`, and the reusable Hub cache is in

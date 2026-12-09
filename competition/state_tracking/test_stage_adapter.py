@@ -1,6 +1,7 @@
-"""The staged adapter folder: only the pinned files and the card, and no copy of a file that is not the adapter's."""
+"""The staged adapter folder: only the pinned files, card and license, and no copy of a file that is not the adapter's."""
 
 import hashlib
+from pathlib import Path
 
 import pytest
 
@@ -25,11 +26,13 @@ def checkpoint(tmp_path, monkeypatch):
     return folder
 
 
-def test_the_staged_folder_holds_the_pinned_files_and_the_card_only(checkpoint, tmp_path):
+def test_stage_pinned_files_with_card_and_repository_license(checkpoint, tmp_path):
+    (checkpoint / "LICENSE").write_text("unrelated checkpoint license")
     out = tmp_path / "upload"
     files = stage_adapter.stage(checkpoint, out, None)
     pinned = set(rehearsal_audit.ADAPTER) | set(rehearsal_audit.PROCESSOR)
-    assert set(files) == pinned and {path.name for path in out.iterdir()} == pinned | {"README.md"}
+    assert set(files) == pinned and {path.name for path in out.iterdir()} == pinned | {"README.md", "LICENSE"}
+    assert (out / "LICENSE").read_bytes() == (Path(__file__).resolve().parents[2] / "APACHE-2.0.txt").read_bytes()
     assert all((out / name).read_bytes() == (checkpoint / name).read_bytes() for name in pinned)
     assert PLACEHOLDER in (out / "README.md").read_text()
     with pytest.raises(FileExistsError):

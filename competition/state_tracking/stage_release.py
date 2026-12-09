@@ -6,13 +6,11 @@ python -B -m competition.state_tracking.stage_release --check ROOT --writeup URL
 
 import argparse
 import json
-import shutil
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import rehearsal_audit, stage_adapter, stage_dataset, stage_eval_sets, verify_eval_bundle
-from .release_card import render_card
 from .reward_transfer_worker import sha256
 
 REPO = Path(__file__).resolve().parents[2]
@@ -36,12 +34,12 @@ def verify(root: Path, writeup: str, *, load: bool = False) -> dict:
 
     adapter = root / "adapter"
     pins = rehearsal_audit.check_adapter(adapter)
-    if {p.name for p in adapter.iterdir()} != pins.keys() | {"README.md", "LICENSE"}:
+    documents = stage_adapter.release_documents(writeup)
+    if {p.name for p in adapter.iterdir()} != pins.keys() | documents.keys():
         raise ValueError("Expected exactly the six inference files, README.md and LICENSE")
-    if (adapter / "README.md").read_bytes() != render_card(stage_adapter.CARD, writeup).encode():
-        raise ValueError("The model card or its article address differs")
-    if (adapter / "LICENSE").read_bytes() != (REPO / "APACHE-2.0.txt").read_bytes():
-        raise ValueError("The adapter license differs from the staged Apache license")
+    for name, expected in documents.items():
+        if (adapter / name).read_bytes() != expected:
+            raise ValueError(f"The model card or license differs from the staged release: {name}")
 
     train = stage_dataset.verify(root / "training", stage_dataset.contents(writeup), load=load)
     evaluation = verify_eval_bundle.verify(root / "evaluation", writeup, load=load)
@@ -63,7 +61,6 @@ def stage(source: Path, out: Path, writeup: str, *, load: bool = False) -> dict:
     with TemporaryDirectory(dir=out.parent) as temp:
         root = Path(temp)
         stage_adapter.stage(source, root / "adapter", writeup)
-        shutil.copyfile(REPO / "APACHE-2.0.txt", root / "adapter/LICENSE")
         stage_dataset.stage(root / "training", stage_dataset.contents(writeup))
         stage_eval_sets.stage(root / "evaluation", writeup)
         report = verify(root, writeup, load=load)

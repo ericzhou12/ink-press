@@ -1,4 +1,4 @@
-"""Write a local copy of the adapter as it goes on the Hugging Face Hub: the model card and the files that
+"""Write a local copy of the adapter as it goes on the Hugging Face Hub: the model card, license and files that
 inference loads, each checked against the submitted adapter's checksum. Never uploads.
 
 Run: python -m competition.state_tracking.stage_adapter --source CHECKPOINT_DIR --out NEW_DIRECTORY [--writeup ADDRESS]
@@ -16,9 +16,17 @@ from .reward_transfer_worker import sha256
 CARD = Path(__file__).with_name("cards") / "model.md"
 
 
+def release_documents(writeup: str | None) -> dict[str, bytes]:
+    """The two non-inference files shared by staging and final public verification."""
+    return {
+        "README.md": render_card(CARD, writeup).encode(),
+        "LICENSE": (Path(__file__).resolve().parents[2] / "APACHE-2.0.txt").read_bytes(),
+    }
+
+
 def stage(source: Path, out: Path, writeup: str | None) -> dict[str, str]:
     """Copy the adapter's pinned files from the checkpoint directory ``source`` into the new directory ``out``
-    with the model card as README.md, and return the files with their checksums. Nothing else of the checkpoint
+    with the model card and license, and return the six inference checksums. Nothing else of the checkpoint
     is copied. Raises ValueError when a pinned file is missing from ``source`` or is not the submitted adapter's,
     and FileExistsError when ``out`` exists."""
     pins = rehearsal_audit.ADAPTER | rehearsal_audit.PROCESSOR
@@ -26,11 +34,12 @@ def stage(source: Path, out: Path, writeup: str | None) -> dict[str, str]:
         path = source / name
         if not path.is_file() or sha256(path) != expected:
             raise ValueError(f"{name} is missing from {source} or is not the submitted adapter's file")
-    card = render_card(CARD, writeup)
+    documents = release_documents(writeup)
     out.mkdir(parents=True)
     for name in pins:
         shutil.copyfile(source / name, out / name)
-    (out / "README.md").write_text(card, encoding="utf-8")
+    for name, data in documents.items():
+        (out / name).write_bytes(data)
     return rehearsal_audit.check_adapter(out)
 
 

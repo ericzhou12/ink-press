@@ -21,16 +21,21 @@ from . import rehearsal_audit as rehearsal
 from .evaluate import ADAPTER_CONFIG, ADAPTER_WEIGHTS, release_of_recipe
 from .paired_readout import SEEDS, index_rows
 from .readout import load
-from .release_card import render_card
+from .stage_adapter import release_documents
 
 FULL_ROSTER = "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf"
 HUB = "https://huggingface.co"
 
 
 def stage(
-    repo: str, commit: str, folder: Path, *, public_cache: Path | None = None, card: bytes | None = None
+    repo: str,
+    commit: str,
+    folder: Path,
+    *,
+    public_cache: Path | None = None,
+    documents: dict[str, bytes] | None = None,
 ) -> dict:
-    """Copy only the pinned inference files. Also check the final release inventory with the card."""
+    """Copy only the pinned inference files. Optionally check the complete release against the staged documents."""
     from huggingface_hub import hf_hub_download  # noqa: PLC0415  only needed in the Halo image
 
     options = {}
@@ -41,22 +46,25 @@ def stage(
             raise ValueError("Public visibility cannot be verified offline")
         public_cache.mkdir()
         # For the final card check, the unversioned link must lead to the pinned contents.
-        info = HfApi(endpoint=HUB, token=False).model_info(repo, revision=commit if card is None else None, timeout=30)
+        info = HfApi(endpoint=HUB, token=False).model_info(
+            repo, revision=commit if documents is None else None, timeout=30
+        )
         if info.id != repo or info.sha != commit or info.private is not False or info.gated is not False:
             raise ValueError("Expected the requested public, ungated model and exact revision")
-        if card is not None:
+        if documents is not None:
             # A filtered download alone would hide an accidentally published training checkpoint.
-            expected = set(rehearsal.ADAPTER | rehearsal.PROCESSOR) | {"README.md"}
+            expected = (rehearsal.ADAPTER | rehearsal.PROCESSOR).keys() | documents.keys()
             names = {file.rfilename for file in info.siblings or []}
-            if names - {".gitattributes", "LICENSE", "LICENSE.md"} != expected:
+            if names - {".gitattributes"} != expected:
                 raise ValueError("Unexpected or missing files in the published adapter repository")
         options = {"endpoint": HUB, "force_download": True, "cache_dir": public_cache}
-    if card is not None:
+    if documents is not None:
         if public_cache is None:
-            raise ValueError("The card check requires a fresh public cache")
-        source = hf_hub_download(repo_id=repo, revision=commit, filename="README.md", token=False, **options)
-        if Path(source).read_bytes() != card:
-            raise ValueError("The public model card differs from the local card with the supplied writeup link")
+            raise ValueError("The document check requires a fresh public cache")
+        for name, data in documents.items():
+            source = hf_hub_download(repo_id=repo, revision=commit, filename=name, token=False, **options)
+            if Path(source).read_bytes() != data:
+                raise ValueError(f"The public model card or license differs from the staged release: {name}")
     folder.mkdir()
     for name in rehearsal.ADAPTER | rehearsal.PROCESSOR:
         source = hf_hub_download(repo_id=repo, revision=commit, filename=name, token=False, **options)
@@ -74,7 +82,9 @@ def main() -> None:
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--smoke", action="store_true", help="rehearse only, six questions at seed zero")
     modes.add_argument("--check-public", action="store_true", help="verify anonymous access to the adapter only")
-    parser.add_argument("--writeup", help="with --check-public, also verify the default revision and model card")
+    parser.add_argument(
+        "--writeup", help="with --check-public, also verify the default revision, model card and license"
+    )
     args = parser.parse_args()
     if args.writeup is not None and not args.check_public:
         parser.error("--writeup requires --check-public")
@@ -99,14 +109,13 @@ def main() -> None:
     os.environ.update(HF_HUB_DISABLE_IMPLICIT_TOKEN="1", HF_HUB_DISABLE_TELEMETRY="1", PYTHONDONTWRITEBYTECODE="1")
     folder = root / "checkpoint"
     if args.check_public:
-        card = None
-        if args.writeup is not None:
-            card = render_card(Path(__file__).with_name("cards") / "model.md", args.writeup).encode()
-        hashes = stage(args.repo, args.commit, folder, public_cache=root / "hub", card=card)
+        documents = release_documents(args.writeup) if args.writeup is not None else None
+        hashes = stage(args.repo, args.commit, folder, public_cache=root / "hub", documents=documents)
         evidence = {"endpoint": HUB, "adapter": args.repo, "adapter_revision": args.commit, "sha256": hashes}
-        if card is not None:
+        if documents is not None:
             evidence["default_revision"] = args.commit
-            evidence["model_card_sha256"] = hashlib.sha256(card).hexdigest()
+            evidence["model_card_sha256"] = hashlib.sha256(documents["README.md"]).hexdigest()
+            evidence["license_sha256"] = hashlib.sha256(documents["LICENSE"]).hexdigest()
         receipt = json.dumps(evidence, indent=2) + "\n"
         (root / "public.json").write_text(receipt)
         sys.stdout.write(receipt)

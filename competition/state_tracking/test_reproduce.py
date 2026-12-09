@@ -129,6 +129,24 @@ def test_staged_release_matches_public_inventory(run_pair, public_hub, tmp_path,
         assert json.loads((root / "public.json").read_bytes())["sha256"] == pins
 
 
+@pytest.mark.parametrize("change", ["missing", "changed", "renamed", "duplicate"])
+def test_final_release_requires_the_staged_license(run_pair, public_hub, tmp_path, change):
+    upload = tmp_path / "source"
+    card = (Path(__file__).parent / "cards/model.md").read_bytes()
+    (upload / "README.md").write_bytes(card.replace(b"WRITEUP_ADDRESS", ARTICLE.encode()))
+    original = (Path(__file__).resolve().parents[2] / "APACHE-2.0.txt").read_bytes()
+    if change == "changed":
+        (upload / "LICENSE").write_bytes(b"!" + original[1:])
+    if change in {"renamed", "duplicate"}:
+        (upload / "LICENSE.md").write_bytes(original)
+    if change == "duplicate":
+        (upload / "LICENSE").write_bytes(original)
+    with pytest.raises(ValueError, match="Unexpected or missing files|license"):
+        run_pair("--check-public", "--writeup", ARTICLE)
+    assert not (tmp_path / "out/public.json").exists()
+    assert not (tmp_path / "out/checkpoint").exists()
+
+
 def test_public_check_stops_before_inference(run_pair, public_hub):
     root = run_pair("--check-public")
     evidence = json.loads((root / "public.json").read_bytes())
@@ -152,6 +170,8 @@ def test_article_and_default_revision_check(run_pair, public_hub, tmp_path, prob
     elif problem == "moved":
         public_hub.default_sha = "b" * 40
     (tmp_path / "source" / "README.md").write_bytes(card)
+    license_bytes = (Path(__file__).resolve().parents[2] / "APACHE-2.0.txt").read_bytes()
+    (tmp_path / "source" / "LICENSE").write_bytes(license_bytes)
     if problem:
         with pytest.raises(ValueError, match="model card|exact revision"):
             run_pair("--check-public", "--writeup", ARTICLE)
@@ -160,6 +180,7 @@ def test_article_and_default_revision_check(run_pair, public_hub, tmp_path, prob
     root = run_pair("--check-public", "--writeup", ARTICLE)
     evidence = json.loads((root / "public.json").read_bytes())
     assert evidence["model_card_sha256"] == hashlib.sha256(card).hexdigest()
+    assert evidence["license_sha256"] == hashlib.sha256(license_bytes).hexdigest()
     assert evidence["default_revision"] == COMMIT
     assert (
         set(evidence["sha256"])
