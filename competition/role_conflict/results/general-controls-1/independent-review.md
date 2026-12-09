@@ -13,10 +13,18 @@ The independent answers were frozen at `5f81f62b` in `independent-keys.jsonl` be
 
 ## Reproducing the paired grading
 
-From the repository root, grade the two saved seed-0 reply files in their native format:
+From the repository root, compare the saved seed-0 replies for the release and the submitted GRPO adapter. Replace `e-grpo-1` with `c1-sft-2` or `e1` for the other two comparisons.
 
 ```sh
-python -m competition.role_conflict.general_control_grading --release release.jsonl --candidate candidate.jsonl > paired.json
+data=competition/role_conflict/results/general-controls-1
+python -BS -m competition.role_conflict.general_control_grading \
+  --release "$data/release_replies.jsonl" --candidate "$data/e-grpo-1_replies.jsonl"
 ```
 
-The report includes both model scores, paired gains and losses, all four joint outcomes, collection status, and the result for every item. A missing or duplicate row invalidates the comparison. A stored error, malformed reply or truncated generation stays in the denominator as a failure. The local model's collection code passes only the messages and declared tools from each item to the template. The earlier 20-item smoke uses the same reply format. The scorer was checked locally on synthetic pairs, including missing, wrong-seed, truncated and malformed records. The 100-item model comparison is pending.
+The report includes both model scores, paired gains and losses, all four joint outcomes, collection status, and the result for every item. A missing or duplicate row invalidates the comparison. A stored error, malformed reply or truncated generation stays in the denominator as a failure. The local model's collection code passes only the messages and declared tools from each item to the template.
+
+## Results of the independent replay
+
+Running the frozen grader at `584e231f` on each pair reproduced all three files from `f7492542` byte for byte. The [manifest](manifest.json) records the separate input and output hashes. The [GRPO](paired_e-grpo-1.json), [compact supervised](paired_c1-sft-2.json) and [E1](paired_e1.json) score files have the same digest because their per-item verdicts and completion statuses agree throughout. The raw reply files have distinct digests.
+
+The release and each adapter passed all 25 requests in each family, with zero gains or losses. All four proposed the expected tool call on 25/25 requests and on 23/23 after excluding the two optional translations. Literal agreement was 98/100 for every model. The two differences were capitalization of “iron” and “heart.” This hand-selected set reached ceiling at one sampling seed, leaving limited sensitivity to regressions on more difficult tasks.
