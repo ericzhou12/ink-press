@@ -131,12 +131,20 @@ file holds the full value.
 | that separate adapter: share right without writing at 4 steps, less the release | -0.02 | `silent-rl-1/readout.json` → `paired_difference_in_share_right.grpo minus release.4.difference` |
 | that separate adapter: the same at 6 steps | -0.01 | `silent-rl-1/readout.json` → `paired_difference_in_share_right.grpo minus release.6.difference` |
 | adapter less the release at reasoning effort 0.02, score | 0.1727 | `effort-screen-2/readout.json` → `paired_difference_in_credit.e-grpo-1 at minimal minus release at 0.02.difference` |
+| reward comparison: replies whose text could be compared | 56 | `rank-direction-1/text.json` → `counts.included` |
+| of those, replies whose text after the step numbers is shorter | 56 | `rank-direction-1/text.json` → `counts.body_shorter` |
+| generated tokens saved over those pairs | 8562 | `rank-direction-1/text.json` → `counts.paired_saving` |
+| of which in the text after the step numbers | 6579 | `rank-direction-1/text.json` → `counts.body_saving` |
 | 24-step lists: fewer generated tokens | 47% | one less `mit-length-1/readout.json` → `pooled.adapter.mean_tokens` over `mit-length-1/readout.json` → `pooled.release.mean_tokens` |
 
 ## 8. Method and reproduction
 
 | Number | Shown | Read from |
 |---|---:|---|
+| release, direct answers right on chains of 1 step | 0.99 | `probe-st-2/readout.json` → `request_2_ladder.1.right` |
+| release, direct answers right on chains of 2 steps | 0.62 | `probe-st-2/readout.json` → `request_2_ladder.2.right` |
+| release, direct answers right on chains of 4 steps | 0.12 | `probe-st-2/readout.json` → `request_2_ladder.4.right` |
+| release, direct answers right on chains of 6 steps | 0.05 | `probe-st-2/readout.json` → `request_2_ladder.6.right` |
 | training questions | 282 | `pool-st-1/manifest.json` → `rows_built.grpo.training_groups` |
 | training replies | 2256 | `pool-st-1/manifest.json` → `rows_built.grpo.training_completions` |
 | optimizer steps | 71 | `e-grpo-1/manifest.json` → `observed.optimizer_steps` |

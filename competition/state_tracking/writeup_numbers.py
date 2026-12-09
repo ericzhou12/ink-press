@@ -23,6 +23,7 @@ BUDGET = ("dev-budget-frontier/summary.json",)
 LENGTH = ("mit-length-1/readout.json", "pooled")
 WRITTEN = ("written-updates/readout.json", "heldout-1", "first", "arms", "e-grpo-1")
 STABLE = ("seed-stability-1/readout.json",)
+LADDER = ("probe-st-2/readout.json", "request_2_ladder")
 CONTROLS = ("../../role_conflict/results/general-controls-1/paired_e-grpo-1.json",)
 CLAIMS = (
     "1. Trained task, three sampling seeds on 60 questions, one training seed",
@@ -242,6 +243,31 @@ NUMBERS += (
         0.1727,
         4,
     ),
+    Number(
+        7,
+        "reward comparison: replies whose text could be compared",
+        ("rank-direction-1/text.json", "counts", "included"),
+        56,
+    ),
+    Number(
+        7,
+        "of those, replies whose text after the step numbers is shorter",
+        ("rank-direction-1/text.json", "counts", "body_shorter"),
+        56,
+    ),
+    Number(
+        7, "generated tokens saved over those pairs", ("rank-direction-1/text.json", "counts", "paired_saving"), 8562
+    ),
+    Number(
+        7,
+        "of which in the text after the step numbers",
+        ("rank-direction-1/text.json", "counts", "body_saving"),
+        6579,
+    ),
+    Number(8, "release, direct answers right on chains of 1 step", (*LADDER, "1", "right"), 0.99, 2),
+    Number(8, "release, direct answers right on chains of 2 steps", (*LADDER, "2", "right"), 0.62, 2),
+    Number(8, "release, direct answers right on chains of 4 steps", (*LADDER, "4", "right"), 0.12, 2),
+    Number(8, "release, direct answers right on chains of 6 steps", (*LADDER, "6", "right"), 0.05, 2),
     Number(8, "training questions", ("pool-st-1/manifest.json", "rows_built", "grpo", "training_groups"), 282),
     Number(8, "training replies", ("pool-st-1/manifest.json", "rows_built", "grpo", "training_completions"), 2256),
     Number(8, "optimizer steps", ("e-grpo-1/manifest.json", "observed", "optimizer_steps"), 71),
