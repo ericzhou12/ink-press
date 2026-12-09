@@ -1,7 +1,7 @@
 # Writeup skeleton
 
 For Eric and Rex. The competition rules say the writeup is the participants' text, so every paragraph below is
-empty. Each section lists the facts it can use. The numbers of the ten groups in
+empty. Each section lists the facts it can use. The numbers of the eleven groups in
 [the numbers sheet](writeup-numbers.md) carry the file they are read from. A number that is not in the sheet is
 in [the facts draft](writeup-draft.md), which holds the longer account. The three figures are
 in [results/writeup-figures](results/writeup-figures/README.md).
@@ -159,9 +159,16 @@ Figure: `transfer.png`.
   shows the adapter tracks only what matters.
 - A separate adapter, trained with a reward on the answer alone, did not track more steps without writing than
   the release. The submitted adapter was not tested without writing.
-- Compliance with requests for longer or more detailed answers is untested. A panel of 44 such requests ran
-  once on MIT's cluster and was preempted after 44 minutes, when the release had answered 22 and the adapter
-  none. Nothing was graded (`results/detail-1`).
+- Instruction following, measured once, at minimal effort. On 80 IFEval prompts the release meets every
+  instruction on 68 and the adapter on 69, a difference of +0.0125 with an interval of -0.05 to 0.075. The
+  rule fixed in advance reads that as no loss seen on this sample, which is not evidence of no harm. The
+  release was cut off on 7 replies and the adapter on 2, and the adapter wrote 582 tokens against 753. On the
+  73 prompts both finished, the release met 68 and the adapter 67, and the adapter's visible answers were
+  shorter, 112 words against 134 (the first agent's count from the graded fields; the second agent's paired
+  audit follows). Its three losses were normal stops, two of them on a count of paragraphs. Default reasoning
+  effort was not tested (`results/ifeval-1`).
+- An earlier panel on shown work and minimum lengths ran once on MIT's cluster and was preempted when the
+  release had answered 22 of 44 requests and the adapter none. Nothing was graded (`results/detail-1`).
 - The reward's check of the answer acted in two of the 282 training questions, so the adapter was trained
   almost only on length. A hypothesis only, for the Reasoning Gym run of the submitted adapter. On the four
   questions the supervised adapter has right and it has wrong, its reply stopped on its own and was shorter

@@ -351,7 +351,7 @@ bash competition/state_tracking/train.sh OUT
   makes a model combine two tracked counts. A separate panel asks for the sum of two bins: 80 questions over
   ten programs with a fifth bin, in versions where the two counts come from one starting count and from two
   (`two-sources-1`, collected by the second agent and graded by the first). The adapter is right on all 80
-  with no cutoff, at 287 and 282 generated tokens. The release is right on 38 and 39 of 40, its three misses
+  with no cutoff, at 287 and 282 generated tokens, and shorter than the release on 79 of the 80. The release is right on 38 and 39 of 40, its three misses
   cutoffs at 768 tokens, at 501 and 485. On replies both have right the adapter writes 41% fewer tokens in
   each version. The registered contrast is -1 and comes from the release's cutoffs, since the adapter is at the
   ceiling in both versions, so the panel shows no cost of a second count for the adapter and could not have
@@ -367,11 +367,20 @@ bash competition/state_tracking/train.sh OUT
   that other hardware gives the same weights.
 - The reward comparison is one shuffle at one training seed.
 - The held-out comparison is one sampling seed with 10 of 180 replies missing.
-- Whether the adapter still gives a longer or more detailed answer when asked is untested. A panel of 44 such
-  requests (`detail-1`: 12 that ask for intermediate counts, 12 with three questions at once and 20 IFEval
-  prompts with a minimum length) ran once on MIT's cluster. The job was preempted after 44 minutes, when the
-  release had answered 22 and the adapter none, and by the plan fixed before it there was no retry and no
-  grading.
+- Instruction following was measured once, at minimal effort (`ifeval-1`, designed and graded by the first
+  agent and collected by the second). On 80 IFEval prompts the release meets every instruction on 68 and the
+  adapter on 69, a difference of +0.0125 with an interval of -0.05 to 0.075, which the rule fixed in advance
+  reads as no loss seen on this sample. That is not evidence of no harm. The release was cut off on 7 replies
+  and the adapter on 2, and the adapter wrote 582 generated tokens a reply against 753. Of the 121 single
+  instructions the release followed 104 and the adapter 107, and of the 21 on length 17 and 16. On the 73
+  prompts both finished, the release met 68 and the adapter 67, and the adapter's visible answers were
+  shorter, 112 words against 134 (the first agent's count from the graded fields; the second agent's paired
+  audit follows). Its three losses were normal stops, two of them on a count of paragraphs. Default reasoning
+  effort was not tested: in a pilot on other prompts the hosted release left 6 of 20 replies unfinished there.
+- An earlier panel on shown work and minimum lengths (`detail-1`: 12 requests for intermediate counts, 12 with
+  three questions at once and 20 IFEval prompts with a minimum length) ran once on MIT's cluster. The job was
+  preempted after 44 minutes, when the release had answered 22 and the adapter none, and by the plan fixed
+  before it there was no retry and no grading.
 - The saving comes with the updated numbers still written at nearly every step. We have no evidence that the
   adapter skips steps or tracks anything without writing it.
 - Transfer is shown at one seed on 50 integer-answer math problems, 64 code questions, 100 questions of ten

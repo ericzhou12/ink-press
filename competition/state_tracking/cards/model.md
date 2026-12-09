@@ -72,8 +72,8 @@ merges a LoRA adapter into its base model. We have not run it on this adapter.
 
 Keep the adapter unmerged. Its updates are small beside the precision of BF16 weights. In a simulation on two
 samples of the base weights, storing the merged weights in BF16 rounded 76% to 77% of the changed entries back
-to the base value, and what was left had a cosine of 0.71 to 0.72 with the intended update. In FP32 nearly all
-sampled changes were kept. How a merged model behaves was not measured: no merged model was generated from or
+to the base value, and what was left had a cosine of 0.71 to 0.72 with the intended update. In FP32 all but 105
+of 3.7 million sampled changes were kept. How a merged model behaves was not measured: no merged model was generated from or
 scored.
 
 ## Limits
@@ -103,5 +103,7 @@ scored.
   training is shown outside the training task.
 - The held-out comparison is one sampling seed, with 10 of 180 replies missing after two jobs hit their time
   limits.
-- Whether the adapter still gives a longer or more detailed answer when asked is untested. A panel of 44 such
-  requests was preempted before the adapter answered, and nothing was graded.
+- Instruction following was measured once, at minimal effort. On 80 IFEval prompts the release meets every
+  instruction on 68 and the adapter on 69, which the rule fixed in advance reads as no loss seen on this
+  sample and which is not evidence of no harm. The adapter was cut off on 2 replies and the release on 7, and
+  the adapter's visible answers were shorter where both finished. Default reasoning effort was not tested.

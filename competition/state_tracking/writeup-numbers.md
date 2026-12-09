@@ -218,3 +218,26 @@ file holds the full value.
 | one starting count: share of tokens saved where both are right | 0.41 | `two-sources-1/independent_recount.json` → `one_source.token_saving_both_right` |
 | two starting counts: share of tokens saved where both are right | 0.41 | `two-sources-1/independent_recount.json` → `two_sources.token_saving_both_right` |
 | the registered contrast | -1 | `two-sources-1/independent_recount.json` → `contrast` |
+
+## 11. Instruction following on 80 IFEval prompts, minimal effort, sampling seed 0
+
+| Number | Shown | Read from |
+|---|---:|---|
+| prompts | 80 | `ifeval-1/readout.json` → `prompts` |
+| release, prompts with every instruction met | 68 | `ifeval-1/readout.json` → `first.met` |
+| adapter, prompts with every instruction met | 69 | `ifeval-1/readout.json` → `second.met` |
+| difference in the share met, adapter less release | 0.0125 | `ifeval-1/readout.json` → `met_difference.difference` |
+| its interval, low | -0.05 | `ifeval-1/readout.json` → `met_difference.interval.0` |
+| its interval, high | 0.075 | `ifeval-1/readout.json` → `met_difference.interval.1` |
+| release, replies cut off | 7 | `ifeval-1/readout.json` → `first.by_status.cut_off` |
+| adapter, replies cut off | 2 | `ifeval-1/readout.json` → `second.by_status.cut_off` |
+| release, missed after a normal stop | 5 | `ifeval-1/readout.json` → `first.by_status.missed` |
+| adapter, missed after a normal stop | 9 | `ifeval-1/readout.json` → `second.by_status.missed` |
+| single instructions asked | 121 | `ifeval-1/readout.json` → `first.instructions_asked` |
+| release, single instructions followed | 104 | `ifeval-1/readout.json` → `first.instructions_followed` |
+| adapter, single instructions followed | 107 | `ifeval-1/readout.json` → `second.instructions_followed` |
+| instructions on length | 21 | `ifeval-1/readout.json` → `first.by_family.length_constraints.asked` |
+| release, instructions on length followed | 17 | `ifeval-1/readout.json` → `first.by_family.length_constraints.followed` |
+| adapter, instructions on length followed | 16 | `ifeval-1/readout.json` → `second.by_family.length_constraints.followed` |
+| release, mean generated tokens | 753 | `ifeval-1/readout.json` → `first.mean_generated_tokens` |
+| adapter, mean generated tokens | 582 | `ifeval-1/readout.json` → `second.mean_generated_tokens` |

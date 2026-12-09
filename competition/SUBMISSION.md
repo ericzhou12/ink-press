@@ -81,9 +81,9 @@ The adapter submitted is training seed 0. Three training seeds, one trained for 
 nothing about accuracy. The held-out comparison is one sampling seed with 10 of 180 replies missing. On 100
 Reasoning Gym questions a supervised adapter is right on 98 at 419 generated tokens and this adapter on 95 at
 354, so no advantage of RL over supervised training is shown off the trained task. On 18 lists of 24 steps
-the adapter was right on 17 where the release was right on 18. A panel of 44 requests for a longer or more
-detailed answer was preempted before the adapter replied, so that is untested. The manifest's `limitations`
-holds the full account.
+the adapter was right on 17 where the release was right on 18. On 80 IFEval prompts at minimal effort the
+release meets every instruction on 68 and the adapter on 69, which is one sample and not evidence of no harm.
+The manifest's `limitations` holds the full account.
 
 ## Acknowledgment
 

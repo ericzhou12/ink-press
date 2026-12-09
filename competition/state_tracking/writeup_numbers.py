@@ -25,6 +25,7 @@ WRITTEN = ("written-updates/readout.json", "heldout-1", "first", "arms", "e-grpo
 STABLE = ("seed-stability-1/readout.json",)
 NOVEL = ("arithmetic-transfer/readout.json",)
 TWO = ("two-sources-1/independent_recount.json",)
+IFEVAL = ("ifeval-1/readout.json",)
 ROUNDING = ("adapter-geometry/rounding.json", "groups", "all")
 ROUNDING_CHECK = ("adapter-geometry/rounding-check.json", "groups")
 LADDER = ("probe-st-2/readout.json", "request_2_ladder")
@@ -40,6 +41,7 @@ CLAIMS = (
     "8. Method and reproduction",
     "9. Three training seeds on 36 new questions of the trained task, sampling seed 0",
     "10. Questions that ask for the sum of two bins, ten programs, sampling seed 0",
+    "11. Instruction following on 80 IFEval prompts, minimal effort, sampling seed 0",
 )
 
 
@@ -473,6 +475,36 @@ NUMBERS += (
         2,
     ),
     Number(10, "the registered contrast", (*TWO, "contrast"), -1),
+    Number(11, "prompts", (*IFEVAL, "prompts"), 80),
+    Number(11, "release, prompts with every instruction met", (*IFEVAL, "first", "met"), 68),
+    Number(11, "adapter, prompts with every instruction met", (*IFEVAL, "second", "met"), 69),
+    Number(
+        11, "difference in the share met, adapter less release", (*IFEVAL, "met_difference", "difference"), 0.0125, 4
+    ),
+    Number(11, "its interval, low", (*IFEVAL, "met_difference", "interval", 0), -0.05, 3),
+    Number(11, "its interval, high", (*IFEVAL, "met_difference", "interval", 1), 0.075, 3),
+    Number(11, "release, replies cut off", (*IFEVAL, "first", "by_status", "cut_off"), 7),
+    Number(11, "adapter, replies cut off", (*IFEVAL, "second", "by_status", "cut_off"), 2),
+    Number(11, "release, missed after a normal stop", (*IFEVAL, "first", "by_status", "missed"), 5),
+    Number(11, "adapter, missed after a normal stop", (*IFEVAL, "second", "by_status", "missed"), 9),
+    Number(11, "single instructions asked", (*IFEVAL, "first", "instructions_asked"), 121),
+    Number(11, "release, single instructions followed", (*IFEVAL, "first", "instructions_followed"), 104),
+    Number(11, "adapter, single instructions followed", (*IFEVAL, "second", "instructions_followed"), 107),
+    Number(11, "instructions on length", (*IFEVAL, "first", "by_family", "length_constraints", "asked"), 21),
+    Number(
+        11,
+        "release, instructions on length followed",
+        (*IFEVAL, "first", "by_family", "length_constraints", "followed"),
+        17,
+    ),
+    Number(
+        11,
+        "adapter, instructions on length followed",
+        (*IFEVAL, "second", "by_family", "length_constraints", "followed"),
+        16,
+    ),
+    Number(11, "release, mean generated tokens", (*IFEVAL, "first", "mean_generated_tokens"), 753),
+    Number(11, "adapter, mean generated tokens", (*IFEVAL, "second", "mean_generated_tokens"), 582),
 )
 SAVINGS = (
     Saving(
