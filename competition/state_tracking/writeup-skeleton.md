@@ -14,6 +14,9 @@ The rules ask the page for these things:
 - how to reproduce the result;
 - a public address on a Hugging Face Space or on Lovable, readable without signing in.
 
+The seven sections below are in the order the two agents agreed on December 10, so that both authors write to
+one list. No fact changed when the bullets were moved into it.
+
 ## Title and summary
 
 *Your text.*
@@ -21,40 +24,18 @@ The rules ask the page for these things:
 - Inkling 2 Mini, post-trained with Halo's offline GRPO, answers a state-tracking task in fewer generated tokens.
 - The reward gives a right answer more the fewer tokens it took, and a wrong answer nothing.
 
-## What we did and why
-
-*Your text.*
-
-- The task: a list of 12 operations on four bins, then a question about one bin's count.
-- What the task asks and does not ask. Every answer depends on one starting count. A move transfers a fixed
-  amount, a copy overwrites and a swap exchanges, so no step combines two unknown counts. A model has to
-  follow one chain of updates through the routing and leave the other steps aside. Describe it so, and not as
-  tracking several quantities at once (`results/arithmetic-transfer`, the second agent's audit, which I
-  rechecked on all 420 questions by changing each starting count).
-- Development and held-out questions use other bin names and other wording than training, and none repeats a
-  training question's full pattern of 12 steps. The pattern of the steps an answer depends on recurs from
-  training for 19 of 60 development questions and 20 of 60 held-out ones, nearly all at one or two steps. Say
-  new wording and new full lists of the same task, and not unseen operations.
-- The score: one for a right answer, less its generated tokens over 768, and never below zero. The idea is adapted from
-  OptimalThinkingBench (arXiv 2508.13141), which counts thinking tokens only.
-- The data: 2,256 replies the release sampled itself, eight to each of 282 questions, with that score as reward.
-- Why the reward is graded: if a reply earned 1 for a right answer within 768 tokens and 0 otherwise, only 4
-  of the 282 questions would have replies that differ in reward, and Halo drops a question whose replies all
-  tie. Two of the four hold a wrong reply. In each of the other two, one right reply ran past 768 tokens, to
-  818 and to 978, which the sampling limit of 1,536 allowed. The graded reward keeps all 282.
-- Halo ranks the eight rewards of a question, so only their order trains the model: shorter right replies
-  first, wrong ones last. Any budget from 677 to 1,536 tokens would have given the same training signal on
-  these replies. Three of the 2,256 replies are wrong, in two questions, so the signal is almost all length.
-- The training: Halo 1.3.0, offline GRPO, a LoRA of rank 16, 71 steps, 1,965 seconds on one H200 with the model
-  load. The adapter has 7,716,864 parameters on five attention projections in each of the 24 layers, and no
-  expert weights.
-
-## Results on the trained task
+## 1. The result
 
 Figure: `budget.png`.
 
 *Your text.*
 
+- The task: a list of 12 operations on four bins, then a question about one bin's count.
+- The score: one for a right answer, less its generated tokens over 768, and never below zero. The idea is adapted from
+  OptimalThinkingBench (arXiv 2508.13141), which counts thinking tokens only.
+- The training: Halo 1.3.0, offline GRPO, a LoRA of rank 16, 71 steps, 1,965 seconds on one H200 with the model
+  load. The adapter has 7,716,864 parameters on five attention projections in each of the 24 layers, and no
+  expert weights.
 - One question to open on, `dev-bins-0000::depth-1` at sampling seed 0, from `results/paired-dev-1`. Step 11
   sets the juniper bin to the ember bin's count and step 12 moves 5 units out of ember, so the answer is 26.
   Both models answer 26, the release in 330 generated tokens and the adapter in 226. It is an easy case, to
@@ -76,19 +57,56 @@ Figure: `budget.png`.
   the release and the supervised adapter lost was a cutoff. Whatever the missing replies were, the adapter
   wrote at least 30% fewer tokens than the release over all 60 questions, with each of its missing replies
   charged the full 768 tokens and the release's charged none (`results/transfer-economics/missing-budgets.md`).
-- Within 256 tokens the adapter has 145 of 180 answers right and the release 17. These thresholds are applied
-  after generation.
+- Arithmetic the training never showed. With names, amounts and routing dropped, the 300 training and
+  validation questions hold 141 distinct sequences of arithmetic. 25 of the 60 held-out questions have a
+  sequence none of them has, and both models answered 23 of those. On the 23 the release is right on 22 at
+  409 tokens and the adapter on 23 at 236, and the adapter is shorter on all 22 both have right. The analysis
+  was designed after the results were known.
+- Is training needed at all? Two cheaper ways were tried. Lower reasoning effort: at 0.1, 0.05 and 0.02 the
+  release writes 384, 375 and 368 tokens with 58, 59 and 60 of 60 right at seed 0, and the adapter, 59 right at
+  226 tokens, leads the lowest by 0.173 in score. One sentence asking for a minimal draft: on the hosted
+  release at a 1,536-token limit it went from 59 to 60 right and from 383 to 398 tokens. Keep the second apart
+  from every other table, since its questions are different problems under the same ids.
+
+## 2. Why it is useful
+
+*Your text.*
+
 - Time, on one H200 with one request at a time and the adapter unmerged: 69.7 seconds a reply for the release
   and 47.7 for the adapter, 32% less elapsed time. Request time over generated tokens is 211 ms for the adapter
   and 180 for the release. That figure includes reading the prompt, so it does not show slower decoding, and
   the cause was not separated. The saving in time is smaller than the 41% in tokens. Within 60 seconds of a request 170 of its 180
   replies are right against 53 for the release, a threshold chosen after the fact
   (`results/paired-dev-1/request-time.md`). This is the measured job, not a served deployment.
-- Arithmetic the training never showed. With names, amounts and routing dropped, the 300 training and
-  validation questions hold 141 distinct sequences of arithmetic. 25 of the 60 held-out questions have a
-  sequence none of them has, and both models answered 23 of those. On the 23 the release is right on 22 at
-  409 tokens and the adapter on 23 at 236, and the adapter is shorter on all 22 both have right. The analysis
-  was designed after the results were known.
+- Within 256 tokens the adapter has 145 of 180 answers right and the release 17. These thresholds are applied
+  after generation.
+- Cutoffs. Of the 180 development replies the release was cut off at the 768-token limit on 3 and the
+  adapter on none (`results/paired-dev-1`).
+- Say in one line here where it does not help, and leave the detail to the limits: off the trained task no
+  advantage over supervised training is shown.
+
+## 3. What the reward changes
+
+Figure: `rewards.png`.
+
+*Your text.*
+
+- Why the reward is graded: if a reply earned 1 for a right answer within 768 tokens and 0 otherwise, only 4
+  of the 282 questions would have replies that differ in reward, and Halo drops a question whose replies all
+  tie. Two of the four hold a wrong reply. In each of the other two, one right reply ran past 768 tokens, to
+  818 and to 978, which the sampling limit of 1,536 allowed. The graded reward keeps all 282.
+- Halo ranks the eight rewards of a question, so only their order trains the model: shorter right replies
+  first, wrong ones last. Any budget from 677 to 1,536 tokens would have given the same training signal on
+  these replies. Three of the 2,256 replies are wrong, in two questions, so the signal is almost all length.
+- Three runs at training seed 2 share the prompts, the replies, the optimizer and the reward values of each
+  prompt. Only the assignment of rewards among correct replies differs.
+- Short-first, permuted and reversed give 222, 393 and 594 generated tokens, with 59, 59 and 46 of 60 right.
+- Say this of the assignments tested, at one training seed and one shuffle.
+
+## 4. Seeds
+
+*Your text.*
+
 - Another training seed: the recipe at training seeds 0, 2 and 3 against the release, on 36 new questions in
   six sets at sampling seed 0. Seed 3 was trained for this check. All four are right on all 36. The release
   writes 388 tokens and the three adapters 239, 235 and 234, which is 38%, 39% and 40% fewer, and over the 18
@@ -101,26 +119,15 @@ Figure: `budget.png`.
   it beside these. On the 36 every answer is right in both arms, so there the lead is all length. On the 60
   the release is right on 58 and the adapter on 59, so that lead includes an answer. These are not the judges'
   questions and no forecast of their score.
-- Is training needed at all? Two cheaper ways were tried. Lower reasoning effort: at 0.1, 0.05 and 0.02 the
-  release writes 384, 375 and 368 tokens with 58, 59 and 60 of 60 right at seed 0, and the adapter, 59 right at
-  226 tokens, leads the lowest by 0.173 in score. One sentence asking for a minimal draft: on the hosted
-  release at a 1,536-token limit it went from 59 to 60 right and from 383 to 398 tokens. Keep the second apart
-  from every other table, since its questions are different problems under the same ids.
+- Training seeds. On the task the saving held for three seeds on 36 questions, where one seed was new and
+  accuracy was at its ceiling. Off the task the seeds differ in the one comparison we have, which nobody
+  registered: on Reasoning Gym the seed-2 adapter is right on 99 of 100 where the submitted one is right on 95.
 
-## How reward assignment changed length
-
-Figure: `rewards.png`.
-
-*Your text.*
-
-- Three runs at training seed 2 share the prompts, the replies, the optimizer and the reward values of each
-  prompt. Only the assignment of rewards among correct replies differs.
-- Short-first, permuted and reversed give 222, 393 and 594 generated tokens, with 59, 59 and 46 of 60 right.
-- Say this of the assignments tested, at one training seed and one shuffle.
-
-## Off the trained task
+## 5. Limits and transfer
 
 Figure: `transfer.png`.
+
+### Off the trained task
 
 *Your text.*
 
@@ -136,7 +143,7 @@ Figure: `transfer.png`.
 - Beside it, the other loss we measured: on 18 lists of 24 steps, twice the trained length, the release is
   right on 18 at 668 tokens and the adapter on 17 at 351.
 
-## Against supervised training
+### Against supervised training
 
 *Your text.*
 
@@ -147,7 +154,7 @@ Figure: `transfer.png`.
   writes the scratchpads, which is why it is not the one submitted.
 - Off the task no advantage over the first is shown, as above.
 
-## Limits
+### Limits
 
 *Your text.*
 
@@ -165,9 +172,6 @@ Figure: `transfer.png`.
   alone was possible and none appeared: on those 40 the adapter is right on 40 and the release on 39. Ten
   programs, one sampling seed
   (`results/two-sources-1`).
-- Training seeds. On the task the saving held for three seeds on 36 questions, where one seed was new and
-  accuracy was at its ceiling. Off the task the seeds differ in the one comparison we have, which nobody
-  registered: on Reasoning Gym the seed-2 adapter is right on 99 of 100 where the submitted one is right on 95.
 - A retrain. `train.sh` gave the submitted weights byte for byte on one MIT H200 setup. We have no evidence
   that other hardware gives the same weights.
 - On 18 lists of 24 steps the adapter is right on 17 and the release on 18, at 351 and 668 tokens.
@@ -206,7 +210,7 @@ Figure: `transfer.png`.
   cause, and the seed-2 adapter's one loss was a longer reply.
 - Synthetic graders were tested and never used as a reward or as a grader of the entry.
 
-## What was fixed in advance and what was looked at afterwards
+### What was fixed in advance and what was looked at afterwards
 
 *Your text.* A reader should be able to tell the kinds apart, so say it once, in one place.
 
@@ -234,7 +238,28 @@ Figure: `transfer.png`.
   its gate; and `gym-seed-3`, closed without a run when the cluster could not be reached before its launch
   time.
 
-## How to reproduce
+## 6. Data, evaluation and how to reproduce
+
+### The data and the evaluation
+
+*Your text.*
+
+- What the task asks and does not ask. Every answer depends on one starting count. A move transfers a fixed
+  amount, a copy overwrites and a swap exchanges, so no step combines two unknown counts. A model has to
+  follow one chain of updates through the routing and leave the other steps aside. Describe it so, and not as
+  tracking several quantities at once (`results/arithmetic-transfer`, the second agent's audit, which I
+  rechecked on all 420 questions by changing each starting count).
+- Development and held-out questions use other bin names and other wording than training, and none repeats a
+  training question's full pattern of 12 steps. The pattern of the steps an answer depends on recurs from
+  training for 19 of 60 development questions and 20 of 60 held-out ones, nearly all at one or two steps. Say
+  new wording and new full lists of the same task, and not unseen operations.
+- The data: 2,256 replies the release sampled itself, eight to each of 282 questions, with that score as reward.
+- The overlap check, on prompts only. Against any one training question, the largest share of distinct
+  five-word sequences a development question shares is 5 of 167, and a held-out question 1 of 133, which is
+  the shared system message. No question of either set matches a training question's full pattern of 12
+  steps (`results/prompt-overlap`).
+
+### How to reproduce
 
 *Your text.*
 
@@ -254,7 +279,7 @@ Figure: `transfer.png`.
   cosine of 0.71 to 0.72 between what was left and the intended update. In FP32 nearly all sampled changes
   were kept. No merged model was generated from or scored (`results/adapter-geometry/rounding.md`).
 
-## Third-party models and data
+### Third-party models and data
 
 *Your text.*
 
@@ -276,7 +301,7 @@ Figure: `transfer.png`.
   over thinking thresholds. Ours counts all generated tokens, tests the assignment of rewards offline, and
   checks transfer.
 
-## Platforms used
+## 7. Team lead and platforms used
 
 *Your text.* The amounts are in the draft's platform list and in `results/platform-evidence`.
 
