@@ -23,6 +23,12 @@ model and no adapter. It does what a run does before any model loads:
 [The first record](preflight-1.json) and [the second](preflight-2.json) are the job records the two starts
 left on the volume, with Modal's identifiers of each call. The two checks inside a start took 1.2 seconds.
 
+A record alone does not say whether a start passed: these two were written before the last check ran, and
+the first holds its paths though it failed. Modal's own verdicts are the ones in the table. The first start,
+app `ap-8tnQvYuEeaKK1gBZkflP2Q`, ended with the error and exit status 1 at the terminal. The second, app
+`ap-XmaCLXzLiiwD8rJ1hFIrZT`, ended with "App completed" and exit status 0. Since then every record the
+launcher writes has a `passed` field, false from the claim until the last check has passed.
+
 Each start used 2 cores and 4 GiB. Modal's billing summary read 142.06 metered and $0.00 billed before the
 first start and after the second.
 

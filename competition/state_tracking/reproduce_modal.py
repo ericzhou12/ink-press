@@ -30,6 +30,7 @@ app = modal.App("halo-cold-rerun", include_source=False)
 volume = modal.Volume.from_name("halo-cold-rerun", create_if_missing=True, version=2)
 RESULTS = Path("/mnt/cold")
 SCRATCH = Path("/scratch")
+WORKSPACE = "/workspace"
 ARMS = ("release", "adapter")
 SAVE_EVERY_S = 300
 # A hard stop on GPU spend, in seconds. With both start-up windows the two fit a $50 plan at the listed prices.
@@ -52,7 +53,7 @@ found["config"] = hf_hub_download(sys.argv[1], "config.json", revision=sys.argv[
 print(json.dumps(found))
 """
 
-image = modal.Image.from_registry(HALO_IMAGE).entrypoint([]).env({"PYTHONPATH": "/workspace"})
+image = modal.Image.from_registry(HALO_IMAGE).entrypoint([]).env({"PYTHONPATH": WORKSPACE})
 if modal.is_local():
     if "HALO_COLD_CHECKOUT" not in os.environ:
         raise ValueError("Set HALO_COLD_CHECKOUT to a fresh clone of the commit to run")
@@ -62,7 +63,7 @@ if modal.is_local():
         raise ValueError("Launch from a checkout at the commit of the clone: the two hold different launchers")
     # Git's own folder and the two folders of agent-skill links are no part of what the command reads.
     image = image.env({"HALO_COLD_REVISION": require_clean_checkout(clone)}).add_local_dir(
-        clone, "/workspace", ignore=[".git", ".agents", ".claude"]
+        clone, WORKSPACE, ignore=[".git", ".agents", ".claude"]
     )
 
 
@@ -87,7 +88,8 @@ def claim(revision: str, label: str, mode: str, words: list[str]) -> tuple[Path,
     out = RESULTS / label
     # Modal starts a preempted input again. The second start stops here, before any model loads.
     out.mkdir(parents=True, exist_ok=False)
-    record = {"label": label, "revision": revision, "command": " ".join(words), "image": HALO_IMAGE}
+    # The record reads as not passed until the end, so one left by a start that was cut short says so.
+    record = {"label": label, "passed": False, "revision": revision, "command": " ".join(words), "image": HALO_IMAGE}
     record["provider"] = {
         "function_call_id": modal.current_function_call_id(),
         "input_id": modal.current_input_id(),
@@ -115,7 +117,7 @@ def execute(revision: str, adapter: str, adapter_commit: str, label: str, *, smo
     started = time.monotonic()
     process = subprocess.Popen(
         words,
-        cwd="/workspace",
+        cwd=WORKSPACE,
         env=build_environment(dict(os.environ), SCRATCH),
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -136,10 +138,11 @@ def execute(revision: str, adapter: str, adapter_commit: str, label: str, *, smo
             saver.join()
         if root is not None and root.is_dir():
             save_output(root, out)
+        record["passed"] = record.get("returncode") == 0 and (out / "output" / "finished.json").is_file()
         (out / "job.json").write_text(json.dumps(record, indent=2) + "\n")
         volume.commit()
-    if record["returncode"] != 0 or not (out / "output" / "finished.json").is_file():
-        raise RuntimeError(f"The command ended with status {record['returncode']} and no finished.json")
+    if not record["passed"]:
+        raise RuntimeError(f"The command ended with status {record['returncode']} or left no finished.json")
 
 
 @app.function(image=image, timeout=TIMEOUTS["run"], **RESOURCES)
@@ -161,15 +164,23 @@ def preflight(revision: str, label: str) -> None:
     out, record = claim(revision, label, "preflight", words)
     environment = build_environment(dict(os.environ), SCRATCH)
     started = time.monotonic()
-    subprocess.run(words, cwd="/workspace", env=environment, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(words, cwd=WORKSPACE, env=environment, check=True, stdout=subprocess.DEVNULL)
     probe = ["python", "-c", PROBE, *release_of_recipe()]
-    found = json.loads(subprocess.check_output(probe, cwd="/workspace", env=environment, text=True))
-    record |= {"found": found, "elapsed_seconds": time.monotonic() - started}
+    found = json.loads(subprocess.check_output(probe, cwd=WORKSPACE, env=environment, text=True))
+    wanted = {
+        "halo": f"{WORKSPACE}/halo/",
+        "competition.state_tracking": f"{WORKSPACE}/competition/state_tracking/",
+        "config": f"{SCRATCH}/hf/",
+    }
+    outside = [name for name, folder in wanted.items() if not str(found[name]).startswith(folder)]
+    record |= {
+        "found": found,
+        "outside": outside,
+        "passed": not outside,
+        "elapsed_seconds": time.monotonic() - started,
+    }
     (out / "job.json").write_text(json.dumps(record, indent=2) + "\n")
     volume.commit()
     sys.stdout.write(json.dumps(record, indent=2) + "\n")
-    packages = {"halo": "/workspace/halo/", "competition.state_tracking": "/workspace/competition/state_tracking/"}
-    if not all(str(found[name]).startswith(folder) for name, folder in packages.items()):
-        raise RuntimeError(f"The command would not import the clone's packages: {found}")
-    if not found["config"].startswith(f"{SCRATCH}/hf/"):
-        raise RuntimeError(f"The download went outside the scratch cache: {found['config']}")
+    if outside:
+        raise RuntimeError(f"Resolved outside the clone or the scratch cache: {outside} in {found}")
