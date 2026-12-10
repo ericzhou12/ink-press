@@ -9,6 +9,7 @@ import pytest
 from . import wc_inventory as study
 from . import wc_pilot as pilot
 from . import wc_reward_stress as stress
+from . import wc_state_evidence as evidence
 
 
 def test_rendered_truth_and_shortcuts():
@@ -68,11 +69,14 @@ def test_selection_and_abstention():
         study.score(journal(lambda _: False)[:-1])
 
 
-@pytest.mark.parametrize(("name", "module"), [("revision", stress), ("inventory", study)])
+@pytest.mark.parametrize(
+    ("name", "module"), [("revision", stress), ("inventory", study), ("state-evidence", evidence)]
+)
 def test_collect_isolated_and_blind(tmp_path, monkeypatch, name, module):
     tmp_path.chmod(0o700)
     seen = set()
     rows = module.cases()
+    before = 1255 if module is evidence else 231
     events = []
     clock = [0.0]
     monkeypatch.setattr(pilot.time, "monotonic", lambda: clock[0])
@@ -82,7 +86,7 @@ def test_collect_isolated_and_blind(tmp_path, monkeypatch, name, module):
     def fake(host, key, path, body=None):
         assert host == "us.whitecircle.com" and key == "dummy"
         if body is None:
-            return {"total_micros": 0, "message": {"count": 231 + len(events) // 2, "cost_micros": 0}}
+            return {"total_micros": 0, "message": {"count": before + len(events) // 2, "cost_micros": 0}}
         assert path == "/api/events"
         i, answer = divmod(len(events), 2)
         row = rows[i]
@@ -103,12 +107,17 @@ def test_collect_isolated_and_blind(tmp_path, monkeypatch, name, module):
         return {"messages": [message]}
 
     monkeypatch.setattr(pilot, "request", fake)
-    out = pilot.collect(name, tmp_path, "dummy", "mock", before=231)
-    assert len(seen) == 1024 and len(events) == 2048
+    if module is evidence:
+        with pytest.raises(ValueError, match="Unexpected baseline"):
+            pilot.collect(name, tmp_path, "dummy", "mock", before=231)
+    out = pilot.collect(name, tmp_path, "dummy", "mock", before=before)
+    assert len(seen) == module.N and len(events) == 2 * module.N
     assert not out.stat().st_mode & 0o077
     assert module.score([json.loads(line) for line in out.read_text().splitlines()])
-    with pytest.raises(FileExistsError):
-        pilot.collect(name, tmp_path, "dummy", "mock", before=1255)
+    after = before + module.N
+    error = ValueError if module is evidence else FileExistsError
+    with pytest.raises(error):
+        pilot.collect(name, tmp_path, "dummy", "mock", before=after)
 
 
 @pytest.mark.parametrize("error", ["charge", "overlap", "transport", "delay"])

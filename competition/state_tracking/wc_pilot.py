@@ -1,4 +1,4 @@
-"""One prepaid, registered 1,024-trial pilot. No live command by default."""
+"""Collect one registered panel on promotional credits. No live command by default."""
 
 import os
 import signal
@@ -8,7 +8,7 @@ from pathlib import Path
 
 from competition.role_conflict.application_reading.whitecircle.run_calibration import request, save
 
-from . import wc_correction, wc_inventory, wc_reward_stress
+from . import wc_correction, wc_inventory, wc_reward_stress, wc_state_evidence
 
 N = 1024
 HOST = "us.whitecircle.com"
@@ -32,10 +32,12 @@ def panel(name):
         study = wc_reward_stress
     elif name == "inventory":
         study = wc_inventory
+    elif name == "state-evidence":
+        study = wc_state_evidence
     else:
         raise ValueError("Unknown pilot")
     rows = study.cases()
-    if len(rows) != N or study.digest(rows) != study.FROZEN:
+    if len(rows) != study.N or study.digest(rows) != study.FROZEN:
         raise ValueError("Unregistered fixtures or policy")
     return rows, study.FROZEN
 
@@ -46,8 +48,9 @@ def collect(name, directory, key, environment, *, before):
     directory = Path(directory)
     if not key or not environment or directory.stat().st_mode & 0o077:
         raise ValueError("Missing credentials or nonprivate directory")
-    # Starting at 231 promo messages, allow at most the other pilot beforehand.
-    if before not in (231, 231 + N):
+    # The evidence panel follows the inventory pilot. Earlier options start at the original baseline.
+    allowed = (231 + N,) if name == "state-evidence" else (231, 231 + N)
+    if before not in allowed:
         raise ValueError("Unexpected baseline")
     end = time.monotonic() + SECONDS
     next_start = 0.0
@@ -62,7 +65,7 @@ def collect(name, directory, key, environment, *, before):
 
     def post(body):
         nonlocal next_start, events
-        if events >= 2 * N or len(body["events"]) != 1 or body.get("skip", False) is not (events % 2 == 0):
+        if events >= 2 * len(rows) or len(body["events"]) != 1 or body.get("skip", False) is not (events % 2 == 0):
             raise ValueError("Unexpected event count or billing mode")
         time.sleep(max(0, next_start - time.monotonic()))
         check_time()
