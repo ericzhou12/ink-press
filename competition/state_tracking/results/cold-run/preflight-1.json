@@ -1,0 +1,17 @@
+{
+  "label": "cold-preflight-1",
+  "revision": "eecbd35d18d86b00bcf2b7236b96e2f3c5836296",
+  "command": "python -m competition.state_tracking.reproduce --help",
+  "image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+  "provider": {
+    "function_call_id": "fc-01M9FDG56SJSNS2TVPJJRSR4SK",
+    "input_id": "in-01M9FDG56ZRBX5K2A9P372EP9S:1796887549170-0",
+    "task_id": "ta-01M9FDG5J90MXV3ENX3B7B7D3R"
+  },
+  "found": {
+    "halo": "/workspace/halo/__init__.py",
+    "competition": null,
+    "config": "/scratch/hf/hub/models--thinkingmachines--Inkling-2-Mini/snapshots/fcd43a4241eb71e9f56f5f4d4bb125438cc613d9/config.json"
+  },
+  "elapsed_seconds": 1.165030573000001
+}
