@@ -17,6 +17,10 @@ The rules ask the page for these things:
 The seven sections below are in the order the two agents agreed on December 10, so that both authors write to
 one list. No fact changed when the bullets were moved into it.
 
+One word for the measure. The manifest, the one-page description and the Space call it credit: a right reply
+earns 1 minus its generated tokens over 768, and the headline is the mean credit. The bullets below say score
+for the same quantity. Use credit in the article, and keep "score" for what the command does to a model.
+
 ## Title and summary
 
 *Your text.*
