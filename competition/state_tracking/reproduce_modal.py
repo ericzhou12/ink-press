@@ -80,6 +80,11 @@ def execute(revision: str, adapter: str, adapter_commit: str, label: str, *, smo
     out.mkdir(parents=True, exist_ok=False)
     words = command(adapter, adapter_commit, smoke=smoke)
     record = {"label": label, "revision": revision, "command": " ".join(words), "image": HALO_IMAGE}
+    record["provider"] = {
+        "function_call_id": modal.current_function_call_id(),
+        "input_id": modal.current_input_id(),
+        "task_id": os.environ.get("MODAL_TASK_ID"),
+    }
     (out / "job.json").write_text(json.dumps(record, indent=2) + "\n")
     volume.commit()
     record["gpu"] = subprocess.check_output(

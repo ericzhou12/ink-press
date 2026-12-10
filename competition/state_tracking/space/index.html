@@ -37,6 +37,7 @@ h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
 h2 { font-size: 20px; margin: 48px 0 12px; }
 p { margin: 0 0 12px; }
 .meta, .note, figcaption, .axis { color: var(--text-secondary); font-size: 14px; }
+.note code { overflow-wrap: anywhere; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 24px 0 0; }
 .tile { background: var(--surface-2); border-radius: 8px; padding: 14px 16px; }
 .tile .label { color: var(--text-secondary); font-size: 14px; }
@@ -60,21 +61,21 @@ pre {
   font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 .question { background: var(--surface-2); border-radius: 8px; padding: 14px 16px; }
-.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 12px; }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; margin-top: 12px; }
 .panel { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; }
 .panel header { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .panel .progress { margin: 6px 0 10px; font-size: 14px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .panel .reply { min-height: 220px; max-height: 420px; overflow: auto; }
 .answer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 15px; min-height: 36px; }
 .answer strong { font-variant-numeric: tabular-nums; }
-.bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 20px; }
+.bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; margin-top: 20px; }
 .chart h3 { font-size: 15px; margin: 0 0 8px; font-weight: 600; }
 .row { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 8px; margin-bottom: 2px; }
 .row .name { font-size: 13px; color: var(--text-secondary); }
 .track { position: relative; height: 16px; }
 .bar { position: absolute; left: 0; top: 0; height: 16px; border-radius: 0 4px 4px 0; min-width: 2px; }
 .track .tip { position: absolute; top: -2px; font-size: 13px; padding-left: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin: 4px 0 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--text-secondary); margin: 4px 0 10px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 th { text-align: left; font-weight: 600; color: var(--text-secondary); padding: 6px 8px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface-1); }
