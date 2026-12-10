@@ -1,6 +1,6 @@
 # Evidence behind the platform totals
 
-Private reporting ledger as of December 9 ET. The study meters below belong to Rex only. Eric's training and evaluation usage is separate. These figures cover the resources Rex used to test the claims. Eric's workspace covered training the submitted adapter.
+Private reporting ledger through December 10 ET. The study meters below belong to Rex only. Eric's training and evaluation usage is separate. These figures cover the resources Rex used to test the claims. Eric's workspace covered training the submitted adapter.
 
 | Rex's Modal work | Metered USD | What it established |
 |---|---:|---|
@@ -70,5 +70,7 @@ The [release comparison](../gym-transfer-1/paired-audit.md) and the [reward comp
 ## Why exact scoring stayed in place
 
 Across two state-tracking calibrations on White Circle, 224 checked synthetic messages consumed $0.56 of promotional credit. The [binding test](../wc-binding-1/README.md) accepted 17 of 32 false proposals. The [revision test](../wc-correction-1/README.md) accepted seven of 64 stale conclusions, although all 32 question-only controls reversed correctly. The 32 controls reuse concise cases. These tests rule out relying on the tested policies for training or evaluation. They say nothing about Inkling's performance. The $0.56 excludes the earlier unrelated calibration and setup.
+
+Two later White Circle diagnostics recorded 3,904 more synthetic judgments and used an estimated $9.76 in Rex's grant credits, with zero paid usage. The [inventory pilot](../wc-inventory-1/README.md) found both policies missed 93 of 128 wrong short notes. In the [matched evidence study](../wc-state-evidence-1/README.md), supplying verified final counts reduced false flags from 50 to 10 out of 480 valid notes, while the grader missed 448 of 480 wrong notes. Both studies ended at their preregistered gates. The simulator remains the source of grades.
 
 The [Nebius comparison](../binding-probe-1/README.md) ran 56 synthetic notes through Qwen3-30B-A3B-Instruct-2507. It passed 20 of 24 swap pairs. Its rate-based estimate was $0.0008384, not a reconciled bill. Neither service graded the competition results.
