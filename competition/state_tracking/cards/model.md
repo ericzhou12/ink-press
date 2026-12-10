@@ -16,6 +16,8 @@ A LoRA adapter for `thinkingmachines/Inkling-2-Mini`, made for the White Circle 
 
 Writeup: WRITEUP_ADDRESS
 
+Code: [ericzhou12/halo, branch `work`](https://github.com/ericzhou12/halo/tree/work/competition/state_tracking)
+
 The adapter was trained to shorten what the model writes while it follows a list of updates to a few
 quantities, with reward only for right answers. It was trained with Halo's offline GRPO on replies the release
 sampled itself, rewarded by how few tokens a right answer took. The table gives the counts right beside the
@@ -23,7 +25,7 @@ tokens for each test.
 
 ## Results
 
-| | Release | With this adapter |
+| Test | Release | With this adapter |
 |---|---|---|
 | Held-out questions, other bin names and other wording of steps and questions, one sampling seed, the 54 answered by all three models scored | 49 right, 453 generated tokens | 54 right, 250 tokens |
 | Development questions, three sampling seeds, 180 replies each, both models in one job | 177 right, 387 tokens | 179 right, 227 tokens |
@@ -89,7 +91,9 @@ scored.
 - This adapter is the run at training seed 0. A second run at seed 2 gives 222 generated tokens with 59 of 60
   right at sampling seed 0, where this one gives 226 with 59. On 36 new questions the runs at seeds 0, 2 and 3
   are right on all 36, as the release is, and write 38%, 39% and 40% fewer tokens than it. Only seed 3 was
-  trained for that check, and with every answer right it says nothing about accuracy.
+  trained for that check, and with every answer right it says nothing about accuracy. On one of the 36 all
+  three runs write 25 for a bin that holds 28. The answer does not depend on that bin, and all three answer
+  right. The release writes 28.
 - On 18 lists of 24 steps, twice the trained length, it wrote 47% fewer tokens and was right on 17 where the
   release was right on 18.
 - The saving is shorter writing of each step. The adapter still writes the updated numbers at nearly every

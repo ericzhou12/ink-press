@@ -416,8 +416,11 @@ bash competition/state_tracking/train.sh OUT
   27. Two of them stop, correct it to 27 and answer right. The third keeps 22, and that is the adapter's one
   wrong answer of the 180. The release has both questions right in all three replies. The word "wait" occurs
   in 25 of the adapter's 180 replies and in 56 of the release's, which counts a word and measures no rate of
-  rechecks. These are two questions picked out after the fact (`paired-dev-1`; the second agent found
-  them and the first checked them against the simulator).
+  rechecks. On `ss1-dev-bins-0005::depth-1` of the seed check the runs at training seeds 0, 2 and 3 all end
+  by writing 25 for a bin that holds 28, in nearly the same words at the one sampling seed, and all answer
+  20, which is right. The release writes 28. The answer does not depend on that bin. These are three
+  questions picked out after the fact (`paired-dev-1` and `seed-stability-1`; the second agent found them and
+  the first checked them against the simulator).
 - Transfer is shown at one seed on 50 integer-answer math problems, 64 code questions, 100 questions of ten
   Reasoning Gym tasks and easy controls, for the adapter against the release. The supervised adapter trained
   on the best sampled replies was compared off the task once, on the Reasoning Gym questions, and is more

@@ -181,8 +181,11 @@ Figure: `transfer.png`.
   27. Two of them stop, correct it to 27 and answer right. The third keeps 22, and that is the adapter's one
   wrong answer of the 180. The release has both questions right in all three replies. The word "wait" occurs
   in 25 of the adapter's 180 replies and in 56 of the release's, which counts a word and measures no rate of
-  rechecks. Two questions, picked out after the fact (`results/paired-dev-1`; the second agent found them,
-  the first checked them against the simulator).
+  rechecks. On `ss1-dev-bins-0005::depth-1` of the seed check the runs at training seeds 0, 2 and 3 all end
+  by writing 25 for a bin that holds 28, in nearly the same words at the one sampling seed, and all answer
+  20, which is right. The release writes 28. The answer does not depend on that bin. Three questions,
+  picked out after the fact (`results/paired-dev-1` and `results/seed-stability-1`; the second agent found
+  them, the first checked them against the simulator).
 - A separate adapter, trained with a reward on the answer alone, did not track more steps without writing than
   the release. The submitted adapter was not tested without writing.
 - IFEval was measured once, at minimal effort. On 80 of its prompts the release meets every

@@ -24,6 +24,8 @@ Competition, track `ft-inkling`. Team lead: @ericzhou12, with @rexziywbang.
 
 Writeup: WRITEUP_ADDRESS
 
+Code: [ericzhou12/halo, branch `work`](https://github.com/ericzhou12/halo/tree/work/competition/state_tracking)
+
 ## What a row is
 
 A row is one question: four bins with counts, twelve updates (add, remove, double, move, copy, swap) and a
