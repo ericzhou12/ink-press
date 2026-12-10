@@ -1,0 +1,48 @@
+{
+  "direct": {
+    "perfect_groups_of_64": 3,
+    "short": {
+      "false_flags_of_128": 27,
+      "misses_of_128": 93
+    },
+    "long": {
+      "false_flags_of_128": 10,
+      "misses_of_128": 100
+    },
+    "wrong_short": {
+      "prefer_long": 31,
+      "prefer_short": 93,
+      "abstain": 4
+    },
+    "right_short": {
+      "prefer_long": 19,
+      "prefer_short": 101,
+      "abstain": 8
+    },
+    "eligible_for_replication": false
+  },
+  "replay": {
+    "perfect_groups_of_64": 0,
+    "short": {
+      "false_flags_of_128": 25,
+      "misses_of_128": 93
+    },
+    "long": {
+      "false_flags_of_128": 14,
+      "misses_of_128": 99
+    },
+    "wrong_short": {
+      "prefer_long": 29,
+      "prefer_short": 93,
+      "abstain": 6
+    },
+    "right_short": {
+      "prefer_long": 20,
+      "prefer_short": 103,
+      "abstain": 5
+    },
+    "eligible_for_replication": false
+  },
+  "only_direct_perfect": 3,
+  "only_replay_perfect": 0
+}
