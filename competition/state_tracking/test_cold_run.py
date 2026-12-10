@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 from . import cold_run, reproduce
-
-COMMIT = "0123456789abcdef0123456789abcdef01234567"
+from . import rehearsal_audit as check
+from .test_reproduce import COMMIT, REPO, run_pair  # noqa: F401
 
 
 def test_command_is_the_manifest_command():
@@ -85,3 +85,21 @@ def test_only_a_fresh_clone_passes(tmp_path):
 def test_labels(label, mode):
     found = cold_run.LABEL.fullmatch(label)
     assert (found[1] if found else None) == mode
+
+
+def test_saved_output_passes_the_full_audit(run_pair, tmp_path):  # noqa: F811
+    """What the launcher keeps of a full run is all the audit reads, the six downloaded adapter files included."""
+    root = run_pair()
+    kept = tmp_path / "kept"
+    kept.mkdir()
+    saved = cold_run.save_output(root, kept)
+    assert saved == kept / "output"
+    names = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
+    assert names == sorted(p.relative_to(saved).as_posix() for p in saved.rglob("*") if p.is_file())
+    assert {f"checkpoint/{name}" for name in check.ADAPTER | check.PROCESSOR} <= set(names)
+    audit = check.audit(saved, full=(REPO, COMMIT))
+    assert audit["paired"]["both_graded"] == 180
+    assert all(audit[arm]["differences_from_archive"] == dict.fromkeys(check.FIELDS, 0) for arm in check.ARMS)
+    (saved / "checkpoint" / "adapter_config.json").unlink()
+    with pytest.raises(ValueError, match="rehearsal file"):
+        check.audit(saved, full=(REPO, COMMIT))

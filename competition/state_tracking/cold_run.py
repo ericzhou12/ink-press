@@ -4,6 +4,7 @@ shell gives a command, and the line that tells where the wrapper writes.
 """
 
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -39,3 +40,9 @@ def find_output_root(line: str) -> Path | None:
     """The directory the wrapper says it writes to, or None when ``line`` is not that announcement."""
     found = OUTPUT_LINE.fullmatch(line.strip())
     return Path(found[1]) if found else None
+
+
+def save_output(root: Path, out: Path) -> Path:
+    """Copy all the wrapper wrote into ``out`` and return the copy. Nothing is left out: the audit of a full
+    run checks the downloaded adapter files beside the replies."""
+    return Path(shutil.copytree(root, out / "output"))

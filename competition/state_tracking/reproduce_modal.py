@@ -21,7 +21,7 @@ import modal
 
 from competition.role_conflict.modal_app import HALO_IMAGE
 
-from .cold_run import LABEL, build_environment, command, find_output_root, require_clean_checkout
+from .cold_run import LABEL, build_environment, command, find_output_root, require_clean_checkout, save_output
 
 app = modal.App("halo-cold-rerun", include_source=False)
 volume = modal.Volume.from_name("halo-cold-rerun", create_if_missing=True, version=2)
@@ -29,7 +29,8 @@ RESULTS = Path("/mnt/cold")
 SCRATCH = Path("/scratch")
 ARMS = ("release", "adapter")
 SAVE_EVERY_S = 300
-TIMEOUTS = {"run": 28800, "smoke": 2700}  # a hard stop on GPU spend, in seconds
+# A hard stop on GPU spend, in seconds. With both start-up windows the two fit a $50 plan at the listed prices.
+TIMEOUTS = {"run": 27900, "smoke": 2700}
 RESOURCES = {
     "gpu": "H200",
     "volumes": {str(RESULTS): volume},
@@ -113,7 +114,7 @@ def execute(revision: str, adapter: str, adapter_commit: str, label: str, *, smo
         if saver is not None:
             saver.join()
         if root is not None and root.is_dir():
-            shutil.copytree(root, out / "output", ignore=shutil.ignore_patterns("checkpoint", "hub"))
+            save_output(root, out)
         (out / "job.json").write_text(json.dumps(record, indent=2) + "\n")
         volume.commit()
     if record["returncode"] != 0 or not (out / "output" / "finished.json").is_file():
