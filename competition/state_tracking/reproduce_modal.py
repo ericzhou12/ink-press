@@ -4,8 +4,10 @@ Clone the commit, then launch from the root of the working checkout:
   git clone --no-local . NEW_DIR && git -C NEW_DIR checkout --detach COMMIT
   HALO_COLD_CHECKOUT=NEW_DIR modal run --detach -m competition.state_tracking.reproduce_modal::rerun \
       --revision COMMIT --adapter OWNER/REPO --adapter-commit HUB_COMMIT --label cold-run-1
-`::rehearse` with `--label cold-smoke-1` runs the wrapper's six-question rehearsal the same way. The volume
-is this launcher's own and holds no model, so every model file is downloaded by the command.
+`::rehearse` with `--label cold-smoke-1` runs the wrapper's six-question rehearsal the same way, and
+`::preflight --revision COMMIT --label cold-preflight-1` checks the clone, the claim and the command's
+environment on a CPU, with no model and no adapter. The volume is this launcher's own and holds no model, so
+every model file is downloaded by the command.
 """
 
 import json
@@ -22,6 +24,7 @@ import modal
 from competition.role_conflict.modal_app import HALO_IMAGE
 
 from .cold_run import LABEL, build_environment, command, find_output_root, require_clean_checkout, save_output
+from .evaluate import release_of_recipe
 
 app = modal.App("halo-cold-rerun", include_source=False)
 volume = modal.Volume.from_name("halo-cold-rerun", create_if_missing=True, version=2)
@@ -30,17 +33,24 @@ SCRATCH = Path("/scratch")
 ARMS = ("release", "adapter")
 SAVE_EVERY_S = 300
 # A hard stop on GPU spend, in seconds. With both start-up windows the two fit a $50 plan at the listed prices.
-TIMEOUTS = {"run": 27900, "smoke": 2700}
-RESOURCES = {
-    "gpu": "H200",
+TIMEOUTS = {"run": 27900, "smoke": 2700, "preflight": 600}
+ONCE = {
     "volumes": {str(RESULTS): volume},
-    "cpu": (4, 4),
-    "memory": (16384, 65536),
     "startup_timeout": 420,
     "retries": 0,
     "max_containers": 1,
     "scaledown_window": 2,
 }
+RESOURCES = {"gpu": "H200", "cpu": (4, 4), "memory": (16384, 65536), **ONCE}
+# Where the command would import the two packages from, and one small file of the pinned base model fetched
+# with no token: what a run needs before any model loads.
+PROBE = """
+import importlib.util, json, sys
+from huggingface_hub import hf_hub_download
+found = {name: importlib.util.find_spec(name).origin for name in ("halo", "competition")}
+found["config"] = hf_hub_download(sys.argv[1], "config.json", revision=sys.argv[2], token=False)
+print(json.dumps(found))
+"""
 
 image = modal.Image.from_registry(HALO_IMAGE).entrypoint([]).env({"PYTHONPATH": "/workspace"})
 if modal.is_local():
@@ -66,19 +76,17 @@ def save_replies(root: Path, out: Path, stop: threading.Event) -> None:
         volume.commit()
 
 
-def execute(revision: str, adapter: str, adapter_commit: str, label: str, *, smoke: bool) -> None:
-    """Run the command once and keep its output under ``label`` on the volume. Raises ValueError on a label of
-    the other mode or a clone of another commit, FileExistsError when ``label`` was started before, and
-    RuntimeError off an H200 or when the command fails."""
+def claim(revision: str, label: str, mode: str, words: list[str]) -> tuple[Path, dict]:
+    """Start ``label`` once: its folder on the volume and its first job record. Raises ValueError on a label of
+    another mode or a clone of another commit, and FileExistsError when ``label`` was started before."""
     found = LABEL.fullmatch(label)
-    if not found or found[1] != ("smoke" if smoke else "run"):
-        raise ValueError(f"Expected a label like cold-{'smoke' if smoke else 'run'}-1, got {label!r}")
+    if not found or found[1] != mode:
+        raise ValueError(f"Expected a label like cold-{mode}-1, got {label!r}")
     if os.environ.get("HALO_COLD_REVISION") != revision:
         raise ValueError(f"The image holds a clone of {os.environ.get('HALO_COLD_REVISION')}, not {revision}")
     out = RESULTS / label
     # Modal starts a preempted input again. The second start stops here, before any model loads.
     out.mkdir(parents=True, exist_ok=False)
-    words = command(adapter, adapter_commit, smoke=smoke)
     record = {"label": label, "revision": revision, "command": " ".join(words), "image": HALO_IMAGE}
     record["provider"] = {
         "function_call_id": modal.current_function_call_id(),
@@ -87,12 +95,20 @@ def execute(revision: str, adapter: str, adapter_commit: str, label: str, *, smo
     }
     (out / "job.json").write_text(json.dumps(record, indent=2) + "\n")
     volume.commit()
+    (SCRATCH / "tmp").mkdir(parents=True)
+    return out, record
+
+
+def execute(revision: str, adapter: str, adapter_commit: str, label: str, *, smoke: bool) -> None:
+    """Run the command once and keep its output under ``label`` on the volume. Raises as ``claim`` does, and
+    RuntimeError off an H200 or when the command fails."""
+    words = command(adapter, adapter_commit, smoke=smoke)
+    out, record = claim(revision, label, "smoke" if smoke else "run", words)
     record["gpu"] = subprocess.check_output(
         ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"], text=True
     ).strip()
     if "H200" not in record["gpu"]:
         raise RuntimeError(f"Expected one H200, got {record['gpu']}")
-    (SCRATCH / "tmp").mkdir(parents=True)
     stop = threading.Event()
     saver = None
     root = None
@@ -134,3 +150,25 @@ def rerun(revision: str, adapter: str, adapter_commit: str, label: str) -> None:
 @app.function(image=image, timeout=TIMEOUTS["smoke"], **RESOURCES)
 def rehearse(revision: str, adapter: str, adapter_commit: str, label: str) -> None:
     execute(revision, adapter, adapter_commit, label, smoke=True)
+
+
+@app.function(image=image, timeout=TIMEOUTS["preflight"], cpu=(2, 2), memory=(4096, 4096), **ONCE)
+def preflight(revision: str, label: str) -> None:
+    """Check on a CPU what a run does before any model loads: the clone at /workspace, the claim, the wrapper
+    starting from the command's environment, and an anonymous download into the scratch cache. Raises as
+    ``claim`` does, and RuntimeError when a package or the download lands outside the clone or the scratch."""
+    words = [*command("OWNER/REPO", "COMMIT", smoke=False)[:3], "--help"]
+    out, record = claim(revision, label, "preflight", words)
+    environment = build_environment(dict(os.environ), SCRATCH)
+    started = time.monotonic()
+    subprocess.run(words, cwd="/workspace", env=environment, check=True, stdout=subprocess.DEVNULL)
+    probe = ["python", "-c", PROBE, *release_of_recipe()]
+    found = json.loads(subprocess.check_output(probe, cwd="/workspace", env=environment, text=True))
+    record |= {"found": found, "elapsed_seconds": time.monotonic() - started}
+    (out / "job.json").write_text(json.dumps(record, indent=2) + "\n")
+    volume.commit()
+    sys.stdout.write(json.dumps(record, indent=2) + "\n")
+    if not all(found[name].startswith(f"/workspace/{name}/") for name in ("halo", "competition")):
+        raise RuntimeError(f"The command would not import the clone's packages: {found}")
+    if not found["config"].startswith(f"{SCRATCH}/hf/"):
+        raise RuntimeError(f"The download went outside the scratch cache: {found['config']}")

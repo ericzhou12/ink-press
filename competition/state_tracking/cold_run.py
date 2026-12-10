@@ -8,7 +8,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-LABEL = re.compile(r"cold-(run|smoke)-[1-9]\d*")
+LABEL = re.compile(r"cold-(run|smoke|preflight)-[1-9]\d*")
 OUTPUT_LINE = re.compile(r"(?:full|smoke) output in (/\S+)")
 SCRATCH_VARIABLES = ("HF_HOME", "HF_DATASETS_CACHE", "TMPDIR", "HALO_DATA_ROOT")
 

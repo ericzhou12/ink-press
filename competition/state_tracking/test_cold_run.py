@@ -80,7 +80,14 @@ def test_only_a_fresh_clone_passes(tmp_path):
 
 
 @pytest.mark.parametrize(
-    ("label", "mode"), [("cold-run-1", "run"), ("cold-smoke-12", "smoke"), ("cold-run-0", None), ("cold-run-1x", None)]
+    ("label", "mode"),
+    [
+        ("cold-run-1", "run"),
+        ("cold-smoke-12", "smoke"),
+        ("cold-preflight-3", "preflight"),
+        ("cold-run-0", None),
+        ("cold-run-1x", None),
+    ],
 )
 def test_labels(label, mode):
     found = cold_run.LABEL.fullmatch(label)
