@@ -1,0 +1,47 @@
+{
+ "model": "thinkingmachines/Inkling-2-Mini",
+ "model_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": null,
+ "temperature": 0.7,
+ "max_tokens": 768,
+ "extra_body": {
+  "reasoning_effort": "minimal"
+ },
+ "generated": {
+  "split": "dev",
+  "n_sets": 1,
+  "item_seed": 0,
+  "draft_sentence": false,
+  "length": 12,
+  "n_bins": 4,
+  "roster_sha256": "166689c0858e9920af3cb5b7966c326c425066f5463039b3e053b2faf632a67a",
+  "sha256": "166689c0858e9920af3cb5b7966c326c425066f5463039b3e053b2faf632a67a"
+ },
+ "seeds": [
+  0
+ ],
+ "graded": 6,
+ "failed": 0,
+ "cut_off": 1,
+ "right": 0.8333333333333334,
+ "right_within_cap": {
+  "128": 0,
+  "192": 0,
+  "256": 0,
+  "320": 0,
+  "384": 0.3333333333333333,
+  "512": 0.8333333333333334,
+  "640": 0.8333333333333334,
+  "768": 0.8333333333333334
+ },
+ "mean_credit": 0.42122395833333337,
+ "mean_credit_interval": [
+  0.42122395833333337,
+  0.42122395833333337
+ ],
+ "mean_credit_by_seed": {
+  "0": 0.42122395833333337
+ },
+ "mean_completion_tokens": 444.5,
+ "mean_seconds": 80.46660791100001
+}

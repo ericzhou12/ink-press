@@ -1,0 +1,49 @@
+{
+ "model": "thinkingmachines/Inkling-2-Mini",
+ "model_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+ "adapter": "/scratch/tmp/inkling-dev-01jnu0z1/checkpoint",
+ "temperature": 0.7,
+ "max_tokens": 768,
+ "extra_body": {
+  "reasoning_effort": "minimal"
+ },
+ "generated": {
+  "split": "dev",
+  "n_sets": 1,
+  "item_seed": 0,
+  "draft_sentence": false,
+  "length": 12,
+  "n_bins": 4,
+  "roster_sha256": "166689c0858e9920af3cb5b7966c326c425066f5463039b3e053b2faf632a67a",
+  "sha256": "166689c0858e9920af3cb5b7966c326c425066f5463039b3e053b2faf632a67a",
+  "sha256 of adapter_model.safetensors": "452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee",
+  "sha256 of adapter_config.json": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0"
+ },
+ "seeds": [
+  0
+ ],
+ "graded": 6,
+ "failed": 0,
+ "cut_off": 0,
+ "right": 1,
+ "right_within_cap": {
+  "128": 0,
+  "192": 0,
+  "256": 1,
+  "320": 1,
+  "384": 1,
+  "512": 1,
+  "640": 1,
+  "768": 1
+ },
+ "mean_credit": 0.7178819444444444,
+ "mean_credit_interval": [
+  0.7178819444444444,
+  0.7178819444444444
+ ],
+ "mean_credit_by_seed": {
+  "0": 0.7178819444444444
+ },
+ "mean_completion_tokens": 216.66666666666666,
+ "mean_seconds": 44.47272147200001
+}

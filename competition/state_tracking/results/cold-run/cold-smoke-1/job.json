@@ -1,0 +1,15 @@
+{
+  "label": "cold-smoke-1",
+  "passed": true,
+  "revision": "81572d36778892a5cf327394613b83116cc24106",
+  "command": "python -m competition.state_tracking.reproduce erichyzhou/inkling-2-mini-state-tracking-lora e7d89a9e12010ef07a568a5c73725371b2e62624 --smoke",
+  "image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+  "provider": {
+    "function_call_id": "fc-01M9FWZJT01AXW3Q9SN5YBYMG8",
+    "input_id": "in-01M9FWZJT7FHGJQD6Q5QZM41RJ:1796903783259-0",
+    "task_id": "ta-01M9FWZK593D4K1T7X4N828T4R"
+  },
+  "gpu": "NVIDIA H200, 143771 MiB",
+  "returncode": 0,
+  "elapsed_seconds": 936.877944954
+}

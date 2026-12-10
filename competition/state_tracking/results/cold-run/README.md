@@ -1,8 +1,45 @@
 # Cold run
 
 [The launcher](../../reproduce_modal.py) runs the manifest's `run.command` once on one H200 from a fresh clone,
-with an empty model cache. The full run and its six-question rehearsal have not been started. Both need the
-adapter to be public, because the command downloads it with no token.
+with an empty model cache. Everything here ran on December 10 from a clone of private commit
+`81572d36778892a5cf327394613b83116cc24106`, in the public image `hopper-1.3.0`.
+
+The full run, label `cold-run-1`, started at 12:27 UTC and had not ended when this page was written. Its
+result is not here yet.
+
+## The public adapter
+
+The adapter is `erichyzhou/inkling-2-mini-state-tracking-lora` at Hub commit
+`e7d89a9e12010ef07a568a5c73725371b2e62624`. Both participants approved publishing it, its card and its
+license. [The receipt](public.json) is what the wrapper's public check printed, run with no token: the
+repository is public and not gated, its default revision is that commit, the six files inference loads have
+the checksums of the submitted adapter, and the card and license are the staged ones.
+
+## Rehearsal
+
+`cold-smoke-1` ran the command with the wrapper's `--smoke` flag: six development questions at sampling seed 0,
+both models. It is the first start that downloaded the base model, loaded it on the GPU and generated.
+
+| | Release | Adapter |
+|---|---|---|
+| Right of 6 | 5 | 6 |
+| Cut off at 768 tokens | 1 | 0 |
+| Generated tokens | 2,667 | 1,300 |
+| Replies that differ from the archive, in any of five fields | 0 | 0 |
+
+The archive is `results/dev-eval-1`, whose seed-0 replies were collected on December 6 on one H200 in the
+same public image, with the model read from a volume. The rehearsal downloaded the model, had the whole
+checkout as its workspace and did not set the allocator option those jobs had, and its twelve replies are
+the same in response, reasoning, finish reason, prompt tokens and generated tokens
+([the audit](cold-smoke-1/audit.json), which
+`python -B -m competition.state_tracking.rehearsal_audit competition/state_tracking/results/cold-run/cold-smoke-1`
+gives again from the files here).
+
+[The job record](cold-smoke-1/job.json) has `passed` true, the GPU's name and Modal's identifiers. The command
+took 937 seconds: 483 of requests to the release, 267 to the adapter, and 187 for the 20 GB download and two
+model loads. The 41 MB checkpoint folder the command downloaded is left out of this copy, since it is the
+public adapter. Modal's billing summary read 142.12 metered before and 143.66 after, and $0.00 billed both
+times.
 
 ## CPU preflight, December 10
 

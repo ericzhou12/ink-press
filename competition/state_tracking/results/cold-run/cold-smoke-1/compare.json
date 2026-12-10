@@ -1,0 +1,33 @@
+{
+ "changed": {
+  "adapter": [
+   null,
+   "/scratch/tmp/inkling-dev-01jnu0z1/checkpoint"
+  ],
+  "extra_body": [
+   {
+    "reasoning_effort": "minimal"
+   },
+   {
+    "reasoning_effort": "minimal"
+   }
+  ],
+  "draft_sentence": [
+   false,
+   false
+  ]
+ },
+ "scheduled_pairs": 6,
+ "first_missing": 0,
+ "second_missing": 0,
+ "both_graded": 6,
+ "difference": 0.2966579861111111,
+ "interval": [
+  0.2966579861111111,
+  0.2966579861111111
+ ],
+ "bounds_with_missing": [
+  0.2966579861111111,
+  0.2966579861111111
+ ]
+}

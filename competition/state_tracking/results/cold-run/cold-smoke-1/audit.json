@@ -1,0 +1,26 @@
+{
+  "release": {
+    "correct": 5,
+    "cutoffs": 1,
+    "generated_tokens": 2667,
+    "differences_from_archive": {
+      "response": 0,
+      "reasoning": 0,
+      "finish_reason": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    }
+  },
+  "adapter": {
+    "correct": 6,
+    "cutoffs": 0,
+    "generated_tokens": 1300,
+    "differences_from_archive": {
+      "response": 0,
+      "reasoning": 0,
+      "finish_reason": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    }
+  }
+}
