@@ -1,0 +1,21 @@
+{
+  "mode": "full",
+  "base": "thinkingmachines/Inkling-2-Mini",
+  "base_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "adapter": "erichyzhou/inkling-2-mini-state-tracking-lora",
+  "adapter_revision": "e7d89a9e12010ef07a568a5c73725371b2e62624",
+  "sha256": {
+    "adapter_model.safetensors": "452cac0555a3068da613622e67712ccbf0c80a3633e14779148014e9d95677ee",
+    "adapter_config.json": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0",
+    "chat_template.jinja": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+    "processor_config.json": "d7350adce18c8be4b607f261c8f0f7eabbf720bb7aaf648a43d4f8372bbacc2d",
+    "tokenizer.json": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+    "tokenizer_config.json": "23fb6a0a9dcbad6f2f799cea038ece2bc33d45e941e7a792e1a4e297388c2047"
+  },
+  "roster_sha256": "90249d67c9e713804a2f6008ddc29831554c5a391db0aa4a5fe9baf8d9dda6cf",
+  "seeds": [
+    0,
+    1,
+    2
+  ]
+}

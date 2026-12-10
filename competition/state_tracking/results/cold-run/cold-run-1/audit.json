@@ -1,0 +1,47 @@
+{
+  "release": {
+    "correct": 177,
+    "cutoffs": 3,
+    "generated_tokens": 69684,
+    "differences_from_archive": {
+      "response": 0,
+      "reasoning": 0,
+      "finish_reason": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    }
+  },
+  "adapter": {
+    "correct": 179,
+    "cutoffs": 0,
+    "generated_tokens": 40791,
+    "differences_from_archive": {
+      "response": 0,
+      "reasoning": 0,
+      "finish_reason": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    }
+  },
+  "mean_credit": {
+    "release": 0.4959201388888889,
+    "adapter": 0.7009114583333333
+  },
+  "paired": {
+    "scheduled_pairs": 180,
+    "first_missing": 0,
+    "second_missing": 0,
+    "both_graded": 180,
+    "difference": 0.20499131944444446,
+    "interval": [
+      0.1696976273148148,
+      0.23628472222222222
+    ],
+    "bounds_with_missing": [
+      0.20499131944444446,
+      0.20499131944444446
+    ]
+  },
+  "elapsed_seconds": 21642.821577843,
+  "request_seconds": 21457.995290459985
+}
