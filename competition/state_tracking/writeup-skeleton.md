@@ -243,6 +243,12 @@ Figure: `transfer.png`.
 - Score: `python -m competition.state_tracking.evaluate --split dev --out OUT --adapter ADAPTER_DIR`, and the same
   without `--adapter` for the base model. Each call needs a fresh `OUT`. The base model loads at the revision the
   recipe pins.
+- Both models in one command:
+  `python -m competition.state_tracking.reproduce erichyzhou/inkling-2-mini-state-tracking-lora e7d89a9e12010ef07a568a5c73725371b2e62624`.
+  It downloads the base model and the public adapter with no token. Run once on December 10 from a fresh clone
+  on one H200 with an empty model cache, it took 361 minutes and gave all 360 replies of the headline job
+  again, the same in text, finish reason and token counts (`results/cold-run`). With `--smoke` it scores six
+  questions at seed 0 for both models, which took 937 seconds.
 - Keep the adapter unmerged, as the command does. In the second agent's simulation on two samples of the base
   weights, storing a merge in BF16 rounded 76% to 77% of the changed entries back to the base value, with a
   cosine of 0.71 to 0.72 between what was left and the intended update. In FP32 nearly all sampled changes

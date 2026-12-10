@@ -40,14 +40,15 @@ The adapter lost one answer the release had and gained three where the release w
 ## How to reproduce
 
 ```bash
-python -m competition.state_tracking.evaluate --split dev --model thinkingmachines/Inkling-2-Mini --out OUT \
-    --adapter ADAPTER_DIR
+python -m competition.state_tracking.reproduce erichyzhou/inkling-2-mini-state-tracking-lora \
+    e7d89a9e12010ef07a568a5c73725371b2e62624
 ```
 
-One H200. Leave out `--adapter ADAPTER_DIR` to score the base model, and keep the adapter unmerged. The three
-seeds took 3.5 hours of requests for the release and 2.4 for the adapter. `run.command` in the manifest is not
-set yet: it will run both models from the public adapter. `bash competition/state_tracking/train.sh OUT`
-retrains the adapter in 27 minutes and gave the submitted weights byte for byte.
+One H200, 361 minutes. The command downloads the base model and the public adapter with no token and scores
+both, with the adapter unmerged. Run once on December 10 from a fresh clone with an empty model cache, it
+gave all 360 replies of the headline job again, the same in text, finish reason and token counts
+(`results/cold-run`). With `--smoke` it scores six questions at seed 0 for both models, which took 937
+seconds. The manifest holds the command that scores one model and the training command.
 
 ## What it builds on
 
