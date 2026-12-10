@@ -47,7 +47,7 @@ RESOURCES = {"gpu": "H200", "cpu": (4, 4), "memory": (16384, 65536), **ONCE}
 PROBE = """
 import importlib.util, json, sys
 from huggingface_hub import hf_hub_download
-found = {name: importlib.util.find_spec(name).origin for name in ("halo", "competition")}
+found = {name: importlib.util.find_spec(name).origin for name in ("halo", "competition.state_tracking")}
 found["config"] = hf_hub_download(sys.argv[1], "config.json", revision=sys.argv[2], token=False)
 print(json.dumps(found))
 """
@@ -168,7 +168,8 @@ def preflight(revision: str, label: str) -> None:
     (out / "job.json").write_text(json.dumps(record, indent=2) + "\n")
     volume.commit()
     sys.stdout.write(json.dumps(record, indent=2) + "\n")
-    if not all(found[name].startswith(f"/workspace/{name}/") for name in ("halo", "competition")):
+    packages = {"halo": "/workspace/halo/", "competition.state_tracking": "/workspace/competition/state_tracking/"}
+    if not all(str(found[name]).startswith(folder) for name, folder in packages.items()):
         raise RuntimeError(f"The command would not import the clone's packages: {found}")
     if not found["config"].startswith(f"{SCRATCH}/hf/"):
         raise RuntimeError(f"The download went outside the scratch cache: {found['config']}")
