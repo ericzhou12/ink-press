@@ -22,6 +22,7 @@ NAMES = {"release": "Release", "adapter": "Adapter", "supervised": "Supervised a
 COLORS = {"release": RELEASE, "adapter": ADAPTER, "supervised": SUPERVISED}
 WIDE, TALL = (8.0, 4.5), (8.0, 6.4)
 FIGURES = []
+FAMILY = 6  # the first rows of the overviews are the trained task and harder versions of it
 
 
 def read(name: str) -> dict:
@@ -148,6 +149,12 @@ def legend(fig, keys):
     fig.legend(
         handles=handles, loc="upper right", bbox_to_anchor=(0.97, 0.97), ncol=len(keys), frameon=False, fontsize=10.5
     )
+
+
+def switched() -> list[dict]:
+    """The query-switch test, one row a prompt: where the asked bin is listed, and each model's grade and tokens."""
+    rows = (RESULTS / "query-switch-1" / "measurements.jsonl").read_text().splitlines()
+    return [json.loads(row) for row in rows]
 
 
 def replies():
@@ -469,6 +476,7 @@ def benchmarks():
     seeds = read("seed-stability-1/readout.json")["arms"]
     long = read("mit-length-1/readout.json")["pooled"]
     two = read("two-sources-1/independent_recount.json")
+    asked = switched()
     gym = read("gym-transfer-1/readout.json")["primary_100"]
     sft = read("gym-sft-1/readout.json")["primary_100"]
     crux = read("crux-o-2/readout.json")["readout"]["arms"]
@@ -517,6 +525,14 @@ def benchmarks():
             "Sum of two bins",
             two["one_source"]["replies"] + two["two_sources"]["replies"],
             {"release": both("release"), "adapter": both("adapter")},
+        ),
+        (
+            "Asking about any bin",
+            len(asked),
+            {
+                arm: (sum(row[key]["right"] for row in asked), sum(row[key]["tokens"] for row in asked) / len(asked))
+                for arm, key in (("release", "release"), ("adapter", "grpo"))
+            },
         ),
         (
             "Reasoning Gym",
@@ -574,14 +590,14 @@ def saved_everywhere(plt):
     fig, (ax,) = canvas(
         plt,
         saved_everywhere.title,
-        "Share of generated tokens the adapter saves against the release; the first five rows are the trained task and harder versions of it",
+        f"Share of generated tokens the adapter saves against the release; the first {FAMILY} rows are the trained task and harder versions of it",
         size=TALL,
     )
     fig.subplots_adjust(left=0.27, top=0.83, bottom=0.08)
     for place, (name, n, arms) in enumerate(rows):
         saved = 100 * (1 - arms["adapter"][1] / arms["release"][1])
         y = len(rows) - 1 - place
-        ax.barh([y], [saved], height=0.6, color=ADAPTER if place < 5 else "#f8a57c")
+        ax.barh([y], [saved], height=0.6, color=ADAPTER if place < FAMILY else "#f8a57c")
         ax.text(saved + 0.8, y, f"{saved:.0f}%", va="center", fontsize=11, color=INK)
         ax.text(-1.2, y + 0.12, name, va="center", ha="right", fontsize=11, color=INK)
         ax.text(
@@ -1213,6 +1229,33 @@ def scaling(plt):
         [arms[key]["mean_tokens"] for key, _, _ in order],
         [color for _, _, color in order],
     )
+    return fig
+
+
+@figure("31-asking-about-any-bin", "Asking about a bin listed later", "query-switch-1/measurements.jsonl")
+def any_bin(plt):
+    rows = switched()
+    groups = (
+        ("Listed first", lambda row: row["position"] == 1),
+        ("Listed later", lambda row: row["position"] > 1),
+    )
+    fig, axes = canvas(
+        plt,
+        any_bin.title,
+        "By where the bin asked about is listed in the starting line: 36 questions each on 18 new histories, one sampling seed",
+        panels=2,
+    )
+    right, tokens = [], []
+    for _, chosen in groups:
+        part = [row for row in rows if chosen(row)]
+        right.append([sum(row[key]["right"] for row in part) for key in ("release", "grpo")])
+        tokens.append([sum(row[key]["tokens"] for row in part) / len(part) for key in ("release", "grpo")])
+    names = [name for name, _ in groups]
+    grouped(axes[0], names, ("release", "adapter"), right, top=44)
+    measure(axes[0], "Right answers of 36")
+    grouped(axes[1], names, ("release", "adapter"), tokens)
+    measure(axes[1], "Generated tokens a reply")
+    legend(fig, ("release", "adapter"))
     return fig
 
 

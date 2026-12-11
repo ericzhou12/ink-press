@@ -35,3 +35,4 @@ release, orange the adapter and green a supervised adapter in every figure.
 | `28-draft-instruction.png` | One sentence asking for a short draft does not help | `probe-st-2/readout.json` |
 | `29-where-the-saving-is.png` | The saving is in the text of the steps | `rank-direction-1 (numbers sheet, claim 7)` |
 | `30-scaling-the-update.png` | Scaling the adapter's update scales the saving | `weight-edit-1/readout.json` |
+| `31-asking-about-any-bin.png` | Asking about a bin listed later | `query-switch-1/measurements.jsonl` |

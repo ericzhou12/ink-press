@@ -245,16 +245,15 @@ ARTICLE = (
                         Ref(12, "fewer tokens on later targets both solved"),
                     ),
                     (
-                        "Matched or beat both accuracy counts and saved ≥20% on later targets both solved?",
+                        "Combined rule met: no fewer right on either count, and at least 20% fewer tokens on later targets both solved",
                         "",
                         Ref(12, "combined rule met"),
                     ),
                 ),
             ),
             Table(
-                "An always-first rule would miss every later target. The release already solved them all. "
-                "GRPO used fewer tokens to answer them. The answers alone cannot tell us whether the "
-                "model tracked all four bins or reconstructed one count. The one miss came with fjord listed first.",
+                "History 12, the one with the adapter's miss: the counts of two of its bins over its last four "
+                "steps (results/query-switch-1/example.json).",
                 ("History 12", "Fjord", "Krill"),
                 (
                     ("After step 9", Ref(12, "fjord after step 9"), Ref(12, "krill after step 9")),
@@ -264,8 +263,8 @@ ARTICLE = (
                 ),
             ),
             Table(
-                "Fjord stays at 16. The wrong answer, 20, matches krill’s final count. This is consistent with "
-                "returning the wrong bin, but the cause is unknown. Reordering also changes the sampling stream.",
+                "The answers to the question about fjord on history 12, with fjord listed first and listed third "
+                "in the starting line. Reordering the line also changes the sampling stream.",
                 ("Same question, same updates", "Release", "Adapter"),
                 (
                     (

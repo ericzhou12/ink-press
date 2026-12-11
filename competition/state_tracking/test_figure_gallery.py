@@ -22,13 +22,16 @@ def test_the_index_lists_exactly_the_figures_in_the_folder():
 
 def test_the_overview_rows_are_the_readouts_values():
     rows = {name: (questions, arms) for name, questions, arms in benchmarks()}
-    assert list(rows)[:5] == [
+    assert list(rows)[: figure_gallery.FAMILY] == [
         "Development questions",
         "Held-out questions",
         "New questions",
         "Lists of 24 steps",
         "Sum of two bins",
+        "Asking about any bin",
     ]
+    assert rows["Asking about any bin"][0] == 72
+    assert [rows["Asking about any bin"][1][arm][0] for arm in ("release", "adapter")] == [72, 71]
     questions, arms = rows["Development questions"]
     assert questions == 180 and (arms["release"][0], arms["adapter"][0]) == (177, 179)
     assert round(100 * (1 - arms["adapter"][1] / arms["release"][1])) == 41
