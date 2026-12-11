@@ -74,3 +74,17 @@ def test_the_article_holds_the_authors_text_and_refuses_a_final_build_without_it
     assert final[2]["paragraphs"] == ["Written for 3.", "Second."] and final[6]["paragraphs"] == [
         "Team lead: @someone"
     ]
+
+
+def test_query_switch_tables_show_the_missed_pair_and_the_two_bin_states():
+    section = article(final=False)[4]
+    by_header = {table["head"][0]: table["rows"] for table in section["tables"]}
+    comparison = by_header["Changing the target"]
+    assert comparison[1] == ["Target later, right of 36", "36", "36"]
+    assert comparison[2] == ["Pairs solved of 36", "36", "35"]
+    assert comparison[-2][-1] == "40.7%" and comparison[-1][-1] == "no"
+    assert [r[1:] for r in by_header["History 12"]] == [["25", "8"], ["8", "25"], ["16", "25"], ["16", "20"]]
+    assert by_header["Same question, same updates"] == [
+        ["Fjord listed first", "16", "20"],
+        ["Fjord listed third", "16", "16"],
+    ]

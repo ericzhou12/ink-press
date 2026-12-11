@@ -21,6 +21,13 @@ went from $30.84233587 just after shutdown to $30.84629143 at 12:30 UTC, or **$3
 against the $45 reservation. The workspace still showed $0 billed. This reading
 includes seven hourly buckets and can change as metering settles.
 
+## December 11 follow-up
+
+[QUERY-SWITCH-1](../query-switch-1/README.md) used six H200 workers on Rex's account for 144
+requests. The [receipts](../query-switch-1/receipts.json) sum to 9,297.54 worker seconds.
+The app stopped at 20:59 UTC. At 21:03 UTC the hourly app report read $13.89 metered and the
+workspace showed $0 billed. This study falls outside the December 10 totals.
+
 ## How long the headline comparison took
 
 On the single H200 in [PAIRED-DEV-1](../paired-dev-1/job.json), summing the `seconds` field

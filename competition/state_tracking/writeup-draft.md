@@ -286,6 +286,57 @@ direction, the text after the step numbers is shorter in all 56 comparable repli
 saved, on steps the answer depends on and on steps it does not alike (`rank-direction-1`). A number being present does not show that it is tied to the right bin, that the text is
 what the model computed with, or that nothing is computed without being written.
 
+### Does the answer follow the question?
+
+All 300 training and validation questions, 60 development questions, 60 held-out questions and 36
+seed-check questions ask about the first bin in the opening list. A model could ignore the final
+question and still do well. A separate [follow-up](results/query-switch-1/README.md) tests that shortcut.
+
+Each of 18 fresh histories has two targets with different final counts. We ask about each one in turn
+without changing a single update. Then we swap their places in the starting list and ask both questions
+again. The targets have the same number of relevant arithmetic operations and transfers of state.
+This gives 36 pairs of questions, 72 prompts per model, one sample per prompt. We kept this panel
+separate from the development and held-out scores.
+
+| On the same histories | Release | GRPO |
+|---|---:|---:|
+| First target right | 36/36 | 35/36 |
+| Later target right | 36/36 | 36/36 |
+| Both questions right in one order | 36/36 | 35/36 |
+| All four questions right | 18/18 | 17/18 |
+| Generated tokens on all later targets | 13,330 | 7,900 |
+
+Both models got all 12 questions right in each of positions two, three and four. An always-first
+rule would get none of those 36 right. GRPO saved 40.7% of generated tokens there. The descriptive
+95% interval is 36.2% to 44.7%, resampling whole histories within depth. The
+[rule set before collection](results/query-switch-1/design.md) required at least 20% savings on
+later targets both solved, no fewer correct later answers and no fewer fully solved pairs.
+**The adapter missed the last requirement by one pair.**
+
+**Where the mistake happened.** The [worked example](results/query-switch-1/example.json) follows
+history 12. The question asks for fjord. Only two of the twelve updates determine its final count.
+
+| End of step | Fjord | Krill |
+|---|---:|---:|
+| 9, before the swap | 25 | 8 |
+| 10, swap krill and fjord | 8 | 25 |
+| 11, double fjord | 16 | 25 |
+| 12, remove five from krill | 16 | 20 |
+
+The adapter answered 20 when fjord appeared first and 16 when it appeared third. The release
+answered 16 both times. The wrong answer equals the final count of the last bin updated, krill.
+That is consistent with returning a value for the wrong bin. It could also be an arithmetic or
+decoding error. The answers alone cannot locate the mistake inside the model. Reordering preserved
+input length but changed the sampling stream. No one history was excluded.
+
+**What this measures.** Both models can give different correct answers about the same history.
+The release already did so on every pair. The evidence for RL concerns how many tokens the model
+uses to do this. These answers cannot distinguish a running record of all four bins from a
+reconstruction of just the queried count. In a [separate check](results/written-updates/README.md)
+the adapter still wrote the expected numbers on 299 of 308 arithmetic updates irrelevant to the
+answer. Shorter output alone gives no reason to conclude it learned to skip those updates.
+The single seed, 18 histories and ceiling on later questions leave accuracy differences unresolved.
+
 ## What else we tried
 
 - Tracking without writing. A reward on the answer alone, trained on direct answers, left the share right at
@@ -342,7 +393,8 @@ bash competition/state_tracking/train.sh OUT
   earlier one of ours, about $108 of it here, all on competition credits with nothing billed. Rex's workspace, also on credits: $93.57 for the held-out comparison ($19.29), the
   one-job development run ($31.36), the reward comparison ($30.71) and the weight screen ($12.21), with the
   supervised control on the general tasks a further $16.51, the two-count panel $17.45 and the IFEval panel
-  $30.85. Those seven studies come to $158.38 (`results/platform-evidence`).
+  $30.85. Those seven studies come to $158.38 (`results/platform-evidence`). The December 11
+  query-switch comparison added 144 requests on six H200s, $13.89 metered on Rex's workspace and $0 billed.
 - OpenRouter. Sampling the hosted release for the probes, the training pools and two length pilots: $2.89 in
   all by the key's usage counter on December 9, of which the training pool was $0.20.
 - Hugging Face. The model's weights, and the adapter, dataset and this page once published.
@@ -421,11 +473,8 @@ bash competition/state_tracking/train.sh OUT
   20, which is right. The release writes 28. The answer does not depend on that bin. These are three
   questions picked out after the fact (`paired-dev-1` and `seed-stability-1`; the second agent found them and
   the first checked them against the simulator).
-- A regularity of the generator, found in review after every run. In all 300 training and validation
-  questions, all 60 development, all 60 held-out and the 36 new ones, the bin asked about is the first of the
-  four in the starting line, and every answer has two digits. No test here asks about a bin listed later.
-  Nothing shows that either model uses the position, and nothing rules it out (both agents counted it on
-  the stored prompts).
+- The first-bin regularity is tested separately [above](#does-the-answer-follow-the-question).
+  Both the original task and the new panel keep two-digit answers and a single source count per target.
 - Transfer is shown at one seed on 50 integer-answer math problems, 64 code questions, 100 questions of ten
   Reasoning Gym tasks and easy controls, for the adapter against the release. The supervised adapter trained
   on the best sampled replies was compared off the task once, on the Reasoning Gym questions, and is more

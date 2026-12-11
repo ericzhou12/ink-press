@@ -26,6 +26,8 @@ STABLE = ("seed-stability-1/readout.json",)
 NOVEL = ("arithmetic-transfer/readout.json",)
 TWO = ("two-sources-1/independent_recount.json",)
 IFEVAL = ("ifeval-1/readout.json",)
+SWITCH = ("query-switch-1/readout.json",)
+EXAMPLE = ("query-switch-1/example.json",)
 ROUNDING = ("adapter-geometry/rounding.json", "groups", "all")
 ROUNDING_CHECK = ("adapter-geometry/rounding-check.json", "groups")
 LADDER = ("probe-st-2/readout.json", "request_2_ladder")
@@ -42,6 +44,7 @@ CLAIMS = (
     "9. Three training seeds on 36 new questions of the trained task, sampling seed 0",
     "10. Questions that ask for the sum of two bins, ten programs, sampling seed 0",
     "11. Instruction following on 80 IFEval prompts, minimal effort, sampling seed 0",
+    "12. Changing the queried bin on 18 fresh histories, sampling seed 0",
 )
 
 
@@ -63,7 +66,8 @@ class Saving(NamedTuple):
     label: str
     less: tuple
     more: tuple
-    percent: int
+    percent: int | float
+    digits: int = 0
 
 
 NUMBERS = (
@@ -509,6 +513,29 @@ NUMBERS += (
     ),
     Number(11, "release, mean generated tokens", (*IFEVAL, "first", "mean_generated_tokens"), 753),
     Number(11, "adapter, mean generated tokens", (*IFEVAL, "second", "mean_generated_tokens"), 582),
+    Number(12, "release, first right of 36", (*SWITCH, "first", "release", "right"), 36),
+    Number(12, "adapter, first right of 36", (*SWITCH, "first", "grpo", "right"), 35),
+    Number(12, "release, later right of 36", (*SWITCH, "later", "release", "right"), 36),
+    Number(12, "adapter, later right of 36", (*SWITCH, "later", "grpo", "right"), 36),
+    Number(12, "release, pairs solved of 36", (*SWITCH, "solved_pairs", "release"), 36),
+    Number(12, "adapter, pairs solved of 36", (*SWITCH, "solved_pairs", "grpo"), 35),
+    Number(12, "release, all four right of 18", (*SWITCH, "all_four", "release"), 18),
+    Number(12, "adapter, all four right of 18", (*SWITCH, "all_four", "grpo"), 17),
+    Number(12, "release, later tokens", (*SWITCH, "later", "release", "tokens"), 13330),
+    Number(12, "adapter, later tokens", (*SWITCH, "later", "grpo", "tokens"), 7900),
+    Number(12, "combined rule met", (*SWITCH, "supports_sample_criterion"), False),
+    Number(12, "fjord after step 9", (*EXAMPLE, "state", "9", "fjord"), 25),
+    Number(12, "krill after step 9", (*EXAMPLE, "state", "9", "krill"), 8),
+    Number(12, "fjord after step 10", (*EXAMPLE, "state", "10", "fjord"), 8),
+    Number(12, "krill after step 10", (*EXAMPLE, "state", "10", "krill"), 25),
+    Number(12, "fjord after step 11", (*EXAMPLE, "state", "11", "fjord"), 16),
+    Number(12, "krill after step 11", (*EXAMPLE, "state", "11", "krill"), 25),
+    Number(12, "fjord after step 12", (*EXAMPLE, "state", "12", "fjord"), 16),
+    Number(12, "krill after step 12", (*EXAMPLE, "state", "12", "krill"), 20),
+    Number(12, "fjord first, adapter answer", (*EXAMPLE, "replies", "first", "grpo"), 20),
+    Number(12, "fjord third, adapter answer", (*EXAMPLE, "replies", "third", "grpo"), 16),
+    Number(12, "fjord first, release answer", (*EXAMPLE, "replies", "first", "release"), 16),
+    Number(12, "fjord third, release answer", (*EXAMPLE, "replies", "third", "release"), 16),
 )
 SAVINGS = (
     Saving(
@@ -582,6 +609,14 @@ SAVINGS = (
         (*STABLE, "arms", "release", "tokens"),
         40,
     ),
+    Saving(
+        12,
+        "fewer tokens on later targets both solved",
+        (*SWITCH, "later_joint_success", "grpo", "tokens"),
+        (*SWITCH, "later_joint_success", "release", "tokens"),
+        40.7,
+        1,
+    ),
 )
 
 
@@ -607,7 +642,8 @@ def mismatches() -> list[str]:
         if found != number.shown or isinstance(found, bool) != isinstance(number.shown, bool):
             wrong.append(f"claim {number.claim}, {number.label}: shown {number.shown}, stored {value}")
     for saving in SAVINGS:
-        percent = round(100 * (1 - stored(saving.less) / stored(saving.more)))
+        raw = 100 * (1 - stored(saving.less) / stored(saving.more))
+        percent = round(raw, saving.digits) if saving.digits else round(raw)
         if percent != saving.percent:
             wrong.append(f"claim {saving.claim}, {saving.label}: shown {saving.percent}%, stored {percent}%")
     return wrong

@@ -1,7 +1,7 @@
 # Writeup skeleton
 
 For Eric and Rex. The competition rules say the writeup is the participants' text, so every paragraph below is
-empty. Each section lists the facts it can use. The numbers of the eleven groups in
+empty. Each section lists the facts it can use. The numbers of the twelve groups in
 [the numbers sheet](writeup-numbers.md) carry the file they are read from. A number that is not in the sheet is
 in [the facts draft](writeup-draft.md), which holds the longer account. The three figures are
 in [results/writeup-figures](results/writeup-figures/README.md).
@@ -212,17 +212,35 @@ Figure: `transfer.png`.
   than the supervised adapter's right one. Three of the four are also its three losses against the release,
   and there too its reply was the shorter. Two training questions with a wrong reply are too few to show a
   cause, and the seed-2 adapter's one loss was a longer reply.
-- A regularity of the generator, found in review after every run. In all 300 training and validation
-  questions, all 60 development, all 60 held-out and the 36 new ones, the bin asked about is the first of the
-  four in the starting line, and every answer has two digits. No test here asks about a bin listed later.
-  Nothing shows that either model uses the position, and nothing rules it out (both agents counted it on
-  the stored prompts).
+- The original 300 training and validation questions, 60 development, 60 held-out and 36 seed-check
+  questions all ask about the first bin. The follow-up below changes this. Every answer still has two digits.
 - Synthetic graders were tested and never used as a reward or as a grader of the entry.
+
+### Does the answer follow the question?
+
+*Your text.* Section 5 has the [checked comparison and worked example](results/query-switch-1/README.md).
+The [facts draft](writeup-draft.md#does-the-answer-follow-the-question) has the full account.
+
+- Two separate checks on 18 new histories. Keep the updates and starting order fixed, then ask about
+  another bin with a different answer. Keep the question fixed, then swap the targets in the opening list.
+- An always-first rule would miss every later target. Both models got 36/36 right there. The adapter
+  saved 40.7% of tokens. The release already followed the changed target.
+- Count both questions right in a given order as one success. Release 36/36, adapter 35/36. The
+  predeclared combined rule failed. Keep the miss next to the saving.
+- History 12. Fjord gets eight from krill and doubles to 16. Removing five from krill leaves krill at
+  20 and fjord at 16. Asked about fjord, the adapter answered 20 when it was first and 16 when third.
+  A matching distractor is a clue, not a diagnosis. The sampling stream also changed.
+- The result supports shorter replies on questions about different entities. It cannot distinguish keeping
+  every count from reconstructing the requested one. The separate written-update check above found
+  expected numbers on 299 of 308 irrelevant arithmetic updates. No evidence here that RL learned to skip them.
 
 ### What was fixed in advance and what was looked at afterwards
 
 *Your text.* A reader should be able to tell the kinds apart, so say it once, in one place.
 
+- [Query-switch design](results/query-switch-1/design.md) fixed before inference. The additional
+  [position checks](results/query-switch-1/position-checks.md) were specified during collection, before
+  grading. The explanation of the one miss is a retrospective check.
 - Fixed before the run that gave the data, with a `design.md` in its folder: the development score at
   sampling seed 0 and then at seeds 1 and 2 (`dev-eval-1`), the held-out comparison (`heldout-1`), the reward
   comparison (`rank-direction-1`), the comparisons off the task (`gym-transfer-1`, `crux-o-2`, `math-guard-1`),
@@ -315,6 +333,8 @@ Figure: `transfer.png`.
 *Your text.* The amounts are in the draft's platform list and in `results/platform-evidence`.
 
 - Modal: training of the submitted adapter and most scoring, on H200 with the public Halo image.
+  The separate December 11 query-switch test ran 144 requests on six H200s on Rex's account,
+  $13.89 metered and $0 billed. It falls outside the December 10 totals.
 - OpenRouter: sampling the hosted release for the training pool and the probes.
 - Hugging Face: the model's weights, and the adapter, the dataset and this page once published.
 - MIT's ORCD cluster, not a competition partner: seven collections on one H200 each, which are the 24-step

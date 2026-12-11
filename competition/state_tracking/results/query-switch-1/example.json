@@ -1,0 +1,42 @@
+{
+  "block": 12,
+  "replies": {
+    "first": {
+      "grpo": 20,
+      "item_id": "c0818f4bd34681a9497d86df",
+      "release": 16
+    },
+    "third": {
+      "grpo": 16,
+      "item_id": "e5579b699f2e92b329fd5d17",
+      "release": 16
+    }
+  },
+  "state": {
+    "10": {
+      "amber": 17,
+      "fjord": 8,
+      "garnet": 10,
+      "krill": 25
+    },
+    "11": {
+      "amber": 17,
+      "fjord": 16,
+      "garnet": 10,
+      "krill": 25
+    },
+    "12": {
+      "amber": 17,
+      "fjord": 16,
+      "garnet": 10,
+      "krill": 20
+    },
+    "9": {
+      "amber": 17,
+      "fjord": 25,
+      "garnet": 10,
+      "krill": 8
+    }
+  },
+  "target": "fjord"
+}

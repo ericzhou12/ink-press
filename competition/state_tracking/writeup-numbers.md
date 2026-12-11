@@ -246,3 +246,32 @@ file holds the full value.
 | adapter, instructions on length followed | 16 | `ifeval-1/readout.json` → `second.by_family.length_constraints.followed` |
 | release, mean generated tokens | 753 | `ifeval-1/readout.json` → `first.mean_generated_tokens` |
 | adapter, mean generated tokens | 582 | `ifeval-1/readout.json` → `second.mean_generated_tokens` |
+
+## 12. Changing the queried bin on 18 fresh histories, sampling seed 0
+
+| Number | Shown | Read from |
+|---|---:|---|
+| release, first right of 36 | 36 | `query-switch-1/readout.json` → `first.release.right` |
+| adapter, first right of 36 | 35 | `query-switch-1/readout.json` → `first.grpo.right` |
+| release, later right of 36 | 36 | `query-switch-1/readout.json` → `later.release.right` |
+| adapter, later right of 36 | 36 | `query-switch-1/readout.json` → `later.grpo.right` |
+| release, pairs solved of 36 | 36 | `query-switch-1/readout.json` → `solved_pairs.release` |
+| adapter, pairs solved of 36 | 35 | `query-switch-1/readout.json` → `solved_pairs.grpo` |
+| release, all four right of 18 | 18 | `query-switch-1/readout.json` → `all_four.release` |
+| adapter, all four right of 18 | 17 | `query-switch-1/readout.json` → `all_four.grpo` |
+| release, later tokens | 13330 | `query-switch-1/readout.json` → `later.release.tokens` |
+| adapter, later tokens | 7900 | `query-switch-1/readout.json` → `later.grpo.tokens` |
+| combined rule met | no | `query-switch-1/readout.json` → `supports_sample_criterion` |
+| fjord after step 9 | 25 | `query-switch-1/example.json` → `state.9.fjord` |
+| krill after step 9 | 8 | `query-switch-1/example.json` → `state.9.krill` |
+| fjord after step 10 | 8 | `query-switch-1/example.json` → `state.10.fjord` |
+| krill after step 10 | 25 | `query-switch-1/example.json` → `state.10.krill` |
+| fjord after step 11 | 16 | `query-switch-1/example.json` → `state.11.fjord` |
+| krill after step 11 | 25 | `query-switch-1/example.json` → `state.11.krill` |
+| fjord after step 12 | 16 | `query-switch-1/example.json` → `state.12.fjord` |
+| krill after step 12 | 20 | `query-switch-1/example.json` → `state.12.krill` |
+| fjord first, adapter answer | 20 | `query-switch-1/example.json` → `replies.first.grpo` |
+| fjord third, adapter answer | 16 | `query-switch-1/example.json` → `replies.third.grpo` |
+| fjord first, release answer | 16 | `query-switch-1/example.json` → `replies.first.release` |
+| fjord third, release answer | 16 | `query-switch-1/example.json` → `replies.third.release` |
+| fewer tokens on later targets both solved | 40.7% | one less `query-switch-1/readout.json` → `later_joint_success.grpo.tokens` over `query-switch-1/readout.json` → `later_joint_success.release.tokens` |

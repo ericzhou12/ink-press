@@ -209,6 +209,78 @@ ARTICLE = (
                 ),
             ),
             Table(
+                "In the original task, the question always names the first bin. Each of 18 new histories has "
+                "two questions with different answers, repeated after swapping the bins’ starting positions. "
+                "A pair means both questions in one order. One sampling seed (results/query-switch-1).",
+                ("Changing the target", "Release", "Adapter"),
+                (
+                    (
+                        "Target first, right of 36",
+                        Ref(12, "release, first right of 36"),
+                        Ref(12, "adapter, first right of 36"),
+                    ),
+                    (
+                        "Target later, right of 36",
+                        Ref(12, "release, later right of 36"),
+                        Ref(12, "adapter, later right of 36"),
+                    ),
+                    (
+                        "Pairs solved of 36",
+                        Ref(12, "release, pairs solved of 36"),
+                        Ref(12, "adapter, pairs solved of 36"),
+                    ),
+                    (
+                        "Histories with all four right, of 18",
+                        Ref(12, "release, all four right of 18"),
+                        Ref(12, "adapter, all four right of 18"),
+                    ),
+                    (
+                        "Total tokens on later targets",
+                        Ref(12, "release, later tokens"),
+                        Ref(12, "adapter, later tokens"),
+                    ),
+                    (
+                        "Fewer tokens on later targets both solved",
+                        "",
+                        Ref(12, "fewer tokens on later targets both solved"),
+                    ),
+                    (
+                        "Matched or beat both accuracy counts and saved ≥20% on later targets both solved?",
+                        "",
+                        Ref(12, "combined rule met"),
+                    ),
+                ),
+            ),
+            Table(
+                "An always-first rule would miss every later target. The release already solved them all. "
+                "GRPO used fewer tokens to answer them. The answers alone cannot tell us whether the "
+                "model tracked all four bins or reconstructed one count. The one miss came with fjord listed first.",
+                ("History 12", "Fjord", "Krill"),
+                (
+                    ("After step 9", Ref(12, "fjord after step 9"), Ref(12, "krill after step 9")),
+                    ("10. Swap krill and fjord", Ref(12, "fjord after step 10"), Ref(12, "krill after step 10")),
+                    ("11. Double fjord", Ref(12, "fjord after step 11"), Ref(12, "krill after step 11")),
+                    ("12. Remove five from krill", Ref(12, "fjord after step 12"), Ref(12, "krill after step 12")),
+                ),
+            ),
+            Table(
+                "Fjord stays at 16. The wrong answer, 20, matches krill’s final count. This is consistent with "
+                "returning the wrong bin, but the cause is unknown. Reordering also changes the sampling stream.",
+                ("Same question, same updates", "Release", "Adapter"),
+                (
+                    (
+                        "Fjord listed first",
+                        Ref(12, "fjord first, release answer"),
+                        Ref(12, "fjord first, adapter answer"),
+                    ),
+                    (
+                        "Fjord listed third",
+                        Ref(12, "fjord third, release answer"),
+                        Ref(12, "fjord third, adapter answer"),
+                    ),
+                ),
+            ),
+            Table(
                 "Harder versions of the task and one outside check, one sampling seed each (results/mit-length-1, "
                 "two-sources-1, ifeval-1)",
                 ("", "Release", "Adapter"),

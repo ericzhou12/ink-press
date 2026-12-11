@@ -4,9 +4,9 @@ import hashlib
 import json
 from pathlib import Path
 
+from . import machine, query_switch
 from . import query_position as position
 from . import query_readout as audit
-from . import query_switch
 
 ROOT = Path(__file__).parent / "results" / "query-switch-1"
 
@@ -47,3 +47,30 @@ def test_replay_query_switch():
     for key in ("depth", "position"):
         for value in {r[key] for r in rows}:
             assert result[key][str(value)] == audit.totals([r for r in rows if r[key] == value])
+
+
+def test_report_example_replays_the_only_error_and_its_reordered_twin():
+    example = json.loads((ROOT / "example.json").read_text())
+    roster = {r["item_id"]: r for r in query_switch.build()}
+    measurements = {r["item_id"]: r for r in map(json.loads, (ROOT / "measurements.jsonl").read_text().splitlines())}
+    # A policy returning the final count of the first bin would fail on every later target.
+    for item in roster.values():
+        program = item["program"]
+        first = next(iter(program["start"]))
+        final = machine.run(program["start"], program["operations"])
+        assert (final[first] == int(item["expected"])) == (item["position"] == 1)
+    errors = [(k, a) for k, r in measurements.items() for a in audit.ARMS if not r[a]["right"]]
+    assert errors == [(example["replies"]["first"]["item_id"], "grpo")]
+    assert example["target"] == "fjord" and example["block"] == 12
+    for label, index in (("first", 1), ("third", 3)):
+        answer = example["replies"][label]
+        item = roster[answer["item_id"]]
+        assert item["block"] == example["block"] and item["query"] == example["target"]
+        assert item["position"] == index
+        program = item["program"]
+        assert machine.depends_on(program["operations"], "fjord") == [9, 10]
+        states = {str(i): machine.run(program["start"], program["operations"][:i]) for i in range(9, 13)}
+        assert example["state"] == states
+        for arm in audit.ARMS:
+            assert (answer[arm] == states["12"]["fjord"]) == measurements[answer["item_id"]][arm]["right"]
+    assert example["replies"]["first"]["grpo"] == example["state"]["12"]["krill"]

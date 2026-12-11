@@ -66,8 +66,8 @@ prompts two panels use, the first preempted before any reply was graded.
 
 ## Limits
 
-- Every answer of the task depends on one starting count. The bin asked about is always listed first and
-  every answer has two digits, and no test changed that.
+- Each answer uses one starting count and has two digits. On a separate test both models got 36/36
+  later targets right. The adapter solved 35/36 pairs against 36/36 after one first-position miss.
 - One training seed is submitted, and the held-out comparison is one sampling seed with 10 replies missing, 6
   of the release's 60 and 4 of the adapter's 60.
 - Off the task no advantage over supervised training is shown: on 100 Reasoning Gym questions a supervised

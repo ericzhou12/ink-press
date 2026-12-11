@@ -191,6 +191,7 @@ below uses one sampling seed. Keep the rosters separate.
 | Is RL always better than SFT? | [Sampled-reply SFT](results/gym-sft-1/paired-audit.md) got 98/100 vs GRPO 95/100. [Program-written SFT](results/dev-budget-frontier/README.md) got 58/60 vs 48/60 within 256 tokens at seed 0. | GRPO missed the two-answer Gym tolerance. Distinguish the two supervised targets. |
 | What happens at twice the length? | [24 updates](results/mit-length-1/README.md), 668 → 351 tokens, 18 → 17 correct. | Failed the no-loss condition. The adapter stopped normally after 345 tokens and answered 15 instead of 12. |
 | Did broader abilities decline? | [Easy checks](../role_conflict/results/general-controls-1/) covered instructions, knowledge, arithmetic and tool calls, both 100/100. [Harder math](results/math-guard-1/readout.json), 45 → 46/50. | Ceiling effects. The organizers independently test all four areas. A large regression can disqualify. |
+| Does the model always answer for the first bin? | [Query switching](results/query-switch-1/README.md), 18 histories. Both 36/36 on later targets, GRPO saved 40.7%. | GRPO lost a first-position answer and failed the paired rule. The 20 returned for fjord was krill's final count. The cause is unknown. |
 
 ## 6. Open experiments and limits
 

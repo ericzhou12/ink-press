@@ -45,7 +45,7 @@ The original solved all four questions on 18 of 18 histories. The adapter did so
 17 of 18. Neither model repeated the same answer across the two targets or returned
 the other queried bin's count. No reply was cut off or malformed.
 
-The sole error occurred in history 12, order 0. The question asked
+The [sole error](example.json) occurred in history 12, order 0. The question asked
 about fjord. At step 10, fjord received krill's eight units. Step 11 doubled them to
 16. The last step changed only krill. The adapter returned 20, krill's final count.
 The other queried bin, amber, held 17. The adapter answered 16 when fjord was listed
@@ -87,7 +87,9 @@ The private branch records the design and launch at `d44af484`, the primary scor
 at `97a76779` and the [supplementary analysis](position-checks.md) at `cb5ebfef`.
 [Six archive receipts](receipts.json) were committed at `c6c906d8` before grading.
 The [measurements](measurements.jsonl) contain counts and flags without model text.
-The [chart](../../query_figure.py) uses these rows. They reproduce the [primary comparison](readout.json) and [position checks](position.json).
+The [chart](../../query_figure.py) uses these rows. They reproduce the [primary comparison](readout.json)
+and [position checks](position.json). The worked example pairs two numeric answers per model from the sealed
+records with the simulator counts after steps 9 through 12. It includes no generated reasoning.
 Rechecking raw outputs against their hashes requires the separate private archives.
 
 From the repository root, the following command checks the generated questions and
