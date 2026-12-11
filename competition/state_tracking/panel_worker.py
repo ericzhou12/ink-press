@@ -33,6 +33,19 @@ TWO_SOURCES = Panel(
 IFEVAL = Panel(
     "ifeval-1", "f8bee169305ec547caad8d0a53a8845090a09d1aca369f6b6055e6be90b8de30", 80, 2048, 24600, (13500, 11000)
 )
+QUERY_SWITCH = tuple(
+    Panel(f"query-switch-1-{index}", digest, 12, 768, 2480)
+    for index, digest in enumerate(
+        (
+            "03c7000e6eb488dbaad2eb8a9e070f3ab0d21154260ab4c0a2833bcb240247f1",
+            "87ef0476c87867cd47661a4a1b45353f210c3e2bc48c09f95e9dbcc1ad9b9d3e",
+            "65d06a0956d553ecc018e846b7e5c3255c9ea407ba5a5f97d208bfcd9ad915e8",
+            "234ff65a52e798f09fa11daef660e54d280294cb3b3815c40efb9743f183aa63",
+            "5b754e1cf24cdfbfed634f57d0c8dd97b67552619d72d58c646e85bd3cc3dad5",
+            "e9fc0a6088bc05ff388ea71ccf040b8869e5aaec00155662d259b968ceeb60c8",
+        )
+    )
+)
 LATEST_START = datetime(2026, 12, 9, 9, tzinfo=UTC).timestamp()
 ARMS = ("release", "grpo")
 WEIGHTS = {"adapter_model.safetensors": gym.ADAPTERS["grpo"][1], "adapter_config.json": gym.CONFIG_HASH, **PROCESSOR}
@@ -42,7 +55,7 @@ FILES = ("inputs.jsonl", "job.json", "release/replies.jsonl", "grpo/replies.json
 def requests(panel: Panel, data: bytes) -> list[str]:
     if hashlib.sha256(data).hexdigest() != panel.digest:
         raise ValueError("Unregistered prompts")
-    if panel not in (XRD, IFEVAL, TWO_SOURCES):
+    if panel not in (XRD, IFEVAL, TWO_SOURCES, *QUERY_SWITCH):
         raise ValueError("Unrecognized panel")
     rows = [json.loads(line, object_pairs_hook=gym.unique_object) for line in data.splitlines()]
     ids = []
@@ -89,7 +102,10 @@ def receipt(out: Path, files) -> str:
 
 
 def measure(panel: Panel, revision: str, data: bytes, started: float, commit) -> None:
-    if time.time() > min(LATEST_START, datetime(2026, 12, 9, 15, 30, tzinfo=UTC).timestamp() - panel.timeout):
+    latest = min(LATEST_START, datetime(2026, 12, 9, 15, 30, tzinfo=UTC).timestamp() - panel.timeout)
+    if panel in QUERY_SWITCH:
+        latest = datetime(2026, 12, 12, 18, tzinfo=UTC).timestamp() - panel.timeout
+    if time.time() > latest:
         raise TimeoutError("Study launch window closed")
     ids = requests(panel, data)
     record = job(panel, revision)

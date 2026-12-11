@@ -10,7 +10,9 @@ from . import panel_worker as worker
 
 
 def configure(panel, module):
-    app = modal.App(f"rex-halo-{panel.label}", include_source=False)
+    switch = panel in worker.QUERY_SWITCH
+    name = "query-switch-1" if switch else panel.label
+    app = modal.App(f"rex-halo-{name}", include_source=False)
     volume = modal.Volume.from_name("halo-runs", create_if_missing=False, version=2)
     # Match the original MIT image. The replies CLI imports score.load_items, which also imports grade.
     image = (
@@ -44,9 +46,16 @@ def configure(panel, module):
     if modal.is_local():
         image = image.add_local_dir("halo", "/workspace/halo", ignore=["**/__pycache__/**", "**/*.pyc"])
         paths = {worker.XRD: "HALO_XRD_INPUT", worker.TWO_SOURCES: "HALO_TWO_SOURCES_INPUT"}
-        source_path = Path(os.environ[paths[panel]] if panel in paths else panel.filename).resolve()
-        worker.requests(panel, source_path.read_bytes())
-        image = image.add_local_file(source_path, f"/workspace/{panel.filename}")
+        if switch:
+            folder = Path(os.environ["HALO_QUERY_INPUTS"]).resolve()
+            for index, part in enumerate(worker.QUERY_SWITCH):
+                source_path = folder / f"{index}.jsonl"
+                worker.requests(part, source_path.read_bytes())
+                image = image.add_local_file(source_path, f"/workspace/{part.filename}")
+        else:
+            source_path = Path(os.environ[paths[panel]] if panel in paths else panel.filename).resolve()
+            worker.requests(panel, source_path.read_bytes())
+            image = image.add_local_file(source_path, f"/workspace/{panel.filename}")
 
     return (
         app,
@@ -66,7 +75,7 @@ def configure(panel, module):
             },
             startup_timeout=420,
             timeout=panel.timeout,
-            max_containers=1,
+            max_containers=len(worker.QUERY_SWITCH) if switch else 1,
             retries=0,
             scaledown_window=2,
         ),
