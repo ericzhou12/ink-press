@@ -421,6 +421,11 @@ bash competition/state_tracking/train.sh OUT
   20, which is right. The release writes 28. The answer does not depend on that bin. These are three
   questions picked out after the fact (`paired-dev-1` and `seed-stability-1`; the second agent found them and
   the first checked them against the simulator).
+- A regularity of the generator, found in review after every run. In all 300 training and validation
+  questions, all 60 development, all 60 held-out and the 36 new ones, the bin asked about is the first of the
+  four in the starting line, and every answer has two digits. No test here asks about a bin listed later.
+  Nothing shows that either model uses the position, and nothing rules it out (both agents counted it on
+  the stored prompts).
 - Transfer is shown at one seed on 50 integer-answer math problems, 64 code questions, 100 questions of ten
   Reasoning Gym tasks and easy controls, for the adapter against the release. The supervised adapter trained
   on the best sampled replies was compared off the task once, on the Reasoning Gym questions, and is more

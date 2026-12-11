@@ -29,7 +29,8 @@ Code: [ericzhou12/halo, branch `work`](https://github.com/ericzhou12/halo/tree/w
 ## What a row is
 
 A row is one question: four bins with counts, twelve updates (add, remove, double, move, copy, swap) and a
-question about one bin's count. Every answer depends on one starting count, which has to be followed through
+question about one bin's count. The bin asked about is always the first of the four in the starting line, and
+every answer has two digits. Every answer depends on one starting count, which has to be followed through
 the moves, copies and swaps. No question asks for two tracked counts to be combined.
 
 | Field | What it holds |

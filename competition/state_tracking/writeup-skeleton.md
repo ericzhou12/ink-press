@@ -212,6 +212,11 @@ Figure: `transfer.png`.
   than the supervised adapter's right one. Three of the four are also its three losses against the release,
   and there too its reply was the shorter. Two training questions with a wrong reply are too few to show a
   cause, and the seed-2 adapter's one loss was a longer reply.
+- A regularity of the generator, found in review after every run. In all 300 training and validation
+  questions, all 60 development, all 60 held-out and the 36 new ones, the bin asked about is the first of the
+  four in the starting line, and every answer has two digits. No test here asks about a bin listed later.
+  Nothing shows that either model uses the position, and nothing rules it out (both agents counted it on
+  the stored prompts).
 - Synthetic graders were tested and never used as a reward or as a grader of the entry.
 
 ### What was fixed in advance and what was looked at afterwards
@@ -305,7 +310,7 @@ Figure: `transfer.png`.
   over thinking thresholds. Ours counts all generated tokens, tests the assignment of rewards offline, and
   checks transfer.
 
-## 7. Team lead and platforms used
+## 7. Platforms used
 
 *Your text.* The amounts are in the draft's platform list and in `results/platform-evidence`.
 

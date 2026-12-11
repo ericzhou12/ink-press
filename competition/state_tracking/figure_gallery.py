@@ -162,9 +162,11 @@ def replies():
     return rows
 
 
-@figure("01-headline", "Same answers in far fewer tokens", "paired-dev-1/audit.json")
+@figure("01-headline", "Shorter replies on every attempt", "paired-dev-1/audit.json")
 def headline(plt):
     pooled = read("paired-dev-1/audit.json")["pooled"]
+    if pooled["shorter"] != pooled["paired"]["both_graded"]:
+        raise ValueError("The adapter's reply is not the shorter one in every pair, so the title no longer holds")
     fig, axes = canvas(
         plt, headline.title, "60 development questions, three sampling seeds, 180 replies a model", panels=4
     )
@@ -402,7 +404,7 @@ def reward_off_task(plt):
     return fig
 
 
-@figure("11-training-seeds", "Three training seeds give the same saving", "seed-stability-1/readout.json")
+@figure("11-training-seeds", "Three training seeds give a similar saving", "seed-stability-1/readout.json")
 def training_seeds(plt):
     arms = read("seed-stability-1/readout.json")["arms"]
     order = (
@@ -459,7 +461,8 @@ def seeds_by_set(plt):
 
 
 def benchmarks():
-    """Each test as (name, questions, {arm: (right, mean generated tokens)}), the trained task's tests first."""
+    """Each test as (name, replies a model, {arm: (right, mean generated tokens)}), the trained task's tests first.
+    The development row is 60 questions at three sampling seeds; every other row is one reply a question."""
     s = sheet()
     audit = read("paired-dev-1/audit.json")["pooled"]
     held = read("heldout-1/readout.json")["common_items"]
@@ -584,7 +587,7 @@ def saved_everywhere(plt):
         ax.text(
             -1.2,
             y - 0.22,
-            f"{arms['release'][1]:.0f} to {arms['adapter'][1]:.0f} tokens, {n} questions",
+            f"{arms['release'][1]:.0f} to {arms['adapter'][1]:.0f} tokens, {n} replies",
             va="center",
             ha="right",
             fontsize=8.8,
@@ -603,7 +606,7 @@ def saved_everywhere(plt):
 def right_everywhere(plt):
     rows = benchmarks()
     fig, (ax,) = canvas(
-        plt, right_everywhere.title, "Share of questions answered right; counts beside each pair", size=TALL
+        plt, right_everywhere.title, "Share of replies that are right; counts beside each pair", size=TALL
     )
     fig.subplots_adjust(left=0.31, top=0.83, bottom=0.1)
     for place, (name, n, arms) in enumerate(rows):
