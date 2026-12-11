@@ -138,6 +138,10 @@ Figure: `transfer.png`.
 - Against the release at one seed each: Reasoning Gym 95 and 95 right of 100 at 471 and 354 tokens, CRUXEval-O
   59 and 60 of 64 at 389 and 288, math 45 and 46 of 50 at 665 and 537. Give the counts. They do not show equal
   accuracy: on Reasoning Gym three answers changed in each direction.
+- The settings differ by test, so compare the two models within a test and not across tests. The code
+  questions ran at minimal effort with a limit of 768 generated tokens, Reasoning Gym at minimal effort with
+  1,536, and the math problems at default effort with 2,048 (the `design.md` of `crux-o-2`,
+  `gym-transfer-1` and `math-guard-1`).
 - The reward's assignment, tested on those 100 Reasoning Gym questions with the two seed-2 adapters: 99 right at
   323 tokens for short-first and 97 at 470 for permuted, a test fixed in advance and passed.
 - Against supervised training on the best sampled reply, on the same 100: the supervised adapter is right on
