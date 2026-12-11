@@ -571,7 +571,7 @@ def saved_everywhere(plt):
     fig, (ax,) = canvas(
         plt,
         saved_everywhere.title,
-        "Share of generated tokens the adapter saves against the release; the first five rows are the trained task",
+        "Share of generated tokens the adapter saves against the release; the first five rows are the trained task and harder versions of it",
         size=TALL,
     )
     fig.subplots_adjust(left=0.27, top=0.83, bottom=0.08)
@@ -605,7 +605,7 @@ def right_everywhere(plt):
     fig, (ax,) = canvas(
         plt, right_everywhere.title, "Share of questions answered right; counts beside each pair", size=TALL
     )
-    fig.subplots_adjust(left=0.27, top=0.83, bottom=0.1)
+    fig.subplots_adjust(left=0.31, top=0.83, bottom=0.1)
     for place, (name, n, arms) in enumerate(rows):
         y = len(rows) - 1 - place
         shares = {arm: 100 * arms[arm][0] / n for arm in ("release", "adapter")}
@@ -624,7 +624,8 @@ def right_everywhere(plt):
                 zorder=2,
             )
         ax.text(101.5, y, f"{arms['release'][0]} and {arms['adapter'][0]} of {n}", va="center", fontsize=10, color=INK)
-        ax.text(78.6, y, name, va="center", ha="right", fontsize=11, color=INK)
+        shown = "IFEval, every instruction met" if name == "IFEval prompts" else name
+        ax.text(78.6, y, shown, va="center", ha="right", fontsize=11, color=INK)
     ax.set_xlim(79, 101)
     ax.set_xticks([80, 85, 90, 95, 100])
     ax.set_ylim(-0.6, len(rows) - 0.4)
@@ -632,7 +633,7 @@ def right_everywhere(plt):
     ax.xaxis.set_major_formatter(lambda value, _: f"{value:.0f}%")
     ax.xaxis.grid(True, color=GRID, linewidth=0.8)
     ax.yaxis.grid(False)
-    fig.subplots_adjust(right=0.82)
+    fig.subplots_adjust(right=0.83)
     legend(fig, ("release", "adapter"))
     return fig
 
@@ -667,6 +668,12 @@ def gym_by_task(plt):
         and abs(sum(tasks[t]["release_tokens"] for t in pair) / 2 - apart["release_tokens"]) < 0.01
     )
     names = sorted((t for t in tasks if t not in aside), key=lambda t: tasks[t]["release_tokens"])
+    primary = data["primary_100"]
+    if (sum(tasks[t]["release_right"] for t in names), sum(tasks[t]["adapter_right"] for t in names)) != (
+        primary["release_right"],
+        primary["adapter_right"],
+    ) or abs(sum(tasks[t]["release_tokens"] for t in names) / len(names) - primary["release_tokens"]) > 0.01:
+        raise ValueError("The ten tasks drawn do not add up to the readout of the 100 questions")
     fig, (ax,) = canvas(
         plt,
         gym_by_task.title,
