@@ -10,6 +10,8 @@ file holds the full value.
 |---|---:|---|
 | release, right of 180 | 177 | `paired-dev-1/audit.json` → `pooled.release.right_count` |
 | adapter, right of 180 | 179 | `paired-dev-1/audit.json` → `pooled.adapter.right_count` |
+| release, replies cut off of 180 | 3 | `paired-dev-1/audit.json` → `pooled.release.cut_off` |
+| adapter, replies cut off of 180 | 0 | `paired-dev-1/audit.json` → `pooled.adapter.cut_off` |
 | release, score | 0.496 | `paired-dev-1/audit.json` → `pooled.release.mean_credit` |
 | adapter, score | 0.701 | `paired-dev-1/audit.json` → `pooled.adapter.mean_credit` |
 | score difference, paired | 0.205 | `paired-dev-1/audit.json` → `pooled.paired.difference` |

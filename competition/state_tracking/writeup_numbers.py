@@ -69,6 +69,8 @@ class Saving(NamedTuple):
 NUMBERS = (
     Number(1, "release, right of 180", (*DEV, "release", "right_count"), 177),
     Number(1, "adapter, right of 180", (*DEV, "adapter", "right_count"), 179),
+    Number(1, "release, replies cut off of 180", (*DEV, "release", "cut_off"), 3),
+    Number(1, "adapter, replies cut off of 180", (*DEV, "adapter", "cut_off"), 0),
     Number(1, "release, score", (*DEV, "release", "mean_credit"), 0.496, 3),
     Number(1, "adapter, score", (*DEV, "adapter", "mean_credit"), 0.701, 3),
     Number(1, "score difference, paired", (*DEV, "paired", "difference"), 0.205, 3),

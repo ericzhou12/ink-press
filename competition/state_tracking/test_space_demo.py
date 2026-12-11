@@ -5,6 +5,7 @@ import re
 
 import pytest
 
+from . import space_article
 from .space_demo import ARMS, IMAGES, PAGE, build, questions, summary
 
 
@@ -42,3 +43,19 @@ def test_the_built_folder_holds_the_page_its_data_and_its_figures(tmp_path):
     assert len(described) <= 60
     with pytest.raises(FileExistsError):
         build(out)
+
+
+def test_the_page_gets_the_article_and_a_final_build_needs_the_authors_text(tmp_path, monkeypatch):
+    out = tmp_path / "space"
+    build(out)
+    sections = json.loads((out / "data.json").read_text())["article"]
+    assert [section["number"] for section in sections] == [1, 2, 3, 4, 5, 6, 7]
+    assert {figure["file"] for section in sections if (figure := section["figure"])} == set(IMAGES)
+    empty = tmp_path / "sections"
+    empty.mkdir()
+    for number in range(1, 8):
+        (empty / f"{number}.md").write_text("<!-- nothing written -->\n")
+    monkeypatch.setattr(space_article, "SECTIONS", empty)
+    with pytest.raises(ValueError, match="hold no text"):
+        build(tmp_path / "final", final=True)
+    assert not (tmp_path / "final").exists()

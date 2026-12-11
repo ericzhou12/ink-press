@@ -1,7 +1,7 @@
-"""Build the files of the project's Hugging Face Space: a static page that replays the recorded development
-replies of the release and of the adapter side by side.
+"""Build the files of the project's Hugging Face Space: a static page with the article and a replay of the
+recorded development replies of the release and of the adapter side by side.
 
-Run: python -m competition.state_tracking.space_demo OUT   (OUT must not exist)
+Run: python -m competition.state_tracking.space_demo OUT [--final]   (OUT must not exist)
 """
 
 import argparse
@@ -12,6 +12,7 @@ from pathlib import Path
 
 from .budgets import CAPS
 from .readout import is_right, load
+from .space_article import article
 
 HERE = Path(__file__).parent
 SOURCE = HERE / "space"
@@ -77,10 +78,12 @@ def questions() -> list[dict]:
     return rows
 
 
-def build(out: Path) -> None:
-    """Write the page, its data and its figures into the new folder ``out``."""
+def build(out: Path, *, final: bool = False) -> None:
+    """Write the page, its data and its figures into the new folder ``out``. Raises ValueError as ``article``
+    does, which for a ``final`` build includes a section the authors have not written, before anything is
+    written."""
+    data = {"cap": CAPS[-1], "summary": summary(), "questions": questions(), "article": article(final=final)}
     out.mkdir(parents=True)
-    data = {"cap": CAPS[-1], "summary": summary(), "questions": questions()}
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
     for name in PAGE:
         shutil.copyfile(SOURCE / name, out / name)
@@ -91,8 +94,10 @@ def build(out: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
-    out = parser.parse_args().out
-    build(out)
+    parser.add_argument("--final", action="store_true", help="refuse a section with no text of the authors")
+    args = parser.parse_args()
+    out = args.out
+    build(out, final=args.final)
     sys.stdout.write("".join(f"{path.stat().st_size:>9} {path.name}\n" for path in sorted(out.iterdir())))
 
 

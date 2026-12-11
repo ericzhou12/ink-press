@@ -86,6 +86,16 @@ tbody tr:hover, tbody tr[aria-selected="true"] { background: var(--surface-2); }
 .mini { position: relative; height: 10px; min-width: 120px; }
 .mini .bar { height: 10px; border-radius: 0 3px 3px 0; }
 figure { margin: 0 0 28px; }
+#article p { max-width: 74ch; }
+#article .facts { margin: 16px 0 24px; overflow-x: auto; }
+.facts table { width: auto; min-width: min(100%, 520px); }
+.facts caption { caption-side: top; text-align: left; color: var(--text-secondary); padding: 0 8px 8px; }
+.facts th { position: static; }
+.facts tbody th { color: var(--text-primary); font-weight: 400; border-bottom: 1px solid var(--line); }
+.facts td { text-align: right; }
+.facts tbody tr { cursor: default; }
+.facts tbody tr:hover { background: none; }
+.unwritten { border: 1px dashed var(--line); border-radius: 8px; padding: 12px 14px; color: var(--text-secondary); font-size: 14px; }
 figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #ffffff; }
 #tooltip {
   position: fixed; pointer-events: none; z-index: 10; display: none; max-width: 260px;
@@ -99,13 +109,16 @@ a { color: inherit; }
   <h1>Inkling 2 Mini, with and without a token-saving adapter</h1>
   <p class="meta">White Circle Halo Competition, track <code>ft-inkling</code>. Team lead: @ericzhou12, with @rexziywbang.
   A LoRA adapter for <code>thinkingmachines/Inkling-2-Mini</code>, trained with Halo's offline GRPO.</p>
-  <p class="note">This page replays recorded replies. No model runs here. The writeup is in preparation.</p>
+  <p class="note">The replay further down shows recorded replies. No model runs here.
+  <span id="draft-note" hidden>Some sections of the article are not written yet.</span></p>
 
   <section aria-label="Headline numbers">
     <div class="tiles" id="tiles"></div>
     <p class="note" style="margin-top:10px">60 development questions at three sampling seeds, 180 replies a model, both models in one job on one H200
     (<code>results/paired-dev-1</code>). A reply is right when it states the exact number after a normal stop within 768 generated tokens.</p>
   </section>
+
+  <article id="article" aria-label="Article"></article>
 
   <section aria-label="Replay">
     <h2>Replay one question</h2>
@@ -152,7 +165,7 @@ a { color: inherit; }
     </table></div>
   </section>
 
-  <section aria-label="Figures">
+  <section aria-label="Figures" id="figures">
     <h2>Figures</h2>
     <figure><img src="budget.png" alt="Correct answers by generated-token threshold for the release and the adapter.">
       <figcaption>At 256 tokens, 145 of 180 adapter replies and 17 release replies were correct. By the 768-token limit the counts were 179 and 177.</figcaption></figure>
@@ -302,8 +315,58 @@ function table() {
   });
 }
 
+function cell(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+
+// The article: the authors' paragraphs and the tables of each section, as the build wrote them into data.json.
+function article() {
+  let unwritten = 0;
+  for (const section of data.article) {
+    const block = document.createElement("section");
+    block.id = `section-${section.number}`;
+    block.append(cell("h2", section.title));
+    if (section.paragraphs.length === 0) {
+      unwritten += 1;
+      const slot = cell("p", "The authors' text for this section is not written yet.");
+      slot.className = "unwritten";
+      block.append(slot);
+    }
+    for (const html of section.paragraphs) {
+      const paragraph = document.createElement("p");
+      paragraph.innerHTML = html;
+      block.append(paragraph);
+    }
+    for (const table of section.tables) {
+      const wrap = document.createElement("div");
+      wrap.className = "facts";
+      const element = document.createElement("table");
+      element.append(cell("caption", table.caption));
+      const head = element.createTHead().insertRow();
+      table.head.forEach((text) => head.append(cell("th", text)));
+      const body = element.createTBody();
+      table.rows.forEach((row) => {
+        const line = body.insertRow();
+        row.forEach((text, index) => line.append(cell(index === 0 ? "th" : "td", text)));
+      });
+      wrap.append(element);
+      block.append(wrap);
+    }
+    if (section.figure) {
+      const shown = (figure) => $("img", figure).getAttribute("src") === section.figure.file;
+      block.append([...document.querySelectorAll("#figures figure")].find(shown));
+    }
+    $("#article").append(block);
+  }
+  $("#draft-note").hidden = unwritten === 0;
+  if (!$("#figures figure")) $("#figures").remove();
+}
+
 async function start() {
   data = await (await fetch("data.json")).json();
+  article();
   const { release, adapter } = data.summary;
   $("#tiles").append(
     tile("Right answers of 180", release.right, adapter.right),
