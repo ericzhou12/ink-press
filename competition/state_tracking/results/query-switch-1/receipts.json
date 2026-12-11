@@ -1,0 +1,122 @@
+[
+  {
+    "elapsed_seconds": 2065.578717545,
+    "grader_sha256": {
+      "grpo.jsonl": "1f3816044fe0cad31a11e86a3fa03663065a8ae81815c757ef2fa595c7592206",
+      "release.jsonl": "f5a5bb2140486219dc453bc27aca06e420c0cc1f22e0fd9e97dd3878cd69dfcf"
+    },
+    "inputs_sha256": "03c7000e6eb488dbaad2eb8a9e070f3ab0d21154260ab4c0a2833bcb240247f1",
+    "pairs": 12,
+    "panel": "query-switch-1-0",
+    "raw_sha256": {
+      "finished.json": "b28818c61a6ed4866efb6e17ecf4b29e1b08fdda3ea1ea7b40254d95adff26ff",
+      "finished.sha256": "d2168da9fb893697c739fbb7e554d0248a27fb1758b3e0e314929332c04b7f87",
+      "grpo/replies.jsonl": "9c7826ef961db9c5fa289dcaba4838b36017d06462659d2933344b8e3ead5fb1",
+      "inputs.jsonl": "03c7000e6eb488dbaad2eb8a9e070f3ab0d21154260ab4c0a2833bcb240247f1",
+      "job.json": "210853cf08224a0e2fdfeaa34422762d9eecc226066ab8abe44ef91fed30cd39",
+      "release/replies.jsonl": "e9c3a6b490ea005a738f27d8b1092d7c2e0488af5e09d73bb90921acabc58ae8"
+    },
+    "review_flags": [],
+    "revision": "d44af48467520e14849e82675097dada2e05e654"
+  },
+  {
+    "elapsed_seconds": 1414.123806017,
+    "grader_sha256": {
+      "grpo.jsonl": "233f25e476d178005da1adc06b3b38d8937db98d480fb4261515e57ee7b36e7f",
+      "release.jsonl": "7a65397b889c5f613d14018e5577591bcb1230b443c48d29792352dc44d46eb1"
+    },
+    "inputs_sha256": "87ef0476c87867cd47661a4a1b45353f210c3e2bc48c09f95e9dbcc1ad9b9d3e",
+    "pairs": 12,
+    "panel": "query-switch-1-1",
+    "raw_sha256": {
+      "finished.json": "490abbf58efbf06bfc13eec4a73753199a655f87a12b6803258138c7ace81d7c",
+      "finished.sha256": "b477c9a655372089427edfe4f4eb3491e4a09e2c6811b6e7378aad345fd1091d",
+      "grpo/replies.jsonl": "be83c57d417532d111ba1f84c9db2dac4fed90fd2b7918793e3128b1568cb8c8",
+      "inputs.jsonl": "87ef0476c87867cd47661a4a1b45353f210c3e2bc48c09f95e9dbcc1ad9b9d3e",
+      "job.json": "8eb7358f95b3afff5c189343b4e44c263fd51cc8e23e92952fae2787485d3855",
+      "release/replies.jsonl": "462e9d8a4a80664784e6fad2dd59f68c1a819f74d6d483f00b4e006ad0c6c701"
+    },
+    "review_flags": [],
+    "revision": "d44af48467520e14849e82675097dada2e05e654"
+  },
+  {
+    "elapsed_seconds": 1327.4965673850002,
+    "grader_sha256": {
+      "grpo.jsonl": "6d2c43ef3323f2dcc7f7299ea43045c95cfc9a7bccaa1806e9351ae5688a3fc7",
+      "release.jsonl": "fe8ac991fb377552eb25fbe905bf5068116eaed56dd4a893c63834e468abc420"
+    },
+    "inputs_sha256": "65d06a0956d553ecc018e846b7e5c3255c9ea407ba5a5f97d208bfcd9ad915e8",
+    "pairs": 12,
+    "panel": "query-switch-1-2",
+    "raw_sha256": {
+      "finished.json": "999203a6f395129fc86725176155896a723bf4b09810eb7262437ca17d1480e6",
+      "finished.sha256": "ef69ba39a46f9635686539179dc76aab34ed37362167dcb55c1147b48ed13be5",
+      "grpo/replies.jsonl": "a3a5f79d4557951f683f86a39d964ef6102299e547905fb3d892e8ac181f54de",
+      "inputs.jsonl": "65d06a0956d553ecc018e846b7e5c3255c9ea407ba5a5f97d208bfcd9ad915e8",
+      "job.json": "da1bd05b74d79e4d848d0b842e9a5b370a0f04ed7b3cafd11d26a004ef21f2ec",
+      "release/replies.jsonl": "389e64706b6d551639f383f6dc156ded4eb9d9ab3c4f13d66e525c3912548085"
+    },
+    "review_flags": [],
+    "revision": "d44af48467520e14849e82675097dada2e05e654"
+  },
+  {
+    "elapsed_seconds": 1229.8949057490001,
+    "grader_sha256": {
+      "grpo.jsonl": "14fe3e03b945c7213274efef80188356ced06ebe99684e42b6e532984668f909",
+      "release.jsonl": "99cad03012587a5aba7704f72c8279ea3f3910efc6b70a8c0a541a01a32c61a1"
+    },
+    "inputs_sha256": "234ff65a52e798f09fa11daef660e54d280294cb3b3815c40efb9743f183aa63",
+    "pairs": 12,
+    "panel": "query-switch-1-3",
+    "raw_sha256": {
+      "finished.json": "548fbe840777a5fcb4bdc9f0d4af90ecb141383c2299bdee96d6625ea1939b87",
+      "finished.sha256": "53cc1c0bb4ea686869a2063a18dc798bfb3a425172cfc13e7b57e1c8944ed8c4",
+      "grpo/replies.jsonl": "978ce5adc9909718a836f10054c4de862ab2c5d3e4e3ad25caaa550774a52e34",
+      "inputs.jsonl": "234ff65a52e798f09fa11daef660e54d280294cb3b3815c40efb9743f183aa63",
+      "job.json": "62748570701b074fed518cfacd425150515918576b8771b8cf15754f04acbe4e",
+      "release/replies.jsonl": "5f49f3934d665a9a7effeb9501ed4b04c14a44ca4035cdeae71b8b0dd3b413d7"
+    },
+    "review_flags": [],
+    "revision": "d44af48467520e14849e82675097dada2e05e654"
+  },
+  {
+    "elapsed_seconds": 1527.705834933,
+    "grader_sha256": {
+      "grpo.jsonl": "a1c1cd0e0ebe321007a392bb57dcdd257516e049944b2635245e1a5ce7e40c1b",
+      "release.jsonl": "044a2685a4a8d46cbfb3298d629d4f026ca934ee6786b47fd8a1d6b48b859c32"
+    },
+    "inputs_sha256": "5b754e1cf24cdfbfed634f57d0c8dd97b67552619d72d58c646e85bd3cc3dad5",
+    "pairs": 12,
+    "panel": "query-switch-1-4",
+    "raw_sha256": {
+      "finished.json": "b4cbebcb50e89ff613e6f00a5bb6055b51bc05ae9a36057cce8642aa0d112fae",
+      "finished.sha256": "0c236d992ab51953c243283185c22a1aa7554c86a4bcba9ce67d22f7a60002a9",
+      "grpo/replies.jsonl": "9c29771a4cc75eaade56eea6835c37677e7d6d34bb0649d8d1dd53b769914515",
+      "inputs.jsonl": "5b754e1cf24cdfbfed634f57d0c8dd97b67552619d72d58c646e85bd3cc3dad5",
+      "job.json": "649cfe28ecf99830b0a1e3a5ba5d998a3c2872954ba9c3aed0ea3b4413521982",
+      "release/replies.jsonl": "8670ae179ce951ae0d93b5fa2f8bdf78fc3813829875f9d3d89c0a5e0a8532de"
+    },
+    "review_flags": [],
+    "revision": "d44af48467520e14849e82675097dada2e05e654"
+  },
+  {
+    "elapsed_seconds": 1732.736054584,
+    "grader_sha256": {
+      "grpo.jsonl": "55f037e00c4391aae9c8c0737726fd661e2ea23e42c1503d944ecfdcb1371b76",
+      "release.jsonl": "5d41bcf2bf99cadc5dd87c05ad326a33f889037ba5ff8f4b1f32abb53100bf23"
+    },
+    "inputs_sha256": "e9fc0a6088bc05ff388ea71ccf040b8869e5aaec00155662d259b968ceeb60c8",
+    "pairs": 12,
+    "panel": "query-switch-1-5",
+    "raw_sha256": {
+      "finished.json": "471c40d916671c44121e216505a12fc7b65c642fb5533aa10a90830a6d6ec680",
+      "finished.sha256": "46059d1ba6c2d87f14aef46da36ea01123d0dc36aa38296e2656c283c14db74c",
+      "grpo/replies.jsonl": "3beeb886f1b3204ecd2f074929948098054942a318c5c26e28098abe29229bbe",
+      "inputs.jsonl": "e9fc0a6088bc05ff388ea71ccf040b8869e5aaec00155662d259b968ceeb60c8",
+      "job.json": "97fbba66901c369020a9eedf3888ecbb8e69cd9d9d673b389bbfb9f774d34de2",
+      "release/replies.jsonl": "5293351196f75e7fae8f819932c4cb5a4f1752a3d3c8c302a91515c7712cdfde"
+    },
+    "review_flags": [],
+    "revision": "d44af48467520e14849e82675097dada2e05e654"
+  }
+]
