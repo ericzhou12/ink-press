@@ -342,5 +342,18 @@ The [facts draft](writeup-draft.md#does-the-answer-follow-the-question) has the 
   the panel of requests for detail, which was preempted, and the check of three training seeds, which ran as
   two jobs and trained one more adapter.
 - White Circle and Nebius: trials of automatic graders on synthetic text, none used for a grade.
+- Amounts by account, each read from that account's own meter. Keep the two owners and the two dates apart.
+  - Eric's Modal: about 175 metered and $0.00 billed. The summary read 175.58 and 175.16 an hour apart on
+    December 11, so quote it as about 175. It holds the training of the submitted adapter, the headline
+    job, and the rehearsal and fresh-clone run of December 10, which were $1.54 and $31.86 by the
+    summary's change across each.
+  - Rex's Modal, as the second agent read it: $182.26 metered from December 1 through December 10 and
+    $0.00 billed, with set-up and interrupted jobs. The seven studies itemized in
+    `results/platform-evidence` are part of that figure and are not added to it. After that date: the
+    query-switch test above.
+  - OpenRouter, Eric's account: $2.89 of the $15 credit, read on December 9.
+  - White Circle on Rex's account, as the second agent read it: $0.56 and an estimated $9.76 of grants over
+    4,128 judgments of synthetic notes, nothing paid. Nebius: under one cent for 56 synthetic notes, an
+    estimate by rate. Neither service graded the model.
 
 Team lead: @ericzhou12
