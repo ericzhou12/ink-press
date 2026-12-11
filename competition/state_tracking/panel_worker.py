@@ -27,6 +27,9 @@ class Panel:
 
 
 XRD = Panel("xrd-transfer-1", "80c971226365effa6e273e5c3a482f9c74c85e2805b6c56ef8dedf390e4e5abe", 96, 768, 18500)
+XRD_ADAPTER_PILOT = Panel(
+    "xrd-adapter-pilot", "c608bc6dcb49039f675580a09cd97c4b495091de8b85d9276520658ba4695020", 16, 768, 3600
+)
 TWO_SOURCES = Panel(
     "two-sources-1", "05ac800ffddf7b78f0f0fb88a0b255424a4dba32317b910aa6c9f166c9793be2", 80, 768, 14400
 )
@@ -42,7 +45,7 @@ FILES = ("inputs.jsonl", "job.json", "release/replies.jsonl", "grpo/replies.json
 def requests(panel: Panel, data: bytes) -> list[str]:
     if hashlib.sha256(data).hexdigest() != panel.digest:
         raise ValueError("Unregistered prompts")
-    if panel not in (XRD, IFEVAL, TWO_SOURCES):
+    if panel not in (XRD, XRD_ADAPTER_PILOT, IFEVAL, TWO_SOURCES):
         raise ValueError("Unrecognized panel")
     rows = [json.loads(line, object_pairs_hook=gym.unique_object) for line in data.splitlines()]
     ids = []
