@@ -13,7 +13,7 @@ TITLES = [
     "Seeds",
     "Limits and transfer",
     "Data, evaluation and how to reproduce",
-    "Team lead and platforms used",
+    "Platforms used",
 ]
 
 

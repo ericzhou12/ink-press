@@ -39,7 +39,8 @@ Neither file is a split the adapter is evaluated on.
 ## How it was made
 
 1. Questions. `competition/state_tracking/generator.py` draws them: four bins with counts, twelve updates
-   (add, remove, double, move, copy, swap) and a question about one bin. These are 300 questions of the train
+   (add, remove, double, move, copy, swap) and a question about one bin, which is always the first of the
+   four in the starting line. Every answer has two digits. These are 300 questions of the train
    split at seed 0.
 2. Replies. The hosted release, `thinkingmachines/inkling-2-mini` on OpenRouter with the provider pinned to
    `primeintellect/fp4`, answered each question at sampling seeds 0 to 7: minimal reasoning effort, temperature

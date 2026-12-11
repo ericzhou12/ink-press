@@ -5,7 +5,7 @@ release, orange the adapter and green a supervised adapter in every figure.
 
 | File | Shows | Read from |
 |---|---|---|
-| `01-headline.png` | Same answers in far fewer tokens | `paired-dev-1/audit.json` |
+| `01-headline.png` | Shorter replies on every attempt | `paired-dev-1/audit.json` |
 | `02-tokens-by-question.png` | Every question: the adapter's replies are shorter | `paired-dev-1 replies` |
 | `03-right-within-tokens.png` | Right answers within a token budget | `paired-dev-1 replies` |
 | `04-right-within-seconds.png` | Right answers within a time budget | `paired-dev-1 replies` |
@@ -15,7 +15,7 @@ release, orange the adapter and green a supervised adapter in every figure.
 | `08-without-training.png` | Lower reasoning effort does not give the saving | `effort-screen-2/readout.json` |
 | `09-reward-assignment.png` | The assignment of rewards sets the length | `rank-direction-1/readout.json` |
 | `10-reward-assignment-off-task.png` | The same holds off the task, on Reasoning Gym | `reward-transfer-1/readout.json` |
-| `11-training-seeds.png` | Three training seeds give the same saving | `seed-stability-1/readout.json` |
+| `11-training-seeds.png` | Three training seeds give a similar saving | `seed-stability-1/readout.json` |
 | `12-training-seeds-by-set.png` | The saving on each set of new questions | `seed-stability-1/readout.json` |
 | `13-tokens-saved-every-test.png` | Fewer generated tokens on every test | `the readouts of the nine tests` |
 | `14-right-answers-every-test.png` | Right answers on every test | `the readouts of the ten tests` |

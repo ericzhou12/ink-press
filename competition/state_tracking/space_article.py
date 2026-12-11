@@ -242,7 +242,7 @@ ARTICLE = (
         ),
     ),
     Section(6, "Data, evaluation and how to reproduce"),
-    Section(7, "Team lead and platforms used"),
+    Section(7, "Platforms used"),
 )
 
 
