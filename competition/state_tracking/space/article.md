@@ -6,7 +6,7 @@ Team lead: @ericzhou12. Team: @ericzhou12 and @rexziywbang. Track: ft-inkling
 
 As model capabilities increase, tasks are less and less bottlenecked on ability but rather on token and time spend while working through problems [6][7][8]. Harder tasks require long reasoning traces containing many problem states and oftentimes have to break into subtasks which split into states of their own. When written out in reasoning traces, this state tracking behavior becomes a significant portion of resource spend which heavily slows down problem solving. In our bin tasks that we trained our model on, we found that 75% of characters in the base model's reasoning comprised of state-tracking behavior.
 
-In this research, we post-trained Thinking Machine's Inkling 2 Mini [1] using White Circle Halo's offline GRPO [2][14] on simple state tracking problems [3][4], rewarding it on accuracy and token spend. The goal was to have the model learn to hold state silently or in compacted forms in ways that generalize across all tasks because nearly every important long-running task in any industry or field requires some type of state tracking. We chose Inkling 2 Mini for this study with the intuition that the looped architecture [1] may allow the model to hold and pass richer state information internally across the full probability distribution in the looped transformers.
+In this research, we post-trained Thinking Machine's Inkling 2 Mini [1] using White Circle Halo's offline GRPO [2][14] on simple state tracking problems [3][4], rewarding it on accuracy and token spend. The goal was to have the model learn to hold state silently or in compacted forms in ways that generalize across all tasks because nearly every important long-running task in any industry or field requires some type of state tracking. We chose Inkling 2 Mini for this study with the intuition that the looped architecture may allow the model to hold and pass richer state information internally across the full probability distribution in the looped transformers.
 
 We find that this reinforcement learning on simple state-tracking problems does generalize extremely well and is able to cut token spend on all tested benchmarks, including in math, coding, science, and general tasks. It is also incredibly effective at these minimizations with little to no effect on accuracy, even slightly improving on some benchmarks. On average across state-tracking specific tests that we ran, token spend per task was decreased by ~41% and time spent by ~35%. Across benchmarks in other areas, token spend per task decreased by ~23%.
 ### Post-training:
@@ -21,7 +21,7 @@ Thus keeping reasoning on is a necessity when running any complex state tracking
 
 We also tested whether prompting directly would have any effect here, in another probe we added a prompt asking for "a minimal draft of each step." Responses with this prompt surprisingly did worse overall, with an average of 398 tokens on tested questions vs 383 without the added prompt. Prompting the model does not effectively shorten the reasoning trace for state tracking problems, hence why we opted for an RL approach to teach the behavior on the model.
 
-To train our RL adapter, we used Halo's offline GRPO [2][14] with LoRA [15] rank 16 on seed 0. Using pooled data from 300 questions on a separate split, we made 282 training groups (2,256 responses) and held 18 validation groups (144 responses). We scored the responses weighted on tokens spent per response [6][7][8], our reward function is as follows:  
+To train our RL adapter, we used Halo's offline GRPO with LoRA [15] rank 16 on seed 0. Using pooled data from 300 questions on a separate split, we made 282 training groups (2,256 responses) and held 18 validation groups (144 responses). We scored the responses weighted on tokens spent per response, our reward function is as follows:  
 1-tokens/768 for a finished, correct answer; an incorrect answer scores zero and a cut-off (at 768) also scores zero. 
 
 
@@ -54,15 +54,15 @@ On these four outside benchmarks, the RL adapter cut tokens by ~23% on average a
 
 ![Share of generated tokens the RL adapter saves on each test.](../figures/13-tokens-saved-every-test.png)
 
-Reasoning Gym [9] is the closest to general state tracking with ten procedural task types (ab rewriting, string splitting, base conversion, binary alternation, counting bits, spelling backward, largest island and three kinds of arithmetic), we tested ten new questions of each. Both models got 95 of 100 right and the RL adapter used ~25% fewer tokens (471 vs 354). It also ran out of tokens less often, with 1 cutoff vs 4 for the base model, however it did also get 3 problems wrong that the base model did not. We think this is because it may have compacted things lossily when faced with a different type of state tracking that was still similar to what it was trained on.
+Reasoning Gym is the closest to general state tracking with ten procedural task types (ab rewriting, string splitting, base conversion, binary alternation, counting bits, spelling backward, largest island and three kinds of arithmetic), we tested ten new questions of each. Both models got 95 of 100 right and the RL adapter used ~25% fewer tokens (471 vs 354). It also ran out of tokens less often, with 1 cutoff vs 4 for the base model, however it did also get 3 problems wrong that the base model did not. We think this is because it may have compacted things lossily when faced with a different type of state tracking that was still similar to what it was trained on.
 
 ![Reasoning Gym task by task.](../figures/16-reasoning-gym-by-task.png)
 
-On code, CRUXEval-O [10] asks the model to predict what a Python function returns. The RL adapter got 60 of 64 right vs 59 and used ~26% fewer tokens (389 vs 288). For math we used 30 MATH-500 [11] problems and 20 GSM8K [12] problems at the model's default reasoning effort, since we hypothesized that an adapter trained to compact states is most likely to lose answers where longer reasoning was crucial. This does not seem to be the case. The trained model got 46 of 50 right vs 45 on the base and used  ~19% fewer tokens (665 vs 537). Every wrong answer from either model was a response that ran out of tokens, 5 for the base model and 4 for the adapter, showing that no answers were dropped due to wrong evaluation.
+On code, CRUXEval-O asks the model to predict what a Python function returns. The RL adapter got 60 of 64 right vs 59 and used ~26% fewer tokens (389 vs 288). For math we used 30 MATH-500 problems and 20 GSM8K problems at the model's default reasoning effort, since we hypothesized that an adapter trained to compact states is most likely to lose answers where longer reasoning was crucial. This does not seem to be the case. The trained model got 46 of 50 right vs 45 on the base and used  ~19% fewer tokens (665 vs 537). Every wrong answer from either model was a response that ran out of tokens, 5 for the base model and 4 for the adapter, showing that no answers were dropped due to wrong evaluation.
 
 ![Mean generated tokens a reply on Reasoning Gym, CRUXEval-O and the math problems.](../figures/15-off-task-tokens.png)
 
-IFEval [13] checks whether the model follows written instructions about its answer (length, format, keywords). This checks the trained model's ability to reason with state compaction using words and language since it was trained on only numbers in responses and states. We thought that this would be where the trained model would struggle the most because it had never seen or compacted instructions or more abstract language and thus the compaction must be lossy. Surprisingly, the generalization to language held better than we though; all instructions were met on 69 of 80 prompts in the trained model vs 68 on the base, with ~23% fewer tokens. The caveat still exists though, the adapter ran out of tokens less often (2 vs 7) but missed an instruction in a finished answer more often (9 vs 5).
+IFEval checks whether the model follows written instructions about its answer (length, format, keywords). This checks the trained model's ability to reason with state compaction using words and language since it was trained on only numbers in responses and states. We thought that this would be where the trained model would struggle the most because it had never seen or compacted instructions or more abstract language and thus the compaction must be lossy. Surprisingly, the generalization to language held better than we though; all instructions were met on 69 of 80 prompts in the trained model vs 68 on the base, with ~23% fewer tokens. The caveat still exists though, the adapter ran out of tokens less often (2 vs 7) but missed an instruction in a finished answer more often (9 vs 5).
 
 ![IFEval: how each model's 80 replies ended.](../figures/20-ifeval-outcomes.png)
 
@@ -128,12 +128,12 @@ Everything runs from our public fork of Halo with Halo 1.3.0 (image `public.ecr.
 
 ### Third-party models and data:
 
-- Base model: `thinkingmachines/Inkling-2-Mini` at revision `fcd43a4241eb71e9f56f5f4d4bb125438cc613d9` [1]. The training replies were sampled from the same model as hosted on OpenRouter (`thinkingmachines/inkling-2-mini`, provider `primeintellect/fp4`).
-- Halo 1.3.0 [2].
-- Reasoning Gym 0.1.25, Apache-2.0 [9].
-- CRUXEval at commit `190faf16`, MIT [10].
-- `HuggingFaceH4/MATH-500` at `6e4ed1a2` [11] and `openai/gsm8k` at `740312ad` [12]. Our repository holds the ids of the 50 problems.
-- IFEval, from `google-research/google-research` at `e6890f85`, Apache-2.0 [13].
+- Base model: `thinkingmachines/Inkling-2-Mini` at revision `fcd43a4241eb71e9f56f5f4d4bb125438cc613d9`. The training replies were sampled from the same model as hosted on OpenRouter (`thinkingmachines/inkling-2-mini`, provider `primeintellect/fp4`).
+- Halo 1.3.0.
+- Reasoning Gym 0.1.25, Apache-2.0.
+- CRUXEval at commit `190faf16`, MIT.
+- `HuggingFaceH4/MATH-500` at `6e4ed1a2` and `openai/gsm8k` at `740312ad`. Our repository holds the ids of the 50 problems.
+- IFEval, from `google-research/google-research` at `e6890f85`, Apache-2.0.
 - `thinkingmachines/TML-d24-varloop-research` at revision `422ff4f8301c1e26ffbc3ec999a16f4bb450e78c`, for one side test of loop passes that gave no reading.
 - `Qwen/Qwen3-30B-A3B-Instruct-2507` on Nebius, for one grader trial that we did not use.
 
