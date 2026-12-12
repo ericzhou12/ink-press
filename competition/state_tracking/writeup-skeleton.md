@@ -365,6 +365,9 @@ The [facts draft](writeup-draft.md#does-the-answer-follow-the-question) has the 
 - The training replies were sampled from the release as hosted on OpenRouter, `thinkingmachines/inkling-2-mini`,
   provider `primeintellect/fp4`.
 - One grader trial on Nebius used `Qwen/Qwen3-30B-A3B-Instruct-2507`.
+- One side test of loop passes ran `thinkingmachines/TML-d24-varloop-research` at revision
+  `422ff4f8301c1e26ffbc3ec999a16f4bb450e78c`, a research checkpoint that is not the release. All of its replies
+  were cut off, so it gave no reading (`results/loop-rewrite-1`).
 - The score's idea: OptimalThinkingBench, arXiv 2508.13141.
 - What sets this apart from earlier work, as the second agent reads it, for you to check before using:
   ThinkPrune (arXiv 2504.01296) rewards pass or fail under a token limit; Arora and Zanette (arXiv 2502.04463)
@@ -400,5 +403,8 @@ The [facts draft](writeup-draft.md#does-the-answer-follow-the-question) has the 
   - White Circle on Rex's account, as the second agent read it: $0.56 and an estimated $9.76 of grants over
     4,128 judgments of synthetic notes, nothing paid. Nebius: under one cent for 56 synthetic notes, an
     estimate by rate. Neither service graded the model.
+  - White Circle on Eric's workspace: 289 checked messages on December 8 for two panels of synthetic replies
+    (`results/wc-omit-2`, `results/wc-veto-1`). The usage API reported a cost of zero. At the rate of the
+    earlier trials that is about $0.72 of promotional credit, and the balance was not read.
 
 Team lead: @ericzhou12
