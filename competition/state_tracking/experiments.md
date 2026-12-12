@@ -33,7 +33,7 @@ reuses.
 | | |
 |---|---|
 | Asked | Can the release answer the bin questions directly, or does it need to write its steps? 300 development questions, 50 sets at six depths (the number of updates the answer depends on). Direct answers ran with reasoning off and a 64-token limit at eight sampling seeds, 2,400 replies. Reasoned answers ran at minimal effort with a 1,536-token limit at one seed, 300 replies. The folder has no design, so no rule was fixed before the run. |
-| Came out | No request failed. At seed 0 direct answers were right on 16%, 6%, 2%, 2%, 2% and 0% of questions at depths 1, 2, 4, 6, 8 and 10. Reasoned answers were right on every question except one at depth 8, at 355 to 395 tokens on average by depth. Over the eight direct seeds 52 of 300 questions had both right and wrong answers, which the readout records as too few to train on. |
+| Came out | No request failed. At seed 0 direct answers were right on 16%, 6%, 2%, 2%, 2% and 0% of questions at depths 1, 2, 4, 6, 8 and 10. Reasoned answers were right on every question except one at depth 8. Their length did not grow with depth: the mean was 356, 395, 357, 377, 391 and 355 tokens at depths 1, 2, 4, 6, 8 and 10. Over the eight direct seeds 52 of 300 questions had both right and wrong answers, which the readout records as too few to train on. |
 | Where and when | Hosted release on OpenRouter, provider pinned. December 5. |
 | Figures | none |
 | Record | [readout](results/probe-st-1/readout.json) |
