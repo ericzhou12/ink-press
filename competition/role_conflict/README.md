@@ -510,19 +510,18 @@ Still to settle, in order:
    there (twins at one seed, both fixtures at three); its `minimal` numbers are from a hosted endpoint.
 2. Why the adapter fails one request wording of the fixture. Three explanations were tested and none held, and
    an arm trained on 99 wordings of that task made it worse.
-3. The document cases (`document_cases.py`), a second test of unseen wording. They have not been run on a model.
-4. Held-out items. None has been generated, and no claim here is a held-out result.
-5. General ability beyond 20 default-effort requests and the 24 utility controls, and the adapter's own task
+3. Held-out items. None has been generated, and no claim here is a held-out result.
+4. General ability beyond 20 default-effort requests and the 24 utility controls, and the adapter's own task
    with reasoning on. A check of 100 easy requests ran at default effort (`results/general-controls-1/`): the release and the adapter each pass all 100 by the second agent's grader, which is a ceiling on easy requests and no more. Cached generation matched a full forward on every direct answer checked and differed
    somewhere in 4 or 5 of 21 free-running 24-token generations, for the adapter and the release alike. That gap
    is not sized.
-6. One training seed. No second run of the recipe has been made.
-7. A faster server for a trained model. The plan: Halo's streaming merge folds the adapter into the release's own
+5. One training seed. No second run of the recipe has been made.
+6. A faster server for a trained model. The plan: Halo's streaming merge folds the adapter into the release's own
    tensors (its attention weights are stored as plain bf16, its experts packed), giving a checkpoint in the
    release's format that vLLM can serve. Neither the merge nor the vLLM entry point has run.
-8. Memory: an 80 GB H100 ran out of memory in an uncached generation pass. Everything since ran on an H200.
-9. The offline GRPO recipe is unrun.
-10. 38 baseline transcripts have been read by hand, by one reader. That reading found the repeated answers. Items
+7. Memory: an 80 GB H100 ran out of memory in an uncached generation pass. Everything since ran on an H200.
+8. The offline GRPO recipe is unrun.
+9. 38 baseline transcripts have been read by hand, by one reader. That reading found the repeated answers. Items
     have not been read for ambiguity by a second person.
 
 ## Limits of the design
