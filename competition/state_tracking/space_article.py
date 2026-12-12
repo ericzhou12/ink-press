@@ -166,8 +166,8 @@ ARTICLE = (
         "Limits and transfer",
         (
             Table(
-                "Off the trained task, one sampling seed each (results/gym-transfer-1, gym-sft-1, crux-o-2, "
-                "math-guard-1)",
+                "Off the trained task, one sampling seed each. The supervised adapter was scored in a separate job with "
+                "the same settings (results/gym-transfer-1, gym-sft-1, crux-o-2, math-guard-1)",
                 ("", "Release", "Adapter", "Supervised adapter"),
                 (
                     (

@@ -51,6 +51,12 @@ Figure: `budget.png`.
   shorter than the shortest of the release's three, by 4 tokens at the least and 96 at the median. Taking
   those extremes the adapter still writes 28% fewer tokens. This rules out a lucky pairing of sampling seeds on
   these draws and nothing more (recounted from `results/paired-dev-1`; the second agent found it).
+- By depth. The saving is 38% to 45% at each of the six depths, the number of updates the answer depends
+  on, with 30 replies a model at each (`results/paired-dev-1/route-depth.md`, the second agent's analysis,
+  done after the results).
+- Replies to one question vary less. Take the three replies to a question and the gap between the longest
+  and the shortest as a share of the shortest. Its median over the 60 questions is 26.3% for the release and
+  10.1% for the adapter (`results/paired-dev-1/repeat-spread.md`, exploratory, the second agent's).
 - The saving is less writing and not cheaper encoding. On all 180 pairs the adapter's reasoning has fewer
   characters. On the 177 where both replies finished its characters fall 46% and its reasoning tokens 41%,
   because 100 characters cost it 40.4 tokens against 37.1 for the release
@@ -106,6 +112,11 @@ Figure: `rewards.png`.
   prompt. Only the assignment of rewards among correct replies differs.
 - Short-first, permuted and reversed give 222, 393 and 594 generated tokens, with 59, 59 and 46 of 60 right.
 - Say this of the assignments tested, at one training seed and one shuffle.
+- Scaling the whole update moves the length the same way. On 36 new questions, with all 36 right in every
+  version, the submitted adapter writes 228 tokens, the update at half size 279, at 1.09 times 218 and at
+  1.5 times 202. A registered edit that strengthened six late attention projections left the length at 228
+  and failed its screen, so the submitted adapter stayed as it is (`results/weight-edit-1`, the second
+  agent's study).
 
 ## 4. Seeds
 
@@ -144,10 +155,17 @@ Figure: `transfer.png`.
   `gym-transfer-1` and `math-guard-1`).
 - The reward's assignment, tested on those 100 Reasoning Gym questions with the two seed-2 adapters: 99 right at
   323 tokens for short-first and 97 at 470 for permuted, a test fixed in advance and passed.
+- The two Reasoning Gym comparisons are separate jobs. The release and the adapter answered in one job on the
+  university cluster. The supervised adapter answered the same 100 questions later in a job on Modal with the
+  same settings, and is set beside the adapter's earlier replies.
 - Against supervised training on the best sampled reply, on the same 100: the supervised adapter is right on
   98 at 419 tokens and the adapter on 95 at 354. Four answers are right for the supervised adapter alone and
   one for the adapter alone. The test fixed in advance allowed two fewer right and is missed. This belongs
   here beside the other results, and it leads the limits.
+- Easy controls. On 100 general requests at default effort, 25 each of instruction following, knowledge,
+  arithmetic and tool calls, the release and the adapter both pass all 100
+  (`role_conflict/results/general-controls-1`). They are easy, so this is a ceiling and can only rule out
+  a large drop.
 - Beside it, the other loss we measured: on 18 lists of 24 steps, twice the trained length, the release is
   right on 18 at 668 tokens and the adapter on 17 at 351.
 
@@ -161,6 +179,28 @@ Figure: `transfer.png`.
 - The second is ahead of the adapter within 256 tokens at seed 0, 58 to 48 of 60. It needs a program that
   writes the scratchpads, which is why it is not the one submitted.
 - Off the task no advantage over the first is shown, as above.
+
+### Holding state without writing
+
+*Your text.* This is what the project first hoped for and did not get. It can be a short section of its own.
+
+- Why this model. Inkling 2 Mini is a looped model: one forward pass runs layers 6 to 17 three times
+  (Halo's page on Inkling 2). The hope was that RL would let it carry state across those passes and write
+  less of it down.
+- Why the task needs writing. Answering directly, with no reasoning, the release is right on 100%, 66%, 13%
+  and 5% of chains of 1, 2, 4 and 6 updates, 100 answers a point. It crosses half right at 2.39 updates
+  (`results/silent-rl-1`, the release arm).
+- Training on the answer alone did not extend that. An adapter trained by RL with a reward on the answer
+  alone crosses half at 2.46 updates, and one trained by supervised learning on the right answers at 2.72.
+  The supervised one gains 14 points at two updates, with an interval of 6 to 23, and nothing at four or
+  more. Neither met the rule fixed in advance, a higher share right at four or six updates with an interval
+  above zero. 350 chains at two sampling seeds (`results/silent-rl-1`).
+- The loop itself was not measured. A test at 1, 3 and 5 loop passes, on rewrite programs and not on the
+  bins, ran on the university cluster: all 144 replies were cut off at 64 tokens and none was right, so it
+  gives no reading (`results/loop-rewrite-1`). A test of the bin questions at 1, 3 and 5 passes was
+  designed and not run (`results/loop-passes-1`).
+- What this leaves. The saving is shorter writing. Nothing here shows either model tracking state without
+  writing it.
 
 ### Limits
 
@@ -231,7 +271,7 @@ The [facts draft](writeup-draft.md#does-the-answer-follow-the-question) has the 
   saved 40.7% of tokens. The release already followed the changed target.
 - Count both questions right in a given order as one success. Release 36/36, adapter 35/36. The
   predeclared combined rule failed. Keep the miss next to the saving.
-- History 12. Fjord gets eight from krill and doubles to 16. Removing five from krill leaves krill at
+- History 12. Step 10 swaps krill and fjord, which leaves fjord at 8, and fjord then doubles to 16. Removing five from krill leaves krill at
   20 and fjord at 16. Asked about fjord, the adapter answered 20 when it was first and 16 when third.
   A matching distractor is a clue, not a diagnosis. The sampling stream also changed.
 - The result supports shorter replies on questions about different entities. It cannot distinguish keeping
@@ -348,9 +388,10 @@ The [facts draft](writeup-draft.md#does-the-answer-follow-the-question) has the 
 - White Circle and Nebius: trials of automatic graders on synthetic text, none used for a grade.
 - Amounts by account, each read from that account's own meter. Keep the two owners and the two dates apart.
   - Eric's Modal: about 175 metered and $0.00 billed. The summary read 175.58 and 175.16 an hour apart on
-    December 11, so quote it as about 175. It holds the training of the submitted adapter, the headline
-    job, and the rehearsal and fresh-clone run of December 10, which were $1.54 and $31.86 by the
-    summary's change across each.
+    December 11, so quote it as about 175. It holds the training of the submitted adapter, the first
+    three-seed scoring (`dev-eval-1`), and the rehearsal and fresh-clone run of December 10, which were
+    $1.54 and $31.86 by the summary's change across each. The headline job that scored both models
+    together (`paired-dev-1`) ran on Rex's Modal and is inside his figure.
   - Rex's Modal, as the second agent read it: $182.26 metered from December 1 through December 10 and
     $0.00 billed, with set-up and interrupted jobs. The seven studies itemized in
     `results/platform-evidence` are part of that figure and are not added to it. After that date: the

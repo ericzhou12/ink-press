@@ -320,7 +320,7 @@ def by_depth(plt):
     return fig
 
 
-@figure("06-credit-by-sampling-seed", "The lead is the same at each sampling seed", "paired-dev-1/audit.json")
+@figure("06-credit-by-sampling-seed", "The lead holds at each sampling seed", "paired-dev-1/audit.json")
 def by_seed(plt):
     seeds = read("paired-dev-1/audit.json")["by_seed"]
     fig, (ax,) = canvas(plt, by_seed.title, "Mean credit on the 60 development questions at sampling seeds 0, 1 and 2")
@@ -377,7 +377,7 @@ def without_training(plt):
 @figure("09-reward-assignment", "The assignment of rewards sets the length", "rank-direction-1/readout.json")
 def reward_assignment(plt):
     arms = read("rank-direction-1/readout.json")["arms"]
-    order = (("ordinary", "Shortest\nfirst"), ("permuted", "Shuffled"), ("reversed", "Longest\nfirst"))
+    order = (("ordinary", "Shortest\nfirst"), ("permuted", "Permuted"), ("reversed", "Reversed"))
     fig, axes = canvas(
         plt,
         reward_assignment.title,
@@ -403,7 +403,7 @@ def reward_off_task(plt):
         "The two seed-2 adapters on 100 Reasoning Gym questions, one sampling seed",
         panels=2,
     )
-    labels = ["Shortest\nfirst", "Shuffled"]
+    labels = ["Shortest\nfirst", "Permuted"]
     bars(axes[0], labels, [primary["ordinary_tokens"], primary["permuted_tokens"]], [ADAPTER, OTHER])
     axes[0].set_title("Generated tokens a reply", fontsize=11, color=SOFT, loc="left", pad=8)
     bars(axes[1], labels, [primary["ordinary_right"], primary["permuted_right"]], [ADAPTER, OTHER], top=118)
@@ -584,7 +584,7 @@ def benchmarks():
     ]
 
 
-@figure("13-tokens-saved-every-test", "Fewer generated tokens on every test", "the readouts of the nine tests")
+@figure("13-tokens-saved-every-test", "Fewer generated tokens on every test", "the readouts of each test")
 def saved_everywhere(plt):
     rows = [(name, n, arms) for name, n, arms in benchmarks() if arms["release"][1] is not None]
     fig, (ax,) = canvas(
@@ -618,7 +618,7 @@ def saved_everywhere(plt):
     return fig
 
 
-@figure("14-right-answers-every-test", "Right answers on every test", "the readouts of the ten tests")
+@figure("14-right-answers-every-test", "Right answers on every test", "the readouts of each test")
 def right_everywhere(plt):
     rows = benchmarks()
     fig, (ax,) = canvas(
@@ -1184,7 +1184,7 @@ def where_saved(plt):
     fig, (ax,) = canvas(
         plt,
         where_saved.title,
-        f"Generated tokens saved over {s[7, 'reward comparison: replies whose text could be compared']} pairs of replies, shortest-first against shuffled rewards",
+        f"Generated tokens saved over {s[7, 'reward comparison: replies whose text could be compared']} pairs of replies, shortest-first against permuted rewards",
     )
     parts = (("In the text after the step numbers", steps, ADAPTER), ("Elsewhere in the reply", saved - steps, OTHER))
     left = 0

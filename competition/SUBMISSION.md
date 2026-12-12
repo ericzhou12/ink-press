@@ -52,7 +52,7 @@ seconds. The manifest holds the command that scores one model and the training c
 
 ## What it builds on
 
-The efficiency score is adapted from [OptimalThinkingBench](https://arxiv.org/abs/2508.13141). Rewarding brevity follows
+The efficiency credit is adapted from [OptimalThinkingBench](https://arxiv.org/abs/2508.13141). Rewarding brevity follows
 [ThinkPrune](https://arxiv.org/abs/2504.01296) and
 [Training Language Models to Reason Efficiently](https://arxiv.org/abs/2502.04463). The task design follows
 [Entity Tracking in Language Models](https://arxiv.org/abs/2305.02363) and
@@ -66,9 +66,9 @@ prompts two panels use, the first preempted before any reply was graded.
 
 ## Limits
 
-- Each answer uses one starting count and has two digits, and every question asks about the bin listed first.
-  On a separate test both models got 36/36 right on bins listed later. The adapter got both questions
-  right on 35/36 pairs against 36/36, after one miss on a bin listed first.
+- On the task's own questions each answer uses one starting count and has two digits, and the bin asked
+  about is always listed first. On a separate test both models got 36/36 right on bins listed later. The
+  adapter got both questions right on 35/36 pairs against 36/36, after one miss on a bin listed first.
 - One training seed is submitted, and the held-out comparison is one sampling seed with 10 replies missing, 6
   of the release's 60 and 4 of the adapter's 60.
 - Off the task no advantage over supervised training is shown: on 100 Reasoning Gym questions a supervised

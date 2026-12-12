@@ -10,15 +10,15 @@ release, orange the adapter and green a supervised adapter in every figure.
 | `03-right-within-tokens.png` | Right answers within a token budget | `paired-dev-1 replies` |
 | `04-right-within-seconds.png` | Right answers within a time budget | `paired-dev-1 replies` |
 | `05-tokens-by-depth.png` | The saving holds at every depth | `paired-dev-1/route-depth.json` |
-| `06-credit-by-sampling-seed.png` | The lead is the same at each sampling seed | `paired-dev-1/audit.json` |
+| `06-credit-by-sampling-seed.png` | The lead holds at each sampling seed | `paired-dev-1/audit.json` |
 | `07-held-out.png` | Held-out questions | `heldout-1/readout.json` |
 | `08-without-training.png` | Lower reasoning effort does not give the saving | `effort-screen-2/readout.json` |
 | `09-reward-assignment.png` | The assignment of rewards sets the length | `rank-direction-1/readout.json` |
 | `10-reward-assignment-off-task.png` | The same holds off the task, on Reasoning Gym | `reward-transfer-1/readout.json` |
 | `11-training-seeds.png` | Three training seeds give a similar saving | `seed-stability-1/readout.json` |
 | `12-training-seeds-by-set.png` | The saving on each set of new questions | `seed-stability-1/readout.json` |
-| `13-tokens-saved-every-test.png` | Fewer generated tokens on every test | `the readouts of the nine tests` |
-| `14-right-answers-every-test.png` | Right answers on every test | `the readouts of the ten tests` |
+| `13-tokens-saved-every-test.png` | Fewer generated tokens on every test | `the readouts of each test` |
+| `14-right-answers-every-test.png` | Right answers on every test | `the readouts of each test` |
 | `15-off-task-tokens.png` | Off the trained task | `gym-transfer-1, gym-sft-1, crux-o-2, math-guard-1` |
 | `16-reasoning-gym-by-task.png` | Reasoning Gym task by task | `gym-transfer-1/readout.json` |
 | `17-errors-a-caller-can-see.png` | Errors a caller can and cannot see | `gym-transfer-1, gym-sft-1` |
