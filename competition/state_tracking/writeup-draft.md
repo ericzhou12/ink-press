@@ -337,6 +337,16 @@ the adapter still wrote the expected numbers on 299 of 308 arithmetic updates ir
 answer. Shorter output alone gives no reason to conclude it learned to skip those updates.
 The single seed, 18 histories and ceiling on later questions leave accuracy differences unresolved.
 
+### Synthetic X-ray diffraction calibration logs
+
+The [release pilot](results/xrd-transfer-1/pilot.md) averaged 559.125 tokens per question,
+above the 425-token limit for starting the planned 96-question comparison. That study never
+ran. In a [separate follow-up](results/xrd-transfer-1/adapter-follow-up.md) on the same four
+logs with four variants each, the adapter got 16/16 right at 311.375 tokens on average.
+The hosted release got 15/16 right with one cutoff. Different inference stacks make this
+a descriptive comparison. The prompts supplied the physical rule. The task tested tracking
+calibration changes in synthetic text, without asking either model to interpret a spectrum.
+
 ## What else we tried
 
 - Tracking without writing. A reward on the answer alone, trained on direct answers, left the share right at
@@ -394,7 +404,8 @@ bash competition/state_tracking/train.sh OUT
   one-job development run ($31.36), the reward comparison ($30.71) and the weight screen ($12.21), with the
   supervised control on the general tasks a further $16.51, the two-count panel $17.45 and the IFEval panel
   $30.85. Those seven studies come to $158.38 (`results/platform-evidence`). The December 11
-  query-switch comparison added 144 requests on six H200s, $13.89 metered on Rex's workspace and $0 billed.
+  query-switch comparison added 144 requests on six H200s ($13.89). The XRD follow-up used one
+  H200 for 16 requests ($1.44). Both ran on Rex's workspace, with $0 billed.
 - OpenRouter. Sampling the hosted release for the probes, the training pools and two length pilots: $2.89 in
   all by the key's usage counter on December 9, of which the training pool was $0.20.
 - Hugging Face. The model's weights, and the adapter, dataset and this page once published.

@@ -24,17 +24,28 @@ def inputs(panel):
         return weight_roster.project(two_sources.build())
     if panel == worker.IFEVAL:
         return Path(panel.filename).read_bytes()
-    return "".join(json.dumps(r, sort_keys=True) + "\n" for r in blind_rows()).encode()
+    rows = blind_rows(pilot=panel == worker.XRD_ADAPTER_PILOT)
+    return "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows).encode()
 
 
 @pytest.mark.parametrize(
-    "panel,module", [(worker.XRD, "xrd"), (worker.IFEVAL, "ifeval"), (worker.TWO_SOURCES, "two_sources")]
+    "panel,module",
+    [
+        (worker.XRD, "xrd"),
+        (worker.XRD_ADAPTER_PILOT, "xrd_adapter"),
+        (worker.IFEVAL, "ifeval"),
+        (worker.TWO_SOURCES, "two_sources"),
+    ],
 )
 def test_modal_scope(monkeypatch, tmp_path, panel, module):
     source = tmp_path / "inputs.jsonl"
     source.write_bytes(inputs(panel))
     monkeypatch.setenv("HALO_TWO_SOURCES_INPUT", str(source))
-    monkeypatch.setenv("HALO_XRD_INPUT", str(source))
+    if panel == worker.XRD_ADAPTER_PILOT:
+        monkeypatch.delenv("HALO_XRD_INPUT", raising=False)
+        monkeypatch.setenv("HALO_XRD_ADAPTER_INPUT", str(source))
+    else:
+        monkeypatch.setenv("HALO_XRD_INPUT", str(source))
     modal = Mock()
     modal.App.return_value.function.return_value = lambda f: f
     image = modal.Image.from_registry.return_value.entrypoint.return_value.env.return_value
@@ -60,6 +71,16 @@ def test_modal_scope(monkeypatch, tmp_path, panel, module):
         or Path(name).name.startswith("test_")
         for name in mounts
     )
+
+
+def test_xrd_adapter_pilot_is_separate_from_the_main_panel():
+    pilot = worker.XRD_ADAPTER_PILOT
+    ids = worker.requests(pilot, inputs(pilot))
+    assert len(ids) == 16 and pilot.cap == 768 and pilot.timeout == 3600
+    assert not set(ids).intersection(worker.requests(worker.XRD, inputs(worker.XRD)))
+    for panel, other in ((pilot, worker.XRD), (worker.XRD, pilot)):
+        with pytest.raises(ValueError, match="Unregistered prompts"):
+            worker.requests(panel, inputs(other))
 
 
 @pytest.fixture(params=[worker.XRD, worker.IFEVAL, worker.TWO_SOURCES])

@@ -66,9 +66,9 @@ prompts two panels use, the first preempted before any reply was graded.
 
 ## Limits
 
-- On the task's own questions each answer uses one starting count and has two digits, and the bin asked
-  about is always listed first. On a separate test both models got 36/36 right on bins listed later. The
-  adapter got both questions right on 35/36 pairs against 36/36, after one miss on a bin listed first.
+- The task asks about the first bin. Each two-digit answer uses one starting count. Both models scored
+  36/36 on later bins in a separate test. One first-bin miss left the adapter at 35/36 pairs against 36/36.
+- The XRD pilot used synthetic logs and different inference stacks, so it cannot isolate an RL effect.
 - One training seed is submitted, and the held-out comparison is one sampling seed with 10 replies missing, 6
   of the release's 60 and 4 of the adapter's 60.
 - Off the task no advantage over supervised training is shown: on 100 Reasoning Gym questions a supervised

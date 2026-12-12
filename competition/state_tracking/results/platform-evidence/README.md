@@ -21,12 +21,22 @@ went from $30.84233587 just after shutdown to $30.84629143 at 12:30 UTC, or **$3
 against the $45 reservation. The workspace still showed $0 billed. This reading
 includes seven hourly buckets and can change as metering settles.
 
-## December 11 follow-up
+## December 11 follow-ups
+
+The [XRD adapter](../xrd-transfer-1/adapter-follow-up.md) ran on one H200 for 958.27 seconds.
+The December 12 app export shows $1.43786127 for these 16 requests. The release pilot ran
+separately on Eric's OpenRouter account.
 
 [QUERY-SWITCH-1](../query-switch-1/README.md) used six H200 workers on Rex's account for 144
 requests. The [receipts](../query-switch-1/receipts.json) sum to 9,297.54 worker seconds.
 The app stopped at 20:59 UTC. At 21:03 UTC the hourly app report read $13.89 metered and the
 workspace showed $0 billed. This study falls outside the December 10 totals.
+
+The Modal app export for Rex totals $182.25613057 through December 10 ET and $15.87753666
+after that cutoff through the December 12 check. The latter includes the two follow-ups and
+$0.55039256 from the end of an earlier job. The export totals $198.13, including setup and
+interrupted jobs. The monthly app summary showed $198.11 and $0 billed. These are two views
+of the same workspace. Neither figure should be added to the individual study costs.
 
 ## How long the headline comparison took
 

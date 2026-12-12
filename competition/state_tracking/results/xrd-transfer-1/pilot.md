@@ -2,7 +2,8 @@
 
 The hosted release got 15 of 16 answers right, but used **559.125 generated tokens per
 answer** on average. The [advance rule](design.md) required at most 425. The main comparison
-was never launched. No result here measures an effect of reinforcement learning.
+was never launched. The [later adapter follow-up](adapter-follow-up.md) used only
+these 16 pilot questions. It did not reopen the main comparison.
 
 | Feasibility check | Required | Observed | Decision |
 |---|---:|---:|---|
