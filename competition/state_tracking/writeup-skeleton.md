@@ -57,6 +57,10 @@ Figure: `budget.png`.
 - Replies to one question vary less. Take the three replies to a question and the gap between the longest
   and the shortest as a share of the shortest. Its median over the 60 questions is 26.3% for the release and
   10.1% for the adapter (`results/paired-dev-1/repeat-spread.md`, exploratory, the second agent's).
+- What a reply is made of. On the same 180 replies, 74.7% of the characters the release wrote are on the lines
+  of its twelve numbered steps, and 73.9% of the adapter's. The answer is 0.2% and 0.4%. Counted in characters
+  on December 12, after the results (`results/paired-dev-1/step-share.md`). The task is built as state
+  tracking, so this is no figure for other tasks.
 - The saving is less writing and not cheaper encoding. On all 180 pairs the adapter's reasoning has fewer
   characters. On the 177 where both replies finished its characters fall 46% and its reasoning tokens 41%,
   because 100 characters cost it 40.4 tokens against 37.1 for the release

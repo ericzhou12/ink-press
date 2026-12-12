@@ -1,0 +1,20 @@
+{
+  "release": {
+    "replies": 180,
+    "replies_that_number_every_step": 178,
+    "characters": 184920,
+    "characters_on_step_lines": 138096,
+    "characters_of_the_answer": 356,
+    "share_on_step_lines": 0.7468,
+    "share_of_the_answer": 0.0019
+  },
+  "adapter": {
+    "replies": 180,
+    "replies_that_number_every_step": 178,
+    "characters": 97711,
+    "characters_on_step_lines": 72160,
+    "characters_of_the_answer": 360,
+    "share_on_step_lines": 0.7385,
+    "share_of_the_answer": 0.0037
+  }
+}
