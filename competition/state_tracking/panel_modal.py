@@ -45,7 +45,11 @@ def configure(panel, module):
 
     if modal.is_local():
         image = image.add_local_dir("halo", "/workspace/halo", ignore=["**/__pycache__/**", "**/*.pyc"])
-        paths = {worker.XRD: "HALO_XRD_INPUT", worker.TWO_SOURCES: "HALO_TWO_SOURCES_INPUT"}
+        paths = {
+            worker.XRD: "HALO_XRD_INPUT",
+            worker.XRD_ADAPTER_PILOT: "HALO_XRD_ADAPTER_INPUT",
+            worker.TWO_SOURCES: "HALO_TWO_SOURCES_INPUT",
+        }
         if switch:
             folder = Path(os.environ["HALO_QUERY_INPUTS"]).resolve()
             for index, part in enumerate(worker.QUERY_SWITCH):
