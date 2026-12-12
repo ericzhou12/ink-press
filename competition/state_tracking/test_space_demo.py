@@ -6,7 +6,8 @@ import re
 import pytest
 
 from . import space_article
-from .space_demo import ARMS, PAGE, build, questions, summary
+from .paired_replies import ARMS, questions, summary
+from .space_demo import PAGE, build
 
 
 def test_the_replay_data_is_every_recorded_reply_and_adds_up_to_the_audit():
@@ -29,8 +30,8 @@ def test_the_replay_data_is_every_recorded_reply_and_adds_up_to_the_audit():
 
 def test_the_built_folder_holds_the_page_its_data_and_the_figures_the_article_places(tmp_path, monkeypatch):
     text = tmp_path / "article.md"
-    figures = ("../figures/03-right-within-tokens.png", "../figures/09-reward-assignment.png")
-    text.write_text("# Title\n\nWords.\n\n" + "".join(f"![A figure]({path})\n\n" for path in figures))
+    figures = ("03-right-within-tokens.png", "09-reward-assignment.png", "01-headline.png")
+    text.write_text("# Title\n\nWords.\n\n" + "".join(f"![A figure](../figures/{name})\n\n" for name in figures))
     monkeypatch.setattr(space_article, "TEXT", text)
     out = tmp_path / "space"
     build(out)
@@ -39,12 +40,15 @@ def test_the_built_folder_holds_the_page_its_data_and_the_figures_the_article_pl
     data = json.loads((out / "data.json").read_text())
     assert data["cap"] == 768 and len(data["questions"]) == 60
     assert data["article"]["title"] == "Title"
-    assert [block["kind"] for block in data["article"]["blocks"]] == ["paragraph", "figure", "figure"]
-    assert {block["file"] for block in data["article"]["blocks"] if block["kind"] == "figure"} == placed
+    blocks = data["article"]["blocks"]
+    assert [block["kind"] for block in blocks] == ["paragraph", "figure", "figure", "figure"]
+    assert {block["file"] for block in blocks[1:] if not block["chart"]} == placed, "an image ships only for these"
+    assert [panel["label"] for panel in blocks[3]["chart"]][:2] == ["Mean credit", "Tokens a reply"]
     page = (out / "index.html").read_text()
     asked = set(re.findall(r'(?:src|href)="([^"#]+)"', page)) | set(re.findall(r'fetch\("([^"]+)"\)', page))
     assert asked == {"data.json"}, "the page itself names no file but its data"
-    assert "http://" not in page and "https://" not in page
+    addresses = re.findall(r"https?://[^\"'\s]+", page)
+    assert addresses == ["http://www.w3.org/2000/svg"], "the only address is the name of SVG, which loads nothing"
     front = (out / "README.md").read_text().split("---")[1]
     assert "sdk: static" in front and "app_file: index.html" in front
     described = re.search(r"short_description: (.*)", front)[1]

@@ -50,6 +50,7 @@ def test_the_authors_markdown_becomes_the_page_s_blocks_in_order():
         "file": "03-right-within-tokens.png",
         "alt": "Right answers within a budget",
         "caption": "Right answers within a budget",
+        "chart": None,
     }
     assert found[7]["caption"].startswith("The 60 development questions")
     assert found[7]["rows"][0] == ["Mean credit", "0.496", "0.701"]

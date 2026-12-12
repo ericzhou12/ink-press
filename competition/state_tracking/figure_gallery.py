@@ -12,7 +12,7 @@ import sys
 import textwrap
 from pathlib import Path
 
-from .space_demo import questions
+from .paired_replies import questions
 from .writeup_numbers import NUMBERS, stored
 
 RESULTS = Path(__file__).parent / "results"
@@ -675,8 +675,9 @@ def off_task(plt):
     return fig
 
 
-@figure("16-reasoning-gym-by-task", "Reasoning Gym task by task", "gym-transfer-1/readout.json")
-def gym_by_task(plt):
+def primary_gym_tasks() -> tuple[list[str], dict]:
+    """The ten Reasoning Gym tasks of the 100 primary questions, by the base model's mean tokens, and each task's
+    readout. Raises ValueError when the ten do not add up to the readout of the 100."""
     data = read("gym-transfer-1/readout.json")
     tasks, apart = data["by_task"], data["apart_20"]
     aside = next(
@@ -693,6 +694,12 @@ def gym_by_task(plt):
         primary["adapter_right"],
     ) or abs(sum(tasks[t]["release_tokens"] for t in names) / len(names) - primary["release_tokens"]) > 0.01:
         raise ValueError("The ten tasks drawn do not add up to the readout of the 100 questions")
+    return names, tasks
+
+
+@figure("16-reasoning-gym-by-task", "Reasoning Gym task by task", "gym-transfer-1/readout.json")
+def gym_by_task(plt):
+    names, tasks = primary_gym_tasks()
     fig, (ax,) = canvas(
         plt,
         gym_by_task.title,
@@ -1232,18 +1239,13 @@ def scaling(plt):
     return fig
 
 
-@figure("31-asking-about-any-bin", "Asking about a bin listed later", "query-switch-1/measurements.jsonl")
-def any_bin(plt):
+def asked_by_listing() -> tuple[list[str], list[list[int]], list[list[float]]]:
+    """The query-switch test by where the asked bin is listed: the two groups' names, and for each group the
+    right answers and the mean generated tokens of the base model and of the adapter."""
     rows = switched()
     groups = (
         ("Listed first", lambda row: row["position"] == 1),
         ("Listed later", lambda row: row["position"] > 1),
-    )
-    fig, axes = canvas(
-        plt,
-        any_bin.title,
-        "By where the bin asked about is listed in the starting line: 36 questions each on 18 new histories, one sampling seed",
-        panels=2,
     )
     right, tokens = [], []
     for _, chosen in groups:
@@ -1251,6 +1253,18 @@ def any_bin(plt):
         right.append([sum(row[key]["right"] for row in part) for key in ("release", "grpo")])
         tokens.append([sum(row[key]["tokens"] for row in part) / len(part) for key in ("release", "grpo")])
     names = [name for name, _ in groups]
+    return names, right, tokens
+
+
+@figure("31-asking-about-any-bin", "Asking about a bin listed later", "query-switch-1/measurements.jsonl")
+def any_bin(plt):
+    names, right, tokens = asked_by_listing()
+    fig, axes = canvas(
+        plt,
+        any_bin.title,
+        "By where the bin asked about is listed in the starting line: 36 questions each on 18 new histories, one sampling seed",
+        panels=2,
+    )
     grouped(axes[0], names, ("release", "adapter"), right, top=44)
     measure(axes[0], "Right answers of 36")
     grouped(axes[1], names, ("release", "adapter"), tokens)

@@ -14,6 +14,13 @@
   --text-secondary: #666666;
   --series-1: #257de0;
   --series-2: #f47230;
+  --series-2-soft: #f8a57c;
+  --series-3: #00b894;
+  --series-4: #9aa0a6;
+  --series-5: #6a4ce2;
+  --good: #2e9e5b;
+  --bad: #ec4647;
+  --muted: #c9ced6;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -25,6 +32,13 @@
     --text-secondary: #9c9c9c;
     --series-1: #338ced;
     --series-2: #e76624;
+    --series-2-soft: #a8552c;
+    --series-3: #1fc7a4;
+    --series-4: #858b93;
+    --series-5: #8f79f0;
+    --good: #37b06a;
+    --bad: #f05a5b;
+    --muted: #4b5058;
   }
 }
 * { box-sizing: border-box; }
@@ -36,14 +50,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
 h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
 h2 { font-size: 20px; margin: 48px 0 12px; }
 p { margin: 0 0 12px; }
-.meta, .note, figcaption, .axis { color: var(--text-secondary); font-size: 14px; }
+.note, figcaption, .axis { color: var(--text-secondary); font-size: 14px; }
 .note code, #article code { overflow-wrap: anywhere; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 24px 0 0; }
-.tile { background: var(--surface-2); border-radius: 8px; padding: 14px 16px; }
-.tile .label { color: var(--text-secondary); font-size: 14px; }
-.tile .pair { display: flex; gap: 18px; margin-top: 6px; align-items: baseline; }
-.tile .value { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.tile .who { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
 .s1 { background: var(--series-1); }
 .s2 { background: var(--series-2); }
@@ -101,6 +109,24 @@ figure { margin: 0 0 28px; }
 .facts tbody tr { cursor: default; }
 .facts tbody tr:hover { background: none; }
 figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #ffffff; }
+.plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 8px 28px; }
+.plot { min-width: 0; }
+.plot .axis { margin: 0 0 6px; }
+.plot svg { display: block; width: 100%; overflow: visible; font-size: 12px; font-variant-numeric: tabular-nums; }
+.plot text { fill: var(--text-primary); }
+.plot .quiet { fill: var(--text-secondary); }
+.plot .grid { stroke: var(--line); stroke-width: 1; }
+.plot .mark { transition: opacity .12s; }
+.plot svg.picking .mark { opacity: .55; }
+.plot svg.picking .mark.on { opacity: 1; }
+.plot .hit { fill: transparent; }
+#article figure.chart figcaption { margin-top: 10px; }
+#tooltip.card {
+  background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .12); font-variant-numeric: tabular-nums; line-height: 1.5;
+}
+#tooltip.card .head { font-weight: 600; }
+#tooltip.card div { display: flex; align-items: center; gap: 6px; }
 #tooltip {
   position: fixed; pointer-events: none; z-index: 10; display: none; max-width: 260px;
   background: var(--text-primary); color: var(--surface-1); font-size: 13px; padding: 6px 9px; border-radius: 6px;
@@ -111,17 +137,6 @@ a { color: inherit; }
 <body>
 <main>
   <h1>Inkling 2 Mini, with and without a token-saving adapter</h1>
-  <p class="meta">White Circle Halo Competition, track <code>ft-inkling</code>. Team lead: @ericzhou12, with @rexziywbang.
-  A LoRA adapter for <code>thinkingmachines/Inkling-2-Mini</code>, trained with Halo's offline GRPO.</p>
-  <p class="note">The replay further down shows recorded replies. No model runs here.
-  <span id="draft-note" hidden>The article is not written yet.</span></p>
-
-  <section aria-label="Headline numbers">
-    <div class="tiles" id="tiles"></div>
-    <p class="note" style="margin-top:10px">60 development questions at three sampling seeds, 180 replies a model, both models in one job on one H200
-    (<code>results/paired-dev-1</code>). A reply is right when it states the exact number after a normal stop within 768 generated tokens.</p>
-  </section>
-
   <article id="article" aria-label="Article"></article>
 
   <section aria-label="Replay">
@@ -181,24 +196,12 @@ let data, timer = null, clock = 0;
 const tooltip = $("#tooltip");
 function hint(node, text) {
   node.addEventListener("mousemove", (event) => {
-    tooltip.textContent = text; tooltip.style.display = "block";
+    tooltip.className = ""; tooltip.textContent = text; tooltip.style.display = "block";
     tooltip.style.left = Math.min(event.clientX + 12, window.innerWidth - 270) + "px";
     tooltip.style.top = event.clientY + 14 + "px";
   });
   node.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
   node.title = text;
-}
-
-function tile(label, release, adapter) {
-  const node = document.createElement("div");
-  node.className = "tile";
-  node.innerHTML = `<div class="label"></div><div class="pair">
-    <div><div class="value"></div><div class="who"><i class="swatch s1"></i>Base model</div></div>
-    <div><div class="value"></div><div class="who"><i class="swatch s2"></i>RL adapter</div></div></div>`;
-  $(".label", node).textContent = label;
-  const values = node.querySelectorAll(".value");
-  values[0].textContent = release; values[1].textContent = adapter;
-  return node;
 }
 
 function current() {
@@ -315,6 +318,220 @@ function cell(tag, text) {
   return element;
 }
 
+// Charts: the page draws a figure itself when the build gave it the figure's panels, and answers a pointer on
+// every mark. Each panel is one SVG at the width it has on the page, drawn again when that width changes.
+const NS = "http://www.w3.org/2000/svg";
+const PAINT = {
+  base: "var(--series-1)", rl: "var(--series-2)", soft: "var(--series-2-soft)", sft: "var(--series-3)",
+  other: "var(--series-4)", alt: "var(--series-5)", good: "var(--good)", bad: "var(--bad)", muted: "var(--muted)",
+};
+
+function shape(name, attrs, parent) {
+  const node = document.createElementNS(NS, name);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  if (parent) parent.append(node);
+  return node;
+}
+
+function label(parent, x, y, text, anchor = "middle", quiet = false) {
+  const node = shape("text", { x, y, "text-anchor": anchor }, parent);
+  if (quiet) node.setAttribute("class", "quiet");
+  node.textContent = text;
+  return node;
+}
+
+// The card beside the pointer: a bold first line, then a line for each value with its colour.
+function card(node, lines, lit = [node]) {
+  const show = (event) => {
+    tooltip.replaceChildren(...lines(event).map(([text, color], index) => {
+      const row = document.createElement("div");
+      if (index === 0) row.className = "head";
+      if (color) { const dot = document.createElement("i"); dot.className = "swatch"; dot.style.background = PAINT[color]; row.append(dot); }
+      row.append(text);
+      return row;
+    }));
+    tooltip.className = "card"; tooltip.style.display = "block";
+    const box = tooltip.getBoundingClientRect();
+    tooltip.style.left = Math.max(8, Math.min(event.clientX + 14, window.innerWidth - box.width - 8)) + "px";
+    tooltip.style.top = (event.clientY + 18 + box.height > window.innerHeight ? event.clientY - box.height - 12 : event.clientY + 18) + "px";
+    lit.forEach((mark) => mark.classList.add("on"));
+    if (lit.length) node.ownerSVGElement.classList.add("picking");
+  };
+  node.addEventListener("pointermove", show);
+  node.addEventListener("pointerdown", show);
+  node.addEventListener("pointerleave", () => {
+    tooltip.style.display = "none"; lit.forEach((mark) => mark.classList.remove("on")); node.ownerSVGElement.classList.remove("picking");
+  });
+}
+
+function steps(low, high, wanted = 4) {
+  const rough = (high - low) / wanted, size = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * size).find((s) => (high - low) / s <= wanted + 1);
+  const out = [];
+  for (let value = Math.ceil(low / step) * step; value <= high + 1e-9; value += step) out.push(+value.toFixed(6));
+  return out;
+}
+
+function drawBars(panel, width) {
+  const named = panel.groups.length > 1, height = 232, top = 22, base = height - (named ? 38 : 22);
+  const count = panel.groups.reduce((sum, group) => sum + group.bars.length, 0);
+  const slots = count + (panel.groups.length - 1) * 0.7 + 0.6;
+  const wide = Math.min(58, width / slots * 0.74), pitch = Math.min(width / slots, wide / 0.74);
+  const limit = panel.top ?? Math.max(...panel.groups.flatMap((group) => group.bars.map((bar) => bar.value)));
+  const root = shape("svg", { viewBox: `0 0 ${width} ${height}`, height });
+  let x = (width - slots * pitch) / 2 + pitch * 0.3;
+  for (const group of panel.groups) {
+    const start = x;
+    for (const bar of group.bars) {
+      const tall = Math.max(1, bar.value / limit * (base - top)), left = x + (pitch - wide) / 2, y = base - tall, r = Math.min(4, tall);
+      const mark = shape("path", {
+        d: `M${left},${base}V${y + r}Q${left},${y} ${left + r},${y}H${left + wide - r}Q${left + wide},${y} ${left + wide},${y + r}V${base}Z`,
+        fill: PAINT[bar.color], class: "mark",
+      }, root);
+      label(root, left + wide / 2, y - 6, bar.text);
+      if (!named) label(root, left + wide / 2, base + 16, bar.name);
+      card(mark, () => [[named ? `${panel.label}, ${group.name.toLowerCase()}` : panel.label], [`${bar.full}: ${bar.text}`, bar.color]]);
+      x += pitch;
+    }
+    if (named) label(root, (start + x) / 2, base + 16, group.name);
+    x += pitch * 0.7;
+  }
+  shape("line", { x1: 0, x2: width, y1: base, y2: base, class: "grid" }, root);
+  return root;
+}
+
+function drawLines(panel, width) {
+  const height = 250, left = 44, right = 14, top = 14, base = height - 44;
+  const high = panel.top ?? Math.max(...panel.series.flatMap((line) => line.values)) * 1.12;
+  const marks = steps(0, high), limit = Math.max(high, marks[marks.length - 1]);
+  const at = (index) => left + (width - left - right) * (index + 0.5) / panel.x.length;
+  const up = (value) => base - value / limit * (base - top);
+  const root = shape("svg", { viewBox: `0 0 ${width} ${height}`, height });
+  for (const value of marks) {
+    shape("line", { x1: left, x2: width - right, y1: up(value), y2: up(value), class: "grid" }, root);
+    label(root, left - 8, up(value) + 4, `${value}${panel.unit}`, "end", true);
+  }
+  panel.x.forEach((name, index) => label(root, at(index), base + 18, name, "middle", true));
+  label(root, (left + width - right) / 2, height - 4, panel.xlabel, "middle", true);
+  const guide = shape("line", { y1: top, y2: base, class: "grid", visibility: "hidden" }, root);
+  const dots = panel.series.map((line) => {
+    shape("path", { d: line.values.map((value, index) => `${index ? "L" : "M"}${at(index)},${up(value)}`).join(""), fill: "none", stroke: PAINT[line.color], "stroke-width": 2, class: "mark on" }, root);
+    return line.values.map((value, index) => shape("circle", { cx: at(index), cy: up(value), r: 4, fill: PAINT[line.color], stroke: "var(--surface-1)", "stroke-width": 1.5, class: "mark on" }, root));
+  });
+  if (panel.series.length === 1) panel.series[0].texts.forEach((text, index) => label(root, at(index) + 8, up(panel.series[0].values[index]) - 8, text, "start"));
+  const hit = shape("rect", { x: left, y: top, width: width - left - right, height: base - top, class: "hit" }, root);
+  let current = -1;
+  const nearest = (event) => {
+    const box = root.getBoundingClientRect();
+    const index = Math.max(0, Math.min(panel.x.length - 1, Math.floor((event.clientX - box.left - left) / (width - left - right) * panel.x.length)));
+    if (index !== current) {
+      dots.forEach((line) => line.forEach((dot, place) => dot.setAttribute("r", place === index ? 6 : 4)));
+      guide.setAttribute("x1", at(index)); guide.setAttribute("x2", at(index)); guide.setAttribute("visibility", "visible");
+      current = index;
+    }
+    return [[`${panel.xlabel}: ${panel.x[index]}`], ...panel.series.map((line) => [`${line.name}: ${line.texts[index]}`, line.color])];
+  };
+  card(hit, nearest, []);
+  hit.addEventListener("pointerleave", () => { guide.setAttribute("visibility", "hidden"); dots.forEach((line) => line.forEach((dot) => dot.setAttribute("r", 4))); current = -1; });
+  return root;
+}
+
+function drawRows(panel, width) {
+  // On a narrow page a row's name goes on a line of its own above its mark.
+  const bar = panel.mark === "bar", tight = width < 440, pitch = (bar ? 34 : 30) + (tight ? 16 : 0), top = 4, foot = bar ? 4 : 26;
+  const longest = Math.max(...panel.rows.map((row) => row.name.length));
+  const names = tight ? (bar ? 0 : 16) : Math.min(width * 0.45, longest * 6.6 + 18), right = bar ? 46 : 24, drop = tight ? 8 : 0;
+  const height = top + panel.rows.length * pitch + foot;
+  const at = (value) => names + (width - names - right) * (value - panel.low) / (panel.high - panel.low);
+  const root = shape("svg", { viewBox: `0 0 ${width} ${height}`, height });
+  if (!bar) for (const value of steps(panel.low, panel.high)) {
+    shape("line", { x1: at(value), x2: at(value), y1: top, y2: height - foot, class: "grid" }, root);
+    label(root, at(value), height - 8, `${value}${panel.unit}`, "middle", true);
+  }
+  panel.rows.forEach((row, index) => {
+    const y = top + index * pitch + pitch / 2 + drop, lit = [];
+    if (tight) label(root, 0, y - 16, row.name, "start"); else label(root, names - 10, y + 4, row.name, "end");
+    if (bar) {
+      const point = row.points[0];
+      lit.push(shape("rect", { x: names, y: y - 10, width: Math.max(1, at(point.value) - names), height: 20, rx: 3, fill: PAINT[point.color], class: "mark" }, root));
+      label(root, at(point.value) + 8, y + 4, point.text, "start");
+    } else {
+      const spots = row.points.map((point) => at(point.value));
+      shape("line", { x1: Math.min(...spots), x2: Math.max(...spots), y1: y, y2: y, stroke: "var(--line)", "stroke-width": 3, "stroke-linecap": "round" }, root);
+      row.points.forEach((point, place) => lit.push(shape("circle", { cx: spots[place], cy: y + (place ? 3 : -3), r: 5, fill: PAINT[point.color], stroke: "var(--surface-1)", "stroke-width": 1.5, class: "mark" }, root)));
+    }
+    const hit = shape("rect", { x: 0, y: y - drop - pitch / 2, width, height: pitch, class: "hit" }, root);
+    card(hit, () => [[row.name], ...row.points.map((point) => [`${point.name}: ${point.text}`, point.color]), ...(row.detail ? [[row.detail]] : [])], lit);
+  });
+  return root;
+}
+
+function drawStack(panel, width) {
+  const pitch = 46, names = Math.min(110, width * 0.3), height = panel.rows.length * pitch;
+  const root = shape("svg", { viewBox: `0 0 ${width} ${height}`, height });
+  panel.rows.forEach((row, index) => {
+    const total = row.parts.reduce((sum, part) => sum + part.value, 0), y = index * pitch + 8;
+    label(root, names - 10, y + 19, row.name, "end");
+    let x = names;
+    for (const part of row.parts) {
+      const wide = (width - names) * part.value / total;
+      const mark = shape("rect", { x: x + 1, y, width: Math.max(0, wide - 2), height: 30, rx: 3, fill: PAINT[part.color], class: "mark" }, root);
+      if (wide > 22) label(root, x + wide / 2, y + 19, String(part.value)).setAttribute("style", `fill:${part.color === "muted" ? "var(--text-primary)" : "#ffffff"};pointer-events:none`);
+      card(mark, () => [[row.name], [`${part.name}: ${part.value} of ${total}`, part.color]]);
+      x += wide;
+    }
+  });
+  return root;
+}
+
+const DRAW = { bars: drawBars, lines: drawLines, rows: drawRows, stack: drawStack };
+
+// The series a reader cannot name from the marks alone: the bars of a group, the lines, the dots and the parts.
+function key(panels) {
+  const seen = new Map();
+  for (const panel of panels) {
+    const marks = panel.type === "bars" ? (panel.groups.length > 1 ? panel.groups.flatMap((group) => group.bars.map((bar) => [bar.full, bar.color])) : [])
+      : panel.type === "lines" ? (panel.series.length > 1 ? panel.series.map((line) => [line.name, line.color]) : [])
+      : panel.type === "rows" ? (panel.mark === "dots" ? panel.rows.flatMap((row) => row.points.map((point) => [point.name, point.color])) : [])
+      : panel.rows.flatMap((row) => row.parts.map((part) => [part.name, part.color]));
+    marks.forEach(([name, color]) => seen.set(name, color));
+  }
+  if (seen.size === 0) return null;
+  const row = document.createElement("div");
+  row.className = "legend";
+  for (const [name, color] of seen) {
+    const item = document.createElement("span"), dot = document.createElement("i");
+    dot.className = "swatch"; dot.style.background = PAINT[color];
+    item.append(dot, name); row.append(item);
+  }
+  return row;
+}
+
+function chart(block) {
+  const figure = document.createElement("figure"), plots = document.createElement("div");
+  figure.className = "chart"; plots.className = "plots";
+  const legend = key(block.chart);
+  if (legend) figure.append(legend);
+  for (const panel of block.chart) {
+    const plot = document.createElement("div"), head = cell("div", panel.label);
+    plot.className = "plot"; head.className = "axis";
+    if (panel.type === "rows" || panel.type === "stack" || block.chart.length === 1) plot.style.gridColumn = "1 / -1";
+    plot.append(head);
+    let drawn = 0;
+    new ResizeObserver(([entry]) => {
+      const width = Math.round(entry.contentRect.width);
+      if (width < 40 || width === drawn) return;
+      drawn = width;
+      const picture = DRAW[panel.type](panel, width);
+      picture.setAttribute("role", "img"); picture.setAttribute("aria-label", `${block.alt} ${panel.label}`);
+      plot.querySelector("svg")?.remove(); plot.append(picture);
+    }).observe(plot);
+    plots.append(plot);
+  }
+  figure.append(plots, marked("figcaption", block.caption));
+  return figure;
+}
+
 // The article: the authors' blocks in order, as the build wrote them into data.json.
 function facts(block) {
   const wrap = document.createElement("div");
@@ -344,7 +561,6 @@ function article() {
     $("h1").innerHTML = title;
     document.title = $("h1").textContent;
   }
-  $("#draft-note").hidden = blocks.length > 0;
   for (const block of blocks) {
     if (block.kind === "heading") $("#article").append(marked(`h${block.level}`, block.html));
     else if (block.kind === "paragraph") $("#article").append(marked("p", block.html));
@@ -353,6 +569,8 @@ function article() {
       const list = document.createElement(block.numbered ? "ol" : "ul");
       block.items.forEach((html) => list.append(marked("li", html)));
       $("#article").append(list);
+    } else if (block.kind === "figure" && block.chart) {
+      $("#article").append(chart(block));
     } else if (block.kind === "figure") {
       const figure = document.createElement("figure");
       const image = document.createElement("img");
@@ -367,13 +585,6 @@ function article() {
 async function start() {
   data = await (await fetch("data.json")).json();
   article();
-  const { release, adapter } = data.summary;
-  $("#tiles").append(
-    tile("Right answers of 180", release.right, adapter.right),
-    tile("Mean generated tokens a reply", release.tokens.toFixed(0), adapter.tokens.toFixed(0)),
-    tile("Mean seconds a reply", release.seconds.toFixed(1), adapter.seconds.toFixed(1)),
-    tile("Mean efficiency credit, 0 to 1", release.credit.toFixed(3), adapter.credit.toFixed(3)),
-  );
   data.questions.forEach((question, index) => {
     const option = document.createElement("option");
     option.value = String(index); option.textContent = `${question.label}, depth ${question.depth}`;

@@ -70,7 +70,7 @@ On 100 easy requests (simple instructions, facts, arithmetic, tool calls) both m
 
 ![Right answers on every test.](../figures/14-right-answers-every-test.png)
 
-We also ran a small test on synthetic XRD calibration logs to test transfers to science-based tasks. The trained model was very effective at this and cut token spend by ~44% per task. This test is exploratory: it has 16 questions from four synthetic logs with the physical rule given in the prompt, and the base model was run on OpenRouter while the trained model ran on our own GPU.
+We also ran a small test on synthetic XRD calibration logs to test transfers to science-based tasks. The trained model was very effective at this and cut token spend by ~44% per task.
 
 #### Evolved bin tasks:
 

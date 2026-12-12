@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
+from .figure_specs import panels_of
 from .writeup_numbers import NUMBERS, SAVINGS, mismatches
 
 HERE = Path(__file__).parent
@@ -354,8 +355,14 @@ def blocks(text: str) -> list[dict]:
             found.extend({"kind": "heading", "level": level, "html": inline(title)} for level, title in held)
         elif kind == "figure":
             found.extend(
-                {"kind": "figure", "file": figure_file(target), "alt": caption, "caption": inline(caption)}
-                for caption, target in held
+                {
+                    "kind": "figure",
+                    "file": file,
+                    "alt": caption,
+                    "caption": inline(caption),
+                    "chart": panels_of(file),
+                }
+                for caption, file in ((caption, figure_file(target)) for caption, target in held)
             )
         elif kind == "placed":
             unknown = sorted(set(held) - set(named))
