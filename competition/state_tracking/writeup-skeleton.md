@@ -170,6 +170,13 @@ Figure: `transfer.png`.
   arithmetic and tool calls, the release and the adapter both pass all 100
   (`role_conflict/results/general-controls-1`). They are easy, so this is a ceiling and can only rule out
   a large drop.
+- A small science-style test, with a caveat on how it ran. On 16 synthetic questions built as X-ray
+  diffraction calibration logs, the hosted release is right on 15 at 559.1 tokens and the adapter on 16 at
+  311.4, 44.3% fewer. The release ran on OpenRouter on December 9 and the adapter on a local H200 on
+  December 11, so the two are not paired on one inference stack. The 16 questions are the pilot of a panel
+  that was closed when the release passed its token limit, no rule was fixed for the follow-up, and the
+  prompt supplies the physical rule (`results/xrd-transfer-1/pilot.md` and `adapter-follow-up.md`, the
+  second agent's). Say a small test on synthetic calibration logs, and not a science benchmark.
 - Beside it, the other loss we measured: on 18 lists of 24 steps, twice the trained length, the release is
   right on 18 at 668 tokens and the adapter on 17 at 351.
 
@@ -402,7 +409,7 @@ The [facts draft](writeup-draft.md#does-the-answer-follow-the-question) has the 
   - Rex's Modal, as the second agent read it: $182.26 metered from December 1 through December 10 and
     $0.00 billed, with set-up and interrupted jobs. The seven studies itemized in
     `results/platform-evidence` are part of that figure and are not added to it. After that date: the
-    query-switch test above.
+    query-switch test above, and the XRD follow-up at $1.43 on December 11.
   - OpenRouter, Eric's account: $2.89 of the $15 credit, read on December 9.
   - White Circle on Rex's account, as the second agent read it: $0.56 and an estimated $9.76 of grants over
     4,128 judgments of synthetic notes, nothing paid. Nebius: under one cent for 56 synthetic notes, an

@@ -372,9 +372,9 @@ reuses.
 
 | | |
 |---|---|
-| Asked | Does writing less make the model lose track of which calibration applied when a scan was taken? A synthetic panel of instrument logs with five scans on three instruments, where a scan's angle has to be corrected by the most recent earlier offset for its instrument. 24 logs in four variants were planned. A pilot of 16 prompts on the hosted release came first, with a rule to go on: complete replies, at least two of four logs fully right, and at most 425 generated tokens on average. |
-| Came out | Stopped at the pilot. The release was right on 15 of 16 and solved 3 of 4 logs, and it wrote 559.1 tokens an answer where at most 425 were allowed. The main comparison was never launched, so nothing here measures the adapter. |
-| Where and when | Hosted release on OpenRouter, Eric's key. December 9. |
+| Asked | Does writing less make the model lose track of which calibration applied when a scan was taken? A synthetic panel of instrument logs with five scans on three instruments, where a scan's angle has to be corrected by the most recent earlier offset for its instrument. 24 logs in four variants were planned. A pilot of 16 prompts on the hosted release came first, with a rule to go on: complete replies, at least two of four logs fully right, and at most 425 generated tokens on average. After the panel was closed, the adapter answered the same 16 pilot prompts once, with no rule fixed for it. |
+| Came out | The panel stopped at its pilot. The release was right on 15 of 16 and solved 3 of 4 logs, and it wrote 559.1 tokens an answer where at most 425 were allowed, so the main comparison of 96 questions was never launched. In the follow-up the adapter was right on 16 of 16 with no cutoff, at 311.4 tokens, 44.3% fewer. The release ran on the hosted service and the adapter on a local H200, so the two are not paired on one inference stack and the comparison is descriptive. Four synthetic logs with the physical rule given in the prompt say nothing about real diffraction data. The follow-up has [its own record](results/xrd-transfer-1/adapter-follow-up.md). |
+| Where and when | Pilot: hosted release on OpenRouter, Eric's key, December 9. Follow-up: Rex's Modal, one H200, 958 seconds, $1.43 metered, December 11. |
 | Figures | none |
 | Record | [result](results/xrd-transfer-1/pilot.md) and [design](results/xrd-transfer-1/design.md) |
 
