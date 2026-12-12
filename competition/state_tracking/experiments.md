@@ -1,6 +1,6 @@
-# Every test we ran
+# Tests of the state-tracking study
 
-Each of the 53 tests of the state-tracking study has an entry here, in the order of the article's
+The 53 tests listed here each have an entry, in the order of the article's
 sections. An entry says what the test asked, what came out, where and when it ran, which figures draw it
 and where its record is. The record is the test's own folder, with its design and its numbers. Dates are
 the ones each record gives.

@@ -12,9 +12,9 @@ answered 60 of 60 at 335.
 On the [54 held-out questions all three answered](results/heldout-1/README.md), RL got 54 right at 250
 generated tokens on average, supervised training got 51 at 398, and the release got 49 at 453. Two jobs
 timed out, leaving ten replies missing across the three runs. [proposal.md](proposal.md) records the
-earlier development work, [design.md](design.md) defines the task, and
-[writeup-draft.md](writeup-draft.md) gathers the facts for the public writeup. `cards/` holds the drafts of
-the model and dataset cards.
+earlier development work and [design.md](design.md) defines the task. [experiments.md](experiments.md) lists
+the tests with their records, [space/article.md](space/article.md) is the article the Space shows, and
+`figures/` holds its figures. `cards/` holds the model and dataset cards.
 
 Run the commands from the checkout root. The core inventory checks use the Python standard library.
 Tests use pytest and skip optional integrations when their packages are absent. Training and local
