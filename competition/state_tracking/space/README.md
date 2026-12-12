@@ -15,5 +15,5 @@ A static page for the White Circle Halo Competition, track `ft-inkling`. Team le
 @rexziywbang.
 
 It replays the 360 recorded development replies of `thinkingmachines/Inkling-2-Mini` and of the same model
-with our LoRA adapter, side by side. No model runs here. `data.json` and the three figures are built from the
-competition repository by `python -m competition.state_tracking.space_demo OUT`.
+with our LoRA adapter, side by side. No model runs here. `data.json` and the article's figures are built from
+the competition repository by `python -m competition.state_tracking.space_demo OUT`.

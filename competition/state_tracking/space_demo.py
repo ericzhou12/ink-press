@@ -1,5 +1,5 @@
-"""Build the files of the project's Hugging Face Space: a static page with the article and a replay of the
-recorded development replies of the release and of the adapter side by side.
+"""Build the files of the project's Hugging Face Space: a static page with the authors' article, the figures it
+places, and a replay of the recorded development replies of the release and of the adapter side by side.
 
 Run: python -m competition.state_tracking.space_demo OUT [--final]   (OUT must not exist)
 """
@@ -12,15 +12,13 @@ from pathlib import Path
 
 from .budgets import CAPS
 from .readout import is_right, load
-from .space_article import article
+from .space_article import FIGURES, article
 
 HERE = Path(__file__).parent
 SOURCE = HERE / "space"
 RUN = HERE / "results" / "paired-dev-1"
-FIGURES = HERE / "results" / "writeup-figures"
 ARMS = ("release", "adapter")
 PAGE = ("index.html", "README.md")
-IMAGES = ("budget.png", "rewards.png", "transfer.png")
 
 
 def summary() -> dict:
@@ -79,22 +77,23 @@ def questions() -> list[dict]:
 
 
 def build(out: Path, *, final: bool = False) -> None:
-    """Write the page, its data and its figures into the new folder ``out``. Raises ValueError as ``article``
-    does, which for a ``final`` build includes a section the authors have not written, before anything is
-    written."""
-    data = {"cap": CAPS[-1], "summary": summary(), "questions": questions(), "article": article(final=final)}
+    """Write the page, its data and the figures the article places into the new folder ``out``. Raises ValueError
+    as ``article`` does, which for a ``final`` build includes an article the authors have not finished, before
+    anything is written."""
+    text = article(final=final)
+    data = {"cap": CAPS[-1], "summary": summary(), "questions": questions(), "article": text}
     out.mkdir(parents=True)
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
     for name in PAGE:
         shutil.copyfile(SOURCE / name, out / name)
-    for name in IMAGES:
+    for name in sorted({block["file"] for block in text["blocks"] if block["kind"] == "figure"}):
         shutil.copyfile(FIGURES / name, out / name)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--final", action="store_true", help="refuse a section with no text of the authors")
+    parser.add_argument("--final", action="store_true", help="refuse an article the authors have not finished")
     args = parser.parse_args()
     out = args.out
     build(out, final=args.final)

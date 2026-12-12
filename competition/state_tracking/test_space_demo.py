@@ -6,7 +6,7 @@ import re
 import pytest
 
 from . import space_article
-from .space_demo import ARMS, IMAGES, PAGE, build, questions, summary
+from .space_demo import ARMS, PAGE, build, questions, summary
 
 
 def test_the_replay_data_is_every_recorded_reply_and_adds_up_to_the_audit():
@@ -27,15 +27,23 @@ def test_the_replay_data_is_every_recorded_reply_and_adds_up_to_the_audit():
     assert all(set(reply) == fields for _, reply in replies)
 
 
-def test_the_built_folder_holds_the_page_its_data_and_its_figures(tmp_path):
+def test_the_built_folder_holds_the_page_its_data_and_the_figures_the_article_places(tmp_path, monkeypatch):
+    text = tmp_path / "article.md"
+    figures = ("../figures/03-right-within-tokens.png", "../figures/09-reward-assignment.png")
+    text.write_text("# Title\n\nWords.\n\n" + "".join(f"![A figure]({path})\n\n" for path in figures))
+    monkeypatch.setattr(space_article, "TEXT", text)
     out = tmp_path / "space"
     build(out)
-    assert {path.name for path in out.iterdir()} == {*PAGE, *IMAGES, "data.json"}
+    placed = {"03-right-within-tokens.png", "09-reward-assignment.png"}
+    assert {path.name for path in out.iterdir()} == {*PAGE, *placed, "data.json"}
     data = json.loads((out / "data.json").read_text())
     assert data["cap"] == 768 and len(data["questions"]) == 60
+    assert data["article"]["title"] == "Title"
+    assert [block["kind"] for block in data["article"]["blocks"]] == ["paragraph", "figure", "figure"]
+    assert {block["file"] for block in data["article"]["blocks"] if block["kind"] == "figure"} == placed
     page = (out / "index.html").read_text()
     asked = set(re.findall(r'(?:src|href)="([^"#]+)"', page)) | set(re.findall(r'fetch\("([^"]+)"\)', page))
-    assert asked == {*IMAGES, "data.json"}, "the page loads only files the Space ships"
+    assert asked == {"data.json"}, "the page itself names no file but its data"
     assert "http://" not in page and "https://" not in page
     front = (out / "README.md").read_text().split("---")[1]
     assert "sdk: static" in front and "app_file: index.html" in front
@@ -45,17 +53,12 @@ def test_the_built_folder_holds_the_page_its_data_and_its_figures(tmp_path):
         build(out)
 
 
-def test_the_page_gets_the_article_and_a_final_build_needs_the_authors_text(tmp_path, monkeypatch):
-    out = tmp_path / "space"
-    build(out)
-    sections = json.loads((out / "data.json").read_text())["article"]
-    assert [section["number"] for section in sections] == [1, 2, 3, 4, 5, 6, 7]
-    assert {figure["file"] for section in sections if (figure := section["figure"])} == set(IMAGES)
-    empty = tmp_path / "sections"
-    empty.mkdir()
-    for number in range(1, 8):
-        (empty / f"{number}.md").write_text("<!-- nothing written -->\n")
-    monkeypatch.setattr(space_article, "SECTIONS", empty)
-    with pytest.raises(ValueError, match="hold no text"):
+def test_the_repository_s_article_builds_and_a_final_build_needs_the_authors_text(tmp_path, monkeypatch):
+    build(tmp_path / "draft")
+    assert (tmp_path / "draft" / "data.json").is_file()
+    text = tmp_path / "article.md"
+    text.write_text("<!-- nothing written -->\n")
+    monkeypatch.setattr(space_article, "TEXT", text)
+    with pytest.raises(ValueError, match="lacks any text"):
         build(tmp_path / "final", final=True)
     assert not (tmp_path / "final").exists()

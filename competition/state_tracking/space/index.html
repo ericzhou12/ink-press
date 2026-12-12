@@ -86,7 +86,12 @@ tbody tr:hover, tbody tr[aria-selected="true"] { background: var(--surface-2); }
 .mini { position: relative; height: 10px; min-width: 120px; }
 .mini .bar { height: 10px; border-radius: 0 3px 3px 0; }
 figure { margin: 0 0 28px; }
-#article p { max-width: 74ch; }
+#article p, #article li { max-width: 74ch; }
+#article h3 { font-size: 17px; margin: 28px 0 8px; }
+#article h4 { font-size: 15px; margin: 20px 0 6px; }
+#article ul, #article ol { padding-left: 22px; margin: 0 0 16px; }
+#article li { margin-bottom: 4px; }
+#article figure { margin: 20px 0 28px; }
 #article .facts { margin: 16px 0 24px; overflow-x: auto; }
 .facts table { width: auto; min-width: min(100%, 520px); }
 .facts caption { caption-side: top; text-align: left; color: var(--text-secondary); padding: 0 8px 8px; }
@@ -95,7 +100,6 @@ figure { margin: 0 0 28px; }
 .facts td { text-align: right; }
 .facts tbody tr { cursor: default; }
 .facts tbody tr:hover { background: none; }
-.unwritten { border: 1px dashed var(--line); border-radius: 8px; padding: 12px 14px; color: var(--text-secondary); font-size: 14px; }
 figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #ffffff; }
 #tooltip {
   position: fixed; pointer-events: none; z-index: 10; display: none; max-width: 260px;
@@ -110,7 +114,7 @@ a { color: inherit; }
   <p class="meta">White Circle Halo Competition, track <code>ft-inkling</code>. Team lead: @ericzhou12, with @rexziywbang.
   A LoRA adapter for <code>thinkingmachines/Inkling-2-Mini</code>, trained with Halo's offline GRPO.</p>
   <p class="note">The replay further down shows recorded replies. No model runs here.
-  <span id="draft-note" hidden>Some sections of the article are not written yet.</span></p>
+  <span id="draft-note" hidden>The article is not written yet.</span></p>
 
   <section aria-label="Headline numbers">
     <div class="tiles" id="tiles"></div>
@@ -163,16 +167,6 @@ a { color: inherit; }
       <thead><tr><th>Question</th><th>Depth</th><th>Release tokens</th><th>Adapter tokens</th><th>Release</th><th>Adapter</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
-  </section>
-
-  <section aria-label="Figures" id="figures">
-    <h2>Figures</h2>
-    <figure><img src="budget.png" alt="Correct answers by generated-token threshold for the release and the adapter.">
-      <figcaption>At 256 tokens, 145 of 180 adapter replies and 17 release replies were correct. By the 768-token limit the counts were 179 and 177.</figcaption></figure>
-    <figure><img src="rewards.png" alt="Mean reply length under three assignments of the same rewards.">
-      <figcaption>Preferring shorter, shuffling and preferring longer correct replies gave mean lengths of 222, 393 and 594 tokens, with 59, 59 and 46 correct out of 60. Training seed 2, sampling seed 0.</figcaption></figure>
-    <figure><img src="transfer.png" alt="Generated tokens and correct answers by task for the release, the adapter and a supervised adapter.">
-      <figcaption>Correct counts for the release and the adapter were 49 and 54 of 54 on held-out questions, 95 and 95 of 100 on Reasoning Gym, 59 and 60 of 64 on CRUXEval-O, and 45 and 46 of 50 on math. A supervised adapter, run on two rows, had 51 of 54 at 398 tokens and 98 of 100 at 419.</figcaption></figure>
   </section>
 
   <p class="note">Source: the 360 replies of <code>competition/state_tracking/results/paired-dev-1</code> in the competition repository, unchanged.</p>
@@ -321,47 +315,53 @@ function cell(tag, text) {
   return element;
 }
 
-// The article: the authors' paragraphs and the tables of each section, as the build wrote them into data.json.
+// The article: the authors' blocks in order, as the build wrote them into data.json.
+function facts(block) {
+  const wrap = document.createElement("div");
+  wrap.className = "facts";
+  const element = document.createElement("table");
+  if (block.caption) element.append(cell("caption", block.caption));
+  const head = element.createTHead().insertRow();
+  block.head.forEach((text) => head.append(cell("th", text)));
+  const body = element.createTBody();
+  block.rows.forEach((row) => {
+    const line = body.insertRow();
+    row.forEach((text, index) => line.append(cell(index === 0 ? "th" : "td", text)));
+  });
+  wrap.append(element);
+  return wrap;
+}
+
+function marked(tag, html) {
+  const element = document.createElement(tag);
+  element.innerHTML = html;
+  return element;
+}
+
 function article() {
-  let unwritten = 0;
-  for (const section of data.article) {
-    const block = document.createElement("section");
-    block.id = `section-${section.number}`;
-    block.append(cell("h2", section.title));
-    if (section.paragraphs.length === 0) {
-      unwritten += 1;
-      const slot = cell("p", "The authors' text for this section is not written yet.");
-      slot.className = "unwritten";
-      block.append(slot);
-    }
-    for (const html of section.paragraphs) {
-      const paragraph = document.createElement("p");
-      paragraph.innerHTML = html;
-      block.append(paragraph);
-    }
-    for (const table of section.tables) {
-      const wrap = document.createElement("div");
-      wrap.className = "facts";
-      const element = document.createElement("table");
-      element.append(cell("caption", table.caption));
-      const head = element.createTHead().insertRow();
-      table.head.forEach((text) => head.append(cell("th", text)));
-      const body = element.createTBody();
-      table.rows.forEach((row) => {
-        const line = body.insertRow();
-        row.forEach((text, index) => line.append(cell(index === 0 ? "th" : "td", text)));
-      });
-      wrap.append(element);
-      block.append(wrap);
-    }
-    if (section.figure) {
-      const shown = (figure) => $("img", figure).getAttribute("src") === section.figure.file;
-      block.append([...document.querySelectorAll("#figures figure")].find(shown));
-    }
-    $("#article").append(block);
+  const { title, blocks } = data.article;
+  if (title) {
+    $("h1").innerHTML = title;
+    document.title = $("h1").textContent;
   }
-  $("#draft-note").hidden = unwritten === 0;
-  if (!$("#figures figure")) $("#figures").remove();
+  $("#draft-note").hidden = blocks.length > 0;
+  for (const block of blocks) {
+    if (block.kind === "heading") $("#article").append(marked(`h${block.level}`, block.html));
+    else if (block.kind === "paragraph") $("#article").append(marked("p", block.html));
+    else if (block.kind === "table") $("#article").append(facts(block));
+    else if (block.kind === "list") {
+      const list = document.createElement(block.numbered ? "ol" : "ul");
+      block.items.forEach((html) => list.append(marked("li", html)));
+      $("#article").append(list);
+    } else if (block.kind === "figure") {
+      const figure = document.createElement("figure");
+      const image = document.createElement("img");
+      image.src = block.file;
+      image.alt = block.alt;
+      figure.append(image, marked("figcaption", block.caption));
+      $("#article").append(figure);
+    }
+  }
 }
 
 async function start() {
