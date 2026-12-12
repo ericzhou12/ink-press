@@ -135,18 +135,18 @@ a { color: inherit; }
     </div>
     <div class="question"><pre id="prompt"></pre></div>
     <div class="legend" style="margin-top:14px">
-      <span><i class="swatch s1"></i>Release, the model as published</span>
-      <span><i class="swatch s2"></i>Adapter, the release with our LoRA</span>
+      <span><i class="swatch s1"></i>Base model, as published</span>
+      <span><i class="swatch s2"></i>RL adapter, the base model with our LoRA</span>
     </div>
     <div class="panels">
       <article class="panel" id="panel-release">
-        <header><i class="swatch s1"></i>Release</header>
+        <header><i class="swatch s1"></i>Base model</header>
         <div class="progress" aria-live="off"></div>
         <pre class="reply" tabindex="0"></pre>
         <div class="answer"></div>
       </article>
       <article class="panel" id="panel-adapter">
-        <header><i class="swatch s2"></i>Adapter</header>
+        <header><i class="swatch s2"></i>RL adapter</header>
         <div class="progress" aria-live="off"></div>
         <pre class="reply" tabindex="0"></pre>
         <div class="answer"></div>
@@ -164,7 +164,7 @@ a { color: inherit; }
     <h2>All 60 questions at this sampling seed</h2>
     <p class="note">Select a row to replay it. Depth is the number of the twelve updates the answer depends on.</p>
     <div class="scroll"><table>
-      <thead><tr><th>Question</th><th>Depth</th><th>Release tokens</th><th>Adapter tokens</th><th>Release</th><th>Adapter</th></tr></thead>
+      <thead><tr><th>Question</th><th>Depth</th><th>Base model tokens</th><th>RL adapter tokens</th><th>Base model</th><th>RL adapter</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
   </section>
@@ -175,7 +175,7 @@ a { color: inherit; }
 <script>
 "use strict";
 const $ = (selector, root = document) => root.querySelector(selector);
-const ARMS = [["release", "Release", "s1"], ["adapter", "Adapter", "s2"]];
+const ARMS = [["release", "Base model", "s1"], ["adapter", "RL adapter", "s2"]];
 let data, timer = null, clock = 0;
 
 const tooltip = $("#tooltip");
@@ -193,8 +193,8 @@ function tile(label, release, adapter) {
   const node = document.createElement("div");
   node.className = "tile";
   node.innerHTML = `<div class="label"></div><div class="pair">
-    <div><div class="value"></div><div class="who"><i class="swatch s1"></i>Release</div></div>
-    <div><div class="value"></div><div class="who"><i class="swatch s2"></i>Adapter</div></div></div>`;
+    <div><div class="value"></div><div class="who"><i class="swatch s1"></i>Base model</div></div>
+    <div><div class="value"></div><div class="who"><i class="swatch s2"></i>RL adapter</div></div></div>`;
   $(".label", node).textContent = label;
   const values = node.querySelectorAll(".value");
   values[0].textContent = release; values[1].textContent = adapter;

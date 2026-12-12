@@ -18,7 +18,7 @@ from .writeup_numbers import NUMBERS, stored
 RESULTS = Path(__file__).parent / "results"
 RELEASE, ADAPTER, SUPERVISED, OTHER = "#257de0", "#f47230", "#00b894", "#9aa0a6"
 INK, SOFT, GRID = "#191919", "#666666", "#e4e4e4"
-NAMES = {"release": "Release", "adapter": "Adapter", "supervised": "Supervised adapter"}
+NAMES = {"release": "Base model", "adapter": "RL adapter", "supervised": "SFT adapter"}
 COLORS = {"release": RELEASE, "adapter": ADAPTER, "supervised": SUPERVISED}
 WIDE, TALL = (8.0, 4.5), (8.0, 6.4)
 FIGURES = []
@@ -173,7 +173,7 @@ def replies():
 def headline(plt):
     pooled = read("paired-dev-1/audit.json")["pooled"]
     if pooled["shorter"] != pooled["paired"]["both_graded"]:
-        raise ValueError("The adapter's reply is not the shorter one in every pair, so the title no longer holds")
+        raise ValueError("The RL adapter's reply is not the shorter one in every pair, so the title no longer holds")
     fig, axes = canvas(
         plt, headline.title, "60 development questions, three sampling seeds, 180 replies a model", panels=4
     )
@@ -185,12 +185,12 @@ def headline(plt):
     )
     for ax, (label, key, form, top) in zip(axes, panels, strict=True):
         values = [pooled[arm][key] for arm in ("release", "adapter")]
-        bars(ax, ["Release", "Adapter"], values, [RELEASE, ADAPTER], texts=[form.format(v) for v in values], top=top)
+        bars(ax, ["Base", "RL"], values, [RELEASE, ADAPTER], texts=[form.format(v) for v in values], top=top)
         ax.set_title(label, fontsize=11, color=SOFT, loc="left", pad=8)
     return fig
 
 
-@figure("02-tokens-by-question", "Every question: the adapter's replies are shorter", "paired-dev-1 replies")
+@figure("02-tokens-by-question", "Shorter replies on every question", "paired-dev-1 replies")
 def by_question(plt):
     rows = replies()
     spans = {arm: {} for arm in ("release", "adapter")}
@@ -200,7 +200,7 @@ def by_question(plt):
     fig, (ax,) = canvas(
         plt,
         by_question.title,
-        "Each line spans the three replies to one of the 60 development questions, sorted by the release's shortest",
+        "Each line spans the three replies to one of the 60 development questions, sorted by the base model's shortest",
     )
     for arm in ("release", "adapter"):
         for place, index in enumerate(order):
@@ -344,7 +344,7 @@ def held_out(plt):
     fig, axes = canvas(
         plt, held_out.title, "The 54 held-out questions that all three models answered, one sampling seed", panels=2
     )
-    names = [NAMES[a].replace(" adapter", "\nadapter") for a, _ in arms]
+    names = [NAMES[a].replace(" adapter", "").replace(" model", "") for a, _ in arms]
     colors = [COLORS[a] for a, _ in arms]
     bars(axes[0], names, [common[k]["exact"] for _, k in arms], colors, top=64)
     axes[0].set_title("Right answers of 54", fontsize=11, color=SOFT, loc="left", pad=8)
@@ -357,10 +357,10 @@ def held_out(plt):
 def without_training(plt):
     runs = read("effort-screen-2/readout.json")["runs"]
     order = (
-        ("release at minimal", "Release\nminimal effort", RELEASE),
-        ("release at 0.05", "Release\neffort 0.05", RELEASE),
-        ("release at 0.02", "Release\neffort 0.02", RELEASE),
-        ("e-grpo-1 at minimal", "Adapter\nminimal effort", ADAPTER),
+        ("release at minimal", "Base model\nminimal effort", RELEASE),
+        ("release at 0.05", "Base model\neffort 0.05", RELEASE),
+        ("release at 0.02", "Base model\neffort 0.02", RELEASE),
+        ("e-grpo-1 at minimal", "RL adapter\nminimal effort", ADAPTER),
     )
     fig, (ax,) = canvas(
         plt,
@@ -415,7 +415,7 @@ def reward_off_task(plt):
 def training_seeds(plt):
     arms = read("seed-stability-1/readout.json")["arms"]
     order = (
-        ("release", "Release", RELEASE),
+        ("release", "Base model", RELEASE),
         ("seed0", "Training seed 0\nsubmitted", ADAPTER),
         ("seed2", "Training seed 2", ADAPTER),
         ("seed3", "Training seed 3", ADAPTER),
@@ -438,7 +438,7 @@ def seeds_by_set(plt):
     fig, (ax,) = canvas(
         plt,
         seeds_by_set.title,
-        "Share of generated tokens saved against the release on each of six sets of six new questions",
+        "Share of generated tokens saved against the base model on each of six sets of six new questions",
     )
     markers = {"seed0": "o", "seed2": "s", "seed3": "D"}
     for place, name in enumerate(sorted(sets)):
@@ -463,7 +463,7 @@ def seeds_by_set(plt):
     ax.set_xticks(range(len(sets)), [f"Set {n + 1}" for n in range(len(sets))])
     ax.set_ylim(0, 60)
     ax.yaxis.set_major_formatter(lambda value, _: f"{value:.0f}%")
-    measure(ax, "Tokens saved against the release")
+    measure(ax, "Tokens saved against the base model")
     return fig
 
 
@@ -590,7 +590,7 @@ def saved_everywhere(plt):
     fig, (ax,) = canvas(
         plt,
         saved_everywhere.title,
-        f"Share of generated tokens the adapter saves against the release; the first {FAMILY} rows are the trained task and harder versions of it",
+        f"Share of generated tokens the RL adapter saves against the base model; the first {FAMILY} rows are the trained task and harder versions of it",
         size=TALL,
     )
     fig.subplots_adjust(left=0.27, top=0.83, bottom=0.08)
@@ -668,7 +668,7 @@ def off_task(plt):
     )
     for ax, (name, n, arms) in zip(axes, rows, strict=True):
         keys = [k for k in ("release", "supervised", "adapter") if k in arms]
-        labels = [NAMES[k].replace(" adapter", "") for k in keys]
+        labels = [NAMES[k].replace(" adapter", "").replace(" model", "") for k in keys]
         bars(ax, labels, [arms[k][1] for k in keys], [COLORS[k] for k in keys], top=800)
         ax.set_title(f"{name} ({n})", fontsize=11, color=SOFT, loc="left", pad=8)
         ax.tick_params(axis="x", labelsize=9.2)
@@ -743,9 +743,9 @@ def visible_errors(plt):
     gym = read("gym-transfer-1/readout.json")["primary_100"]
     sft = read("gym-sft-1/readout.json")["primary_100"]
     rows = (
-        ("Release", gym["release_cut_off"], gym["questions"] - gym["release_right"] - gym["release_cut_off"]),
-        ("Adapter", gym["adapter_cut_off"], gym["questions"] - gym["adapter_right"] - gym["adapter_cut_off"]),
-        ("Supervised adapter", sft["sft_cut_off"], sft["questions"] - sft["sft_right"] - sft["sft_cut_off"]),
+        ("Base model", gym["release_cut_off"], gym["questions"] - gym["release_right"] - gym["release_cut_off"]),
+        ("RL adapter", gym["adapter_cut_off"], gym["questions"] - gym["adapter_right"] - gym["adapter_cut_off"]),
+        ("SFT adapter", sft["sft_cut_off"], sft["questions"] - sft["sft_right"] - sft["sft_cut_off"]),
     )
     fig, (ax,) = canvas(
         plt, visible_errors.title, "Wrong replies on 100 Reasoning Gym questions, by how the reply ended"
@@ -790,7 +790,7 @@ def longer_lists(plt):
     pooled = data["pooled"]
     bars(
         axes[0],
-        ["Release", "Adapter"],
+        ["Base", "RL"],
         [pooled["release"]["right"], pooled["adapter"]["right"]],
         [RELEASE, ADAPTER],
         top=22,
@@ -808,7 +808,9 @@ def longer_lists(plt):
             markeredgecolor="white",
             markeredgewidth=1.5,
         )
-        axes[1].text(len(keys) - 1 + 0.15, values[-1], NAMES[arm], color=COLORS[arm], fontsize=10.5, va="center")
+        axes[1].text(
+            len(keys) - 1 + 0.15, values[-1], NAMES[arm].split()[0], color=COLORS[arm], fontsize=10.5, va="center"
+        )
     axes[1].set_xticks(range(len(keys)), keys)
     axes[1].set_xlim(-0.3, len(keys) - 1 + 1.1)
     axes[1].set_ylim(0, 800)
@@ -857,7 +859,7 @@ def ifeval_outcomes(plt):
     )
     fig, (ax,) = canvas(plt, ifeval_outcomes.title, "80 IFEval prompts at minimal reasoning effort, one sampling seed")
     fig.subplots_adjust(left=0.14)
-    for place, (name, side) in enumerate((("Release", "first"), ("Adapter", "second"))):
+    for place, (name, side) in enumerate((("Base model", "first"), ("RL adapter", "second"))):
         y = 1 - place
         left = 0
         for key, _, color in kinds:
@@ -959,8 +961,8 @@ def ifeval_kinds(plt):
 def without_writing(plt):
     arms = read("silent-rl-1/readout.json")["arms"]
     order = (
-        ("release", "Release", RELEASE),
-        ("sft", "Trained on answers, supervised", SUPERVISED),
+        ("release", "Base model", RELEASE),
+        ("sft", "Trained on answers, SFT", SUPERVISED),
         ("grpo", "Trained on answers, RL", "#6a4ce2"),
     )
     fig, (ax,) = canvas(
@@ -995,9 +997,9 @@ def without_writing(plt):
 def written_steps(plt):
     arms = read("written-updates/readout.json")["heldout-1"]["first"]["arms"]
     order = (
-        ("release", "Release", RELEASE),
-        ("e-sft-2", "Supervised adapter", SUPERVISED),
-        ("e-grpo-1", "Adapter", ADAPTER),
+        ("release", "Base model", RELEASE),
+        ("e-sft-2", "SFT adapter", SUPERVISED),
+        ("e-grpo-1", "RL adapter", ADAPTER),
     )
     fig, (ax,) = canvas(
         plt,
@@ -1018,7 +1020,7 @@ def written_steps(plt):
 
 @figure(
     "24-right-within-256-tokens",
-    "Right within 256 tokens, beside supervised adapters",
+    "Right within 256 tokens, beside SFT adapters",
     "dev-budget-frontier/summary.json",
 )
 def within_256(plt):
@@ -1026,13 +1028,13 @@ def within_256(plt):
     order = (
         (
             "development seed 0, right within 256 of 60: best-reply supervised",
-            "Supervised on the\nbest sampled reply",
+            "SFT on the\nbest sampled reply",
             SUPERVISED,
         ),
-        ("development seed 0, right within 256 of 60: adapter", "Adapter", ADAPTER),
+        ("development seed 0, right within 256 of 60: adapter", "RL adapter", ADAPTER),
         (
             "development seed 0, right within 256 of 60: scratchpad supervised",
-            "Supervised on scratchpads\na program wrote",
+            "SFT on scratchpads\na program wrote",
             OTHER,
         ),
     )
@@ -1061,13 +1063,11 @@ def new_arithmetic(plt):
         f"The {row['matched']} held-out questions with a sequence of arithmetic no training question has, answered by both models",
         panels=2,
     )
-    bars(
-        axes[0], ["Release", "Adapter"], [row["comparison"]["right"], row["grpo"]["right"]], [RELEASE, ADAPTER], top=28
-    )
+    bars(axes[0], ["Base", "RL"], [row["comparison"]["right"], row["grpo"]["right"]], [RELEASE, ADAPTER], top=28)
     axes[0].set_title(f"Right answers of {row['matched']}", fontsize=11, color=SOFT, loc="left", pad=8)
     bars(
         axes[1],
-        ["Release", "Adapter"],
+        ["Base", "RL"],
         [row["comparison"]["mean_tokens"], row["grpo"]["mean_tokens"]],
         [RELEASE, ADAPTER],
     )
@@ -1091,7 +1091,7 @@ def merging(plt):
     fig, (ax,) = canvas(
         plt,
         merging.title,
-        "Share of the adapter's changed weight entries that round back to the base value when a merge is stored; a simulation, no merged model was run",
+        "Share of the RL adapter's changed weight entries that round back to the base value when a merge is stored; a simulation, no merged model was run",
     )
     values = [100 * value for _, value, _ in rows]
     bars(
@@ -1114,8 +1114,8 @@ def reproduction(plt):
         rows = [json.loads(line) for line in (root / arm / "replies.jsonl").read_text().splitlines()]
         spent[arm] = sum(row["seconds"] for row in rows)
     parts = (
-        ("Release, 180 replies", spent["release"], RELEASE),
-        ("Adapter, 180 replies", spent["adapter"], ADAPTER),
+        ("Base model, 180 replies", spent["release"], RELEASE),
+        ("RL adapter, 180 replies", spent["adapter"], ADAPTER),
         ("Download and two model loads", total - sum(spent.values()), OTHER),
     )
     fig, (ax,) = canvas(
@@ -1152,7 +1152,7 @@ def draft_instruction(plt):
     fig, axes = canvas(
         plt,
         draft_instruction.title,
-        "The hosted release on 60 questions with and without one sentence asking for a minimal draft",
+        "The hosted base model on 60 questions with and without one sentence asking for a minimal draft",
         panels=2,
     )
     labels = ["Plain prompt", "With the sentence"]
@@ -1209,7 +1209,7 @@ def where_saved(plt):
     return fig
 
 
-@figure("30-scaling-the-update", "Scaling the adapter's update scales the saving", "weight-edit-1/readout.json")
+@figure("30-scaling-the-update", "Scaling the RL adapter's update scales the saving", "weight-edit-1/readout.json")
 def scaling(plt):
     arms = read("weight-edit-1/readout.json")["arms"]
     order = (
@@ -1259,6 +1259,37 @@ def any_bin(plt):
     return fig
 
 
+@figure("32-direct-answers", "The base model answering without writing its steps", "probe-st-2/readout.json")
+def direct_answers(plt):
+    ladder = read("probe-st-2/readout.json")["request_2_ladder"]
+    lengths = sorted(ladder, key=int)
+    values = [100 * ladder[k]["right"] for k in lengths]
+    fig, (ax,) = canvas(
+        plt,
+        direct_answers.title,
+        "Share of direct answers that are right, by the number of updates in the chain; 50 chains at eight "
+        "sampling seeds, 400 answers a point",
+    )
+    ax.plot(
+        range(len(lengths)),
+        values,
+        color=RELEASE,
+        linewidth=2,
+        marker="o",
+        markersize=7,
+        markeredgecolor="white",
+        markeredgewidth=1.5,
+    )
+    for x, value in enumerate(values):
+        ax.annotate(f"{value:.0f}%", (x, value), xytext=(7, 7), textcoords="offset points", ha="left", color=INK)
+    ax.axhline(50, color=SOFT, linewidth=0.8, linestyle=(0, (4, 4)))
+    ax.set_xticks(range(len(lengths)), lengths)
+    ax.set_ylim(0, 112)
+    ax.yaxis.set_major_formatter(lambda value, _: f"{value:.0f}%")
+    ax.set_xlabel("Updates in the chain", fontsize=10, color=SOFT)
+    return fig
+
+
 def render(out: Path) -> None:
     """Write every figure as a PNG into the new folder ``out`` with an index of them."""
     import matplotlib  # noqa: PLC0415
@@ -1277,7 +1308,7 @@ def render(out: Path) -> None:
         "# Figures",
         "",
         "Drawn by `python -B -m competition.state_tracking.figure_gallery OUT` from the result files. Blue is the",
-        "release, orange the adapter and green a supervised adapter in every figure.",
+        "base model, orange the RL adapter and green an SFT adapter in every figure.",
         "",
         "| File | Shows | Read from |",
         "|---|---|---|",

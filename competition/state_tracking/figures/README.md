@@ -1,12 +1,12 @@
 # Figures
 
 Drawn by `python -B -m competition.state_tracking.figure_gallery OUT` from the result files. Blue is the
-release, orange the adapter and green a supervised adapter in every figure.
+base model, orange the RL adapter and green an SFT adapter in every figure.
 
 | File | Shows | Read from |
 |---|---|---|
 | `01-headline.png` | Shorter replies on every attempt | `paired-dev-1/audit.json` |
-| `02-tokens-by-question.png` | Every question: the adapter's replies are shorter | `paired-dev-1 replies` |
+| `02-tokens-by-question.png` | Shorter replies on every question | `paired-dev-1 replies` |
 | `03-right-within-tokens.png` | Right answers within a token budget | `paired-dev-1 replies` |
 | `04-right-within-seconds.png` | Right answers within a time budget | `paired-dev-1 replies` |
 | `05-tokens-by-depth.png` | The saving holds at every depth | `paired-dev-1/route-depth.json` |
@@ -28,11 +28,12 @@ release, orange the adapter and green a supervised adapter in every figure.
 | `21-ifeval-by-instruction.png` | IFEval: single instructions by kind | `ifeval-1/readout.json` |
 | `22-answering-without-writing.png` | Answering without writing the steps | `silent-rl-1/readout.json` |
 | `23-written-steps.png` | Steps whose updated count is written | `written-updates/readout.json` |
-| `24-right-within-256-tokens.png` | Right within 256 tokens, beside supervised adapters | `dev-budget-frontier/summary.json` |
+| `24-right-within-256-tokens.png` | Right within 256 tokens, beside SFT adapters | `dev-budget-frontier/summary.json` |
 | `25-new-arithmetic.png` | Arithmetic the training never showed | `arithmetic-transfer/readout.json` |
 | `26-merging-in-bf16.png` | A BF16 merge rounds most of the update away | `adapter-geometry/rounding.json, rounding-check.json` |
 | `27-reproduction-time.png` | Time of the reproduction run | `cold-run/cold-run-1` |
 | `28-draft-instruction.png` | One sentence asking for a short draft does not help | `probe-st-2/readout.json` |
 | `29-where-the-saving-is.png` | The saving is in the text of the steps | `rank-direction-1 (numbers sheet, claim 7)` |
-| `30-scaling-the-update.png` | Scaling the adapter's update scales the saving | `weight-edit-1/readout.json` |
+| `30-scaling-the-update.png` | Scaling the RL adapter's update scales the saving | `weight-edit-1/readout.json` |
 | `31-asking-about-any-bin.png` | Asking about a bin listed later | `query-switch-1/measurements.jsonl` |
+| `32-direct-answers.png` | The base model answering without writing its steps | `probe-st-2/readout.json` |

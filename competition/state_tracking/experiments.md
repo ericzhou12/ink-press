@@ -45,7 +45,7 @@ reuses.
 | Asked | Three questions with a design written before any output. Spread: do right replies to one question differ enough in length for a reward to choose between them (60 questions at eight seeds, minimal effort)? One sentence asking for a short draft: does a prompt alone shorten replies (one pass at seed 0)? Ladder: how many updates can the release follow with no reasoning (350 chains of 1 to 12 updates where every update matters, eight seeds, 64 tokens)? It also scored 90 larger questions of 24 or 48 steps. Rules fixed in advance: training on credit goes ahead if at least 30 of the 60 questions qualify, which takes a right reply at least 15% shorter than the question's median right reply and right replies that earn two different credits. The sentence becomes the comparison to beat if it adds 0.10 credit with the share right within two points. |
 | Came out | 31 of 60 questions qualified, which meets the bar of 30. The sentence changed credit by -0.006 (interval -0.040 to 0.029) and tokens from 383.3 to 398.0, far below its bar. Ladder: direct answers right on 99%, 62%, 12%, 5%, 4%, 2% and 3% of chains of 1, 2, 4, 6, 8, 10 and 12 updates. The larger questions were right on 30, 29 and 30 of 30. The manifest says the second agent had not co-signed this run. |
 | Where and when | Hosted release on OpenRouter, Eric's key. December 5. |
-| Figures | [28](figures/28-draft-instruction.png) |
+| Figures | [28](figures/28-draft-instruction.png), [32](figures/32-direct-answers.png) |
 | Record | [design](results/probe-st-2/design.md) and [readout](results/probe-st-2/readout.json) |
 
 ### pool-st-1
