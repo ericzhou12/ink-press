@@ -39,6 +39,10 @@ On the trained bin tasks, we ran two different tests of 60 questions with data t
 
 ![The held-out questions that all three models answered.](../figures/07-held-out.png)
 
+We kept the same 282 training questions, sampled replies, reward values within each group, training seed and recipe. We changed which correct replies received the highest rewards. Favoring shorter replies produced 222 tokens per answer on average, shuffling the rewards produced 393, and favoring longer replies produced 594. The models answered 59, 59 and 46 of 60 questions correctly. This isolates the effect of reward assignment in this training setup. These are seed-2 controls, separate from the submitted seed-0 adapter.
+
+[table: reward-assignment]
+
 On generalization to other tasks, we benchmarked the trained model on a number of different areas. Each benchmark was run once per model with the same settings for both.
 
 | Benchmark | Correct (base → RL) | Tokens per reply (base → RL) | Tokens saved |
@@ -119,11 +123,11 @@ We introduce state tracking compression through reinforcement learning on Inklin
 
 ### How to reproduce:
 
-Everything runs from our public fork of Halo with Halo 1.3.0 (image `public.ecr.aws/whitecircle/halo:hopper-1.3.0`) on one H200. Our adapter is public at [erichyzhou/inkling-2-mini-state-tracking-lora](https://huggingface.co/erichyzhou/inkling-2-mini-state-tracking-lora).
+Everything runs from our public fork of Halo with Halo 1.3.0 (image `public.ecr.aws/whitecircle/halo:hopper-1.3.0`) on one H200. Our adapter is public at [erichyzhou/inkling-2-mini-state-tracking-lora](https://huggingface.co/erichyzhou/inkling-2-mini-state-tracking-lora), with the code on the [work branch](https://github.com/ericzhou12/halo/tree/work/competition/state_tracking) of the fork, the [training and validation data](https://huggingface.co/datasets/erichyzhou/inkling-2-mini-state-tracking-train) and the [evaluation data](https://huggingface.co/datasets/erichyzhou/inkling-2-mini-state-tracking-eval).
 
 - Train the adapter: `bash competition/state_tracking/train.sh OUT`. From our clean checkout this took ~27 minutes and gave the submitted weights byte for byte.
 - Score a model: `python -m competition.state_tracking.evaluate --split dev --model thinkingmachines/Inkling-2-Mini --out OUT --adapter ADAPTER_DIR`, and the same without `--adapter ADAPTER_DIR` for the base model.
-- Download both models: `python -m competition.state_tracking.reproduce erichyzhou/inkling-2-mini-state-tracking-lora e7d89a9e12010ef07a568a5c73725371b2e62624`. We ran it once from a fresh clone with an empty model cache, it took 361 minutes and gave back all 360 replies of the headline test. Adding `--smoke` runs six questions in ~16 minutes in a time crunch.
+- Reproduce the full comparison: `python -m competition.state_tracking.reproduce erichyzhou/inkling-2-mini-state-tracking-lora e7d89a9e12010ef07a568a5c73725371b2e62624`. We ran it once from a fresh clone with an empty model cache, it took 361 minutes and gave back all 360 replies of the headline test. Adding `--smoke` runs six questions in ~16 minutes in a time crunch.
 - Keep the adapter unmerged, as the command does. In a simulation on samples of the base weights, merging the adapter and storing the result in BF16 rounded ~76% of the changed values back to the base value. We never ran a merged model.
 
 ### Third-party models and data:
