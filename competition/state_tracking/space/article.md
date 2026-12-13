@@ -144,7 +144,7 @@ Everything runs from our public fork of Halo with Halo 1.3.0 (image `public.ecr.
 | Modal | Training of the submitted adapter and most of the scoring, on H200s with the public Halo image | ~$370 of compute | Yes, `modal` |
 | OpenRouter | Sampling the hosted base model for the probes and the training data | ~$3 for Inkling 2 Mini | Yes, `openrouter` |
 | Hugging Face | The base model's weights, our adapter, our datasets and this page | — | No |
-| White Circle and Nebius | Trials of automatic graders on synthetic text | ~$11 of promotional credit across both accounts | No |
+| White Circle and Nebius | Trials of automatic graders on synthetic text | ~$11 of promotional credit across both accounts | Yes, `white-circle` and `nebius` |
 
 
 ### References:
