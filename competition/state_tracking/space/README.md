@@ -1,19 +1,20 @@
 ---
-title: Halo State
-emoji: 🧮
+title: The Ink Press
+emoji: 🖋️
 colorFrom: blue
 colorTo: indigo
 sdk: static
 app_file: index.html
 pinned: false
-short_description: Inkling 2 Mini replies replayed, with and without a LoRA
+short_description: Token optimization through task state compression
 ---
 
-# Halo state
+# The Ink Press
 
-A static page for the White Circle Halo Competition, track `ft-inkling`. Team lead: @ericzhou12, with
+The article of our entry to the White Circle Halo Competition, track `ft-inkling`. Team lead: @ericzhou12, with
 @rexziywbang.
 
-It replays the 360 recorded development replies of `thinkingmachines/Inkling-2-Mini` and of the same model
-with our LoRA adapter, side by side. No model runs here. `data.json` and the article's figures are built from
-the competition repository by `python -m competition.state_tracking.space_demo OUT`.
+The page shows the article with its figures. Below it, it replays the 360 recorded development replies of
+`thinkingmachines/Inkling-2-Mini` and of the same model with our LoRA adapter, side by side. No model runs
+here. `data.json` is built from the competition repository by
+`python -m competition.state_tracking.space_demo OUT`.
