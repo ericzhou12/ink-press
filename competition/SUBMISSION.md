@@ -7,7 +7,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-inkling
 - Model: thinkingmachines/Inkling-2-Mini
-- Best-use tracks: modal, openrouter
+- Best-use tracks: modal, openrouter, white-circle, nebius
 - Team lead: @ericzhou12
 - Branch of the public fork that holds the final code: work
 
@@ -78,6 +78,10 @@ prompts two panels use, the first preempted before any reply was graded.
 - On 18 lists of 24 steps the adapter was right on 17 where the release was right on 18.
 - On 80 IFEval prompts at minimal effort the release meets every instruction on 68 and the adapter on 69, which
   is one sample and not evidence of no harm.
+
+## Agent sessions
+
+The manifest links the Claude sessions and a [partial, sanitized Codex export](codex-trajectories.tar.gz).
 
 ## Acknowledgment
 
