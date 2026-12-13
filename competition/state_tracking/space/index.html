@@ -21,6 +21,9 @@
   --good: #2e9e5b;
   --bad: #ec4647;
   --muted: #c9ced6;
+  --accent: #1f5fa8;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, "Bitstream Charter", "Book Antiqua", Georgia, serif;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -39,17 +42,22 @@
     --good: #2a9455;
     --bad: #d94a4b;
     --muted: #4b5058;
+    --accent: #7fb2ee;
   }
 }
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--surface-1); color: var(--text-primary);
-  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 400 16.5px/1.7 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
-main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
-h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
-h2 { font-size: 20px; margin: 48px 0 12px; }
-p { margin: 0 0 12px; }
+main { max-width: 760px; margin: 0 auto; padding: 28px 24px 96px; }
+.hero { display: block; width: 100%; height: 220px; border-radius: 16px; margin: 0 0 40px; background: #0d1b33; }
+h1 {
+  font: 500 clamp(30px, 5vw, 42px)/1.15 var(--serif); letter-spacing: -.015em; text-align: center;
+  margin: 0 auto 14px; max-width: 26ch; text-wrap: balance;
+}
+h2 { font: 500 26px/1.25 var(--serif); letter-spacing: -.01em; margin: 56px 0 14px; }
+p { margin: 0 0 16px; }
 .note, figcaption, .axis { color: var(--text-secondary); font-size: 14px; }
 .note code, #article code { overflow-wrap: anywhere; }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
@@ -94,21 +102,38 @@ tbody tr:hover, tbody tr[aria-selected="true"] { background: var(--surface-2); }
 .mini { position: relative; height: 10px; min-width: 120px; }
 .mini .bar { height: 10px; border-radius: 0 3px 3px 0; }
 figure { margin: 0 0 28px; }
-#article p, #article li { max-width: 74ch; }
-#article h3 { font-size: 17px; margin: 28px 0 8px; }
-#article h4 { font-size: 15px; margin: 20px 0 6px; }
-#article ul, #article ol { padding-left: 22px; margin: 0 0 16px; }
-#article li { margin-bottom: 4px; }
-#article figure { margin: 20px 0 28px; }
-#article .facts { margin: 16px 0 24px; overflow-x: auto; }
-.facts table { width: auto; min-width: min(100%, 520px); }
-.facts caption { caption-side: top; text-align: left; color: var(--text-secondary); padding: 0 8px 8px; }
+#article > p:first-child {
+  text-align: center; color: var(--text-secondary); font-size: 14.5px; margin: 0 0 40px; padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+#article h2 { padding-top: 6px; }
+#article h3 { font: 600 19px/1.3 var(--serif); margin: 36px 0 10px; }
+#article h4 { font: 600 13px/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); margin: 28px 0 8px; }
+#article ul, #article ol { padding-left: 22px; margin: 0 0 18px; }
+#article li { margin-bottom: 6px; }
+#article li::marker { color: var(--text-secondary); }
+#article figure { margin: 28px 0 36px; }
+#article a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+#article a.cite { text-decoration: none; font-size: .9em; white-space: nowrap; }
+#article a.cite:hover, #article a.cite:focus-visible { text-decoration: underline; }
+#article ol.references { font-size: 14px; line-height: 1.55; color: var(--text-secondary); overflow-wrap: anywhere; }
+#article ol.references li { scroll-margin-top: 24px; border-radius: 4px; }
+#article ol.references li:target { background: var(--surface-2); color: var(--text-primary); }
+#article code { font-size: .88em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+#article .facts { margin: 22px 0 30px; overflow-x: auto; }
+.facts table { width: 100%; font-size: 14px; line-height: 1.45; }
+.facts caption { caption-side: bottom; text-align: left; color: var(--text-secondary); font-size: 13px; padding: 10px 0 0; }
 .facts th { position: static; }
-.facts tbody th { color: var(--text-primary); font-weight: 400; border-bottom: 1px solid var(--line); }
-.facts td { text-align: right; }
+.facts thead th { font-size: 12.5px; font-weight: 600; border-bottom: 1px solid var(--text-primary); padding: 8px 10px; vertical-align: bottom; }
+.facts tbody th { color: var(--text-primary); font-weight: 500; text-align: left; }
+.facts tbody th, .facts td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.facts .num { text-align: right; white-space: nowrap; }
+.facts code { white-space: nowrap; overflow-wrap: normal; }
 .facts tbody tr { cursor: default; }
 .facts tbody tr:hover { background: none; }
 figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #ffffff; }
+#article figure.chart { padding: 20px 20px 16px; border: 1px solid var(--line); border-radius: 12px; }
+figcaption { line-height: 1.5; }
 .plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 8px 28px; }
 .plot { min-width: 0; }
 .plot .axis { margin: 0 0 6px; }
@@ -132,10 +157,53 @@ figure img { width: 100%; height: auto; border: 1px solid var(--line); border-ra
   background: var(--text-primary); color: var(--surface-1); font-size: 13px; padding: 6px 9px; border-radius: 6px;
 }
 a { color: inherit; }
+section h2 + .controls { margin-top: 14px; }
+@media (max-width: 560px) {
+  main { padding: 16px 16px 72px; }
+  .hero { height: 140px; border-radius: 12px; margin-bottom: 28px; }
+  body { font-size: 16px; }
+  #article figure.chart { padding: 14px 12px 12px; }
+  .facts table { font-size: 13px; }
+  .facts tbody th, .facts td, .facts thead th { padding: 7px 6px; }
+}
 </style>
 </head>
 <body>
 <main>
+  <svg class="hero" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#0b1730"/><stop offset=".55" stop-color="#1d3f73"/><stop offset="1" stop-color="#4f7fbf"/>
+      </linearGradient>
+      <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#8a6a2a"/><stop offset=".45" stop-color="#f0d38c"/><stop offset="1" stop-color="#9c7a33"/>
+      </linearGradient>
+      <linearGradient id="barrel" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2b2f3a"/><stop offset=".35" stop-color="#5a6070"/><stop offset="1" stop-color="#0e1016"/>
+      </linearGradient>
+      <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="haze" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
+    </defs>
+    <rect width="1200" height="300" fill="url(#sky)"/>
+    <g filter="url(#haze)" opacity=".85">
+      <ellipse cx="300" cy="230" rx="260" ry="90" fill="#06101f"/>
+      <ellipse cx="560" cy="250" rx="150" ry="60" fill="#0a1a33"/>
+      <circle cx="980" cy="70" r="120" fill="#8fb4e3" opacity=".45"/>
+    </g>
+    <g filter="url(#soft)">
+      <path d="M180 262 C 240 236, 330 250, 420 232 S 560 214, 640 226" fill="none" stroke="#08132a" stroke-width="10" stroke-linecap="round" opacity=".8"/>
+      <circle cx="660" cy="224" r="16" fill="#08132a"/><circle cx="700" cy="244" r="7" fill="#08132a"/><circle cx="628" cy="252" r="5" fill="#08132a"/>
+      <g transform="translate(668 214) rotate(-32)">
+        <path d="M0 0 C 22 -30 30 -70 26 -110 L -26 -110 C -30 -70 -22 -30 0 0 Z" fill="url(#gold)"/>
+        <path d="M0 -4 L 0 -72" stroke="#3b2c10" stroke-width="3"/>
+        <circle cx="0" cy="-76" r="6" fill="#3b2c10"/>
+        <rect x="-34" y="-150" width="68" height="44" rx="6" fill="url(#barrel)"/>
+        <rect x="-40" y="-168" width="80" height="20" rx="4" fill="url(#gold)"/>
+        <rect x="-44" y="-560" width="88" height="396" rx="22" fill="url(#barrel)"/>
+        <rect x="-44" y="-300" width="88" height="10" fill="url(#gold)" opacity=".9"/>
+      </g>
+    </g>
+  </svg>
   <h1>The Ink Press</h1>
   <article id="article" aria-label="Article"></article>
 
@@ -557,17 +625,25 @@ function chart(block) {
 }
 
 // The article: the authors' blocks in order, as the build wrote them into data.json.
+// A cell that holds only a number, a change between two numbers or a share is set flush right.
+const NUMERIC = /^[~$]?[\d.,]+%?(\s*→\s*[~$]?[\d.,]+%?)?$|^—$/;
 function facts(block) {
   const wrap = document.createElement("div");
   wrap.className = "facts";
   const element = document.createElement("table");
-  if (block.caption) element.append(cell("caption", block.caption));
+  if (block.caption) element.append(marked("caption", block.caption));
+  const numeric = block.head.map((_, index) => index > 0 && block.rows.every((row) => NUMERIC.test(marked("td", row[index]).textContent.trim()) || !row[index]));
   const head = element.createTHead().insertRow();
-  block.head.forEach((text) => head.append(cell("th", text)));
+  block.head.forEach((html, index) => { const th = marked("th", html); if (numeric[index]) th.className = "num"; head.append(th); });
   const body = element.createTBody();
   block.rows.forEach((row) => {
     const line = body.insertRow();
-    row.forEach((text, index) => line.append(cell(index === 0 ? "th" : "td", text)));
+    row.forEach((html, index) => {
+      const part = marked(index === 0 ? "th" : "td", html);
+      if (index === 0) part.scope = "row";
+      if (numeric[index]) part.className = "num";
+      line.append(part);
+    });
   });
   wrap.append(element);
   return wrap;
@@ -591,7 +667,12 @@ function article() {
     else if (block.kind === "table") $("#article").append(facts(block));
     else if (block.kind === "list") {
       const list = document.createElement(block.numbered ? "ol" : "ul");
-      block.items.forEach((html) => list.append(marked("li", html)));
+      if (block.ids) list.className = "references";
+      block.items.forEach((html, index) => {
+        const item = marked("li", html);
+        if (block.ids) item.id = block.ids[index];
+        list.append(item);
+      });
       $("#article").append(list);
     } else if (block.kind === "figure" && block.chart) {
       $("#article").append(chart(block));

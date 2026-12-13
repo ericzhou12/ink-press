@@ -19,6 +19,9 @@ def test_inline_text_is_escaped_and_keeps_code_emphasis_and_https_links():
     ) == (
         'See <a href="https://example.org/a?b=1">the page</a>, [not this](http://example.org), [nor this](javascript:x).'
     )
+    assert inline("As shown [3][14], not `[2]` nor [x].") == (
+        'As shown <a class="cite" href="#ref-3">[3]</a><a class="cite" href="#ref-14">[14]</a>, not <code>[2]</code> nor [x].'
+    )
     assert inline("**Strong** and *leaning*, but `2*3*4` stays.") == (
         "<strong>Strong</strong> and <em>leaning</em>, but <code>2*3*4</code> stays."
     )
@@ -43,8 +46,8 @@ def test_the_authors_markdown_becomes_the_page_s_blocks_in_order():
     assert found[0] == {"kind": "heading", "level": 1, "html": "The title"}
     assert found[1] == {"kind": "heading", "level": 3, "html": "Introduction:"}
     assert found[2] == {"kind": "paragraph", "html": "One line and its second line."}
-    assert found[4] == {"kind": "list", "numbered": False, "items": ["first item goes on", "second"]}
-    assert found[5] == {"kind": "list", "numbered": True, "items": ["step"]}
+    assert found[4] == {"kind": "list", "numbered": False, "items": ["first item goes on", "second"], "ids": None}
+    assert found[5] == {"kind": "list", "numbered": True, "items": ["step"], "ids": None}
     assert found[6] == {
         "kind": "figure",
         "file": "03-right-within-tokens.png",
@@ -56,6 +59,20 @@ def test_the_authors_markdown_becomes_the_page_s_blocks_in_order():
     assert found[7]["rows"][0] == ["Mean credit", "0.496", "0.701"]
     assert found[7]["rows"][2] == ["Replies cut off at 768 tokens", "3", "0"]
     assert found[8] == {"kind": "table", "caption": "", "head": ["Model", "Tokens"], "rows": [["Release", "387"]]}
+
+
+def test_a_citation_links_to_the_numbered_reference_of_its_number():
+    text = "Shown before [2].\n\n### References:\n\n1. One.\n2. Two, at [a page](https://example.org).\n"
+    found = blocks(text)
+    assert found[0]["html"] == 'Shown before <a class="cite" href="#ref-2">[2]</a>.'
+    assert found[2]["ids"] == ["ref-1", "ref-2"]
+    assert blocks("| Benchmark | Saved |\n|---|---|\n| Gym [2] | `~25%` |\n\n### References\n\n2. Two.\n")[0][
+        "rows"
+    ] == [['Gym <a class="cite" href="#ref-2">[2]</a>', "<code>~25%</code>"]]
+    with pytest.raises(ValueError, match=r"no numbered item under a heading 'References': \['ref-3'\]"):
+        blocks(text.replace("[2]", "[3]"))
+    with pytest.raises(ValueError, match="ref-1"):
+        blocks("Cited [1] with no list.\n\n1. A numbered list under no heading.\n")
 
 
 def test_a_figure_or_a_table_the_repository_lacks_stops_the_build():
@@ -106,6 +123,12 @@ def test_the_article_is_the_authors_file_and_a_final_build_needs_what_the_rules_
     text.write_text("# A *title*\n### Introduction:\nText.\n#### Detail\nMore.\n### Platforms used:\nModal.\n")
     draft = article(final=False)
     assert draft["title"] == "A <em>title</em>"
+    text.write_text("# Title\nTeam lead: @ab-1, with @cd and `@ef`.\n")
+    assert article(final=False)["blocks"][0]["html"] == (
+        'Team lead: <a href="https://github.com/ab-1">@ab-1</a>, with <a href="https://github.com/cd">@cd</a> and '
+        "<code>@ef</code>."
+    )
+    text.write_text("# A *title*\n### Introduction:\nText.\n#### Detail\nMore.\n### Platforms used:\nModal.\n")
     headings = [(block["level"], block["html"]) for block in draft["blocks"] if block["kind"] == "heading"]
     assert headings == [(2, "Introduction:"), (3, "Detail"), (2, "Platforms used:")]
     with pytest.raises(ValueError, match="lacks the line 'Team lead: @handle'$"):

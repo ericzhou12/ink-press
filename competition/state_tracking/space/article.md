@@ -139,10 +139,12 @@ Everything runs from our public fork of Halo with Halo 1.3.0 (image `public.ecr.
 
 ### Platforms used:
 
-- Modal: training of the submitted adapter and most of the scoring, on H200s with the public Halo image. Used ~$370 of compute.
-- OpenRouter: sampling the hosted base model for the probes and the training data. Used ~$3 for Inkling 2 Mini here.
-- Hugging Face: the base model's weights, our adapter, our datasets and this page.
-- White Circle and Nebius: trials of automatic graders on synthetic text, ~$11 of promotional credit on White Circle and Nebius across both accounts. 
+| Platform | What ran there | Spend | Partner track |
+|---|---|---|---|
+| Modal | Training of the submitted adapter and most of the scoring, on H200s with the public Halo image | ~$370 of compute | Yes, `modal` |
+| OpenRouter | Sampling the hosted base model for the probes and the training data | ~$3 for Inkling 2 Mini | Yes, `openrouter` |
+| Hugging Face | The base model's weights, our adapter, our datasets and this page | — | No |
+| White Circle and Nebius | Trials of automatic graders on synthetic text | ~$11 of promotional credit across both accounts | No |
 
 
 ### References:

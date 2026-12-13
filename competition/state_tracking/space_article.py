@@ -7,6 +7,7 @@ List the tables an author can place: python -m competition.state_tracking.space_
 
 import html
 import itertools
+import json
 import re
 import sys
 from pathlib import Path
@@ -28,8 +29,12 @@ HEADING = re.compile(r"(#{1,4}) +(.+)")
 IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
 PLACED = re.compile(r"\[table: ([a-z0-9-]+)\]")
 ITEM = re.compile(r"([-*]|\d+\.) +(.+)")
+CITE = re.compile(r"\[(\d+)\](?!\()")
+CITED = re.compile(r"#ref-(\d+)")
+HANDLE = re.compile(r"(?<![\w/])@([A-Za-z0-9-]+)")
 TEAM_LEAD = re.compile(r"Team lead: @[A-Za-z0-9-]+")
 PLATFORMS = "platforms used"  # the heading the rules ask for, compared without case or a closing colon
+REFERENCES = "references"  # the heading over the numbered list a citation [n] links into
 
 
 class Ref(NamedTuple):
@@ -281,11 +286,13 @@ def shown() -> dict[tuple[int, str], str]:
 
 def inline(text: str) -> str:
     """One run of the authors' text as HTML: escaped, with `code`, **bold**, *italic* and [text](https://...)
-    links kept. Nothing inside a code span is read as markup."""
+    links kept, and a citation [n] linked to item n of the references. Nothing inside a code span is read as
+    markup."""
     parts = CODE.split(html.escape(" ".join(text.split()), quote=False))
     for index in range(0, len(parts), 2):
         marked = ITALIC.sub(r"<em>\1</em>", BOLD.sub(r"<strong>\1</strong>", parts[index]))
-        parts[index] = LINK.sub(r'<a href="\2">\1</a>', marked)
+        linked = LINK.sub(r'<a href="\2">\1</a>', marked)
+        parts[index] = CITE.sub(r'<a class="cite" href="#ref-\1">[\1]</a>', linked)
     return "".join(f"<code>{part}</code>" if index % 2 else part for index, part in enumerate(parts))
 
 
@@ -300,18 +307,21 @@ def figure_file(target: str) -> str:
 
 def typed_table(lines: list[str]) -> dict:
     """A table the authors typed with pipes, shown as typed: the first line is its head and the second the rule
-    under it. Raises ValueError when the rule is missing or a row has another number of cells."""
+    under it, each cell as ``inline`` gives it. Raises ValueError when the rule is missing or a row has another
+    number of cells."""
     rows = [[cell.strip() for cell in line.strip("|").split("|")] for line in lines]
     if len(rows) < 2 or any(set(cell) - set("-: ") or not cell for cell in rows[1]):
         raise ValueError(f"A typed table needs a line of dashes under its head: {lines[0]!r}")
     if any(len(row) != len(rows[0]) for row in rows):
         raise ValueError(f"A typed table has rows of different lengths: {lines[0]!r}")
-    return {"kind": "table", "caption": "", "head": rows[0], "rows": rows[2:]}
+    head, *body = [[inline(cell) for cell in row] for row in (rows[0], *rows[2:])]
+    return {"kind": "table", "caption": "", "head": head, "rows": body}
 
 
 def classify(line: str) -> tuple[str, object]:
     """What one line of the authors' file is, with what it holds: a blank, a heading (level, title), a figure
-    (caption, target), a placed table (name), a row of a typed table, a list item (numbered, text) or text."""
+    (caption, target), a placed table (name), a row of a typed table, a list item (its number, or None for a
+    bullet, and its text) or text."""
     stripped = line.strip()
     if not stripped:
         return "blank", ""
@@ -324,14 +334,16 @@ def classify(line: str) -> tuple[str, object]:
     if stripped.startswith("|"):
         return "row", stripped
     if match := ITEM.fullmatch(stripped):
-        return "item", (match[1][0].isdigit(), match[2])
+        return "item", (match[1].removesuffix(".") if match[1][0].isdigit() else None, match[2])
     return "text", stripped
 
 
 def blocks(text: str) -> list[dict]:
     """The authors' markdown as the page's blocks in order: headings, paragraphs, lists, figures and tables, with
-    comments dropped. A line of text right under a list item continues that item. Raises ValueError as
-    ``shown``, ``figure_file`` and ``typed_table`` do, and on a placed table TABLES does not hold."""
+    comments dropped. A line of text right under a list item continues that item. Every cell of a table is HTML.
+    The numbered list under a heading "References" gives each item the anchor ``ref-<its number>``. Raises
+    ValueError as ``shown``, ``figure_file`` and ``typed_table`` do, on a placed table TABLES does not hold, and
+    on a citation [n] that no reference carries."""
     values = shown()
     named = {table.name: table for table in TABLES}
     lines: list[tuple[str, object]] = []
@@ -343,6 +355,7 @@ def blocks(text: str) -> list[dict]:
         else:
             lines.append((kind, held))
     found: list[dict] = []
+    heading = ""
     for kind, group in itertools.groupby(lines, key=lambda line: line[0]):
         held = [line[1] for line in group]
         if kind == "text":
@@ -350,9 +363,14 @@ def blocks(text: str) -> list[dict]:
         elif kind == "row":
             found.append(typed_table(held))
         elif kind == "item":
-            found.append({"kind": "list", "numbered": held[0][0], "items": [inline(item) for _, item in held]})
+            numbered = held[0][0] is not None
+            anchors = [f"ref-{number}" for number, _ in held] if numbered and heading == REFERENCES else None
+            found.append(
+                {"kind": "list", "numbered": numbered, "items": [inline(item) for _, item in held], "ids": anchors}
+            )
         elif kind == "heading":
             found.extend({"kind": "heading", "level": level, "html": inline(title)} for level, title in held)
+            heading = held[-1][1].strip(" :").lower()
         elif kind == "figure":
             found.extend(
                 {
@@ -371,18 +389,28 @@ def blocks(text: str) -> list[dict]:
             found.extend(
                 {
                     "kind": "table",
-                    "caption": named[name].caption,
-                    "head": list(named[name].head),
-                    "rows": [[values[c] if isinstance(c, Ref) else c for c in row] for row in named[name].rows],
+                    "caption": html.escape(named[name].caption, quote=False),
+                    "head": [html.escape(cell, quote=False) for cell in named[name].head],
+                    "rows": [
+                        [html.escape(values[c] if isinstance(c, Ref) else c, quote=False) for c in row]
+                        for row in named[name].rows
+                    ],
                 }
                 for name in held
             )
+    anchors = {anchor for block in found if block["kind"] == "list" for anchor in block["ids"] or ()}
+    cited = {f"ref-{number}" for number in CITED.findall(json.dumps(found))}
+    if cited - anchors:
+        raise ValueError(
+            f"These citations have no numbered item under a heading 'References': {sorted(cited - anchors)}"
+        )
     return found
 
 
 def article(*, final: bool) -> dict:
     """The authors' article for the page: its title, which is a first-level heading that opens the file, and its
-    blocks, with the other headings shifted so that the highest of them is the page's second level. Raises
+    blocks, with the other headings shifted so that the highest of them is the page's second level. Each @handle
+    of the paragraph under the title links to that GitHub account. Raises
     ValueError as ``blocks`` does, on a table cell that names no number of the sheet and, when ``final``, on a
     file with no text, with no line ``Team lead: @handle`` or with no heading "Platforms used"."""
     values = shown()
@@ -395,6 +423,12 @@ def article(*, final: bool) -> dict:
     found = blocks(text)
     opens_on_title = bool(found) and found[0]["kind"] == "heading" and found[0]["level"] == 1
     title = found.pop(0)["html"] if opens_on_title else None
+    if title and found and found[0]["kind"] == "paragraph":
+        parts = re.split(r"(<code>.*?</code>)", found[0]["html"])
+        found[0]["html"] = "".join(
+            part if index % 2 else HANDLE.sub(r'<a href="https://github.com/\1">@\1</a>', part)
+            for index, part in enumerate(parts)
+        )
     headings = [block for block in found if block["kind"] == "heading"]
     top = min((block["level"] for block in headings), default=2)
     for block in headings:
