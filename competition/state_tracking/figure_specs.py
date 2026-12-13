@@ -8,21 +8,16 @@ from .figure_gallery import FAMILY, NAMES, asked_by_listing, benchmarks, primary
 SHORT = {arm: name.split()[0] for arm, name in NAMES.items()}  # the names under a bar: Base, RL, SFT
 COLOR = {"release": "base", "adapter": "rl", "supervised": "sft"}
 TOKENS = "Generated tokens a reply"
-SPECS = {}
 
 
-def spec(name: str):
-    """Register a function that returns the panels of the figure file ``name``."""
-
-    def register(build):
-        SPECS[name] = build
-        return build
-
-    return register
+def mark(name: str, full: str, color: str, value: float, form: str = "{:,.0f}") -> dict:
+    """One bar: the name under it, the name the pointer's card gives it, its colour, its value and that value
+    as the page shows it."""
+    return {"name": name, "full": full, "color": color, "value": value, "text": form.format(value)}
 
 
 def bar(arm: str, value: float, form: str = "{:,.0f}") -> dict:
-    return {"name": SHORT[arm], "full": NAMES[arm], "color": COLOR[arm], "value": value, "text": form.format(value)}
+    return mark(SHORT[arm], NAMES[arm], COLOR[arm], value, form)
 
 
 def bars(label: str, values: dict, form: str = "{:,.0f}", top: float | None = None) -> dict:
@@ -48,7 +43,6 @@ def line(name: str, color: str, values: list[float], form: str = "{:,.0f}") -> d
     return {"name": name, "color": color, "values": values, "texts": [form.format(v) for v in values]}
 
 
-@spec("01-headline")
 def headline() -> list[dict]:
     pooled = read("paired-dev-1/audit.json")["pooled"]
     panels = (
@@ -63,7 +57,6 @@ def headline() -> list[dict]:
     ]
 
 
-@spec("07-held-out")
 def held_out() -> list[dict]:
     common = read("heldout-1/readout.json")["common_items"]
     arms = {"release": "release", "supervised": "sft", "adapter": "grpo"}
@@ -73,28 +66,17 @@ def held_out() -> list[dict]:
     ]
 
 
-@spec("10-reward-assignment-off-task")
 def reward_off_task() -> list[dict]:
     primary = read("reward-transfer-1/readout.json")["primary_100"]
     order = (("Shortest first", "rl", "ordinary"), ("Permuted", "other", "permuted"))
 
     def panel(label, key, top=None):
-        marks = [
-            {
-                "name": name,
-                "full": name,
-                "color": color,
-                "value": primary[f"{arm}_{key}"],
-                "text": f"{primary[f'{arm}_{key}']:,.0f}",
-            }
-            for name, color, arm in order
-        ]
+        marks = [mark(name, name, color, primary[f"{arm}_{key}"]) for name, color, arm in order]
         return {"type": "bars", "label": label, "top": top, "groups": [{"name": "", "bars": marks}]}
 
     return [panel(TOKENS, "tokens"), panel("Right answers of 100", "right", 100)]
 
 
-@spec("13-tokens-saved-every-test")
 def saved_everywhere() -> list[dict]:
     rows = []
     for place, (name, n, arms) in enumerate(row for row in benchmarks() if row[2]["release"][1] is not None):
@@ -121,12 +103,12 @@ def saved_everywhere() -> list[dict]:
             "low": 0,
             "high": 50,
             "unit": "%",
+            "legend": [["The bin task and its variants", "rl"], ["Outside benchmarks", "soft"]],
             "rows": rows,
         }
     ]
 
 
-@spec("14-right-answers-every-test")
 def right_everywhere() -> list[dict]:
     rows = []
     for name, n, arms in benchmarks():
@@ -143,6 +125,7 @@ def right_everywhere() -> list[dict]:
             {
                 "name": "IFEval, every instruction met" if name == "IFEval prompts" else name,
                 "detail": "",
+                "side": f"{arms['release'][0]} and {arms['adapter'][0]} of {n}",
                 "points": points,
             }
         )
@@ -159,7 +142,6 @@ def right_everywhere() -> list[dict]:
     ]
 
 
-@spec("15-off-task-tokens")
 def off_task() -> list[dict]:
     wanted = ("Reasoning Gym", "CRUXEval-O", "Math problems")
     return [
@@ -173,7 +155,6 @@ def off_task() -> list[dict]:
     ]
 
 
-@spec("16-reasoning-gym-by-task")
 def gym_by_task() -> list[dict]:
     names, tasks = primary_gym_tasks()
     rows = []
@@ -204,7 +185,6 @@ def gym_by_task() -> list[dict]:
     ]
 
 
-@spec("18-lists-of-24-steps")
 def longer_lists() -> list[dict]:
     data = read("mit-length-1/readout.json")
     depth, pooled = data["by_depth"], data["pooled"]
@@ -225,7 +205,6 @@ def longer_lists() -> list[dict]:
     ]
 
 
-@spec("19-sum-of-two-bins")
 def two_bins() -> list[dict]:
     data = read("two-sources-1/independent_recount.json")
     keys = (("one_source", "One starting count"), ("two_sources", "Two starting counts"))
@@ -240,7 +219,6 @@ def two_bins() -> list[dict]:
     ]
 
 
-@spec("20-ifeval-outcomes")
 def ifeval_outcomes() -> list[dict]:
     data = read("ifeval-1/readout.json")
     kinds = (
@@ -260,7 +238,6 @@ def ifeval_outcomes() -> list[dict]:
     return [{"type": "stack", "label": "80 IFEval prompts", "rows": rows}]
 
 
-@spec("22-answering-without-writing")
 def without_writing() -> list[dict]:
     arms = read("silent-rl-1/readout.json")["arms"]
     order = (
@@ -286,7 +263,6 @@ def without_writing() -> list[dict]:
     ]
 
 
-@spec("25-new-arithmetic")
 def new_arithmetic() -> list[dict]:
     row = read("arithmetic-transfer/readout.json")["heldout_vs_release"]["absent"]
     sides = {"release": "comparison", "adapter": "grpo"}
@@ -300,13 +276,11 @@ def new_arithmetic() -> list[dict]:
     ]
 
 
-@spec("31-asking-about-any-bin")
 def any_bin() -> list[dict]:
     names, right, tokens = asked_by_listing()
     return [grouped("Right answers of 36", names, right, top=36), grouped(TOKENS, names, tokens)]
 
 
-@spec("32-direct-answers")
 def direct_answers() -> list[dict]:
     ladder = read("probe-st-2/readout.json")["request_2_ladder"]
     lengths = sorted(ladder, key=int)
@@ -322,6 +296,24 @@ def direct_answers() -> list[dict]:
             "series": series,
         }
     ]
+
+
+SPECS = {
+    "01-headline": headline,
+    "07-held-out": held_out,
+    "10-reward-assignment-off-task": reward_off_task,
+    "13-tokens-saved-every-test": saved_everywhere,
+    "14-right-answers-every-test": right_everywhere,
+    "15-off-task-tokens": off_task,
+    "16-reasoning-gym-by-task": gym_by_task,
+    "18-lists-of-24-steps": longer_lists,
+    "19-sum-of-two-bins": two_bins,
+    "20-ifeval-outcomes": ifeval_outcomes,
+    "22-answering-without-writing": without_writing,
+    "25-new-arithmetic": new_arithmetic,
+    "31-asking-about-any-bin": any_bin,
+    "32-direct-answers": direct_answers,
+}
 
 
 def panels_of(file: str) -> list[dict] | None:

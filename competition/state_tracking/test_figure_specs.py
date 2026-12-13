@@ -45,6 +45,11 @@ def test_every_drawn_figure_is_a_gallery_figure_with_marks_the_page_can_draw():
             assert numbers(panel) and all(math.isfinite(value) for value in numbers(panel)), name
             if panel["type"] == "lines":
                 assert all(len(line["values"]) == len(line["texts"]) == len(panel["x"]) for line in panel["series"])
+            if panel.get("top") is not None:
+                assert max(numbers(panel)) <= panel["top"], (name, "a mark would pass the top of its panel")
+            if panel["type"] == "rows":
+                assert all(panel["low"] <= value <= panel["high"] for value in numbers(panel)), name
+            assert {color for _, color in panel.get("legend", [])} <= colours(panel), name
     assert panels_of("03-right-within-tokens.png") is None, "a figure with no panels is shown as its image"
 
 
@@ -68,6 +73,23 @@ def test_the_headline_and_the_overview_hold_the_records_numbers():
         saved["rows"][0]["points"][0]["text"] == "41%"
         and saved["rows"][0]["detail"] == "387 to 227 tokens, 180 replies"
     )
+
+
+def test_three_models_stand_in_one_order_and_the_accuracy_rows_carry_their_counts():
+    held = panels_of("07-held-out.png")[0]["groups"][0]["bars"]
+    assert [bar["full"] for bar in held] == ["Base model", "SFT adapter", "RL adapter"] and [
+        bar["value"] for bar in held
+    ] == [49, 51, 54]
+    gym = panels_of("15-off-task-tokens.png")[0]
+    assert gym["label"] == "Reasoning Gym (100)" and [bar["name"] for bar in gym["groups"][0]["bars"]] == [
+        "Base",
+        "SFT",
+        "RL",
+    ]
+    (right,) = panels_of("14-right-answers-every-test.png")
+    sides = {row["name"]: row["side"] for row in right["rows"]}
+    assert sides["Development questions"] == "177 and 179 of 180" and sides["Lists of 24 steps"] == "18 and 17 of 18"
+    assert sides["Reasoning Gym"] == "95 and 95 of 100" and len(sides) == 11
 
 
 def test_the_other_figures_hold_the_counts_the_article_quotes():

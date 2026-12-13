@@ -36,8 +36,8 @@
     --series-3: #1fc7a4;
     --series-4: #858b93;
     --series-5: #8f79f0;
-    --good: #37b06a;
-    --bad: #f05a5b;
+    --good: #2a9455;
+    --bad: #d94a4b;
     --muted: #4b5058;
   }
 }
@@ -186,7 +186,7 @@ a { color: inherit; }
 
   <p class="note">Source: the 360 replies of <code>competition/state_tracking/results/paired-dev-1</code> in the competition repository, unchanged.</p>
 </main>
-<div id="tooltip" role="status"></div>
+<div id="tooltip" aria-hidden="true"></div>
 <script>
 "use strict";
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -342,7 +342,7 @@ function label(parent, x, y, text, anchor = "middle", quiet = false) {
 
 // The card beside the pointer: a bold first line, then a line for each value with its colour.
 function card(node, lines, lit = [node]) {
-  const show = (event) => {
+  const open = (event) => {
     tooltip.replaceChildren(...lines(event).map(([text, color], index) => {
       const row = document.createElement("div");
       if (index === 0) row.className = "head";
@@ -357,14 +357,18 @@ function card(node, lines, lit = [node]) {
     lit.forEach((mark) => mark.classList.add("on"));
     if (lit.length) node.ownerSVGElement.classList.add("picking");
   };
-  node.addEventListener("pointermove", show);
-  node.addEventListener("pointerdown", show);
-  node.addEventListener("pointerleave", () => {
+  const close = () => {
     tooltip.style.display = "none"; lit.forEach((mark) => mark.classList.remove("on")); node.ownerSVGElement.classList.remove("picking");
-  });
+  };
+  node.addEventListener("pointermove", open);
+  node.addEventListener("pointerdown", open);
+  // A finger leaves the mark as soon as it lifts, so a tap keeps its card until the next tap lands elsewhere.
+  node.addEventListener("pointerleave", (event) => { if (event.pointerType !== "touch") close(); });
+  document.addEventListener("pointerdown", (event) => { if (event.pointerType === "touch" && event.target !== node) close(); });
 }
 
 function steps(low, high, wanted = 4) {
+  if (!(high > low)) return [low];
   const rough = (high - low) / wanted, size = 10 ** Math.floor(Math.log10(rough));
   const step = [1, 2, 2.5, 5, 10].map((m) => m * size).find((s) => (high - low) / s <= wanted + 1);
   const out = [];
@@ -377,7 +381,7 @@ function drawBars(panel, width) {
   const count = panel.groups.reduce((sum, group) => sum + group.bars.length, 0);
   const slots = count + (panel.groups.length - 1) * 0.7 + 0.6;
   const wide = Math.min(58, width / slots * 0.74), pitch = Math.min(width / slots, wide / 0.74);
-  const limit = panel.top ?? Math.max(...panel.groups.flatMap((group) => group.bars.map((bar) => bar.value)));
+  const limit = (panel.top ?? Math.max(...panel.groups.flatMap((group) => group.bars.map((bar) => bar.value)))) || 1;
   const root = shape("svg", { viewBox: `0 0 ${width} ${height}`, height });
   let x = (width - slots * pitch) / 2 + pitch * 0.3;
   for (const group of panel.groups) {
@@ -403,7 +407,7 @@ function drawBars(panel, width) {
 function drawLines(panel, width) {
   const height = 250, left = 44, right = 14, top = 14, base = height - 44;
   const high = panel.top ?? Math.max(...panel.series.flatMap((line) => line.values)) * 1.12;
-  const marks = steps(0, high), limit = Math.max(high, marks[marks.length - 1]);
+  const marks = steps(0, high), limit = Math.max(high, marks[marks.length - 1]) || 1;
   const at = (index) => left + (width - left - right) * (index + 0.5) / panel.x.length;
   const up = (value) => base - value / limit * (base - top);
   const root = shape("svg", { viewBox: `0 0 ${width} ${height}`, height });
@@ -420,27 +424,30 @@ function drawLines(panel, width) {
   });
   if (panel.series.length === 1) panel.series[0].texts.forEach((text, index) => label(root, at(index) + 8, up(panel.series[0].values[index]) - 8, text, "start"));
   const hit = shape("rect", { x: left, y: top, width: width - left - right, height: base - top, class: "hit" }, root);
-  let current = -1;
+  let shown = -1;
   const nearest = (event) => {
     const box = root.getBoundingClientRect();
     const index = Math.max(0, Math.min(panel.x.length - 1, Math.floor((event.clientX - box.left - left) / (width - left - right) * panel.x.length)));
-    if (index !== current) {
+    if (index !== shown) {
       dots.forEach((line) => line.forEach((dot, place) => dot.setAttribute("r", place === index ? 6 : 4)));
       guide.setAttribute("x1", at(index)); guide.setAttribute("x2", at(index)); guide.setAttribute("visibility", "visible");
-      current = index;
+      shown = index;
     }
     return [[`${panel.xlabel}: ${panel.x[index]}`], ...panel.series.map((line) => [`${line.name}: ${line.texts[index]}`, line.color])];
   };
   card(hit, nearest, []);
-  hit.addEventListener("pointerleave", () => { guide.setAttribute("visibility", "hidden"); dots.forEach((line) => line.forEach((dot) => dot.setAttribute("r", 4))); current = -1; });
+  const settle = () => { guide.setAttribute("visibility", "hidden"); dots.forEach((line) => line.forEach((dot) => dot.setAttribute("r", 4))); shown = -1; };
+  hit.addEventListener("pointerleave", (event) => { if (event.pointerType !== "touch") settle(); });
+  document.addEventListener("pointerdown", (event) => { if (event.pointerType === "touch" && event.target !== hit) settle(); });
   return root;
 }
 
 function drawRows(panel, width) {
   // On a narrow page a row's name goes on a line of its own above its mark.
-  const bar = panel.mark === "bar", tight = width < 440, pitch = (bar ? 34 : 30) + (tight ? 16 : 0), top = 4, foot = bar ? 4 : 26;
+  const bar = panel.mark === "bar", tight = width < 440, pitch = (bar ? 34 : 32) + (tight ? 16 : 0), top = 4, foot = bar ? 4 : 26;
   const longest = Math.max(...panel.rows.map((row) => row.name.length));
-  const names = tight ? (bar ? 0 : 16) : Math.min(width * 0.45, longest * 6.6 + 18), right = bar ? 46 : 24, drop = tight ? 8 : 0;
+  const sided = panel.rows.some((row) => row.side), aside = sided && !tight ? Math.max(...panel.rows.map((row) => (row.side ?? "").length)) * 6.4 + 14 : 0;
+  const names = tight ? (bar ? 0 : 16) : Math.min(width * 0.5, longest * 7 + 18), right = (bar ? 46 : 24) + aside, drop = tight ? 8 : 0;
   const height = top + panel.rows.length * pitch + foot;
   const at = (value) => names + (width - names - right) * (value - panel.low) / (panel.high - panel.low);
   const root = shape("svg", { viewBox: `0 0 ${width} ${height}`, height });
@@ -458,8 +465,9 @@ function drawRows(panel, width) {
     } else {
       const spots = row.points.map((point) => at(point.value));
       shape("line", { x1: Math.min(...spots), x2: Math.max(...spots), y1: y, y2: y, stroke: "var(--line)", "stroke-width": 3, "stroke-linecap": "round" }, root);
-      row.points.forEach((point, place) => lit.push(shape("circle", { cx: spots[place], cy: y + (place ? 3 : -3), r: 5, fill: PAINT[point.color], stroke: "var(--surface-1)", "stroke-width": 1.5, class: "mark" }, root)));
+      row.points.forEach((point, place) => lit.push(shape("circle", { cx: spots[place], cy: y + (place ? 6 : -6), r: 5, fill: PAINT[point.color], stroke: "var(--surface-1)", "stroke-width": 1.5, class: "mark" }, root)));
     }
+    if (row.side) label(root, width, tight ? y - 16 : y + 4, row.side, "end", true);
     const hit = shape("rect", { x: 0, y: y - drop - pitch / 2, width, height: pitch, class: "hit" }, root);
     card(hit, () => [[row.name], ...row.points.map((point) => [`${point.name}: ${point.text}`, point.color]), ...(row.detail ? [[row.detail]] : [])], lit);
   });
@@ -470,13 +478,13 @@ function drawStack(panel, width) {
   const pitch = 46, names = Math.min(110, width * 0.3), height = panel.rows.length * pitch;
   const root = shape("svg", { viewBox: `0 0 ${width} ${height}`, height });
   panel.rows.forEach((row, index) => {
-    const total = row.parts.reduce((sum, part) => sum + part.value, 0), y = index * pitch + 8;
+    const total = row.parts.reduce((sum, part) => sum + part.value, 0) || 1, y = index * pitch + 8;
     label(root, names - 10, y + 19, row.name, "end");
     let x = names;
     for (const part of row.parts) {
       const wide = (width - names) * part.value / total;
       const mark = shape("rect", { x: x + 1, y, width: Math.max(0, wide - 2), height: 30, rx: 3, fill: PAINT[part.color], class: "mark" }, root);
-      if (wide > 22) label(root, x + wide / 2, y + 19, String(part.value)).setAttribute("style", `fill:${part.color === "muted" ? "var(--text-primary)" : "#ffffff"};pointer-events:none`);
+      if (wide > 14) label(root, x + wide / 2, y + 19, String(part.value)).setAttribute("style", `fill:${part.color === "muted" ? "var(--text-primary)" : "#ffffff"};pointer-events:none`);
       card(mark, () => [[row.name], [`${part.name}: ${part.value} of ${total}`, part.color]]);
       x += wide;
     }
@@ -486,11 +494,22 @@ function drawStack(panel, width) {
 
 const DRAW = { bars: drawBars, lines: drawLines, rows: drawRows, stack: drawStack };
 
-// The series a reader cannot name from the marks alone: the bars of a group, the lines, the dots and the parts.
-function key(panels) {
+// A panel in words, for a reader who cannot see it: its label and every value it holds.
+function spoken(panel) {
+  const parts = panel.type === "bars" ? panel.groups.flatMap((group) => group.bars.map((bar) => `${group.name ? group.name + ", " : ""}${bar.full} ${bar.text}`))
+    : panel.type === "lines" ? panel.series.map((line) => `${line.name}: ${line.texts.map((text, index) => `${panel.x[index]}: ${text}`).join(", ")}`)
+    : panel.type === "rows" ? panel.rows.map((row) => `${row.name}: ${row.points.map((point) => `${point.name} ${point.text}`).join(", ")}`)
+    : panel.rows.map((row) => `${row.name}: ${row.parts.map((part) => `${part.name} ${part.value}`).join(", ")}`);
+  return `${panel.label}. ${parts.join("; ")}.`;
+}
+
+// The series a reader cannot name from the marks alone: the bars of a group, the lines, the dots and the parts,
+// or the colours a panel names itself.
+function legendOf(panels) {
   const seen = new Map();
   for (const panel of panels) {
-    const marks = panel.type === "bars" ? (panel.groups.length > 1 ? panel.groups.flatMap((group) => group.bars.map((bar) => [bar.full, bar.color])) : [])
+    const marks = panel.legend ? panel.legend
+      : panel.type === "bars" ? (panel.groups.length > 1 ? panel.groups.flatMap((group) => group.bars.map((bar) => [bar.full, bar.color])) : [])
       : panel.type === "lines" ? (panel.series.length > 1 ? panel.series.map((line) => [line.name, line.color]) : [])
       : panel.type === "rows" ? (panel.mark === "dots" ? panel.rows.flatMap((row) => row.points.map((point) => [point.name, point.color])) : [])
       : panel.rows.flatMap((row) => row.parts.map((part) => [part.name, part.color]));
@@ -510,7 +529,10 @@ function key(panels) {
 function chart(block) {
   const figure = document.createElement("figure"), plots = document.createElement("div");
   figure.className = "chart"; plots.className = "plots";
-  const legend = key(block.chart);
+  // Named groups of bars and a line chart's axis title need more room than a pair of bars.
+  const roomy = block.chart.some((panel) => panel.type === "lines" || (panel.type === "bars" && panel.groups.length > 1));
+  if (roomy) plots.style.gridTemplateColumns = "repeat(auto-fit, minmax(min(100%, 260px), 1fr))";
+  const legend = legendOf(block.chart);
   if (legend) figure.append(legend);
   for (const panel of block.chart) {
     const plot = document.createElement("div"), head = cell("div", panel.label);
@@ -522,9 +544,11 @@ function chart(block) {
       const width = Math.round(entry.contentRect.width);
       if (width < 40 || width === drawn) return;
       drawn = width;
-      const picture = DRAW[panel.type](panel, width);
-      picture.setAttribute("role", "img"); picture.setAttribute("aria-label", `${block.alt} ${panel.label}`);
-      plot.querySelector("svg")?.remove(); plot.append(picture);
+      requestAnimationFrame(() => {
+        const picture = DRAW[panel.type](panel, width);
+        picture.setAttribute("role", "img"); picture.setAttribute("aria-label", spoken(panel));
+        plot.querySelector("svg")?.remove(); plot.append(picture);
+      });
     }).observe(plot);
     plots.append(plot);
   }
