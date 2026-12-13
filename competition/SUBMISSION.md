@@ -41,14 +41,16 @@ The adapter lost one answer the release had and gained three where the release w
 
 ```bash
 python -m competition.state_tracking.reproduce erichyzhou/inkling-2-mini-state-tracking-lora \
-    e7d89a9e12010ef07a568a5c73725371b2e62624
+    e7d89a9e12010ef07a568a5c73725371b2e62624 --smoke
 ```
 
-One H200, 361 minutes. The command downloads the base model and the public adapter with no token and scores
-both, with the adapter unmerged. Run once on December 10 from a fresh clone with an empty model cache, it
-gave all 360 replies of the headline job again, the same in text, finish reason and token counts
-(`results/cold-run`). With `--smoke` it scores six questions at seed 0 for both models, which took 937
-seconds. The manifest holds the command that scores one model and the training command.
+One H200, 16 minutes. The command downloads the base model and the public adapter with no token and scores
+six known questions at seed 0 for both models, with the adapter unmerged. From a fresh clone it took 937
+seconds and gave the same twelve replies as the archived seed-0 replies of `results/dev-eval-1`
+(`results/cold-run/cold-smoke-1`). Without
+`--smoke` it runs the whole headline job: run once on December 10 from a fresh clone with an empty model
+cache, it took 361 minutes and gave all 360 replies again, the same in text, finish reason and token counts
+(`results/cold-run`). The manifest holds the command that scores one model and the training command.
 
 ## What it builds on
 
