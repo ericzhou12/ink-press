@@ -143,13 +143,13 @@ Everything runs from our public fork of Halo with Halo 1.3.0 (image `public.ecr.
 
 ### Platforms used:
 
-| Platform | What ran there | Why | Spend | Partner track |
-|---|---|---|---|---|
-| Modal | Training of the submitted adapter and most of the scoring, on H200s with the public Halo image | We needed H200s on demand that run the public Halo image unchanged | ~$370 of compute across the team's two accounts | Yes, `modal` |
-| OpenRouter | Sampling the hosted base model for the probes and the training data | It hosts Inkling 2 Mini, so the sampling needed no GPU | ~$3 for Inkling 2 Mini | Yes, `openrouter` |
-| White Circle | Trials of its policy API as an automatic grader of written steps, on synthetic text | To test whether written steps could be graded automatically. The trials did not pass, so no reward or score came from it | ~$11 of promotional credit across both accounts | Yes, `white-circle` |
-| Nebius | One trial of Qwen3-30B-A3B as an automatic grader, on 56 synthetic notes | The same test with an open model. It did not pass, so no reward or score came from it | Under $0.01 of promotional credit | Yes, `nebius` |
-| Hugging Face | The base model's weights, our adapter, our datasets and this page | Where the rules ask for the model, the data and the writeup | — | No |
+| Platform | What ran there | Spend | Partner track |
+|---|---|---|---|
+| Modal | Training of the submitted adapter and most of the scoring, on H200s with the public Halo image | ~$370 of compute | Yes, `modal` |
+| OpenRouter | Sampling the hosted base model for the probes and the training data | ~$3 for Inkling 2 Mini | Yes, `openrouter` |
+| Hugging Face | The base model's weights, our adapter, our datasets and this page | — | No |
+| White Circle | Trials of automatic graders on synthetic text | ~$11 of promotional credit across both accounts | Yes, `white-circle` |
+| Nebius | A trial of an automatic grader on synthetic text | Under $0.01 of promotional credit | Yes, `nebius` |
 
 
 ### References:
