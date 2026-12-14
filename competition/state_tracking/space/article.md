@@ -39,10 +39,6 @@ On the trained bin tasks, we ran two different tests of 60 questions with data t
 
 ![The held-out questions that all three models answered.](../figures/07-held-out.png)
 
-We kept the same 282 training questions, sampled replies, reward values within each group, training seed and recipe. We changed which correct replies received the highest rewards. Favoring shorter replies produced 222 tokens per answer on average, shuffling the rewards produced 393, and favoring longer replies produced 594. The models answered 59, 59 and 46 of 60 questions correctly. This isolates the effect of reward assignment in this training setup. These are seed-2 controls, separate from the submitted seed-0 adapter.
-
-[table: reward-assignment]
-
 On generalization to other tasks, we benchmarked the trained model on a number of different areas. Each benchmark was run once per model with the same settings for both.
 
 | Benchmark | Correct (base → RL) | Tokens per reply (base → RL) | Tokens saved |
@@ -95,6 +91,10 @@ We also changed the bin task itself in ways the adapter never trained on, which 
 
 #### Reward generalization:
 
+We kept the same 282 training questions, sampled replies, reward values within each group, training seed and recipe. We changed which correct replies received the highest rewards. Favoring shorter replies produced 222 tokens per answer on average, shuffling the rewards produced 393, and favoring longer replies produced 594. The models answered 59, 59 and 46 of 60 questions correctly. This isolates the effect of reward assignment in this training setup. These are seed-2 controls, separate from the submitted seed-0 adapter.
+
+[table: reward-assignment]
+
 To check that the results on outside tasks comes from the reward and not just from fine-tuning on bin questions, we took two adapters trained on identical data with identical reward values. The only difference is which correct replies got the higher rewards, one was on the shortest reply using the same reward function and the other was shuffled on any correct answer. These were separate from the submitted adapter and were trained at a different seed. On the same 100 Reasoning Gym questions the shortest-first adapter used 323 tokens per reply vs 470 for the shuffled one (~31% fewer) and got 99 right vs 97. So rewarding shorter, correct work on the bin questions is what carries the token optimizations over to these outside tasks.
 
 ![Two adapters that differ only in which right replies earned more, on Reasoning Gym.](../figures/10-reward-assignment-off-task.png)
@@ -143,12 +143,13 @@ Everything runs from our public fork of Halo with Halo 1.3.0 (image `public.ecr.
 
 ### Platforms used:
 
-| Platform | What ran there | Spend | Partner track |
-|---|---|---|---|
-| Modal | Training of the submitted adapter and most of the scoring, on H200s with the public Halo image | ~$370 of compute | Yes, `modal` |
-| OpenRouter | Sampling the hosted base model for the probes and the training data | ~$3 for Inkling 2 Mini | Yes, `openrouter` |
-| Hugging Face | The base model's weights, our adapter, our datasets and this page | — | No |
-| White Circle and Nebius | Trials of automatic graders on synthetic text | ~$11 of promotional credit across both accounts | Yes, `white-circle` and `nebius` |
+| Platform | What ran there | Why | Spend | Partner track |
+|---|---|---|---|---|
+| Modal | Training of the submitted adapter and most of the scoring, on H200s with the public Halo image | We needed H200s on demand that run the public Halo image unchanged | ~$370 of compute across the team's two accounts | Yes, `modal` |
+| OpenRouter | Sampling the hosted base model for the probes and the training data | It hosts Inkling 2 Mini, so the sampling needed no GPU | ~$3 for Inkling 2 Mini | Yes, `openrouter` |
+| White Circle | Trials of its policy API as an automatic grader of written steps, on synthetic text | To test whether written steps could be graded automatically. The trials did not pass, so no reward or score came from it | ~$11 of promotional credit across both accounts | Yes, `white-circle` |
+| Nebius | One trial of Qwen3-30B-A3B as an automatic grader, on 56 synthetic notes | The same test with an open model. It did not pass, so no reward or score came from it | Under $0.01 of promotional credit | Yes, `nebius` |
+| Hugging Face | The base model's weights, our adapter, our datasets and this page | Where the rules ask for the model, the data and the writeup | — | No |
 
 
 ### References:
