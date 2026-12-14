@@ -533,7 +533,9 @@ function drawRows(panel, width) {
     } else {
       const spots = row.points.map((point) => at(point.value));
       shape("line", { x1: Math.min(...spots), x2: Math.max(...spots), y1: y, y2: y, stroke: "var(--line)", "stroke-width": 3, "stroke-linecap": "round" }, root);
-      row.points.forEach((point, place) => lit.push(shape("circle", { cx: spots[place], cy: y + (place ? 6 : -6), r: 5, fill: PAINT[point.color], stroke: "var(--surface-1)", "stroke-width": 1.5, class: "mark" }, root)));
+      // Each dot sits on the end of its line. Two dots at one value have no line between them, so they part.
+      const tied = Math.max(...spots) - Math.min(...spots) < 3;
+      row.points.forEach((point, place) => lit.push(shape("circle", { cx: spots[place], cy: tied ? y + (place ? 6 : -6) : y, r: 5, fill: PAINT[point.color], stroke: "var(--surface-1)", "stroke-width": 1.5, class: "mark" }, root)));
     }
     if (row.side) label(root, width, tight ? y - 16 : y + 4, row.side, "end", true);
     const hit = shape("rect", { x: 0, y: y - drop - pitch / 2, width, height: pitch, class: "hit" }, root);
